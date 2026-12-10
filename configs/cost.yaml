@@ -1,0 +1,32 @@
+# Assumptions for hrc_slm.cost / scripts/cost_curve.py. Every number here is an assumption
+# unless a measured value in results/*.json overrides it (see docs/cost-method.md).
+
+# Per household, per month.
+calls_per_household_month:
+  categorize: 150   # model calls that reach the LLM step after rules/merchant map
+  ask: 20           # agent questions (one trajectory = one "call")
+
+# Household counts to sweep (chart + table). Break-even is searched over every integer 1..max.
+households: [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]
+max_households: 10000
+reference_households: 1000   # for the quality-vs-$/1k scatter (amortizes fixed cost)
+
+training:
+  instance: ml.g5.2xlarge    # key in hrc_slm/pricing.py GPU_HOURLY
+  usd_per_hour: null         # optional override
+  gpu_hours: 6               # ASSUMPTION: replace with the measured training job time
+  amortize_months: 12
+
+endpoint:
+  instance: ml.g5.2xlarge
+  usd_per_hour: null         # optional override of the pricing.py rate
+  hours_per_month: 730
+  min_instances: 1           # always-on floor
+  target_utilization: 0.5    # headroom: busy fraction an instance is sized for
+  active_hours_fraction: 0.15  # scale-to-zero: fraction of the month ONE household keeps it up
+
+# Fallback seconds of instance time per call, used only when the self-hosted result file has
+# no wall_seconds and no per-call latencies.
+capacity_seconds_per_call:
+  categorize: 0.5
+  ask: 8.0
