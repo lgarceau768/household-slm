@@ -1,0 +1,208 @@
+"""Unsloth QLoRA training entrypoint (local CUDA box or SageMaker training job).
+
+Heavy imports (unsloth, trl, datasets) happen inside main(), unsloth first so its patches apply.
+SageMaker env: SM_CHANNEL_TRAIN, SM_CHANNEL_DEV, SM_MODEL_DIR, SM_OUTPUT_DATA_DIR; hyperparameters arrive as argv.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+import yaml
+
+QWEN_INSTRUCTION_PART = "<|im_start|>user\n"
+QWEN_RESPONSE_PART = "<|im_start|>assistant\n"
+CHECKPOINT_DIR = "/opt/ml/checkpoints"  # SageMaker spot checkpoint sync dir
+
+
+def _bool(v: str | bool) -> bool:
+    return v if isinstance(v, bool) else str(v).lower() in ("1", "true", "yes")
+
+
+# name -> (type, default); config yaml overrides defaults, argv overrides yaml.
+ARGS: dict[str, tuple[type | None, object]] = {
+    "model_name": (str, "unsloth/Qwen2.5-7B-Instruct"),
+    "max_seq_length": (int, 4096),
+    "load_in_4bit": (_bool, True),
+    "r": (int, 16),
+    "lora_alpha": (int, 16),
+    "lora_dropout": (float, 0.0),
+    "learning_rate": (float, 2e-4),
+    "lr_scheduler_type": (str, "cosine"),
+    "warmup_ratio": (float, 0.03),
+    "epochs": (float, 1),
+    "batch_size": (int, 2),
+    "grad_accum": (int, 8),
+    "eval_steps": (int, 200),
+    "seed": (int, 3407),
+    "bf16": (_bool, True),
+    "packing": (_bool, False),
+    "max_steps": (int, -1),
+}
+
+
+def parse_args(argv: list[str] | None = None, env: dict | None = None) -> argparse.Namespace:
+    env = os.environ if env is None else env
+    ap = argparse.ArgumentParser(prog="hrc_slm.train.train")
+    ap.add_argument("--config", help="YAML with defaults, e.g. configs/qwen25-7b.yaml")
+    ap.add_argument("--train-file", "--train_file", dest="train_file")
+    ap.add_argument("--dev-file", "--dev_file", dest="dev_file")
+    ap.add_argument("--model-dir", "--model_dir", dest="model_dir")
+    ap.add_argument("--output-dir", "--output_dir", dest="output_dir")
+    for name, (typ, default) in ARGS.items():
+        flag = "--" + name
+        ap.add_argument(flag, flag.replace("_", "-"), dest=name, type=typ, default=default)
+    # parse_known_args: SageMaker adds sagemaker_* hyperparameters we do not use.
+    pre, _ = ap.parse_known_args(argv)
+    if pre.config:
+        with open(pre.config, encoding="utf-8") as f:
+            cfg = yaml.safe_load(f) or {}
+        unknown = set(cfg) - set(ARGS)
+        if unknown:
+            raise SystemExit(f"unknown keys in {pre.config}: {sorted(unknown)}")
+        ap.set_defaults(**cfg)
+    a, _ = ap.parse_known_args(argv)
+    a.train_file = a.train_file or env.get("SM_CHANNEL_TRAIN") or "data/sft/train.jsonl"
+    a.dev_file = a.dev_file or env.get("SM_CHANNEL_DEV") or "data/sft/dev.jsonl"
+    a.model_dir = a.model_dir or env.get("SM_MODEL_DIR") or "outputs/model"
+    if not a.output_dir:
+        a.output_dir = CHECKPOINT_DIR if Path(CHECKPOINT_DIR).is_dir() else "outputs/checkpoints"
+    a.metrics_dir = env.get("SM_OUTPUT_DATA_DIR") or a.output_dir
+    a.train_file = resolve_data_file(a.train_file)
+    a.dev_file = resolve_data_file(a.dev_file)
+    return a
+
+
+def resolve_data_file(path: str) -> str:
+    """A SageMaker channel is a directory; use the jsonl inside it."""
+    p = Path(path)
+    if p.is_dir():
+        files = sorted(p.glob("*.jsonl"))
+        if not files:
+            raise SystemExit(f"no .jsonl file in {p}")
+        return str(files[0])
+    return path
+
+
+def load_records(path: str) -> list[dict]:
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def render(tokenizer, rec: dict) -> str:
+    """Render one SFT record with the model's own Qwen2.5 chat template (tools included when present)."""
+    return tokenizer.apply_chat_template(
+        rec["messages"], tools=rec.get("tools") or None, tokenize=False, add_generation_prompt=False
+    )
+
+
+def build_texts(tokenizer, records: list[dict], max_len: int) -> tuple[list[dict], int]:
+    """Render to {"text"} rows; drop rows that exceed max_len tokens (truncation would cut the answer)."""
+    rows, dropped = [], 0
+    for rec in records:
+        text = render(tokenizer, rec)
+        if len(tokenizer(text, add_special_tokens=False)["input_ids"]) > max_len:
+            dropped += 1
+            continue
+        rows.append({"text": text})
+    return rows, dropped
+
+
+def latest_checkpoint(output_dir: str) -> bool:
+    return any(Path(output_dir).glob("checkpoint-*"))
+
+
+def main(argv: list[str] | None = None) -> None:
+    a = parse_args(argv)
+
+    import unsloth  # noqa: F401  # must come before transformers / trl
+    from datasets import Dataset
+    from trl import SFTConfig, SFTTrainer
+    from unsloth import FastLanguageModel, is_bfloat16_supported
+    from unsloth.chat_templates import train_on_responses_only
+
+    model, tokenizer = FastLanguageModel.from_pretrained(
+        model_name=a.model_name, max_seq_length=a.max_seq_length, load_in_4bit=a.load_in_4bit, dtype=None
+    )
+    model = FastLanguageModel.get_peft_model(
+        model,
+        r=a.r,
+        lora_alpha=a.lora_alpha,
+        lora_dropout=a.lora_dropout,
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+        bias="none",
+        use_gradient_checkpointing="unsloth",
+        random_state=a.seed,
+    )
+
+    train_rows, d1 = build_texts(tokenizer, load_records(a.train_file), a.max_seq_length)
+    dev_rows, d2 = build_texts(tokenizer, load_records(a.dev_file), a.max_seq_length)
+    print(f"train={len(train_rows)} dev={len(dev_rows)} dropped_too_long={d1 + d2}")
+
+    use_bf16 = a.bf16 and is_bfloat16_supported()
+    cfg = SFTConfig(
+        output_dir=a.output_dir,
+        dataset_text_field="text",
+        max_seq_length=a.max_seq_length,
+        packing=a.packing,
+        per_device_train_batch_size=a.batch_size,
+        per_device_eval_batch_size=a.batch_size,
+        gradient_accumulation_steps=a.grad_accum,
+        num_train_epochs=a.epochs,
+        max_steps=a.max_steps,
+        learning_rate=a.learning_rate,
+        lr_scheduler_type=a.lr_scheduler_type,
+        warmup_ratio=a.warmup_ratio,
+        optim="adamw_8bit",
+        weight_decay=0.01,
+        bf16=use_bf16,
+        fp16=not use_bf16,
+        logging_steps=10,
+        eval_strategy="steps",
+        eval_steps=a.eval_steps,
+        save_strategy="steps",
+        save_steps=a.eval_steps,
+        save_total_limit=2,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
+        seed=a.seed,
+        report_to="none",
+    )
+    trainer = SFTTrainer(
+        model=model,
+        tokenizer=tokenizer,
+        train_dataset=Dataset.from_list(train_rows),
+        eval_dataset=Dataset.from_list(dev_rows),
+        args=cfg,
+    )
+    trainer = train_on_responses_only(
+        trainer, instruction_part=QWEN_INSTRUCTION_PART, response_part=QWEN_RESPONSE_PART
+    )
+    trainer.train(resume_from_checkpoint=True if latest_checkpoint(a.output_dir) else None)
+
+    model_dir = Path(a.model_dir)
+    model.save_pretrained(str(model_dir / "adapter"))
+    tokenizer.save_pretrained(str(model_dir / "adapter"))
+    model.save_pretrained_merged(str(model_dir / "merged"), tokenizer, save_method="merged_16bit")
+
+    metrics_dir = Path(a.metrics_dir)
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    (metrics_dir / "metrics.json").write_text(
+        json.dumps(
+            {
+                "args": vars(a),
+                "best_metric": trainer.state.best_metric,
+                "log_history": trainer.state.log_history,
+            },
+            default=str,
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

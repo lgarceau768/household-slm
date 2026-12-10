@@ -1,0 +1,8 @@
+# Installed by the SageMaker PyTorch DLC at job start (requirements.txt at the source root).
+# The DLC image already provides torch 2.5.1 + CUDA 12.4. Versions marked (?) are not verified
+# against that exact image; if the job fails at import time, loosen them.
+unsloth>=2025.1        # (?) pulls unsloth_zoo, xformers, bitsandbytes, peft, accelerate
+trl>=0.12,<0.20        # (?) SFTTrainer / SFTConfig; Unsloth patches it
+datasets>=3.0
+bitsandbytes>=0.45
+pyyaml>=6
