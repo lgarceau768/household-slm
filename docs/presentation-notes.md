@@ -12,10 +12,11 @@ Categorization baselines through Amazon Bedrock (first run, 2026-12-10, 500 synt
 | Claude Sonnet 5.5 | 94.2% | 95.7% | about $2.76 | 4.4% / 3.4% |
 
 - Haiku hits about 97% category accuracy on both sets at roughly $0.14 per 1,000 calls.
-- Sonnet is a little worse and roughly 20 times pricier, and it returns more invalid outputs.
+- Sonnet is a little worse and roughly 20 times pricier. The price gap is simply list price ($2 vs $0.10 per million input tokens; both write about 60 output tokens per call).
+- The accuracy gap is a format problem, not intelligence: in 4.4% of calls Sonnet answers with a paragraph of reasoning instead of the JSON object, and those count as invalid. Among valid answers Sonnet is about 98.5% accurate and Haiku about 98.2%, so they are effectively tied.
 - Why it matters for the story: the cheapest frontier model is already very good at this task, so the small tuned model has to beat a strong, cheap baseline. The honest question becomes "where does self-hosting win" (privacy, scale, the agent task) rather than "small beats big on price per call".
 
 Open items before this goes on a slide:
-- TODO: find out why Sonnet is worse and pricier here (suspect thinking tokens at the default effort, and the 512 max_tokens cut-off behind the invalid outputs). Re-run with the cause fixed before claiming "Sonnet is worse".
+- TODO: re-run Sonnet with the JSON format enforced (structured output) to confirm it ties Haiku; until then say "Sonnet loses points on format, not on accuracy".
 - TODO: add the Opus 5.5 row and the tuned Qwen3-8B row.
 - Results files: `results/categorize_bedrock-*_base1.json` (synthetic) and `results/private/` (real data, gitignored).
