@@ -140,6 +140,7 @@ class ClaudeArm:
         effort: str = "low",
         agent_max_tokens: int = 2048,
         name: str | None = None,
+        json_schema: dict | None = None,
     ):
         if provider not in CLAUDE_PROVIDERS:
             raise ValueError(f"unknown Claude provider {provider!r} (use one of {CLAUDE_PROVIDERS})")
@@ -149,6 +150,7 @@ class ClaudeArm:
         self.max_tokens = max_tokens
         self.agent_max_tokens = agent_max_tokens
         self.effort = effort
+        self.json_schema = json_schema  # complete() only: enforce this reply schema via structured outputs
         self.guard = guard  # hrc_slm.spend.SpendGuard | None
         self.region, self.profile = region, profile
         self._client = client
@@ -164,15 +166,16 @@ class ClaudeArm:
             self._client = _client_factory(self.provider, self.region, self.profile)
         return self._client
 
-    def _create(self, **kw):
+    def _create(self, output_format: dict | None = None, **kw):
         """Guarded API call -> (response, usage, cost, latency). Opus/Sonnet 5.5 reject temperature and
         forced tool_choice: cost is controlled via effort, and tools use the default tool_choice (auto)."""
         if self.guard:
             self.guard.check()
         t0 = time.perf_counter()
-        resp = self._get_client().messages.create(
-            model=self.api_model, output_config={"effort": self.effort}, **kw
-        )
+        output_config = {"effort": self.effort}
+        if output_format:
+            output_config["format"] = output_format
+        resp = self._get_client().messages.create(model=self.api_model, output_config=output_config, **kw)
         dt = time.perf_counter() - t0
         usage = _usage_dict(resp.usage)
         cost = cost_claude(self.model, usage)
@@ -181,8 +184,12 @@ class ClaudeArm:
         return resp, usage, cost, dt
 
     def complete(self, system: str, user: str) -> Completion:
+        fmt = {"type": "json_schema", "schema": self.json_schema} if self.json_schema else None
         resp, usage, cost, dt = self._create(
-            max_tokens=self.max_tokens, system=system, messages=[{"role": "user", "content": user}]
+            output_format=fmt,
+            max_tokens=self.max_tokens,
+            system=system,
+            messages=[{"role": "user", "content": user}],
         )
         text = "".join(b.text for b in resp.content if getattr(b, "type", None) == "text")
         return Completion(text, usage, dt, cost)
@@ -369,10 +376,16 @@ class FakeArm:
 
 def make_arm(spec: str, *, profile: str | None = None, region: str | None = None, guard=None, **kw) -> Arm:
     """Specs: bedrock:<model> | claude:<model> (alias of bedrock) | anthropic:<model> | openai-compat:<url>
-    | sagemaker:<endpoint>[?...]. <model> is bare ('claude-sonnet-5-5'); 'anthropic.claude-...' also works."""
+    | sagemaker:<endpoint>[?...]. <model> is bare ('claude-sonnet-5-5'); 'anthropic.claude-...' also works.
+    A Claude spec ending in '?json' enforces the categorize reply schema with structured outputs (name gets '+json')."""
     kind, _, rest = spec.partition(":")
     if kind in ("claude", "bedrock", "anthropic"):
         provider = "anthropic" if kind == "anthropic" else "bedrock"
+        if rest.endswith("?json"):
+            from hrc_slm.prompts import categorize_json_schema
+
+            rest, spec = rest[: -len("?json")], spec[: -len("?json")] + "+json"
+            kw.setdefault("json_schema", categorize_json_schema())
         return ClaudeArm(
             rest, provider=provider, region=region, profile=profile, guard=guard, name=spec, **kw
         )

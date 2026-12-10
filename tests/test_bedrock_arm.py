@@ -55,6 +55,28 @@ def test_model_ids_and_complete_request():
     assert ClaudeArm("anthropic.claude-haiku-5-5").model == "claude-haiku-5-5"  # prefix accepted
 
 
+def test_json_suffix_enforces_categorize_schema():
+    cl = ScriptedAnthropic([reply([block_text('{"merchant_group": "X", "category": "Groceries"}')])])
+    arm = make_arm("bedrock:claude-sonnet-5-5?json")
+    arm._client = cl
+    assert (
+        arm.name == "bedrock:claude-sonnet-5-5+json" and arm.api_model == "global.anthropic.claude-sonnet-5-5"
+    )
+    arm.complete("sys", "user")
+    fmt = cl.calls[0]["output_config"]["format"]
+    assert fmt["type"] == "json_schema" and cl.calls[0]["output_config"]["effort"] == "low"
+    schema = fmt["schema"]
+    assert schema["additionalProperties"] is False
+    assert set(schema["required"]) == {"merchant_group", "category", "subcategory", "kind"}
+    assert "Groceries" in schema["properties"]["category"]["enum"]
+    # plain spec sends no format
+    cl2 = ScriptedAnthropic([reply([block_text("{}")])])
+    plain = make_arm("bedrock:claude-sonnet-5-5")
+    plain._client = cl2
+    plain.complete("sys", "user")
+    assert "format" not in cl2.calls[0]["output_config"]
+
+
 def test_make_arm_specs():
     assert make_arm("claude:claude-haiku-5-5").provider == "bedrock"
     assert make_arm("anthropic:claude-haiku-5-5").provider == "anthropic"

@@ -39,6 +39,25 @@ def categorize_system(categories: dict[str, list[str]] | None = None) -> str:
     )
 
 
+def categorize_json_schema(categories: dict[str, list[str]] | None = None) -> dict:
+    """JSON schema for the categorize reply, for providers with constrained decoding (Claude structured outputs).
+
+    Used only by the optional enforced-JSON baseline; the tuned model and the default baselines get the prompt alone.
+    """
+    cats = _taxonomy() if categories is None else categories
+    return {
+        "type": "object",
+        "properties": {
+            "merchant_group": {"type": "string"},
+            "category": {"type": "string", "enum": sorted(cats)},
+            "subcategory": {"type": "string"},
+            "kind": {"type": "string", "enum": list(KINDS)},
+        },
+        "required": ["merchant_group", "category", "subcategory", "kind"],
+        "additionalProperties": False,
+    }
+
+
 def __getattr__(name: str):
     if name == "CATEGORIZE_SYSTEM":
         return categorize_system()
