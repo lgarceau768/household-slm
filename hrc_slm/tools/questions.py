@@ -169,7 +169,7 @@ def b_on_pace(sim, rng):
         f"Are we on pace for {item} this month?",
         f"Is {item} on track this month?",
         f"Will we stay within budget on {item} at this rate?",
-        f"How are we doing on {item} so far this month, on pace or over?",
+        f"Are we within pace on {item} so far this month?",
     ])  # fmt: skip
     return _out(
         q, [_call("get_report_card", {})], "yes" if ln["ratio"] <= OVER_PACE else "no", "text", {"item": item}
