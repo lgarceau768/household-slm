@@ -1,0 +1,10 @@
+data/
+outputs/
+results/cache/
+__pycache__/
+.venv/
+*.pyc
+.DS_Store
+*.gguf
+*.safetensors
+.env
