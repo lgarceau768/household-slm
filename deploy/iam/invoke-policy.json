@@ -1,0 +1,13 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeHrcSlmEndpointOnly",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:InvokeEndpoint"
+      ],
+      "Resource": "arn:aws:sagemaker:us-east-1:ACCOUNT_ID:endpoint/hrc-slm-qwen25-7b"
+    }
+  ]
+}
