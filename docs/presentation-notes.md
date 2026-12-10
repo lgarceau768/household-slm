@@ -32,3 +32,18 @@ Open items before this goes on a slide:
 - The schema adds input tokens, so both cost a bit more per call than without it.
 - Opus without enforcement is the weakest on real data (92.2%, 6% invalid): the biggest model is not the best categorizer here.
 - Run with `--arm 'bedrock:<model>?json'`; results in `results/categorize_bedrock-*-json_json1.json`.
+
+### Real data at scale (1,237 rows from the live HRC database, 708 unseen brands), 2026-12-10
+
+| Model | All | Seen brands | Unseen brands | Invalid | $ / 1k calls |
+|---|---|---|---|---|---|
+| Sonnet 5.5 + JSON | 97.0% | 99.6% | 95.1% | 0% | 3.68 |
+| Haiku 5.5 | 96.4% | 99.1% | 94.4% | 0.2% | 0.15 |
+| Haiku 5.5 + JSON | 95.6% | 99.6% | 92.5% | 0% | 0.19 |
+| Opus 5.5 | 95.0% | 99.1% | 91.9% | 2.3% | 5.57 |
+| Sonnet 5.5 | 89.2% | 97.5% | 83.1% | 8.6% | 2.76 |
+
+- The bar the tuned model has to clear: about 96% overall and 94% on unseen brands, at Haiku's $0.15 per 1,000 calls.
+- Best accuracy (Sonnet + JSON) is only 0.6 point above plain Haiku at 25 times the price.
+- Opus is the most expensive and not the most accurate. Plain Sonnet loses most of its points to prose answers (8.6% invalid).
+- Unseen brands are where models differ; on seen brands everyone is at 97.5-99.6%.
