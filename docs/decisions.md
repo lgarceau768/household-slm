@@ -31,6 +31,8 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - AWS: "we will use the one we've used in past homeworks no spending limits" (that is profile `llm_class`, region us-east-1, as in the class's HW RUN.md files).
 - Live HRC data: asked Claude to SSH into the host and pull a DB backup.
 
+- In reply to the Qwen3-8B recommendation and the host question: "do everything you can its the .170 host"
+
 ## Open (waiting on me)
 
 See [docs/open-questions.md](open-questions.md).
