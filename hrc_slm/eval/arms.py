@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import time
 import urllib.request
 from collections.abc import Callable
@@ -10,6 +12,16 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 from hrc_slm.pricing import cost_claude
+
+BEDROCK_PRICE_NOTE = (
+    "Costs use the Anthropic list prices in hrc_slm.pricing for every provider. Amazon Bedrock list prices "
+    "for these models may differ (regional or cross-region inference profiles, batch/priority tiers), and no "
+    "authoritative Bedrock price sheet was available when this was written; treat Bedrock cost as an "
+    "estimate and reconcile against the AWS bill."
+)
+DEFAULT_REGION = "us-east-1"
+CLAUDE_PROVIDERS = ("bedrock", "anthropic")
+USAGE_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
 
 
 @dataclass
@@ -20,49 +32,171 @@ class Completion:
     cost_usd: float = 0.0
 
 
+@dataclass
+class ChatTurn:
+    """One assistant turn of a tool loop, provider-neutral.
+
+    tool_calls: [{id, name, arguments}]; a call whose arguments could not be parsed carries
+    "invalid": "<reason>" and arguments {}. stop_reason: end_turn | tool_use | max_tokens | refusal | other.
+    """
+
+    text: str = ""
+    tool_calls: list[dict] = field(default_factory=list)
+    stop_reason: str = "end_turn"
+    usage: dict = field(default_factory=dict)
+    latency_s: float = 0.0
+    cost_usd: float = 0.0
+
+
 class Arm(Protocol):
     name: str
 
     def complete(self, system: str, user: str) -> Completion: ...
 
+    # Arms used by the agent loop also implement:
+    #   chat(system, messages) -> ChatTurn
+    # where messages are neutral OpenAI-style dicts: {role: user|assistant|tool, content, tool_calls?, ...}.
+
+
+def _resolve_region(region: str | None) -> str:
+    return region or os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or DEFAULT_REGION
+
+
+def _client_factory(provider: str, region: str | None, profile: str | None):
+    """Seam: the only place an Anthropic/Bedrock client is built. Imported lazily."""
+    if provider == "bedrock":
+        from anthropic import AnthropicBedrockMantle
+
+        return AnthropicBedrockMantle(
+            aws_region=_resolve_region(region), aws_profile=profile or os.environ.get("AWS_PROFILE")
+        )
+    if provider == "anthropic":
+        import anthropic
+
+        return anthropic.Anthropic()
+    raise ValueError(f"unknown Claude provider {provider!r} (use one of {CLAUDE_PROVIDERS})")
+
+
+def bare_model(model: str) -> str:
+    """'anthropic.claude-sonnet-5-5' -> 'claude-sonnet-5-5' (the pricing-table key)."""
+    return model.removeprefix("anthropic.")
+
+
+def _usage_dict(u) -> dict:
+    return {k: getattr(u, k, 0) or 0 for k in USAGE_KEYS}
+
+
+def to_anthropic_messages(messages: list[dict]) -> list[dict]:
+    """Neutral messages -> Anthropic. Consecutive tool results become ONE user message (parallel tool_use)."""
+    out: list[dict] = []
+    for m in messages:
+        role = m["role"]
+        if role == "tool":
+            block = {"type": "tool_result", "tool_use_id": m["tool_call_id"], "content": m["content"]}
+            if m.get("is_error"):
+                block["is_error"] = True
+            if out and out[-1]["role"] == "user" and isinstance(out[-1]["content"], list):
+                out[-1]["content"].append(block)
+            else:
+                out.append({"role": "user", "content": [block]})
+        elif role == "assistant":
+            blocks: list[dict] = []
+            if m.get("content"):
+                blocks.append({"type": "text", "text": m["content"]})
+            for c in m.get("tool_calls") or []:
+                f = c["function"]
+                blocks.append({"type": "tool_use", "id": c["id"], "name": f["name"], "input": f["arguments"]})
+            out.append({"role": "assistant", "content": blocks})
+        elif role == "user":
+            out.append({"role": "user", "content": m["content"]})
+        else:
+            raise ValueError(f"unexpected message role {role!r}")
+    return out
+
 
 class ClaudeArm:
-    def __init__(self, model: str, client=None, max_tokens: int = 512):
-        self.model = model
-        self.name = f"claude:{model}"
+    """Claude through Amazon Bedrock Mantle (default) or the first-party Anthropic API.
+
+    model is the bare name ('claude-sonnet-5-5'); the Bedrock model id is 'anthropic.' + model.
+    """
+
+    def __init__(
+        self,
+        model: str,
+        client=None,
+        max_tokens: int = 512,
+        provider: str = "bedrock",
+        region: str | None = None,
+        profile: str | None = None,
+        guard=None,
+        effort: str = "low",
+        agent_max_tokens: int = 2048,
+        name: str | None = None,
+    ):
+        if provider not in CLAUDE_PROVIDERS:
+            raise ValueError(f"unknown Claude provider {provider!r} (use one of {CLAUDE_PROVIDERS})")
+        self.model = bare_model(model)
+        self.provider = provider
+        self.name = name or f"{provider}:{self.model}"
         self.max_tokens = max_tokens
+        self.agent_max_tokens = agent_max_tokens
+        self.effort = effort
+        self.guard = guard  # hrc_slm.spend.SpendGuard | None
+        self.region, self.profile = region, profile
         self._client = client
+
+    @property
+    def api_model(self) -> str:
+        return f"anthropic.{self.model}" if self.provider == "bedrock" else self.model
 
     def _get_client(self):
         if self._client is None:
-            import anthropic
-
-            self._client = anthropic.Anthropic()
+            self._client = _client_factory(self.provider, self.region, self.profile)
         return self._client
 
-    def complete(self, system: str, user: str) -> Completion:
+    def _create(self, **kw):
+        """Guarded API call -> (response, usage, cost, latency). Opus/Sonnet 5.5 reject temperature and
+        forced tool_choice: cost is controlled via effort, and tools use the default tool_choice (auto)."""
+        if self.guard:
+            self.guard.check()
         t0 = time.perf_counter()
-        # Opus/Sonnet 5.5 reject temperature and forced tool_choice: control cost via effort.
         resp = self._get_client().messages.create(
-            model=self.model,
-            max_tokens=self.max_tokens,
-            system=system,
-            messages=[{"role": "user", "content": user}],
-            output_config={"effort": "low"},
+            model=self.api_model, output_config={"effort": self.effort}, **kw
         )
         dt = time.perf_counter() - t0
+        usage = _usage_dict(resp.usage)
+        cost = cost_claude(self.model, usage)
+        if self.guard:
+            self.guard.record(self.model, usage, cost)
+        return resp, usage, cost, dt
+
+    def complete(self, system: str, user: str) -> Completion:
+        resp, usage, cost, dt = self._create(
+            max_tokens=self.max_tokens, system=system, messages=[{"role": "user", "content": user}]
+        )
         text = "".join(b.text for b in resp.content if getattr(b, "type", None) == "text")
-        u = resp.usage
-        usage = {
-            k: getattr(u, k, 0) or 0
-            for k in (
-                "input_tokens",
-                "output_tokens",
-                "cache_read_input_tokens",
-                "cache_creation_input_tokens",
-            )
-        }
-        return Completion(text, usage, dt, cost_claude(self.model, usage))
+        return Completion(text, usage, dt, cost)
+
+    def chat(self, system: str, messages: list[dict]) -> ChatTurn:
+        from hrc_slm.tools.schema import to_anthropic_tools
+
+        resp, usage, cost, dt = self._create(
+            max_tokens=self.agent_max_tokens,
+            system=system,
+            messages=to_anthropic_messages(messages),
+            tools=to_anthropic_tools(),
+        )
+        text, calls = [], []
+        for b in resp.content:
+            kind = getattr(b, "type", None)
+            if kind == "text":
+                text.append(b.text)
+            elif kind == "tool_use":
+                calls.append({"id": b.id, "name": b.name, "arguments": dict(b.input or {})})
+        stop = getattr(resp, "stop_reason", None) or "end_turn"
+        if stop not in ("end_turn", "tool_use", "max_tokens", "refusal"):
+            stop = "other"
+        return ChatTurn("".join(text), calls, stop, usage, dt, cost)
 
 
 def _urllib_post(url: str, payload: dict, headers: dict) -> dict:
@@ -71,6 +205,86 @@ def _urllib_post(url: str, payload: dict, headers: dict) -> dict:
     )
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.loads(r.read())
+
+
+_HERMES = re.compile(r"<tool_call>\s*(.*?)\s*</tool_call>", re.DOTALL)
+
+
+def to_openai_messages(system: str, messages: list[dict]) -> list[dict]:
+    """Neutral messages -> OpenAI wire format (tool arguments become JSON strings, is_error is dropped)."""
+    out: list[dict] = [{"role": "system", "content": system}]
+    for m in messages:
+        if m["role"] == "assistant" and m.get("tool_calls"):
+            calls = [
+                {
+                    "id": c["id"],
+                    "type": "function",
+                    "function": {
+                        "name": c["function"]["name"],
+                        "arguments": json.dumps(c["function"]["arguments"]),
+                    },
+                }
+                for c in m["tool_calls"]
+            ]
+            out.append({"role": "assistant", "content": m.get("content") or "", "tool_calls": calls})
+        elif m["role"] == "tool":
+            out.append({"role": "tool", "tool_call_id": m["tool_call_id"], "content": m["content"]})
+        else:
+            out.append({"role": m["role"], "content": m["content"]})
+    return out
+
+
+def _call(i: int, name, raw_args) -> dict:
+    """One parsed tool call; unparseable arguments are flagged invalid rather than raised."""
+    cid = f"call_{i}"
+    args, bad = raw_args, None
+    if isinstance(raw_args, str):
+        try:
+            args = json.loads(raw_args) if raw_args.strip() else {}
+        except ValueError:
+            args, bad = {}, "tool arguments were not valid JSON"
+    if args is None:
+        args = {}
+    if not isinstance(args, dict) and not bad:
+        args, bad = {}, "tool arguments must be a JSON object"
+    if not isinstance(name, str) or not name:
+        name, bad = name if isinstance(name, str) else "", bad or "tool call had no name"
+    out = {"id": cid, "name": name, "arguments": args}
+    if bad:
+        out["invalid"] = bad
+    return out
+
+
+def parse_openai_chat_response(data: dict, latency_s: float = 0.0) -> ChatTurn:
+    """OpenAI-style chat completion -> ChatTurn. Falls back to Hermes <tool_call>{...}</tool_call> text
+    (what raw Qwen emits when the server does not parse tool calls)."""
+    choice = data["choices"][0]
+    msg = choice.get("message") or {}
+    text = msg.get("content") or ""
+    calls = []
+    for i, c in enumerate(msg.get("tool_calls") or []):
+        f = c.get("function") or {}
+        call = _call(i, f.get("name"), f.get("arguments"))
+        if c.get("id"):
+            call["id"] = c["id"]
+        calls.append(call)
+    if not calls and "<tool_call>" in text:
+        for i, m in enumerate(_HERMES.findall(text)):
+            try:
+                obj = json.loads(m)
+                calls.append(_call(i, obj.get("name"), obj.get("arguments", obj.get("parameters"))))
+            except (ValueError, AttributeError):
+                calls.append(
+                    {"id": f"call_{i}", "name": "", "arguments": {}, "invalid": "unparseable <tool_call>"}
+                )
+        text = _HERMES.sub("", text).strip()
+    finish = choice.get("finish_reason")
+    stop = (
+        "tool_use" if calls else {"length": "max_tokens", "content_filter": "refusal"}.get(finish, "end_turn")
+    )
+    u = data.get("usage") or {}
+    usage = {"input_tokens": u.get("prompt_tokens", 0), "output_tokens": u.get("completion_tokens", 0)}
+    return ChatTurn(text, calls, stop, usage, latency_s, 0.0)
 
 
 class OpenAICompatArm:
@@ -106,6 +320,21 @@ class OpenAICompatArm:
         usage = {"input_tokens": u.get("prompt_tokens", 0), "output_tokens": u.get("completion_tokens", 0)}
         return Completion(text, usage, dt, 0.0)
 
+    def chat(self, system: str, messages: list[dict]) -> ChatTurn:
+        from hrc_slm.tools.schema import to_openai_tools
+
+        payload = {
+            "model": self.model,
+            "messages": to_openai_messages(system, messages),
+            "tools": to_openai_tools(),
+            "temperature": 0.2,
+            "top_p": 0.9,
+            "max_tokens": max(self.max_tokens, 1024),
+        }
+        t0 = time.perf_counter()
+        data = self._post(f"{self.base_url}/v1/chat/completions", payload, self._headers)
+        return parse_openai_chat_response(data, time.perf_counter() - t0)
+
 
 class FakeArm:
     """Test arm: responder(system, user) -> str | Completion."""
@@ -126,10 +355,19 @@ class FakeArm:
         return Completion(str(r), {"input_tokens": 1, "output_tokens": 1}, 0.01, self.cost_per_call)
 
 
-def make_arm(spec: str) -> Arm:
+def make_arm(spec: str, *, profile: str | None = None, region: str | None = None, guard=None, **kw) -> Arm:
+    """Specs: bedrock:<model> | claude:<model> (alias of bedrock) | anthropic:<model> | openai-compat:<url>
+    | sagemaker:<endpoint>[?...]. <model> is bare ('claude-sonnet-5-5'); 'anthropic.claude-...' also works."""
     kind, _, rest = spec.partition(":")
-    if kind == "claude":
-        return ClaudeArm(rest)
+    if kind in ("claude", "bedrock", "anthropic"):
+        provider = "anthropic" if kind == "anthropic" else "bedrock"
+        return ClaudeArm(
+            rest, provider=provider, region=region, profile=profile, guard=guard, name=spec, **kw
+        )
     if kind == "openai-compat":
         return OpenAICompatArm(rest)
+    if kind == "sagemaker":
+        from hrc_slm.serve.arm import make_sagemaker_arm
+
+        return make_sagemaker_arm(spec, region=region, profile=profile)
     raise ValueError(f"unknown arm spec {spec!r}")

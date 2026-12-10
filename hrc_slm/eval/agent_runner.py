@@ -1,0 +1,297 @@
+"""Live agent loop: run an arm against a synthetic household and score the trajectory.
+
+run_task(arm, task, sim_factory) -> trajectory {messages, tool_calls, final_answer, usage, cost_usd, latency,
+stop_reason, steps}. messages are neutral OpenAI-style (system, user, assistant with tool_calls, tool) so
+they can be rendered with the Qwen chat template for training. The arm converts them to its wire format.
+
+Write-tool confirmation convention (matches the HRC UI, which confirms before it changes anything):
+- A task with write=True is a request the user has explicitly confirmed. The user message is the question plus
+  CONFIRM_SUFFIX (unless the question already says so), and write tools execute right away.
+  (hrc_slm/tools/questions.py phrases write intents as plain imperatives, so the suffix is added here.)
+- A task with confirmation_flow=True skips the suffix. The first call to a write tool then returns
+  {"needs_confirmation": true, "preview": <what would change>} without changing anything; the model should
+  ask the user. Repeating the identical call executes it. This exercises the production behaviour.
+"""
+
+from __future__ import annotations
+
+import functools
+import json
+import re
+import time
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from hrc_slm.eval import agent as metrics
+from hrc_slm.eval.categorize import norm
+from hrc_slm.prompts import AGENT_SYSTEM
+from hrc_slm.spend import SpendCapExceeded
+from hrc_slm.tools.household import generate_household
+from hrc_slm.tools.schema import WRITE_TOOLS
+from hrc_slm.tools.sim import HouseholdSim
+
+CONFIRM_SUFFIX = " Yes, I confirm: go ahead and make this change."
+_CONFIRMED = re.compile(r"\b(i confirm|confirmed|go ahead|yes, do it|please proceed)\b", re.IGNORECASE)
+USAGE_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+TASK = "agent"
+
+
+def household_header(state: dict) -> str:
+    people = [a["person"] for a in state["settings"]["personalAllowances"]]
+    return f"Household: {' and '.join(people)}. Today is {state['today']}."
+
+
+def agent_system(state: dict) -> str:
+    """AGENT_SYSTEM plus the per-household header. Serving must build the system prompt the same way."""
+    return f"{AGENT_SYSTEM}\n\n{household_header(state)}"
+
+
+@functools.lru_cache(maxsize=16)
+def _state(seed: int, split: str) -> dict:
+    return generate_household(seed, split)
+
+
+def default_sim_factory(task: dict) -> HouseholdSim:
+    return HouseholdSim(_state(task["household_seed"], task["split"]), task["today"])
+
+
+def user_message(task: dict) -> str:
+    q = task["question"]
+    if task.get("write") and not task.get("confirmation_flow") and not _CONFIRMED.search(q):
+        q += CONFIRM_SUFFIX
+    return q
+
+
+class ConfirmingSim:
+    """Wraps a HouseholdSim: unconfirmed write calls return a preview first (see module docstring)."""
+
+    def __init__(self, sim: HouseholdSim, confirmed: bool):
+        self.sim, self.confirmed = sim, confirmed
+        self._previewed: set[tuple[str, str]] = set()
+
+    def execute(self, name: str, arguments: dict) -> dict:
+        if name in WRITE_TOOLS and not self.confirmed:
+            key = (name, json.dumps(arguments, sort_keys=True, default=str))
+            if key not in self._previewed:
+                preview = HouseholdSim(self.sim.state, self.sim.today).execute(name, arguments)
+                if "error" in preview:
+                    return preview
+                self._previewed.add(key)
+                return {
+                    "needs_confirmation": True,
+                    "preview": preview,
+                    "message": "Nothing was changed. Ask the user to confirm, then repeat this call.",
+                }
+        return self.sim.execute(name, arguments)
+
+
+def _add_usage(total: dict, u: dict) -> None:
+    for k in USAGE_KEYS:
+        total[k] = total.get(k, 0) + (u.get(k, 0) or 0)
+
+
+def run_task(arm, task: dict, sim_factory=default_sim_factory, max_steps: int = 8) -> dict:
+    sim = sim_factory(task)
+    system = agent_system(sim.state)
+    csim = ConfirmingSim(sim, confirmed=not task.get("confirmation_flow"))
+    messages: list[dict] = [{"role": "user", "content": user_message(task)}]
+    tool_calls: list[dict] = []
+    usage: dict = {}
+    cost = latency = 0.0
+    final, stop, steps = "", "max_steps", 0
+    for _ in range(max_steps):
+        turn = arm.chat(system, messages)
+        steps += 1
+        _add_usage(usage, turn.usage)
+        cost += turn.cost_usd
+        latency += turn.latency_s
+        msg: dict = {"role": "assistant", "content": turn.text}
+        if turn.tool_calls:
+            msg["tool_calls"] = [
+                {
+                    "id": c["id"],
+                    "type": "function",
+                    "function": {"name": c["name"], "arguments": c["arguments"]},
+                }
+                for c in turn.tool_calls
+            ]
+        messages.append(msg)
+        if turn.stop_reason in ("refusal", "max_tokens") or not turn.tool_calls:
+            final, stop = turn.text, turn.stop_reason
+            break
+        for c in turn.tool_calls:  # parallel calls: every result is answered, in order
+            if c.get("invalid"):
+                result = {"error": c["invalid"]}
+            else:
+                result = csim.execute(c["name"], c["arguments"])
+            bad = "error" in result
+            tool_calls.append(
+                {
+                    "name": c["name"],
+                    "arguments": c["arguments"],
+                    "result": result,
+                    **({"invalid": True} if bad else {}),
+                }
+            )
+            tm = {"role": "tool", "tool_call_id": c["id"], "name": c["name"], "content": json.dumps(result)}
+            messages.append({**tm, "is_error": True} if bad else tm)
+    return {
+        "messages": [{"role": "system", "content": system}, *messages],
+        "tool_calls": tool_calls,
+        "final_answer": final,
+        "usage": usage,
+        "cost_usd": cost,
+        "latency": latency,
+        "stop_reason": stop,
+        "steps": steps,
+    }
+
+
+# --- scoring ----------------------------------------------------------------------------------
+def _text_match(final: str, want: str) -> bool:
+    if want in ("yes", "no"):
+        words = re.findall(r"[a-z]+", final.casefold())
+        return bool(words) and words[0] == want
+    if len(want) == 1 and want.isupper():  # a letter grade
+        return re.search(rf"\b{want}\b", final) is not None
+    return norm(want) in norm(final)
+
+
+def answer_correct(traj: dict, task: dict) -> bool:
+    exp = task["expected"]
+    want, kind = exp["answer_value"], exp["answer_kind"]
+    if task["intent"] == "categorize_txn":  # answer_value is a success flag, not a number to quote
+        done = [c for c in traj["tool_calls"] if c["name"] == "categorize_transaction"]
+        return bool(done) and "new" in done[-1]["result"] and bool(traj["final_answer"].strip())
+    if kind == "money":
+        return metrics.answer_numeric_match(traj, exp)
+    if kind == "count":
+        return float(want) in metrics.extract_numbers(traj["final_answer"])
+    return _text_match(traj["final_answer"], str(want))
+
+
+def calls_cover_expected(traj: dict, task: dict) -> bool:
+    """Every expected call appears (name + required arguments), in any order, and the model made no write
+    call that is not expected."""
+    exp = task["expected"]["tool_calls"]
+    got = [c for c in traj["tool_calls"] if not c.get("invalid")]
+    pool = list(got)
+    for e in exp:
+        hit = next(
+            (c for c in pool if c["name"] == e["name"] and metrics._args_match(e, c["arguments"])), None
+        )
+        if hit is None:
+            return False
+        pool.remove(hit)
+    allowed = {e["name"] for e in exp}
+    return all(c["name"] not in WRITE_TOOLS or c["name"] in allowed for c in got)
+
+
+def score(traj: dict, task: dict) -> dict:
+    exp = task["expected"]
+    calls = traj["tool_calls"]
+    return {
+        "tool_choice_acc": metrics.tool_choice_acc(traj, exp),
+        "arg_exact": metrics.arg_exact(traj, exp),
+        "answer_correct": answer_correct(traj, task),
+        "answer_numeric": exp["answer_kind"] in ("money", "count"),
+        "calls_cover_expected": calls_cover_expected(traj, task),
+        "invalid_calls": sum(1 for c in calls if c.get("invalid")),
+        "n_calls": len(calls),
+    }
+
+
+def _pct(xs: list[float], p: float) -> float:
+    s = sorted(xs)
+    return s[min(len(s) - 1, round(p * (len(s) - 1)))] if s else 0.0
+
+
+def _mean(xs: list[float]) -> float:
+    return sum(xs) / len(xs) if xs else 0.0
+
+
+def summarize(results: list[dict]) -> dict:
+    n = len(results)
+    if n == 0:
+        return {"n": 0}
+    sc = [r["scores"] for r in results]
+    numeric = [s for s in sc if s["answer_numeric"]]
+    text = [s for s in sc if not s["answer_numeric"]]
+    calls = sum(s["n_calls"] for s in sc)
+    cost = sum(r["trajectory"]["cost_usd"] for r in results)
+    lat = [r["trajectory"]["latency"] for r in results]
+    stops: dict[str, int] = defaultdict(int)
+    for r in results:
+        stops[r["trajectory"]["stop_reason"]] += 1
+    return {
+        "n": n,
+        "tool_choice_acc": _mean([s["tool_choice_acc"] for s in sc]),
+        "arg_exact": _mean([s["arg_exact"] for s in sc]),
+        "answer_acc": _mean([float(s["answer_correct"]) for s in sc]),
+        "answer_numeric_match": _mean([float(s["answer_correct"]) for s in numeric]),
+        "answer_text_match": _mean([float(s["answer_correct"]) for s in text]),
+        "steps": _mean([r["trajectory"]["steps"] for r in results]),
+        "invalid_tool_rate": sum(s["invalid_calls"] for s in sc) / calls if calls else 0.0,
+        "total_cost_usd": cost,
+        "cost_per_1k_tasks_usd": cost / n * 1000,
+        "latency_p50": _pct(lat, 0.5),
+        "latency_p95": _pct(lat, 0.95),
+        "stop_reasons": dict(stops),
+    }
+
+
+def run(
+    arm,
+    tasks: list[dict],
+    out_dir: str | Path,
+    runid: str | None = None,
+    max_steps: int = 8,
+    sim_factory=default_sim_factory,
+    concurrency: int = 1,
+) -> Path:
+    """Run every task, write results/agent_<arm>_<runid>.json (never overwrites). The file is created up front
+    so a name clash fails before any paid call."""
+    runid = runid or time.strftime("%Y%m%dT%H%M%S")
+    safe_arm = re.sub(r"[^A-Za-z0-9._-]+", "-", arm.name).strip("-")
+    path = Path(out_dir) / f"{TASK}_{safe_arm}_{runid}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.open("x").close()
+
+    def one(task: dict) -> dict | None:
+        try:
+            traj = run_task(arm, task, sim_factory, max_steps)
+        except SpendCapExceeded:
+            return None  # keep what was already paid for; the file is marked partial
+        return {
+            "id": task["id"],
+            "intent": task["intent"],
+            "write": task.get("write", False),
+            "expected": task["expected"],
+            "trajectory": traj,
+            "scores": score(traj, task),
+        }
+
+    try:
+        with ThreadPoolExecutor(max(1, concurrency)) as ex:
+            done = list(ex.map(one, tasks))
+        results = [r for r in done if r is not None]
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+    by_intent: dict[str, list[dict]] = defaultdict(list)
+    for r in results:
+        by_intent[r["intent"]].append(r)
+    body = {
+        "task": TASK,
+        "arm": arm.name,
+        "runid": runid,
+        "partial": len(results) < len(tasks),
+        "metrics": {
+            "overall": summarize(results),
+            "by_intent": {k: summarize(v) for k, v in by_intent.items()},
+        },
+        "results": results,
+    }
+    path.write_text(json.dumps(body, indent=2))
+    return path

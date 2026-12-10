@@ -1,9 +1,37 @@
 from __future__ import annotations
 
 import argparse
+import json
 
-from hrc_slm.eval import categorize
+from hrc_slm.eval import agent_runner, categorize
 from hrc_slm.eval.arms import make_arm
+from hrc_slm.spend import SpendGuard
+
+CLAUDE_KINDS = ("claude", "bedrock", "anthropic")
+
+
+def _arm(a):
+    """Build the arm; paid Claude arms get the 'baseline' spend cap."""
+    guard = None
+    if a.arm.split(":")[0] in CLAUDE_KINDS:
+        guard = SpendGuard(a.cap, "baseline")
+    return make_arm(a.arm, profile=a.profile, region=a.region, guard=guard)
+
+
+def _common(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--arm",
+        required=True,
+        help="bedrock:<model> | anthropic:<model> | openai-compat:<url> | sagemaker:<endpoint>",
+    )
+    p.add_argument("--limit", type=int)
+    p.add_argument("--out-dir", default="results")
+    p.add_argument("--runid")
+    p.add_argument("--profile", help="AWS profile (default: env AWS_PROFILE)")
+    p.add_argument("--region", help="AWS region (default: env AWS_REGION, then us-east-1)")
+    p.add_argument(
+        "--cap", type=float, help="baseline spend cap in USD (default 15, env HRC_SPEND_CAP_BASELINE)"
+    )
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -11,14 +39,22 @@ def main(argv: list[str] | None = None) -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("categorize")
     c.add_argument("--data", required=True)
-    c.add_argument("--arm", required=True, help="claude:<model> | openai-compat:<url>")
-    c.add_argument("--limit", type=int)
     c.add_argument("--split")
-    c.add_argument("--out-dir", default="results")
-    c.add_argument("--runid")
+    _common(c)
+    g = sub.add_parser("agent", help="live tool loop over agent tasks (data/agent/tasks_*.jsonl)")
+    g.add_argument("--tasks", required=True)
+    g.add_argument("--max-steps", type=int, default=8)
+    g.add_argument("--concurrency", type=int, default=1)
+    _common(g)
     a = ap.parse_args(argv)
-    rows = categorize.load_rows(a.data, a.split, a.limit)
-    path = categorize.run(make_arm(a.arm), rows, a.out_dir, a.runid)
+    if a.cmd == "categorize":
+        rows = categorize.load_rows(a.data, a.split, a.limit)
+        path = categorize.run(_arm(a), rows, a.out_dir, a.runid)
+    else:
+        with open(a.tasks) as f:
+            tasks = [json.loads(line) for line in f if line.strip()]
+        tasks = tasks[: a.limit] if a.limit else tasks
+        path = agent_runner.run(_arm(a), tasks, a.out_dir, a.runid, a.max_steps, concurrency=a.concurrency)
     print(path)
 
 
