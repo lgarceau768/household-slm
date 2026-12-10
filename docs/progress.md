@@ -9,3 +9,5 @@
 - Full run: `hrc-slm-qwen3-8b-v1-od` (on-demand ml.g5.2xlarge in us-west-2, 12k categorization rows + 2k agent trajectories, max_seq_length 8192, batch 1 x accum 16, 1 epoch, 1,046 steps at about 15 s/step, about 4.3 h, about $6.5). The spot attempt `hrc-slm-qwen3-8b-v1` waited 26 minutes on EC2 capacity errors and was stopped without cost.
 - Baselines (500 synthetic test rows, category accuracy / $ per 1k calls): Haiku 5.5 97.2% / $0.14, Opus 5.5 96.6% / $5.54, Sonnet 5.5 94.2% / $2.76 (loses points on format: 4.4% prose instead of JSON).
 - Next: eval of the tuned model, deploy to SageMaker, compare with Haiku / Sonnet / Opus baselines, cost curve, HRC integration, demo, slides.
+- Enforced-JSON baselines (structured outputs): Haiku 98.4% / Sonnet 98.2% on synthetic, 96.6% / 97.4% on real data, 0% invalid. Opus real data 92.2% (6% invalid, not enforced).
+- HRC lives on the .152 Windows box as a native process; the operator will copy a `VACUUM INTO` export to this Mac for `scripts/build_golden.py --hrc-db`.
