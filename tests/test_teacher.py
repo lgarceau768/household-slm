@@ -21,7 +21,7 @@ def test_reject_reasons():
     assert teacher.reject_reason(good, t) is None
     assert teacher.reject_reason({**good, "stop_reason": "refusal"}, t) == "stop_reason:refusal"
     assert teacher.reject_reason({**good, "final_answer": " "}, t) == "empty_answer"
-    assert teacher.reject_reason({**good, "tool_calls": []}, t) == "tool_calls_mismatch"
+    assert teacher.reject_reason({**good, "tool_calls": []}, t) == "no_tool_calls"
     bad_call = {"name": "get_plan", "arguments": {}, "result": {"error": "x"}, "invalid": True}
     assert teacher.reject_reason({**good, "tool_calls": [bad_call]}, t) == "invalid_tool_calls"
     assert teacher.reject_reason(ar.run_task(OracleArm(dev_tasks(), "wrong_answer"), t), t) == "wrong_answer"

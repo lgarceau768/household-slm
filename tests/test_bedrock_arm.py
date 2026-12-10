@@ -18,7 +18,7 @@ def test_bedrock_client_built_with_region_and_profile(monkeypatch):
 
     import anthropic
 
-    monkeypatch.setattr(anthropic, "AnthropicBedrockMantle", Mantle)
+    monkeypatch.setattr(anthropic, "AnthropicBedrock", Mantle)
     monkeypatch.delenv("AWS_REGION", raising=False)
     monkeypatch.delenv("AWS_DEFAULT_REGION", raising=False)
     monkeypatch.delenv("AWS_PROFILE", raising=False)
@@ -46,10 +46,10 @@ def test_model_ids_and_complete_request():
     cl = ScriptedAnthropic([reply([block_text("hi")])])
     arm = make_arm("bedrock:claude-sonnet-5-5")
     arm._client = cl
-    assert arm.name == "bedrock:claude-sonnet-5-5" and arm.api_model == "anthropic.claude-sonnet-5-5"
+    assert arm.name == "bedrock:claude-sonnet-5-5" and arm.api_model == "global.anthropic.claude-sonnet-5-5"
     c = arm.complete("sys", "user")
     req = cl.calls[0]
-    assert req["model"] == "anthropic.claude-sonnet-5-5"
+    assert req["model"] == "global.anthropic.claude-sonnet-5-5"
     assert "temperature" not in req and "tool_choice" not in req and "fallbacks" not in req
     assert c.text == "hi" and c.cost_usd == pytest.approx(cost_claude("claude-sonnet-5-5", c.usage))
     assert ClaudeArm("anthropic.claude-haiku-5-5").model == "claude-haiku-5-5"  # prefix accepted

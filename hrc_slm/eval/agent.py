@@ -10,11 +10,17 @@ import re
 
 
 def tool_choice_acc(traj: dict, expected: dict) -> float:
+    """Share of expected tool names the model called, in any order (extra look-ups are not penalised)."""
     exp = [c["name"] for c in expected.get("tool_calls", [])]
-    got = [c["name"] for c in traj.get("tool_calls", [])]
+    pool = [c["name"] for c in traj.get("tool_calls", []) if not c.get("invalid")]
     if not exp:
-        return 1.0 if not got else 0.0
-    return sum(1 for e, g in zip(exp, got) if e == g) / len(exp)
+        return 1.0
+    hits = 0
+    for e in exp:
+        if e in pool:
+            pool.remove(e)
+            hits += 1
+    return hits / len(exp)
 
 
 def _canon(v):
@@ -29,13 +35,18 @@ def _args_match(e: dict, got: dict) -> bool:
 
 
 def arg_exact(traj: dict, expected: dict) -> float:
+    """Share of expected calls matched by some call with the right name and required arguments, any order."""
     exp = expected.get("tool_calls", [])
-    got = traj.get("tool_calls", [])
+    pool = [c for c in traj.get("tool_calls", []) if not c.get("invalid")]
     if not exp:
-        return 1.0 if not got else 0.0
+        return 1.0
     hits = 0
-    for e, g in zip(exp, got):
-        if e["name"] == g["name"] and _args_match(e, g.get("arguments") or {}):
+    for e in exp:
+        g = next(
+            (c for c in pool if c["name"] == e["name"] and _args_match(e, c.get("arguments") or {})), None
+        )
+        if g is not None:
+            pool.remove(g)
             hits += 1
     return hits / len(exp)
 

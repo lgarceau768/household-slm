@@ -17,6 +17,7 @@ from pathlib import Path
 
 from hrc_slm.eval import agent_runner
 from hrc_slm.spend import SpendCapExceeded, SpendGuard
+from hrc_slm.tools.schema import WRITE_TOOLS
 
 
 def load_jsonl(path: str | Path) -> list[dict]:
@@ -29,11 +30,17 @@ def reject_reason(traj: dict, task: dict) -> str | None:
         return f"stop_reason:{traj['stop_reason']}"
     if not traj["final_answer"].strip():
         return "empty_answer"
-    if any(c.get("invalid") for c in traj["tool_calls"]) and not agent_runner.calls_cover_expected(
-        traj, task
-    ):
+    if any(c.get("invalid") for c in traj["tool_calls"]):
         return "invalid_tool_calls"
-    if not agent_runner.calls_cover_expected(traj, task):
+    got = traj["tool_calls"]
+    allowed = {e["name"] for e in task["expected"]["tool_calls"]}
+    if any(c["name"] in WRITE_TOOLS and c["name"] not in allowed for c in got):
+        return "unexpected_write"
+    # Read tasks: any tool path that reaches the verified answer is a valid demonstration (e.g. the
+    # report card instead of summing transactions). Write tasks must make the expected change.
+    if task["expected"]["tool_calls"] and not got:
+        return "no_tool_calls"  # a right number with no look-up is a guess, not a demonstration
+    if task.get("write") and not agent_runner.calls_cover_expected(traj, task):
         return "tool_calls_mismatch"
     if task.get("confirmation_flow"):
         problem = agent_runner.confirm_flow_problem(traj, task)

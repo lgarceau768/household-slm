@@ -67,9 +67,13 @@ def _resolve_region(region: str | None) -> str:
 def _client_factory(provider: str, region: str | None, profile: str | None):
     """Seam: the only place an Anthropic/Bedrock client is built. Imported lazily."""
     if provider == "bedrock":
-        from anthropic import AnthropicBedrockMantle
+        # bedrock-runtime with a cross-region inference profile id: Mantle does not serve the 5.5 models
+        # in the operator's account (404, checked 2026-12-10). Claude Code's own AWS_BEARER_TOKEN_BEDROCK
+        # belongs to a different account, so it must not leak into these SigV4 calls.
+        from anthropic import AnthropicBedrock
 
-        return AnthropicBedrockMantle(
+        os.environ.pop("AWS_BEARER_TOKEN_BEDROCK", None)
+        return AnthropicBedrock(
             aws_region=_resolve_region(region), aws_profile=profile or os.environ.get("AWS_PROFILE")
         )
     if provider == "anthropic":
@@ -81,6 +85,8 @@ def _client_factory(provider: str, region: str | None, profile: str | None):
 
 def bare_model(model: str) -> str:
     """'anthropic.claude-sonnet-5-5' -> 'claude-sonnet-5-5' (the pricing-table key)."""
+    for p in ("global.", "us.", "eu.", "apac."):
+        model = model.removeprefix(p)
     return model.removeprefix("anthropic.")
 
 
@@ -117,9 +123,9 @@ def to_anthropic_messages(messages: list[dict]) -> list[dict]:
 
 
 class ClaudeArm:
-    """Claude through Amazon Bedrock Mantle (default) or the first-party Anthropic API.
+    """Claude through Amazon Bedrock (default) or the first-party Anthropic API.
 
-    model is the bare name ('claude-sonnet-5-5'); the Bedrock model id is 'anthropic.' + model.
+    model is the bare name ('claude-sonnet-5-5'); the Bedrock id is 'global.anthropic.' + model.
     """
 
     def __init__(
@@ -149,7 +155,9 @@ class ClaudeArm:
 
     @property
     def api_model(self) -> str:
-        return f"anthropic.{self.model}" if self.provider == "bedrock" else self.model
+        # Global inference profile: the cheapest Bedrock rate (regional profiles cost about 10% more).
+        prefix = os.environ.get("HRC_BEDROCK_PROFILE_PREFIX", "global.anthropic.")
+        return f"{prefix}{self.model}" if self.provider == "bedrock" else self.model
 
     def _get_client(self):
         if self._client is None:

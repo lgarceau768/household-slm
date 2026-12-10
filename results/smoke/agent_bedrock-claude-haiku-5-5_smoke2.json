@@ -1,0 +1,1666 @@
+{
+  "task": "agent",
+  "arm": "bedrock:claude-haiku-5-5",
+  "runid": "smoke2",
+  "partial": false,
+  "metrics": {
+    "overall": {
+      "n": 3,
+      "tool_choice_acc": 0.0,
+      "arg_exact": 0.0,
+      "answer_acc": 1.0,
+      "answer_numeric_match": 1.0,
+      "answer_text_match": 0.0,
+      "n_confirm_flow": 1,
+      "confirm_flow_acc": 1.0,
+      "steps": 2.6666666666666665,
+      "invalid_tool_rate": 0.0,
+      "total_cost_usd": 0.004105,
+      "cost_per_1k_tasks_usd": 1.3683333333333334,
+      "latency_p50": 4.068921915895771,
+      "latency_p95": 4.125729749910533,
+      "stop_reasons": {
+        "end_turn": 3
+      }
+    },
+    "by_intent": {
+      "set_target": {
+        "n": 1,
+        "tool_choice_acc": 0.0,
+        "arg_exact": 0.0,
+        "answer_acc": 1.0,
+        "answer_numeric_match": 0.0,
+        "answer_text_match": 0.0,
+        "n_confirm_flow": 1,
+        "confirm_flow_acc": 1.0,
+        "steps": 3.0,
+        "invalid_tool_rate": 0.0,
+        "total_cost_usd": 0.0012799,
+        "cost_per_1k_tasks_usd": 1.2799,
+        "latency_p50": 4.068921915895771,
+        "latency_p95": 4.068921915895771,
+        "stop_reasons": {
+          "end_turn": 1
+        }
+      },
+      "compare_months": {
+        "n": 1,
+        "tool_choice_acc": 0.0,
+        "arg_exact": 0.0,
+        "answer_acc": 1.0,
+        "answer_numeric_match": 1.0,
+        "answer_text_match": 0.0,
+        "n_confirm_flow": 0,
+        "confirm_flow_acc": 0.0,
+        "steps": 2.0,
+        "invalid_tool_rate": 0.0,
+        "total_cost_usd": 0.0012503,
+        "cost_per_1k_tasks_usd": 1.2503,
+        "latency_p50": 3.100133791042026,
+        "latency_p95": 3.100133791042026,
+        "stop_reasons": {
+          "end_turn": 1
+        }
+      },
+      "cat_spend": {
+        "n": 1,
+        "tool_choice_acc": 0.0,
+        "arg_exact": 0.0,
+        "answer_acc": 1.0,
+        "answer_numeric_match": 1.0,
+        "answer_text_match": 0.0,
+        "n_confirm_flow": 0,
+        "confirm_flow_acc": 0.0,
+        "steps": 3.0,
+        "invalid_tool_rate": 0.0,
+        "total_cost_usd": 0.0015748,
+        "cost_per_1k_tasks_usd": 1.5748,
+        "latency_p50": 4.125729749910533,
+        "latency_p95": 4.125729749910533,
+        "stop_reasons": {
+          "end_turn": 1
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "dev-0-00000",
+      "intent": "set_target",
+      "write": true,
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "set_budget_target",
+            "arguments": {
+              "item": "Buffer / misc",
+              "target": 200.0
+            },
+            "arguments_subset": {
+              "item": "Buffer / misc",
+              "target": 200.0
+            }
+          }
+        ],
+        "answer_value": 200.0,
+        "answer_kind": "money"
+      },
+      "trajectory": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are the household finance assistant for a two-person household. Decisions the household already made are settled rulings: apply them and do not reopen them unless asked.\nUse your tools to look things up. Every dollar figure, balance, target, grade and date you write must come from a tool result in this conversation. Call the tools you need (several if useful) and never guess what a tool would return. If a tool says a value is null or unknown, say so.\nSum or compare the amounts that tool results return carefully, and state only figures derived from them. Only the tools you are given exist; never invent a tool.\nWrite for two busy people reading on a phone: lead with the answer in one or two sentences, then at most a few short bullets with the figures. Plain words, no jargon, no headings.\nSign convention in transaction lists: negative = money out. Card payments and transfers are not spending.\nFormat: Markdown. Short paragraphs, bullet lists and small tables are fine; no headings, no raw HTML, no images.\nChanges need the user's confirmation. If the user's message already confirms the change, call the write tool. Otherwise the write tool returns a preview with needs_confirmation (nothing has changed yet): describe the change in plain words, ask the user to confirm, and stop. Do not call the write tool again until they say yes.\nGrading: ratio = actual / prorated target; A <= 0.85, B <= 1.00 (grace 1.02), C <= 1.15, D <= 1.40, else F.\n\nHousehold: Jordan and Sam. Today is 2026-05-15."
+          },
+          {
+            "role": "user",
+            "content": "Update Buffer / misc so the monthly target is $200."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "toolu_bdrk_013ZzXpX3cjnuYrdWtFh9nz3",
+                "type": "function",
+                "function": {
+                  "name": "get_budget",
+                  "arguments": {}
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "toolu_bdrk_013ZzXpX3cjnuYrdWtFh9nz3",
+            "name": "get_budget",
+            "content": "{\"lines\": [{\"item\": \"Rent\", \"kind\": \"bill\", \"target\": 1600.0, \"prorated\": false, \"match\": {\"subcategories\": [\"Rent\"]}, \"expected_day\": 3, \"donor\": false, \"relief_recipient\": false, \"personal_funded_by\": null, \"subtotal_of\": null}, {\"item\": \"Groceries\", \"kind\": \"spend\", \"target\": 580.0, \"prorated\": true, \"match\": {\"categories\": [\"Groceries\"]}, \"expected_day\": null, \"donor\": true, \"relief_recipient\": true, \"personal_funded_by\": null, \"subtotal_of\": null}, {\"item\": \"Dining & bars\", \"kind\": \"spend\", \"target\": 515.0, \"prorated\": true, \"match\": {\"categories\": [\"Dining & Bars\"]}, \"expected_day\": null, \"donor\": true, \"relief_recipient\": true, \"personal_funded_by\": null, \"subtotal_of\": null}, {\"item\": \"Subscriptions\", \"kind\": \"bill\", \"target\": 270.0, \"prorated\": false, \"match\": {\"categories\": [\"Subscriptions & Software\"]}, \"expected_day\": null, \"donor\": false, \"relief_recipient\": false, \"personal_funded_by\": null, \"subtotal_of\": null}, {\"item\": \"Personal care\", \"kind\": \"spend\", \"target\": 120.0, \"prorated\": true, \"match\": {\"categories\": [\"Personal Care\"]}, \"expected_day\": null, \"donor\": false, \"relief_recipient\": false, \"personal_funded_by\": null, \"subtotal_of\": null}, {\"item\": \"Insurance\", \"kind\": \"bill\", \"target\": 145.0, \"prorated\": false, \"match\": {\"categories\": [\"Insurance\"]}, \"expected_day\": null, \"donor\": false, \"relief_recipient\": false, \"personal_funded_by\": null, \"subtotal_of\": null}, {\"item\": \"Home & household\", \"kind\": \"spend\", \"target\": 40.0, \"prorated\": true, \"match\": {\"subcategories\": [\"Home goods\", \"Home improvement\"]}, \"expected_day\": null, \"donor\": false, \"relief_recipient\": false, \"personal_funded_by\": null, \"subtotal_of\": null}, {\"item\": \"Entertainment\", \"kind\": \"spend\", \"target\": 145.0, \"prorated\": true, \"match\": {\"categories\": [\"Entertainment & Recreation\"]}, \"expected_day\": null, \"donor\": true, \"relief_recipient\": true, \"personal_funded_by\": null, \"subtotal_of\": null}, {\"item\": \"Buffer / misc\", \"kind\": \"buffer\", \"target\": 250.0, \"prorated\": false, \"match\": {}, \"expected_day\": null, \"donor\": false, \"relief_recipient\": false, \"personal_funded_by\": null, \"subtotal_of\": null}, {\"item\": \"Jordan \\u2014 personal\", \"kind\": \"personal\", \"target\": 375.0, \"prorated\": false, \"match\": {}, \"expected_day\": null, \"donor\": false, \"relief_recipient\": false, \"personal_funded_by\": \"Jordan\", \"subtotal_of\": null}, {\"item\": \"Sam \\u2014 personal\", \"kind\": \"personal\", \"target\": 325.0, \"prorated\": false, \"match\": {}, \"expected_day\": null, \"donor\": false, \"relief_recipient\": false, \"personal_funded_by\": \"Sam\", \"subtotal_of\": null}, {\"item\": \"Debt payoff (net)\", \"kind\": \"debt\", \"target\": 100.0, \"prorated\": false, \"match\": {}, \"expected_day\": null, \"donor\": false, \"relief_recipient\": false, \"personal_funded_by\": null, \"subtotal_of\": null}]}"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "toolu_bdrk_01W84CdjaTWBmzSaWYyMSswj",
+                "type": "function",
+                "function": {
+                  "name": "set_budget_target",
+                  "arguments": {
+                    "item": "Buffer / misc",
+                    "target": 200
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "toolu_bdrk_01W84CdjaTWBmzSaWYyMSswj",
+            "name": "set_budget_target",
+            "content": "{\"needs_confirmation\": true, \"preview\": {\"item\": \"Buffer / misc\", \"old_target\": 250.0, \"new_target\": 200.0, \"overall_before\": {\"gpa\": 2.89, \"grade\": \"B\", \"gpa_adjusted\": 3.23, \"grade_adjusted\": \"B\"}, \"overall_after\": {\"gpa\": 2.89, \"grade\": \"B\", \"gpa_adjusted\": 3.23, \"grade_adjusted\": \"B\"}}, \"message\": \"Nothing was changed. Ask the user to confirm, then repeat this call.\"}"
+          },
+          {
+            "role": "assistant",
+            "content": "Buffer / misc is currently $250 a month. I'd lower it to $200. The overall grade stays the same (B, GPA 2.89), so this doesn't change how the month looks.\n\nShould I make the change? Reply yes to confirm."
+          }
+        ],
+        "tool_calls": [
+          {
+            "name": "get_budget",
+            "arguments": {},
+            "result": {
+              "lines": [
+                {
+                  "item": "Rent",
+                  "kind": "bill",
+                  "target": 1600.0,
+                  "prorated": false,
+                  "match": {
+                    "subcategories": [
+                      "Rent"
+                    ]
+                  },
+                  "expected_day": 3,
+                  "donor": false,
+                  "relief_recipient": false,
+                  "personal_funded_by": null,
+                  "subtotal_of": null
+                },
+                {
+                  "item": "Groceries",
+                  "kind": "spend",
+                  "target": 580.0,
+                  "prorated": true,
+                  "match": {
+                    "categories": [
+                      "Groceries"
+                    ]
+                  },
+                  "expected_day": null,
+                  "donor": true,
+                  "relief_recipient": true,
+                  "personal_funded_by": null,
+                  "subtotal_of": null
+                },
+                {
+                  "item": "Dining & bars",
+                  "kind": "spend",
+                  "target": 515.0,
+                  "prorated": true,
+                  "match": {
+                    "categories": [
+                      "Dining & Bars"
+                    ]
+                  },
+                  "expected_day": null,
+                  "donor": true,
+                  "relief_recipient": true,
+                  "personal_funded_by": null,
+                  "subtotal_of": null
+                },
+                {
+                  "item": "Subscriptions",
+                  "kind": "bill",
+                  "target": 270.0,
+                  "prorated": false,
+                  "match": {
+                    "categories": [
+                      "Subscriptions & Software"
+                    ]
+                  },
+                  "expected_day": null,
+                  "donor": false,
+                  "relief_recipient": false,
+                  "personal_funded_by": null,
+                  "subtotal_of": null
+                },
+                {
+                  "item": "Personal care",
+                  "kind": "spend",
+                  "target": 120.0,
+                  "prorated": true,
+                  "match": {
+                    "categories": [
+                      "Personal Care"
+                    ]
+                  },
+                  "expected_day": null,
+                  "donor": false,
+                  "relief_recipient": false,
+                  "personal_funded_by": null,
+                  "subtotal_of": null
+                },
+                {
+                  "item": "Insurance",
+                  "kind": "bill",
+                  "target": 145.0,
+                  "prorated": false,
+                  "match": {
+                    "categories": [
+                      "Insurance"
+                    ]
+                  },
+                  "expected_day": null,
+                  "donor": false,
+                  "relief_recipient": false,
+                  "personal_funded_by": null,
+                  "subtotal_of": null
+                },
+                {
+                  "item": "Home & household",
+                  "kind": "spend",
+                  "target": 40.0,
+                  "prorated": true,
+                  "match": {
+                    "subcategories": [
+                      "Home goods",
+                      "Home improvement"
+                    ]
+                  },
+                  "expected_day": null,
+                  "donor": false,
+                  "relief_recipient": false,
+                  "personal_funded_by": null,
+                  "subtotal_of": null
+                },
+                {
+                  "item": "Entertainment",
+                  "kind": "spend",
+                  "target": 145.0,
+                  "prorated": true,
+                  "match": {
+                    "categories": [
+                      "Entertainment & Recreation"
+                    ]
+                  },
+                  "expected_day": null,
+                  "donor": true,
+                  "relief_recipient": true,
+                  "personal_funded_by": null,
+                  "subtotal_of": null
+                },
+                {
+                  "item": "Buffer / misc",
+                  "kind": "buffer",
+                  "target": 250.0,
+                  "prorated": false,
+                  "match": {},
+                  "expected_day": null,
+                  "donor": false,
+                  "relief_recipient": false,
+                  "personal_funded_by": null,
+                  "subtotal_of": null
+                },
+                {
+                  "item": "Jordan \u2014 personal",
+                  "kind": "personal",
+                  "target": 375.0,
+                  "prorated": false,
+                  "match": {},
+                  "expected_day": null,
+                  "donor": false,
+                  "relief_recipient": false,
+                  "personal_funded_by": "Jordan",
+                  "subtotal_of": null
+                },
+                {
+                  "item": "Sam \u2014 personal",
+                  "kind": "personal",
+                  "target": 325.0,
+                  "prorated": false,
+                  "match": {},
+                  "expected_day": null,
+                  "donor": false,
+                  "relief_recipient": false,
+                  "personal_funded_by": "Sam",
+                  "subtotal_of": null
+                },
+                {
+                  "item": "Debt payoff (net)",
+                  "kind": "debt",
+                  "target": 100.0,
+                  "prorated": false,
+                  "match": {},
+                  "expected_day": null,
+                  "donor": false,
+                  "relief_recipient": false,
+                  "personal_funded_by": null,
+                  "subtotal_of": null
+                }
+              ]
+            }
+          },
+          {
+            "name": "set_budget_target",
+            "arguments": {
+              "item": "Buffer / misc",
+              "target": 200
+            },
+            "result": {
+              "needs_confirmation": true,
+              "preview": {
+                "item": "Buffer / misc",
+                "old_target": 250.0,
+                "new_target": 200.0,
+                "overall_before": {
+                  "gpa": 2.89,
+                  "grade": "B",
+                  "gpa_adjusted": 3.23,
+                  "grade_adjusted": "B"
+                },
+                "overall_after": {
+                  "gpa": 2.89,
+                  "grade": "B",
+                  "gpa_adjusted": 3.23,
+                  "grade_adjusted": "B"
+                }
+              },
+              "message": "Nothing was changed. Ask the user to confirm, then repeat this call."
+            }
+          }
+        ],
+        "final_answer": "Buffer / misc is currently $250 a month. I'd lower it to $200. The overall grade stays the same (B, GPA 2.89), so this doesn't change how the month looks.\n\nShould I make the change? Reply yes to confirm.",
+        "usage": {
+          "input_tokens": 11209,
+          "output_tokens": 318,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0
+        },
+        "cost_usd": 0.0012799,
+        "latency": 4.068921915895771,
+        "stop_reason": "end_turn",
+        "steps": 3
+      },
+      "scores": {
+        "tool_choice_acc": 0.0,
+        "arg_exact": 0.0,
+        "answer_correct": true,
+        "answer_numeric": false,
+        "confirmation_flow": true,
+        "calls_cover_expected": true,
+        "invalid_calls": 0,
+        "n_calls": 2
+      }
+    },
+    {
+      "id": "dev-0-00001",
+      "intent": "compare_months",
+      "write": false,
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "search_transactions",
+            "arguments": {
+              "start": "2026-04-01",
+              "end": "2026-04-30",
+              "category": "Entertainment & Recreation"
+            },
+            "arguments_subset": {
+              "start": "2026-04-01",
+              "end": "2026-04-30",
+              "category": "Entertainment & Recreation"
+            }
+          },
+          {
+            "name": "search_transactions",
+            "arguments": {
+              "start": "2026-03-01",
+              "end": "2026-03-31",
+              "category": "Entertainment & Recreation"
+            },
+            "arguments_subset": {
+              "start": "2026-03-01",
+              "end": "2026-03-31",
+              "category": "Entertainment & Recreation"
+            }
+          }
+        ],
+        "answer_value": 9.29,
+        "answer_kind": "money"
+      },
+      "trajectory": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are the household finance assistant for a two-person household. Decisions the household already made are settled rulings: apply them and do not reopen them unless asked.\nUse your tools to look things up. Every dollar figure, balance, target, grade and date you write must come from a tool result in this conversation. Call the tools you need (several if useful) and never guess what a tool would return. If a tool says a value is null or unknown, say so.\nSum or compare the amounts that tool results return carefully, and state only figures derived from them. Only the tools you are given exist; never invent a tool.\nWrite for two busy people reading on a phone: lead with the answer in one or two sentences, then at most a few short bullets with the figures. Plain words, no jargon, no headings.\nSign convention in transaction lists: negative = money out. Card payments and transfers are not spending.\nFormat: Markdown. Short paragraphs, bullet lists and small tables are fine; no headings, no raw HTML, no images.\nChanges need the user's confirmation. If the user's message already confirms the change, call the write tool. Otherwise the write tool returns a preview with needs_confirmation (nothing has changed yet): describe the change in plain words, ask the user to confirm, and stop. Do not call the write tool again until they say yes.\nGrading: ratio = actual / prorated target; A <= 0.85, B <= 1.00 (grace 1.02), C <= 1.15, D <= 1.40, else F.\n\nHousehold: Jordan and Sam. Today is 2026-05-15."
+          },
+          {
+            "role": "user",
+            "content": "How much less did we spend on entertainment in April 2026 than in March 2026?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "toolu_bdrk_013Mw2ULH451dvsZaNSftF7A",
+                "type": "function",
+                "function": {
+                  "name": "list_categories",
+                  "arguments": {}
+                }
+              },
+              {
+                "id": "toolu_bdrk_01UyfbgXxAdtLYaEjANXUuix",
+                "type": "function",
+                "function": {
+                  "name": "get_report_card",
+                  "arguments": {
+                    "period": "2026-03"
+                  }
+                }
+              },
+              {
+                "id": "toolu_bdrk_0175x2i4EifzGEUXL2NDK62E",
+                "type": "function",
+                "function": {
+                  "name": "get_report_card",
+                  "arguments": {
+                    "period": "2026-04"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "toolu_bdrk_013Mw2ULH451dvsZaNSftF7A",
+            "name": "list_categories",
+            "content": "{\"categories\": [{\"name\": \"Housing\", \"subcategories\": [\"Rent\", \"Electric utility\", \"Internet\", \"Water & sewer\", \"Phone\", \"Home goods\", \"Home improvement\"]}, {\"name\": \"Transportation\", \"subcategories\": [\"Car payment\", \"Gas\", \"Gas & convenience\", \"Parking\", \"Rideshare\", \"Maintenance\", \"Tolls\", \"Registration & taxes\"]}, {\"name\": \"Groceries\", \"subcategories\": [\"Supermarket\", \"Warehouse club\", \"Meal kit subscription\"]}, {\"name\": \"Dining & Bars\", \"subcategories\": [\"Restaurant\", \"Fast food\", \"Fast casual\", \"Coffee\", \"Bakery\", \"Bar\", \"Brewery\", \"Alcohol\", \"Liquor store\", \"Food delivery\", \"Vending\"]}, {\"name\": \"Health & Fitness\", \"subcategories\": [\"Medical\", \"Dental\", \"Pharmacy\", \"Therapy\", \"Gym membership\", \"Vet\"]}, {\"name\": \"Insurance\", \"subcategories\": [\"Auto insurance\", \"Renters insurance\", \"Health insurance\"]}, {\"name\": \"Subscriptions & Software\", \"subcategories\": [\"Music streaming\", \"Video streaming\", \"App Store & iCloud\", \"AI tools\", \"Cloud services\", \"Email & VPN\", \"Design software\", \"Domains & hosting\"]}, {\"name\": \"Shopping\", \"subcategories\": [\"General merchandise\", \"Online retail\", \"Clothing\", \"Electronics\", \"Home goods\", \"Personal goods\"]}, {\"name\": \"Entertainment & Recreation\", \"subcategories\": [\"Climbing gym\", \"Video games\", \"Park & attraction\", \"Events\", \"Records & media\"]}, {\"name\": \"Travel\", \"subcategories\": [\"Airfare\", \"Lodging\", \"Rental car\", \"Airport dining\"]}, {\"name\": \"Pets\", \"subcategories\": [\"Pet supplies\", \"Pet insurance\", \"Vet\"]}, {\"name\": \"Personal Care\", \"subcategories\": [\"Vape & tobacco\", \"Haircut\", \"Cosmetics\"]}, {\"name\": \"Medicinal plants\", \"subcategories\": [\"Medicinal plants\"]}, {\"name\": \"Loans\", \"subcategories\": [\"Student loan\"]}, {\"name\": \"Fees & Interest\", \"subcategories\": [\"Interest\", \"Late fee\", \"Bank fee\", \"Foreign transaction fee\"]}, {\"name\": \"Gifts\", \"subcategories\": [\"Birthday gift\", \"Holiday gift\", \"Donation\"]}, {\"name\": \"Income & Credits\", \"subcategories\": [\"Paycheck\", \"Reimbursement\", \"Cash back reward\", \"Refund\", \"Interest earned\"]}, {\"name\": \"Transfers & Payments\", \"subcategories\": [\"Card payment\", \"Internal transfer\"]}, {\"name\": \"Uncategorized\", \"subcategories\": []}]}"
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "toolu_bdrk_01UyfbgXxAdtLYaEjANXUuix",
+            "name": "get_report_card",
+            "content": "{\"period\": \"2026-03\", \"as_of\": \"2026-03-31\", \"overall\": {\"gpa\": 3.06, \"grade\": \"B\", \"gpa_adjusted\": 3.19, \"grade_adjusted\": \"B\", \"relief_pool\": 1058.75, \"relief_unused\": 958.71, \"relief_need\": 100.04, \"relief_sources\": {\"Jordan personal\": 375.0, \"Sam personal\": 325.0, \"Buffer / misc\": 250.0, \"Unused: Groceries\": 13.89, \"Unused: Dining & bars\": 94.86}, \"relief_order\": [\"Entertainment\"], \"lines_graded\": 9, \"lines_ungraded\": 3}, \"lines\": [{\"item\": \"Rent\", \"kind\": \"bill\", \"target\": 1600.0, \"graded_target\": 1600.0, \"actual\": 1600.0, \"txns\": 1, \"ratio\": 1.0, \"grade\": \"B\", \"delta\": 0.0, \"relief\": 0, \"adjusted\": 1600.0, \"grade_adjusted\": \"B\", \"projected\": null}, {\"item\": \"Groceries\", \"kind\": \"spend\", \"target\": 580.0, \"graded_target\": 580.0, \"actual\": 566.11, \"txns\": 8, \"ratio\": 0.9761, \"grade\": \"B\", \"delta\": -13.89, \"relief\": 0, \"adjusted\": 566.11, \"grade_adjusted\": \"B\", \"projected\": 566.11}, {\"item\": \"Dining & bars\", \"kind\": \"spend\", \"target\": 515.0, \"graded_target\": 515.0, \"actual\": 420.14, \"txns\": 14, \"ratio\": 0.8158, \"grade\": \"A\", \"delta\": -94.86, \"relief\": 0, \"adjusted\": 420.14, \"grade_adjusted\": \"A\", \"projected\": 420.14}, {\"item\": \"Subscriptions\", \"kind\": \"bill\", \"target\": 270.0, \"graded_target\": 270.0, \"actual\": 274.13, \"txns\": 4, \"ratio\": 1.0153, \"grade\": \"B\", \"delta\": 4.13, \"relief\": 0, \"adjusted\": 274.13, \"grade_adjusted\": \"B\", \"projected\": null}, {\"item\": \"Personal care\", \"kind\": \"spend\", \"target\": 120.0, \"graded_target\": 120.0, \"actual\": 105.8, \"txns\": 2, \"ratio\": 0.8817, \"grade\": \"B\", \"delta\": -14.2, \"relief\": 0, \"adjusted\": 105.8, \"grade_adjusted\": \"B\", \"projected\": 105.8}, {\"item\": \"Insurance\", \"kind\": \"bill\", \"target\": 145.0, \"graded_target\": 145.0, \"actual\": 146.13, \"txns\": 1, \"ratio\": 1.0078, \"grade\": \"B\", \"delta\": 1.13, \"relief\": 0, \"adjusted\": 146.13, \"grade_adjusted\": \"B\", \"projected\": null}, {\"item\": \"Home & household\", \"kind\": \"spend\", \"target\": 40.0, \"graded_target\": 40.0, \"actual\": 0.0, \"txns\": 0, \"ratio\": 0.0, \"grade\": \"A\", \"delta\": -40.0, \"relief\": 0, \"adjusted\": 0.0, \"grade_adjusted\": \"A\", \"projected\": 0.0}, {\"item\": \"Entertainment\", \"kind\": \"spend\", \"target\": 145.0, \"graded_target\": 145.0, \"actual\": 245.04, \"txns\": 3, \"ratio\": 1.6899, \"grade\": \"F\", \"delta\": 100.04, \"relief\": 100.04, \"adjusted\": 145.0, \"grade_adjusted\": \"B\", \"projected\": 245.04}, {\"item\": \"Buffer / misc\", \"kind\": \"buffer\", \"target\": 250.0, \"graded_target\": null, \"actual\": null, \"txns\": 0, \"ratio\": null, \"grade\": null, \"delta\": null, \"relief\": 0, \"adjusted\": null, \"grade_adjusted\": null, \"projected\": null}, {\"item\": \"Jordan \\u2014 personal\", \"kind\": \"personal\", \"target\": 375.0, \"graded_target\": null, \"actual\": null, \"txns\": 0, \"ratio\": null, \"grade\": null, \"delta\": null, \"relief\": 0, \"adjusted\": null, \"grade_adjusted\": null, \"projected\": null}, {\"item\": \"Sam \\u2014 personal\", \"kind\": \"personal\", \"target\": 325.0, \"graded_target\": null, \"actual\": null, \"txns\": 0, \"ratio\": null, \"grade\": null, \"delta\": null, \"relief\": 0, \"adjusted\": null, \"grade_adjusted\": null, \"projected\": null}, {\"item\": \"Debt payoff (net)\", \"kind\": \"debt\", \"target\": 100.0, \"graded_target\": 100.0, \"actual\": 150.6, \"txns\": 0, \"ratio\": 1.506, \"grade\": \"A\", \"delta\": 50.6, \"relief\": 0, \"adjusted\": 150.6, \"grade_adjusted\": \"A\", \"projected\": null}], \"headline\": {\"household_spend\": 5385.96, \"card_spend\": 3639.83, \"projected_spend\": 5385.96, \"employer_covered\": 0.0, \"txn_count\": 44, \"payments_to_cards\": 3722.71, \"new_charges\": 3639.83, \"debt_net\": 150.6, \"debt_source\": \"balances\", \"unassigned_total\": 2028.61}}"
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "toolu_bdrk_0175x2i4EifzGEUXL2NDK62E",
+            "name": "get_report_card",
+            "content": "{\"period\": \"2026-04\", \"as_of\": \"2026-04-30\", \"overall\": {\"gpa\": 2.63, \"grade\": \"B\", \"gpa_adjusted\": 3.08, \"grade_adjusted\": \"B\", \"relief_pool\": 1132.01, \"relief_unused\": 929.8, \"relief_need\": 202.21, \"relief_sources\": {\"Jordan personal\": 375.0, \"Sam personal\": 325.0, \"Buffer / misc\": 250.0, \"Unused: Dining & bars\": 182.01}, \"relief_order\": [\"Entertainment\", \"Groceries\"], \"lines_graded\": 9, \"lines_ungraded\": 3}, \"lines\": [{\"item\": \"Rent\", \"kind\": \"bill\", \"target\": 1600.0, \"graded_target\": 1600.0, \"actual\": 1600.0, \"txns\": 1, \"ratio\": 1.0, \"grade\": \"B\", \"delta\": 0.0, \"relief\": 0, \"adjusted\": 1600.0, \"grade_adjusted\": \"B\", \"projected\": null}, {\"item\": \"Groceries\", \"kind\": \"spend\", \"target\": 580.0, \"graded_target\": 580.0, \"actual\": 691.46, \"txns\": 7, \"ratio\": 1.1922, \"grade\": \"D\", \"delta\": 111.46, \"relief\": 111.46, \"adjusted\": 580.0, \"grade_adjusted\": \"B\", \"projected\": 691.46}, {\"item\": \"Dining & bars\", \"kind\": \"spend\", \"target\": 515.0, \"graded_target\": 515.0, \"actual\": 332.99, \"txns\": 16, \"ratio\": 0.6466, \"grade\": \"A\", \"delta\": -182.01, \"relief\": 0, \"adjusted\": 332.99, \"grade_adjusted\": \"A\", \"projected\": 332.99}, {\"item\": \"Subscriptions\", \"kind\": \"bill\", \"target\": 270.0, \"graded_target\": 270.0, \"actual\": 272.39, \"txns\": 4, \"ratio\": 1.0089, \"grade\": \"B\", \"delta\": 2.39, \"relief\": 0, \"adjusted\": 272.39, \"grade_adjusted\": \"B\", \"projected\": null}, {\"item\": \"Personal care\", \"kind\": \"spend\", \"target\": 120.0, \"graded_target\": 120.0, \"actual\": 168.24, \"txns\": 2, \"ratio\": 1.402, \"grade\": \"F\", \"delta\": 48.24, \"relief\": 0, \"adjusted\": 168.24, \"grade_adjusted\": \"F\", \"projected\": 168.24}, {\"item\": \"Insurance\", \"kind\": \"bill\", \"target\": 145.0, \"graded_target\": 145.0, \"actual\": 147.74, \"txns\": 1, \"ratio\": 1.0189, \"grade\": \"B\", \"delta\": 2.74, \"relief\": 0, \"adjusted\": 147.74, \"grade_adjusted\": \"B\", \"projected\": null}, {\"item\": \"Home & household\", \"kind\": \"spend\", \"target\": 40.0, \"graded_target\": 40.0, \"actual\": 0.0, \"txns\": 0, \"ratio\": 0.0, \"grade\": \"A\", \"delta\": -40.0, \"relief\": 0, \"adjusted\": 0.0, \"grade_adjusted\": \"A\", \"projected\": 0.0}, {\"item\": \"Entertainment\", \"kind\": \"spend\", \"target\": 145.0, \"graded_target\": 145.0, \"actual\": 235.75, \"txns\": 2, \"ratio\": 1.6259, \"grade\": \"F\", \"delta\": 90.75, \"relief\": 90.75, \"adjusted\": 145.0, \"grade_adjusted\": \"B\", \"projected\": 235.75}, {\"item\": \"Buffer / misc\", \"kind\": \"buffer\", \"target\": 250.0, \"graded_target\": null, \"actual\": null, \"txns\": 0, \"ratio\": null, \"grade\": null, \"delta\": null, \"relief\": 0, \"adjusted\": null, \"grade_adjusted\": null, \"projected\": null}, {\"item\": \"Jordan \\u2014 personal\", \"kind\": \"personal\", \"target\": 375.0, \"graded_target\": null, \"actual\": null, \"txns\": 0, \"ratio\": null, \"grade\": null, \"delta\": null, \"relief\": 0, \"adjusted\": null, \"grade_adjusted\": null, \"projected\": null}, {\"item\": \"Sam \\u2014 personal\", \"kind\": \"personal\", \"target\": 325.0, \"graded_target\": null, \"actual\": null, \"txns\": 0, \"ratio\": null, \"grade\": null, \"delta\": null, \"relief\": 0, \"adjusted\": null, \"grade_adjusted\": null, \"projected\": null}, {\"item\": \"Debt payoff (net)\", \"kind\": \"debt\", \"target\": 100.0, \"graded_target\": 100.0, \"actual\": 414.31, \"txns\": 0, \"ratio\": 4.1431, \"grade\": \"A\", \"delta\": 314.31, \"relief\": 0, \"adjusted\": 414.31, \"grade_adjusted\": \"A\", \"projected\": null}], \"headline\": {\"household_spend\": 5527.79, \"card_spend\": 3140.31, \"projected_spend\": 5527.79, \"employer_covered\": 0.0, \"txn_count\": 45, \"payments_to_cards\": 3554.62, \"new_charges\": 3140.31, \"debt_net\": 414.31, \"debt_source\": \"balances\", \"unassigned_total\": 2079.22}}"
+          },
+          {
+            "role": "assistant",
+            "content": "April's entertainment spending was **$9.29 lower** than March: $235.75 versus $245.04.\n\nBoth months were over the $145 entertainment target, so the gap is small. April was graded F on the raw numbers, and both months were covered by the relief pool, which brought the adjusted grade to B."
+          }
+        ],
+        "tool_calls": [
+          {
+            "name": "list_categories",
+            "arguments": {},
+            "result": {
+              "categories": [
+                {
+                  "name": "Housing",
+                  "subcategories": [
+                    "Rent",
+                    "Electric utility",
+                    "Internet",
+                    "Water & sewer",
+                    "Phone",
+                    "Home goods",
+                    "Home improvement"
+                  ]
+                },
+                {
+                  "name": "Transportation",
+                  "subcategories": [
+                    "Car payment",
+                    "Gas",
+                    "Gas & convenience",
+                    "Parking",
+                    "Rideshare",
+                    "Maintenance",
+                    "Tolls",
+                    "Registration & taxes"
+                  ]
+                },
+                {
+                  "name": "Groceries",
+                  "subcategories": [
+                    "Supermarket",
+                    "Warehouse club",
+                    "Meal kit subscription"
+                  ]
+                },
+                {
+                  "name": "Dining & Bars",
+                  "subcategories": [
+                    "Restaurant",
+                    "Fast food",
+                    "Fast casual",
+                    "Coffee",
+                    "Bakery",
+                    "Bar",
+                    "Brewery",
+                    "Alcohol",
+                    "Liquor store",
+                    "Food delivery",
+                    "Vending"
+                  ]
+                },
+                {
+                  "name": "Health & Fitness",
+                  "subcategories": [
+                    "Medical",
+                    "Dental",
+                    "Pharmacy",
+                    "Therapy",
+                    "Gym membership",
+                    "Vet"
+                  ]
+                },
+                {
+                  "name": "Insurance",
+                  "subcategories": [
+                    "Auto insurance",
+                    "Renters insurance",
+                    "Health insurance"
+                  ]
+                },
+                {
+                  "name": "Subscriptions & Software",
+                  "subcategories": [
+                    "Music streaming",
+                    "Video streaming",
+                    "App Store & iCloud",
+                    "AI tools",
+                    "Cloud services",
+                    "Email & VPN",
+                    "Design software",
+                    "Domains & hosting"
+                  ]
+                },
+                {
+                  "name": "Shopping",
+                  "subcategories": [
+                    "General merchandise",
+                    "Online retail",
+                    "Clothing",
+                    "Electronics",
+                    "Home goods",
+                    "Personal goods"
+                  ]
+                },
+                {
+                  "name": "Entertainment & Recreation",
+                  "subcategories": [
+                    "Climbing gym",
+                    "Video games",
+                    "Park & attraction",
+                    "Events",
+                    "Records & media"
+                  ]
+                },
+                {
+                  "name": "Travel",
+                  "subcategories": [
+                    "Airfare",
+                    "Lodging",
+                    "Rental car",
+                    "Airport dining"
+                  ]
+                },
+                {
+                  "name": "Pets",
+                  "subcategories": [
+                    "Pet supplies",
+                    "Pet insurance",
+                    "Vet"
+                  ]
+                },
+                {
+                  "name": "Personal Care",
+                  "subcategories": [
+                    "Vape & tobacco",
+                    "Haircut",
+                    "Cosmetics"
+                  ]
+                },
+                {
+                  "name": "Medicinal plants",
+                  "subcategories": [
+                    "Medicinal plants"
+                  ]
+                },
+                {
+                  "name": "Loans",
+                  "subcategories": [
+                    "Student loan"
+                  ]
+                },
+                {
+                  "name": "Fees & Interest",
+                  "subcategories": [
+                    "Interest",
+                    "Late fee",
+                    "Bank fee",
+                    "Foreign transaction fee"
+                  ]
+                },
+                {
+                  "name": "Gifts",
+                  "subcategories": [
+                    "Birthday gift",
+                    "Holiday gift",
+                    "Donation"
+                  ]
+                },
+                {
+                  "name": "Income & Credits",
+                  "subcategories": [
+                    "Paycheck",
+                    "Reimbursement",
+                    "Cash back reward",
+                    "Refund",
+                    "Interest earned"
+                  ]
+                },
+                {
+                  "name": "Transfers & Payments",
+                  "subcategories": [
+                    "Card payment",
+                    "Internal transfer"
+                  ]
+                },
+                {
+                  "name": "Uncategorized",
+                  "subcategories": []
+                }
+              ]
+            }
+          },
+          {
+            "name": "get_report_card",
+            "arguments": {
+              "period": "2026-03"
+            },
+            "result": {
+              "period": "2026-03",
+              "as_of": "2026-03-31",
+              "overall": {
+                "gpa": 3.06,
+                "grade": "B",
+                "gpa_adjusted": 3.19,
+                "grade_adjusted": "B",
+                "relief_pool": 1058.75,
+                "relief_unused": 958.71,
+                "relief_need": 100.04,
+                "relief_sources": {
+                  "Jordan personal": 375.0,
+                  "Sam personal": 325.0,
+                  "Buffer / misc": 250.0,
+                  "Unused: Groceries": 13.89,
+                  "Unused: Dining & bars": 94.86
+                },
+                "relief_order": [
+                  "Entertainment"
+                ],
+                "lines_graded": 9,
+                "lines_ungraded": 3
+              },
+              "lines": [
+                {
+                  "item": "Rent",
+                  "kind": "bill",
+                  "target": 1600.0,
+                  "graded_target": 1600.0,
+                  "actual": 1600.0,
+                  "txns": 1,
+                  "ratio": 1.0,
+                  "grade": "B",
+                  "delta": 0.0,
+                  "relief": 0,
+                  "adjusted": 1600.0,
+                  "grade_adjusted": "B",
+                  "projected": null
+                },
+                {
+                  "item": "Groceries",
+                  "kind": "spend",
+                  "target": 580.0,
+                  "graded_target": 580.0,
+                  "actual": 566.11,
+                  "txns": 8,
+                  "ratio": 0.9761,
+                  "grade": "B",
+                  "delta": -13.89,
+                  "relief": 0,
+                  "adjusted": 566.11,
+                  "grade_adjusted": "B",
+                  "projected": 566.11
+                },
+                {
+                  "item": "Dining & bars",
+                  "kind": "spend",
+                  "target": 515.0,
+                  "graded_target": 515.0,
+                  "actual": 420.14,
+                  "txns": 14,
+                  "ratio": 0.8158,
+                  "grade": "A",
+                  "delta": -94.86,
+                  "relief": 0,
+                  "adjusted": 420.14,
+                  "grade_adjusted": "A",
+                  "projected": 420.14
+                },
+                {
+                  "item": "Subscriptions",
+                  "kind": "bill",
+                  "target": 270.0,
+                  "graded_target": 270.0,
+                  "actual": 274.13,
+                  "txns": 4,
+                  "ratio": 1.0153,
+                  "grade": "B",
+                  "delta": 4.13,
+                  "relief": 0,
+                  "adjusted": 274.13,
+                  "grade_adjusted": "B",
+                  "projected": null
+                },
+                {
+                  "item": "Personal care",
+                  "kind": "spend",
+                  "target": 120.0,
+                  "graded_target": 120.0,
+                  "actual": 105.8,
+                  "txns": 2,
+                  "ratio": 0.8817,
+                  "grade": "B",
+                  "delta": -14.2,
+                  "relief": 0,
+                  "adjusted": 105.8,
+                  "grade_adjusted": "B",
+                  "projected": 105.8
+                },
+                {
+                  "item": "Insurance",
+                  "kind": "bill",
+                  "target": 145.0,
+                  "graded_target": 145.0,
+                  "actual": 146.13,
+                  "txns": 1,
+                  "ratio": 1.0078,
+                  "grade": "B",
+                  "delta": 1.13,
+                  "relief": 0,
+                  "adjusted": 146.13,
+                  "grade_adjusted": "B",
+                  "projected": null
+                },
+                {
+                  "item": "Home & household",
+                  "kind": "spend",
+                  "target": 40.0,
+                  "graded_target": 40.0,
+                  "actual": 0.0,
+                  "txns": 0,
+                  "ratio": 0.0,
+                  "grade": "A",
+                  "delta": -40.0,
+                  "relief": 0,
+                  "adjusted": 0.0,
+                  "grade_adjusted": "A",
+                  "projected": 0.0
+                },
+                {
+                  "item": "Entertainment",
+                  "kind": "spend",
+                  "target": 145.0,
+                  "graded_target": 145.0,
+                  "actual": 245.04,
+                  "txns": 3,
+                  "ratio": 1.6899,
+                  "grade": "F",
+                  "delta": 100.04,
+                  "relief": 100.04,
+                  "adjusted": 145.0,
+                  "grade_adjusted": "B",
+                  "projected": 245.04
+                },
+                {
+                  "item": "Buffer / misc",
+                  "kind": "buffer",
+                  "target": 250.0,
+                  "graded_target": null,
+                  "actual": null,
+                  "txns": 0,
+                  "ratio": null,
+                  "grade": null,
+                  "delta": null,
+                  "relief": 0,
+                  "adjusted": null,
+                  "grade_adjusted": null,
+                  "projected": null
+                },
+                {
+                  "item": "Jordan \u2014 personal",
+                  "kind": "personal",
+                  "target": 375.0,
+                  "graded_target": null,
+                  "actual": null,
+                  "txns": 0,
+                  "ratio": null,
+                  "grade": null,
+                  "delta": null,
+                  "relief": 0,
+                  "adjusted": null,
+                  "grade_adjusted": null,
+                  "projected": null
+                },
+                {
+                  "item": "Sam \u2014 personal",
+                  "kind": "personal",
+                  "target": 325.0,
+                  "graded_target": null,
+                  "actual": null,
+                  "txns": 0,
+                  "ratio": null,
+                  "grade": null,
+                  "delta": null,
+                  "relief": 0,
+                  "adjusted": null,
+                  "grade_adjusted": null,
+                  "projected": null
+                },
+                {
+                  "item": "Debt payoff (net)",
+                  "kind": "debt",
+                  "target": 100.0,
+                  "graded_target": 100.0,
+                  "actual": 150.6,
+                  "txns": 0,
+                  "ratio": 1.506,
+                  "grade": "A",
+                  "delta": 50.6,
+                  "relief": 0,
+                  "adjusted": 150.6,
+                  "grade_adjusted": "A",
+                  "projected": null
+                }
+              ],
+              "headline": {
+                "household_spend": 5385.96,
+                "card_spend": 3639.83,
+                "projected_spend": 5385.96,
+                "employer_covered": 0.0,
+                "txn_count": 44,
+                "payments_to_cards": 3722.71,
+                "new_charges": 3639.83,
+                "debt_net": 150.6,
+                "debt_source": "balances",
+                "unassigned_total": 2028.61
+              }
+            }
+          },
+          {
+            "name": "get_report_card",
+            "arguments": {
+              "period": "2026-04"
+            },
+            "result": {
+              "period": "2026-04",
+              "as_of": "2026-04-30",
+              "overall": {
+                "gpa": 2.63,
+                "grade": "B",
+                "gpa_adjusted": 3.08,
+                "grade_adjusted": "B",
+                "relief_pool": 1132.01,
+                "relief_unused": 929.8,
+                "relief_need": 202.21,
+                "relief_sources": {
+                  "Jordan personal": 375.0,
+                  "Sam personal": 325.0,
+                  "Buffer / misc": 250.0,
+                  "Unused: Dining & bars": 182.01
+                },
+                "relief_order": [
+                  "Entertainment",
+                  "Groceries"
+                ],
+                "lines_graded": 9,
+                "lines_ungraded": 3
+              },
+              "lines": [
+                {
+                  "item": "Rent",
+                  "kind": "bill",
+                  "target": 1600.0,
+                  "graded_target": 1600.0,
+                  "actual": 1600.0,
+                  "txns": 1,
+                  "ratio": 1.0,
+                  "grade": "B",
+                  "delta": 0.0,
+                  "relief": 0,
+                  "adjusted": 1600.0,
+                  "grade_adjusted": "B",
+                  "projected": null
+                },
+                {
+                  "item": "Groceries",
+                  "kind": "spend",
+                  "target": 580.0,
+                  "graded_target": 580.0,
+                  "actual": 691.46,
+                  "txns": 7,
+                  "ratio": 1.1922,
+                  "grade": "D",
+                  "delta": 111.46,
+                  "relief": 111.46,
+                  "adjusted": 580.0,
+                  "grade_adjusted": "B",
+                  "projected": 691.46
+                },
+                {
+                  "item": "Dining & bars",
+                  "kind": "spend",
+                  "target": 515.0,
+                  "graded_target": 515.0,
+                  "actual": 332.99,
+                  "txns": 16,
+                  "ratio": 0.6466,
+                  "grade": "A",
+                  "delta": -182.01,
+                  "relief": 0,
+                  "adjusted": 332.99,
+                  "grade_adjusted": "A",
+                  "projected": 332.99
+                },
+                {
+                  "item": "Subscriptions",
+                  "kind": "bill",
+                  "target": 270.0,
+                  "graded_target": 270.0,
+                  "actual": 272.39,
+                  "txns": 4,
+                  "ratio": 1.0089,
+                  "grade": "B",
+                  "delta": 2.39,
+                  "relief": 0,
+                  "adjusted": 272.39,
+                  "grade_adjusted": "B",
+                  "projected": null
+                },
+                {
+                  "item": "Personal care",
+                  "kind": "spend",
+                  "target": 120.0,
+                  "graded_target": 120.0,
+                  "actual": 168.24,
+                  "txns": 2,
+                  "ratio": 1.402,
+                  "grade": "F",
+                  "delta": 48.24,
+                  "relief": 0,
+                  "adjusted": 168.24,
+                  "grade_adjusted": "F",
+                  "projected": 168.24
+                },
+                {
+                  "item": "Insurance",
+                  "kind": "bill",
+                  "target": 145.0,
+                  "graded_target": 145.0,
+                  "actual": 147.74,
+                  "txns": 1,
+                  "ratio": 1.0189,
+                  "grade": "B",
+                  "delta": 2.74,
+                  "relief": 0,
+                  "adjusted": 147.74,
+                  "grade_adjusted": "B",
+                  "projected": null
+                },
+                {
+                  "item": "Home & household",
+                  "kind": "spend",
+                  "target": 40.0,
+                  "graded_target": 40.0,
+                  "actual": 0.0,
+                  "txns": 0,
+                  "ratio": 0.0,
+                  "grade": "A",
+                  "delta": -40.0,
+                  "relief": 0,
+                  "adjusted": 0.0,
+                  "grade_adjusted": "A",
+                  "projected": 0.0
+                },
+                {
+                  "item": "Entertainment",
+                  "kind": "spend",
+                  "target": 145.0,
+                  "graded_target": 145.0,
+                  "actual": 235.75,
+                  "txns": 2,
+                  "ratio": 1.6259,
+                  "grade": "F",
+                  "delta": 90.75,
+                  "relief": 90.75,
+                  "adjusted": 145.0,
+                  "grade_adjusted": "B",
+                  "projected": 235.75
+                },
+                {
+                  "item": "Buffer / misc",
+                  "kind": "buffer",
+                  "target": 250.0,
+                  "graded_target": null,
+                  "actual": null,
+                  "txns": 0,
+                  "ratio": null,
+                  "grade": null,
+                  "delta": null,
+                  "relief": 0,
+                  "adjusted": null,
+                  "grade_adjusted": null,
+                  "projected": null
+                },
+                {
+                  "item": "Jordan \u2014 personal",
+                  "kind": "personal",
+                  "target": 375.0,
+                  "graded_target": null,
+                  "actual": null,
+                  "txns": 0,
+                  "ratio": null,
+                  "grade": null,
+                  "delta": null,
+                  "relief": 0,
+                  "adjusted": null,
+                  "grade_adjusted": null,
+                  "projected": null
+                },
+                {
+                  "item": "Sam \u2014 personal",
+                  "kind": "personal",
+                  "target": 325.0,
+                  "graded_target": null,
+                  "actual": null,
+                  "txns": 0,
+                  "ratio": null,
+                  "grade": null,
+                  "delta": null,
+                  "relief": 0,
+                  "adjusted": null,
+                  "grade_adjusted": null,
+                  "projected": null
+                },
+                {
+                  "item": "Debt payoff (net)",
+                  "kind": "debt",
+                  "target": 100.0,
+                  "graded_target": 100.0,
+                  "actual": 414.31,
+                  "txns": 0,
+                  "ratio": 4.1431,
+                  "grade": "A",
+                  "delta": 314.31,
+                  "relief": 0,
+                  "adjusted": 414.31,
+                  "grade_adjusted": "A",
+                  "projected": null
+                }
+              ],
+              "headline": {
+                "household_spend": 5527.79,
+                "card_spend": 3140.31,
+                "projected_spend": 5527.79,
+                "employer_covered": 0.0,
+                "txn_count": 45,
+                "payments_to_cards": 3554.62,
+                "new_charges": 3140.31,
+                "debt_net": 414.31,
+                "debt_source": "balances",
+                "unassigned_total": 2079.22
+              }
+            }
+          }
+        ],
+        "final_answer": "April's entertainment spending was **$9.29 lower** than March: $235.75 versus $245.04.\n\nBoth months were over the $145 entertainment target, so the gap is small. April was graded F on the raw numbers, and both months were covered by the relief pool, which brought the adjusted grade to B.",
+        "usage": {
+          "input_tokens": 10368,
+          "output_tokens": 427,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0
+        },
+        "cost_usd": 0.0012503,
+        "latency": 3.100133791042026,
+        "stop_reason": "end_turn",
+        "steps": 2
+      },
+      "scores": {
+        "tool_choice_acc": 0.0,
+        "arg_exact": 0.0,
+        "answer_correct": true,
+        "answer_numeric": true,
+        "confirmation_flow": false,
+        "calls_cover_expected": false,
+        "invalid_calls": 0,
+        "n_calls": 3
+      }
+    },
+    {
+      "id": "dev-0-00002",
+      "intent": "cat_spend",
+      "write": false,
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "search_transactions",
+            "arguments": {
+              "start": "2026-04-01",
+              "end": "2026-04-30",
+              "category": "Dining & Bars"
+            },
+            "arguments_subset": {
+              "start": "2026-04-01",
+              "end": "2026-04-30",
+              "category": "Dining & Bars"
+            }
+          }
+        ],
+        "answer_value": 332.99,
+        "answer_kind": "money"
+      },
+      "trajectory": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are the household finance assistant for a two-person household. Decisions the household already made are settled rulings: apply them and do not reopen them unless asked.\nUse your tools to look things up. Every dollar figure, balance, target, grade and date you write must come from a tool result in this conversation. Call the tools you need (several if useful) and never guess what a tool would return. If a tool says a value is null or unknown, say so.\nSum or compare the amounts that tool results return carefully, and state only figures derived from them. Only the tools you are given exist; never invent a tool.\nWrite for two busy people reading on a phone: lead with the answer in one or two sentences, then at most a few short bullets with the figures. Plain words, no jargon, no headings.\nSign convention in transaction lists: negative = money out. Card payments and transfers are not spending.\nFormat: Markdown. Short paragraphs, bullet lists and small tables are fine; no headings, no raw HTML, no images.\nChanges need the user's confirmation. If the user's message already confirms the change, call the write tool. Otherwise the write tool returns a preview with needs_confirmation (nothing has changed yet): describe the change in plain words, ask the user to confirm, and stop. Do not call the write tool again until they say yes.\nGrading: ratio = actual / prorated target; A <= 0.85, B <= 1.00 (grace 1.02), C <= 1.15, D <= 1.40, else F.\n\nHousehold: Jordan and Sam. Today is 2026-05-15."
+          },
+          {
+            "role": "user",
+            "content": "How much did we spend on restaurants and bars last month?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "toolu_bdrk_01VUdRhmaHuRvWDiDHK6q6ed",
+                "type": "function",
+                "function": {
+                  "name": "list_categories",
+                  "arguments": {}
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "toolu_bdrk_01VUdRhmaHuRvWDiDHK6q6ed",
+            "name": "list_categories",
+            "content": "{\"categories\": [{\"name\": \"Housing\", \"subcategories\": [\"Rent\", \"Electric utility\", \"Internet\", \"Water & sewer\", \"Phone\", \"Home goods\", \"Home improvement\"]}, {\"name\": \"Transportation\", \"subcategories\": [\"Car payment\", \"Gas\", \"Gas & convenience\", \"Parking\", \"Rideshare\", \"Maintenance\", \"Tolls\", \"Registration & taxes\"]}, {\"name\": \"Groceries\", \"subcategories\": [\"Supermarket\", \"Warehouse club\", \"Meal kit subscription\"]}, {\"name\": \"Dining & Bars\", \"subcategories\": [\"Restaurant\", \"Fast food\", \"Fast casual\", \"Coffee\", \"Bakery\", \"Bar\", \"Brewery\", \"Alcohol\", \"Liquor store\", \"Food delivery\", \"Vending\"]}, {\"name\": \"Health & Fitness\", \"subcategories\": [\"Medical\", \"Dental\", \"Pharmacy\", \"Therapy\", \"Gym membership\", \"Vet\"]}, {\"name\": \"Insurance\", \"subcategories\": [\"Auto insurance\", \"Renters insurance\", \"Health insurance\"]}, {\"name\": \"Subscriptions & Software\", \"subcategories\": [\"Music streaming\", \"Video streaming\", \"App Store & iCloud\", \"AI tools\", \"Cloud services\", \"Email & VPN\", \"Design software\", \"Domains & hosting\"]}, {\"name\": \"Shopping\", \"subcategories\": [\"General merchandise\", \"Online retail\", \"Clothing\", \"Electronics\", \"Home goods\", \"Personal goods\"]}, {\"name\": \"Entertainment & Recreation\", \"subcategories\": [\"Climbing gym\", \"Video games\", \"Park & attraction\", \"Events\", \"Records & media\"]}, {\"name\": \"Travel\", \"subcategories\": [\"Airfare\", \"Lodging\", \"Rental car\", \"Airport dining\"]}, {\"name\": \"Pets\", \"subcategories\": [\"Pet supplies\", \"Pet insurance\", \"Vet\"]}, {\"name\": \"Personal Care\", \"subcategories\": [\"Vape & tobacco\", \"Haircut\", \"Cosmetics\"]}, {\"name\": \"Medicinal plants\", \"subcategories\": [\"Medicinal plants\"]}, {\"name\": \"Loans\", \"subcategories\": [\"Student loan\"]}, {\"name\": \"Fees & Interest\", \"subcategories\": [\"Interest\", \"Late fee\", \"Bank fee\", \"Foreign transaction fee\"]}, {\"name\": \"Gifts\", \"subcategories\": [\"Birthday gift\", \"Holiday gift\", \"Donation\"]}, {\"name\": \"Income & Credits\", \"subcategories\": [\"Paycheck\", \"Reimbursement\", \"Cash back reward\", \"Refund\", \"Interest earned\"]}, {\"name\": \"Transfers & Payments\", \"subcategories\": [\"Card payment\", \"Internal transfer\"]}, {\"name\": \"Uncategorized\", \"subcategories\": []}]}"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "toolu_bdrk_01GAqv5PsL8vb9SfzWzCHMg8",
+                "type": "function",
+                "function": {
+                  "name": "search_transactions",
+                  "arguments": {
+                    "category": "Dining & Bars",
+                    "start": "2026-04-01",
+                    "end": "2026-04-30"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "toolu_bdrk_01GAqv5PsL8vb9SfzWzCHMg8",
+            "name": "search_transactions",
+            "content": "{\"count\": 16, \"total_matches\": 16, \"transactions\": [{\"id\": \"t100000-0219\", \"date\": \"2026-04-28\", \"description\": \"LONG JOHN SILVERS #2060\", \"merchant\": \"Long John Silver's\", \"amount\": -16.99, \"category\": \"Dining & Bars\", \"subcategory\": \"Fast food\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20221745\", \"reimbursable\": false}, {\"id\": \"t100000-0208\", \"date\": \"2026-04-20\", \"description\": \"SQ *FUEL PIZZA 74949\", \"merchant\": \"Fuel Pizza\", \"amount\": -17.58, \"category\": \"Dining & Bars\", \"subcategory\": \"Restaurant\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20221745\", \"reimbursable\": false}, {\"id\": \"t100000-0198\", \"date\": \"2026-04-17\", \"description\": \"TST* RI RA IRISH PUB\", \"merchant\": \"Ri Ra Irish Pub\", \"amount\": -26.98, \"category\": \"Dining & Bars\", \"subcategory\": \"Bar\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20221745\", \"reimbursable\": false}, {\"id\": \"t100000-0197\", \"date\": \"2026-04-17\", \"description\": \"PARIS BAGUETTE #56929\", \"merchant\": \"Paris Baguette\", \"amount\": -8.22, \"category\": \"Dining & Bars\", \"subcategory\": \"Bakery\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20221745\", \"reimbursable\": false}, {\"id\": \"t100000-0196\", \"date\": \"2026-04-17\", \"description\": \"CHECKCARD 0630 RUTHS CHRIS 85275\", \"merchant\": \"Ruth's Chris Steak House\", \"amount\": -56.45, \"category\": \"Dining & Bars\", \"subcategory\": \"Restaurant\", \"kind\": \"spend\", \"account\": \"Truist checking \\u2022\\u20221680\", \"reimbursable\": false}, {\"id\": \"t100000-0194\", \"date\": \"2026-04-14\", \"description\": \"STICKY FINGERS HUNTERSV\", \"merchant\": \"Sticky Fingers\", \"amount\": -46.0, \"category\": \"Dining & Bars\", \"subcategory\": \"Restaurant\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20226075\", \"reimbursable\": false}, {\"id\": \"t100000-0193\", \"date\": \"2026-04-14\", \"description\": \"MCDONALD'S F2625\", \"merchant\": \"McDonald's\", \"amount\": -23.89, \"category\": \"Dining & Bars\", \"subcategory\": \"Fast food\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20221745\", \"reimbursable\": false}, {\"id\": \"t100000-0187\", \"date\": \"2026-04-09\", \"description\": \"CHURCHS CHICKEN #93323\", \"merchant\": \"Church's Texas Chicken\", \"amount\": -13.74, \"category\": \"Dining & Bars\", \"subcategory\": \"Fast food\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20220982\", \"reimbursable\": false}, {\"id\": \"t100000-0186\", \"date\": \"2026-04-08\", \"description\": \"PARIS BAGUETTE #72334\", \"merchant\": \"Paris Baguette\", \"amount\": -5.0, \"category\": \"Dining & Bars\", \"subcategory\": \"Bakery\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20220982\", \"reimbursable\": false}, {\"id\": \"t100000-0185\", \"date\": \"2026-04-08\", \"description\": \"CHURCHS CHICKEN #1640\", \"merchant\": \"Church's Texas Chicken\", \"amount\": -5.46, \"category\": \"Dining & Bars\", \"subcategory\": \"Fast food\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20221745\", \"reimbursable\": false}, {\"id\": \"t100000-0184\", \"date\": \"2026-04-07\", \"description\": \"MOD PIZZA #2848\", \"merchant\": \"MOD Pizza\", \"amount\": -9.47, \"category\": \"Dining & Bars\", \"subcategory\": \"Fast casual\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20221745\", \"reimbursable\": false}, {\"id\": \"t100000-0180\", \"date\": \"2026-04-05\", \"description\": \"STICKY FINGERS CORNELIUS\", \"merchant\": \"Sticky Fingers\", \"amount\": -17.16, \"category\": \"Dining & Bars\", \"subcategory\": \"Restaurant\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20221745\", \"reimbursable\": false}, {\"id\": \"t100000-0178\", \"date\": \"2026-04-05\", \"description\": \"CARLS JR #63603\", \"merchant\": \"Carl's Jr.\", \"amount\": -16.65, \"category\": \"Dining & Bars\", \"subcategory\": \"Fast food\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20221745\", \"reimbursable\": false}, {\"id\": \"t100000-0176\", \"date\": \"2026-04-04\", \"description\": \"POSTMATES INC\", \"merchant\": \"Postmates\", \"amount\": -12.49, \"category\": \"Dining & Bars\", \"subcategory\": \"Food delivery\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20220982\", \"reimbursable\": false}, {\"id\": \"t100000-0173\", \"date\": \"2026-04-03\", \"description\": \"PARIS BAGUETTE #4636\", \"merchant\": \"Paris Baguette\", \"amount\": -15.99, \"category\": \"Dining & Bars\", \"subcategory\": \"Bakery\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20220982\", \"reimbursable\": false}, {\"id\": \"t100000-0169\", \"date\": \"2026-04-01\", \"description\": \"OLIVE GARDEN #14786\", \"merchant\": \"Olive Garden\", \"amount\": -40.92, \"category\": \"Dining & Bars\", \"subcategory\": \"Restaurant\", \"kind\": \"spend\", \"account\": \"Capital One card \\u2022\\u20226075\", \"reimbursable\": false}]}"
+          },
+          {
+            "role": "assistant",
+            "content": "Last month you spent **$332.99** on Dining & Bars across 16 purchases in April 2026.\n\nThat total covers all of the category's subcategories, including fast food, bakeries, coffee-type spots, and food delivery. Restaurants and bars alone were a smaller slice of it. I can break it down further if you want."
+          }
+        ],
+        "tool_calls": [
+          {
+            "name": "list_categories",
+            "arguments": {},
+            "result": {
+              "categories": [
+                {
+                  "name": "Housing",
+                  "subcategories": [
+                    "Rent",
+                    "Electric utility",
+                    "Internet",
+                    "Water & sewer",
+                    "Phone",
+                    "Home goods",
+                    "Home improvement"
+                  ]
+                },
+                {
+                  "name": "Transportation",
+                  "subcategories": [
+                    "Car payment",
+                    "Gas",
+                    "Gas & convenience",
+                    "Parking",
+                    "Rideshare",
+                    "Maintenance",
+                    "Tolls",
+                    "Registration & taxes"
+                  ]
+                },
+                {
+                  "name": "Groceries",
+                  "subcategories": [
+                    "Supermarket",
+                    "Warehouse club",
+                    "Meal kit subscription"
+                  ]
+                },
+                {
+                  "name": "Dining & Bars",
+                  "subcategories": [
+                    "Restaurant",
+                    "Fast food",
+                    "Fast casual",
+                    "Coffee",
+                    "Bakery",
+                    "Bar",
+                    "Brewery",
+                    "Alcohol",
+                    "Liquor store",
+                    "Food delivery",
+                    "Vending"
+                  ]
+                },
+                {
+                  "name": "Health & Fitness",
+                  "subcategories": [
+                    "Medical",
+                    "Dental",
+                    "Pharmacy",
+                    "Therapy",
+                    "Gym membership",
+                    "Vet"
+                  ]
+                },
+                {
+                  "name": "Insurance",
+                  "subcategories": [
+                    "Auto insurance",
+                    "Renters insurance",
+                    "Health insurance"
+                  ]
+                },
+                {
+                  "name": "Subscriptions & Software",
+                  "subcategories": [
+                    "Music streaming",
+                    "Video streaming",
+                    "App Store & iCloud",
+                    "AI tools",
+                    "Cloud services",
+                    "Email & VPN",
+                    "Design software",
+                    "Domains & hosting"
+                  ]
+                },
+                {
+                  "name": "Shopping",
+                  "subcategories": [
+                    "General merchandise",
+                    "Online retail",
+                    "Clothing",
+                    "Electronics",
+                    "Home goods",
+                    "Personal goods"
+                  ]
+                },
+                {
+                  "name": "Entertainment & Recreation",
+                  "subcategories": [
+                    "Climbing gym",
+                    "Video games",
+                    "Park & attraction",
+                    "Events",
+                    "Records & media"
+                  ]
+                },
+                {
+                  "name": "Travel",
+                  "subcategories": [
+                    "Airfare",
+                    "Lodging",
+                    "Rental car",
+                    "Airport dining"
+                  ]
+                },
+                {
+                  "name": "Pets",
+                  "subcategories": [
+                    "Pet supplies",
+                    "Pet insurance",
+                    "Vet"
+                  ]
+                },
+                {
+                  "name": "Personal Care",
+                  "subcategories": [
+                    "Vape & tobacco",
+                    "Haircut",
+                    "Cosmetics"
+                  ]
+                },
+                {
+                  "name": "Medicinal plants",
+                  "subcategories": [
+                    "Medicinal plants"
+                  ]
+                },
+                {
+                  "name": "Loans",
+                  "subcategories": [
+                    "Student loan"
+                  ]
+                },
+                {
+                  "name": "Fees & Interest",
+                  "subcategories": [
+                    "Interest",
+                    "Late fee",
+                    "Bank fee",
+                    "Foreign transaction fee"
+                  ]
+                },
+                {
+                  "name": "Gifts",
+                  "subcategories": [
+                    "Birthday gift",
+                    "Holiday gift",
+                    "Donation"
+                  ]
+                },
+                {
+                  "name": "Income & Credits",
+                  "subcategories": [
+                    "Paycheck",
+                    "Reimbursement",
+                    "Cash back reward",
+                    "Refund",
+                    "Interest earned"
+                  ]
+                },
+                {
+                  "name": "Transfers & Payments",
+                  "subcategories": [
+                    "Card payment",
+                    "Internal transfer"
+                  ]
+                },
+                {
+                  "name": "Uncategorized",
+                  "subcategories": []
+                }
+              ]
+            }
+          },
+          {
+            "name": "search_transactions",
+            "arguments": {
+              "category": "Dining & Bars",
+              "start": "2026-04-01",
+              "end": "2026-04-30"
+            },
+            "result": {
+              "count": 16,
+              "total_matches": 16,
+              "transactions": [
+                {
+                  "id": "t100000-0219",
+                  "date": "2026-04-28",
+                  "description": "LONG JOHN SILVERS #2060",
+                  "merchant": "Long John Silver's",
+                  "amount": -16.99,
+                  "category": "Dining & Bars",
+                  "subcategory": "Fast food",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20221745",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0208",
+                  "date": "2026-04-20",
+                  "description": "SQ *FUEL PIZZA 74949",
+                  "merchant": "Fuel Pizza",
+                  "amount": -17.58,
+                  "category": "Dining & Bars",
+                  "subcategory": "Restaurant",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20221745",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0198",
+                  "date": "2026-04-17",
+                  "description": "TST* RI RA IRISH PUB",
+                  "merchant": "Ri Ra Irish Pub",
+                  "amount": -26.98,
+                  "category": "Dining & Bars",
+                  "subcategory": "Bar",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20221745",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0197",
+                  "date": "2026-04-17",
+                  "description": "PARIS BAGUETTE #56929",
+                  "merchant": "Paris Baguette",
+                  "amount": -8.22,
+                  "category": "Dining & Bars",
+                  "subcategory": "Bakery",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20221745",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0196",
+                  "date": "2026-04-17",
+                  "description": "CHECKCARD 0630 RUTHS CHRIS 85275",
+                  "merchant": "Ruth's Chris Steak House",
+                  "amount": -56.45,
+                  "category": "Dining & Bars",
+                  "subcategory": "Restaurant",
+                  "kind": "spend",
+                  "account": "Truist checking \u2022\u20221680",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0194",
+                  "date": "2026-04-14",
+                  "description": "STICKY FINGERS HUNTERSV",
+                  "merchant": "Sticky Fingers",
+                  "amount": -46.0,
+                  "category": "Dining & Bars",
+                  "subcategory": "Restaurant",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20226075",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0193",
+                  "date": "2026-04-14",
+                  "description": "MCDONALD'S F2625",
+                  "merchant": "McDonald's",
+                  "amount": -23.89,
+                  "category": "Dining & Bars",
+                  "subcategory": "Fast food",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20221745",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0187",
+                  "date": "2026-04-09",
+                  "description": "CHURCHS CHICKEN #93323",
+                  "merchant": "Church's Texas Chicken",
+                  "amount": -13.74,
+                  "category": "Dining & Bars",
+                  "subcategory": "Fast food",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20220982",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0186",
+                  "date": "2026-04-08",
+                  "description": "PARIS BAGUETTE #72334",
+                  "merchant": "Paris Baguette",
+                  "amount": -5.0,
+                  "category": "Dining & Bars",
+                  "subcategory": "Bakery",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20220982",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0185",
+                  "date": "2026-04-08",
+                  "description": "CHURCHS CHICKEN #1640",
+                  "merchant": "Church's Texas Chicken",
+                  "amount": -5.46,
+                  "category": "Dining & Bars",
+                  "subcategory": "Fast food",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20221745",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0184",
+                  "date": "2026-04-07",
+                  "description": "MOD PIZZA #2848",
+                  "merchant": "MOD Pizza",
+                  "amount": -9.47,
+                  "category": "Dining & Bars",
+                  "subcategory": "Fast casual",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20221745",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0180",
+                  "date": "2026-04-05",
+                  "description": "STICKY FINGERS CORNELIUS",
+                  "merchant": "Sticky Fingers",
+                  "amount": -17.16,
+                  "category": "Dining & Bars",
+                  "subcategory": "Restaurant",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20221745",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0178",
+                  "date": "2026-04-05",
+                  "description": "CARLS JR #63603",
+                  "merchant": "Carl's Jr.",
+                  "amount": -16.65,
+                  "category": "Dining & Bars",
+                  "subcategory": "Fast food",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20221745",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0176",
+                  "date": "2026-04-04",
+                  "description": "POSTMATES INC",
+                  "merchant": "Postmates",
+                  "amount": -12.49,
+                  "category": "Dining & Bars",
+                  "subcategory": "Food delivery",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20220982",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0173",
+                  "date": "2026-04-03",
+                  "description": "PARIS BAGUETTE #4636",
+                  "merchant": "Paris Baguette",
+                  "amount": -15.99,
+                  "category": "Dining & Bars",
+                  "subcategory": "Bakery",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20220982",
+                  "reimbursable": false
+                },
+                {
+                  "id": "t100000-0169",
+                  "date": "2026-04-01",
+                  "description": "OLIVE GARDEN #14786",
+                  "merchant": "Olive Garden",
+                  "amount": -40.92,
+                  "category": "Dining & Bars",
+                  "subcategory": "Restaurant",
+                  "kind": "spend",
+                  "account": "Capital One card \u2022\u20226075",
+                  "reimbursable": false
+                }
+              ]
+            }
+          }
+        ],
+        "final_answer": "Last month you spent **$332.99** on Dining & Bars across 16 purchases in April 2026.\n\nThat total covers all of the category's subcategories, including fast food, bakeries, coffee-type spots, and food delivery. Restaurants and bars alone were a smaller slice of it. I can break it down further if you want.",
+        "usage": {
+          "input_tokens": 12693,
+          "output_tokens": 611,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0
+        },
+        "cost_usd": 0.0015748,
+        "latency": 4.125729749910533,
+        "stop_reason": "end_turn",
+        "steps": 3
+      },
+      "scores": {
+        "tool_choice_acc": 0.0,
+        "arg_exact": 0.0,
+        "answer_correct": true,
+        "answer_numeric": true,
+        "confirmation_flow": false,
+        "calls_cover_expected": true,
+        "invalid_calls": 0,
+        "n_calls": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "task": "categorize",
+  "arm": "bedrock:claude-haiku-5-5",
+  "runid": "smoke2",
+  "metrics": {
+    "overall": {
+      "n": 5,
+      "category_acc": 1.0,
+      "cat_sub_acc": 0.8,
+      "merchant_group_acc": 0.8,
+      "kind_acc": 0.8,
+      "invalid_rate": 0.0,
+      "latency_p50": 1.0135689579765312,
+      "latency_p95": 4.090207582979929,
+      "total_cost_usd": 0.0010289,
+      "cost_per_1k_calls_usd": 0.20577999999999996
+    },
+    "by_split": {
+      "dev": {
+        "n": 5,
+        "category_acc": 1.0,
+        "cat_sub_acc": 0.8,
+        "merchant_group_acc": 0.8,
+        "kind_acc": 0.8,
+        "invalid_rate": 0.0,
+        "latency_p50": 1.0135689579765312,
+        "latency_p95": 4.090207582979929,
+        "total_cost_usd": 0.0010289,
+        "cost_per_1k_calls_usd": 0.20577999999999996
+      }
+    },
+    "by_seen_brand": {}
+  },
+  "predictions": [
+    {
+      "id": "syn7-dev-000000",
+      "split": "dev",
+      "meta": {
+        "brand": "Earnest",
+        "issuer_format": "capitalone-card",
+        "template": "refund",
+        "oracle_source": "none"
+      },
+      "target": {
+        "merchant_group": "Earnest",
+        "category": "Loans",
+        "subcategory": "Student loan",
+        "kind": "refund"
+      },
+      "raw": "{\"merchant_group\": \"Earnest\", \"category\": \"Loans\", \"subcategory\": \"Student loan\", \"kind\": \"spend\"}",
+      "pred": {
+        "merchant_group": "Earnest",
+        "category": "Loans",
+        "subcategory": "Student loan",
+        "kind": "spend"
+      },
+      "latency_s": 4.090207582979929,
+      "cost_usd": 0.00031519999999999996,
+      "usage": {
+        "input_tokens": 1097,
+        "output_tokens": 411,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "id": "syn7-dev-000001",
+      "split": "dev",
+      "meta": {
+        "brand": null,
+        "issuer_format": "simplefin-depository",
+        "template": "payroll:westfield_insurance_agency",
+        "oracle_source": "builtin"
+      },
+      "target": {
+        "merchant_group": "Westfield Insurance Agency",
+        "category": "Income & Credits",
+        "subcategory": "Paycheck",
+        "kind": "income"
+      },
+      "raw": "{\"merchant_group\": \"Westfield Insurance\", \"category\": \"Income & Credits\", \"subcategory\": \"Reimbursement\", \"kind\": \"income\"}",
+      "pred": {
+        "merchant_group": "Westfield Insurance",
+        "category": "Income & Credits",
+        "subcategory": "Reimbursement",
+        "kind": "income"
+      },
+      "latency_s": 1.9453333329875022,
+      "cost_usd": 0.00027289999999999997,
+      "usage": {
+        "input_tokens": 1114,
+        "output_tokens": 323,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "id": "syn7-dev-000002",
+      "split": "dev",
+      "meta": {
+        "brand": "Market Basket",
+        "issuer_format": "simplefin-credit",
+        "template": "merchant",
+        "oracle_source": "none"
+      },
+      "target": {
+        "merchant_group": "Market Basket",
+        "category": "Groceries",
+        "subcategory": "Supermarket",
+        "kind": "spend"
+      },
+      "raw": "{\"merchant_group\": \"Market Basket\", \"category\": \"Groceries\", \"subcategory\": \"Supermarket\", \"kind\": \"spend\"}",
+      "pred": {
+        "merchant_group": "Market Basket",
+        "category": "Groceries",
+        "subcategory": "Supermarket",
+        "kind": "spend"
+      },
+      "latency_s": 0.7186152499634773,
+      "cost_usd": 0.00013330000000000001,
+      "usage": {
+        "input_tokens": 1093,
+        "output_tokens": 48,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "id": "syn7-dev-000003",
+      "split": "dev",
+      "meta": {
+        "brand": null,
+        "issuer_format": "simplefin-depository",
+        "template": "payroll:elm_street_pediatrics",
+        "oracle_source": "builtin"
+      },
+      "target": {
+        "merchant_group": "Elm Street Pediatrics",
+        "category": "Income & Credits",
+        "subcategory": "Paycheck",
+        "kind": "income"
+      },
+      "raw": "{\"merchant_group\": \"Elm Street Pediatrics\", \"category\": \"Income & Credits\", \"subcategory\": \"Paycheck\", \"kind\": \"income\"}",
+      "pred": {
+        "merchant_group": "Elm Street Pediatrics",
+        "category": "Income & Credits",
+        "subcategory": "Paycheck",
+        "kind": "income"
+      },
+      "latency_s": 1.0135689579765312,
+      "cost_usd": 0.000172,
+      "usage": {
+        "input_tokens": 1120,
+        "output_tokens": 120,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      }
+    },
+    {
+      "id": "syn7-dev-000004",
+      "split": "dev",
+      "meta": {
+        "brand": "Sunoco",
+        "issuer_format": "simplefin-depository",
+        "template": "merchant",
+        "oracle_source": "none"
+      },
+      "target": {
+        "merchant_group": "Sunoco",
+        "category": "Transportation",
+        "subcategory": "Gas",
+        "kind": "spend"
+      },
+      "raw": "{\"merchant_group\": \"Sunoco\", \"category\": \"Transportation\", \"subcategory\": \"Gas\", \"kind\": \"spend\"}",
+      "pred": {
+        "merchant_group": "Sunoco",
+        "category": "Transportation",
+        "subcategory": "Gas",
+        "kind": "spend"
+      },
+      "latency_s": 0.7786064579850063,
+      "cost_usd": 0.0001355,
+      "usage": {
+        "input_tokens": 1125,
+        "output_tokens": 46,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      }
+    }
+  ]
+}
