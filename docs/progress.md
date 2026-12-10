@@ -11,3 +11,4 @@
 - Next: eval of the tuned model, deploy to SageMaker, compare with Haiku / Sonnet / Opus baselines, cost curve, HRC integration, demo, slides.
 - Enforced-JSON baselines (structured outputs): Haiku 98.4% / Sonnet 98.2% on synthetic, 96.6% / 97.4% on real data, 0% invalid. Opus real data 92.2% (6% invalid, not enforced).
 - HRC lives on the .152 Windows box as a native process; the operator will copy a `VACUUM INTO` export to this Mac for `scripts/build_golden.py --hrc-db`.
+- Real-data set rebuilt from the live HRC DB (pulled via the new HRC export route, branch `feature/db-export`): 1,237 rows (708 unseen brands), up from 116 CSV rows. Baselines re-running as runid `golden2`.
