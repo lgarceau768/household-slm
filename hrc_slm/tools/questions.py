@@ -28,6 +28,7 @@ from typing import Any
 from hrc_slm.taxonomy import CATEGORIES
 from hrc_slm.tools.grading import r2
 from hrc_slm.tools.household import SEED_RANGES, add_months, generate_household, month_bounds
+from hrc_slm.tools.schema import WRITE_TOOLS
 from hrc_slm.tools.sim import OVER_PACE, HouseholdSim
 
 CAT_WORDS = {
@@ -56,7 +57,11 @@ def is_confirm_flow(task_id: str, write: bool) -> bool:
 
 
 def _call(name: str, arguments: ARGS, subset: ARGS | None = None) -> dict:
-    return {"name": name, "arguments": arguments, "arguments_subset": arguments if subset is None else subset}
+    # Look-ups have many valid argument choices (a wider date range, a shorter merchant string), so only
+    # write calls carry required arguments by default; the verified answer checks the look-up was good enough.
+    if subset is None:
+        subset = arguments if name in WRITE_TOOLS else {}
+    return {"name": name, "arguments": arguments, "arguments_subset": subset}
 
 
 def _mname(period: str) -> str:

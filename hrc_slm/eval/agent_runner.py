@@ -162,7 +162,12 @@ def _text_match(final: str, want: str) -> bool:
         return bool(words) and words[0] == want
     if len(want) == 1 and want.isupper():  # a letter grade
         return re.search(rf"\b{want}\b", final) is not None
-    return norm(want) in norm(final)
+    if norm(want) in norm(final):
+        return True
+    # Same facts, different wording: "Capital One card ••1745" vs "the Capital One card ending in 1745".
+    tokens = lambda s: re.findall(r"[a-z0-9]+", s.casefold())
+    have = set(tokens(final))
+    return all(t in have for t in tokens(want))
 
 
 def asks_for_confirmation(text: str) -> bool:

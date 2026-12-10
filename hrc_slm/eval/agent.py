@@ -54,8 +54,39 @@ def arg_exact(traj: dict, expected: dict) -> float:
 _NUM = re.compile(r"-?\$?\s?-?\d[\d,]*(?:\.\d+)?")
 
 
+_WORDS = {
+    w: i
+    for i, w in enumerate(
+        [
+            "zero",
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+            "thirteen",
+            "fourteen",
+            "fifteen",
+            "sixteen",
+            "seventeen",
+            "eighteen",
+            "nineteen",
+            "twenty",
+        ]
+    )
+}
+
+
 def extract_numbers(text: str) -> list[float]:
-    out = []
+    """Numbers in the text, including small spelled-out counts ("One transaction was updated")."""
+    out = [float(_WORDS[w]) for w in re.findall(r"[a-z]+", (text or "").casefold()) if w in _WORDS]
     for m in _NUM.findall(text or ""):
         try:
             out.append(float(m.replace("$", "").replace(",", "").replace(" ", "")))
