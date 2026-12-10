@@ -1,0 +1,709 @@
+category: "Subscriptions & Software"
+brands:
+  - brand: "Spotify"
+    merchant_group: "Spotify"
+    subcategory: "Music streaming"
+    descriptors: ["SPOTIFY USA", "SPOTIFY P1A2B3C4D5", "SPOTIFY AB"]
+    amount: [10.99, 16.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Apple Music"
+    merchant_group: "Apple Music"
+    subcategory: "Music streaming"
+    descriptors: ["APPLE.COM/BILL", "APPLE MUSIC"]
+    amount: [10.99, 16.99]
+    processor: apple
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Amazon Music"
+    merchant_group: "Amazon Music"
+    subcategory: "Music streaming"
+    descriptors: ["AMZN Digital*MUSIC", "AMAZON MUSIC"]
+    amount: [9.99, 10.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Pandora"
+    merchant_group: "Pandora"
+    subcategory: "Music streaming"
+    descriptors: ["PANDORA*PREMIUM", "PANDORA MEDIA"]
+    amount: [4.99, 10.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "SiriusXM"
+    merchant_group: "SiriusXM"
+    subcategory: "Music streaming"
+    descriptors: ["SIRIUSXM", "SIRIUS XM RADIO"]
+    amount: [10.99, 21.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Tidal"
+    merchant_group: "Tidal"
+    subcategory: "Music streaming"
+    descriptors: ["TIDAL MUSIC AS", "TIDAL"]
+    amount: [10, 19.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Netflix"
+    merchant_group: "Netflix"
+    subcategory: "Video streaming"
+    descriptors: ["NETFLIX.COM", "NETFLIX INC"]
+    amount: [6.99, 24.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Hulu"
+    merchant_group: "Hulu"
+    subcategory: "Video streaming"
+    descriptors: ["HULU", "HULU 8778244858"]
+    amount: [7.99, 89.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Disney+"
+    merchant_group: "Disney+"
+    subcategory: "Video streaming"
+    descriptors: ["DISNEY PLUS", "DISNEYPLUS.COM"]
+    amount: [9.99, 19.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "HBO Max"
+    merchant_group: "HBO Max"
+    subcategory: "Video streaming"
+    descriptors: ["HBOMAX", "MAX.COM"]
+    amount: [9.99, 20.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Paramount+"
+    merchant_group: "Paramount+"
+    subcategory: "Video streaming"
+    descriptors: ["PARAMOUNT PLUS", "PARAMOUNTPLUS"]
+    amount: [5.99, 12.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Peacock"
+    merchant_group: "Peacock"
+    subcategory: "Video streaming"
+    descriptors: ["PEACOCK TV", "PEACOCK PREM"]
+    amount: [7.99, 16.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "YouTube TV"
+    merchant_group: "YouTube TV"
+    subcategory: "Video streaming"
+    descriptors: ["GOOGLE *YOUTUBETV", "YOUTUBE TV"]
+    amount: [72.99, 82.99]
+    processor: google
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "YouTube Premium"
+    merchant_group: "YouTube Premium"
+    subcategory: "Video streaming"
+    descriptors: ["GOOGLE *YOUTUBE", "YOUTUBEPREMIUM"]
+    amount: [13.99, 22.99]
+    processor: google
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Apple TV+"
+    merchant_group: "Apple TV+"
+    subcategory: "Video streaming"
+    descriptors: ["APPLE.COM/BILL"]
+    amount: [9.99, 12.99]
+    processor: apple
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Sling TV"
+    merchant_group: "Sling TV"
+    subcategory: "Video streaming"
+    descriptors: ["SLING TV", "SLING TV LLC"]
+    amount: [40, 60]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Fubo"
+    merchant_group: "Fubo"
+    subcategory: "Video streaming"
+    descriptors: ["FUBO TV", "FUBOTV INC"]
+    amount: [79.99, 84.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Crunchyroll"
+    merchant_group: "Crunchyroll"
+    subcategory: "Video streaming"
+    descriptors: ["CRUNCHYROLL", "CRUNCHYROLL.COM"]
+    amount: [7.99, 14.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "ESPN+"
+    merchant_group: "ESPN+"
+    subcategory: "Video streaming"
+    descriptors: ["ESPN PLUS", "ESPN.COM/PLUS"]
+    amount: [11.99, 29.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "NBA League Pass"
+    merchant_group: "NBA League Pass"
+    subcategory: "Video streaming"
+    descriptors: ["NBA LEAGUE PASS", "NBA.COM"]
+    amount: [14.99, 99.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "MLB.TV"
+    merchant_group: "MLB.TV"
+    subcategory: "Video streaming"
+    descriptors: ["MLB.TV", "MLB ADVANCED MEDIA"]
+    amount: [24.99, 149.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Amazon Prime Video"
+    merchant_group: "Amazon Prime Video"
+    subcategory: "Video streaming"
+    descriptors: ["AMZN PRIME MEMBR", "AMAZON PRIME"]
+    amount: [14.99, 139]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Shopping", truist: "Digital Entertainment", simplefin: "subscriptions"}
+  - brand: "Vudu"
+    merchant_group: "Vudu"
+    subcategory: "Video streaming"
+    descriptors: ["VUDU", "FANDANGO VUDU"]
+    amount: [3.99, 19.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Twitch"
+    merchant_group: "Twitch"
+    subcategory: "Video streaming"
+    descriptors: ["TWITCH.TV", "TWITCH INTERACTIVE"]
+    amount: [4.99, 24.99]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  - brand: "Apple iCloud"
+    merchant_group: "Apple iCloud"
+    subcategory: "App Store & iCloud"
+    descriptors: ["APPLE.COM/BILL", "ICLOUD.COM"]
+    amount: [0.99, 9.99]
+    processor: apple
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Software", simplefin: "software"}
+  - brand: "Apple App Store"
+    merchant_group: "Apple App Store"
+    subcategory: "App Store & iCloud"
+    descriptors: ["APPLE.COM/BILL", "APP STORE"]
+    amount: [0.99, 49.99]
+    processor: apple
+    issuer: {capitalone: "Other Services", chase: "Entertainment", truist: "Software", simplefin: "software"}
+  - brand: "Google Play"
+    merchant_group: "Google Play"
+    subcategory: "App Store & iCloud"
+    descriptors: ["GOOGLE *PLAY", "GOOGLE PLAY"]
+    amount: [0.99, 19.99]
+    processor: google
+    issuer: {capitalone: "Other Services", chase: "Entertainment", truist: "Software", simplefin: "software"}
+  - brand: "Google One"
+    merchant_group: "Google One"
+    subcategory: "App Store & iCloud"
+    descriptors: ["GOOGLE *GOOGLE ONE", "GOOGLE STORAGE"]
+    amount: [1.99, 19.99]
+    processor: google
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Software", simplefin: "software"}
+  - brand: "Anthropic"
+    merchant_group: "Anthropic"
+    subcategory: "AI tools"
+    descriptors: ["ANTHROPIC", "CLAUDE.AI SUBSCRIP"]
+    amount: [20, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "OpenAI"
+    merchant_group: "OpenAI"
+    subcategory: "AI tools"
+    descriptors: ["OPENAI *CHATGPT", "OPENAI"]
+    amount: [20, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Cursor"
+    merchant_group: "Cursor"
+    subcategory: "AI tools"
+    descriptors: ["CURSOR AI", "ANYSPHERE INC"]
+    amount: [20, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "GitHub Copilot"
+    merchant_group: "GitHub Copilot"
+    subcategory: "AI tools"
+    descriptors: ["GITHUB*COPILOT", "GITHUB, INC."]
+    amount: [10, 39]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Midjourney"
+    merchant_group: "Midjourney"
+    subcategory: "AI tools"
+    descriptors: ["MIDJOURNEY INC", "MIDJOURNEY"]
+    amount: [10, 120]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Perplexity"
+    merchant_group: "Perplexity"
+    subcategory: "AI tools"
+    descriptors: ["PERPLEXITY AI", "PERPLEXITY"]
+    amount: [20, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "ElevenLabs"
+    merchant_group: "ElevenLabs"
+    subcategory: "AI tools"
+    descriptors: ["ELEVENLABS.IO", "ELEVENLABS"]
+    amount: [5, 99]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Hugging Face"
+    merchant_group: "Hugging Face"
+    subcategory: "AI tools"
+    descriptors: ["HUGGING FACE", "HF INC"]
+    amount: [9, 20]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Replit"
+    merchant_group: "Replit"
+    subcategory: "AI tools"
+    descriptors: ["REPLIT, INC.", "REPLIT CORE"]
+    amount: [25, 40]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Grammarly"
+    merchant_group: "Grammarly"
+    subcategory: "AI tools"
+    descriptors: ["GRAMMARLY", "GRAMMARLY INC"]
+    amount: [12, 30]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Otter.ai"
+    merchant_group: "Otter.ai"
+    subcategory: "AI tools"
+    descriptors: ["OTTER.AI", "OTTER AI"]
+    amount: [8.33, 20]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Runway"
+    merchant_group: "Runway"
+    subcategory: "AI tools"
+    descriptors: ["RUNWAY ML", "RUNWAYML INC"]
+    amount: [12, 95]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Dropbox"
+    merchant_group: "Dropbox"
+    subcategory: "Cloud services"
+    descriptors: ["DROPBOX*", "DROPBOX INC"]
+    amount: [9.99, 24]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Backblaze"
+    merchant_group: "Backblaze"
+    subcategory: "Cloud services"
+    descriptors: ["BACKBLAZE INC", "BACKBLAZE"]
+    amount: [7, 99]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Amazon Web Services"
+    merchant_group: "Amazon Web Services"
+    subcategory: "Cloud services"
+    descriptors: ["AMAZON WEB SERV", "AWS EMEA"]
+    amount: [5, 800]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Microsoft 365"
+    merchant_group: "Microsoft 365"
+    subcategory: "Cloud services"
+    descriptors: ["MICROSOFT*M365", "MSFT 365 SUBSCR"]
+    amount: [6.99, 22]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Microsoft Azure"
+    merchant_group: "Microsoft Azure"
+    subcategory: "Cloud services"
+    descriptors: ["MSFT AZURE", "MICROSOFT AZURE"]
+    amount: [10, 500]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Google Workspace"
+    merchant_group: "Google Workspace"
+    subcategory: "Cloud services"
+    descriptors: ["GOOGLE *GSUITE", "GOOGLE WORKSPACE"]
+    amount: [6, 20]
+    processor: google
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Google Cloud"
+    merchant_group: "Google Cloud"
+    subcategory: "Cloud services"
+    descriptors: ["GOOGLE *CLOUD", "GOOGLE CLOUD"]
+    amount: [5, 400]
+    processor: google
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Heroku"
+    merchant_group: "Heroku"
+    subcategory: "Cloud services"
+    descriptors: ["HEROKU", "HEROKU INC"]
+    amount: [7, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "DigitalOcean"
+    merchant_group: "DigitalOcean"
+    subcategory: "Cloud services"
+    descriptors: ["DIGITALOCEAN.COM", "DIGITALOCEAN"]
+    amount: [5, 120]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Vercel"
+    merchant_group: "Vercel"
+    subcategory: "Cloud services"
+    descriptors: ["VERCEL INC", "VERCEL"]
+    amount: [20, 150]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Cloudflare"
+    merchant_group: "Cloudflare"
+    subcategory: "Cloud services"
+    descriptors: ["CLOUDFLARE INC", "CLOUDFLARE"]
+    amount: [20, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Linode"
+    merchant_group: "Linode"
+    subcategory: "Cloud services"
+    descriptors: ["LINODE AKAMAI", "LINODE"]
+    amount: [5, 80]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Netlify"
+    merchant_group: "Netlify"
+    subcategory: "Cloud services"
+    descriptors: ["NETLIFY INC", "NETLIFY"]
+    amount: [19, 100]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Fly.io"
+    merchant_group: "Fly.io"
+    subcategory: "Cloud services"
+    descriptors: ["FLY.IO", "FLY IO INC"]
+    amount: [5, 100]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Atlassian"
+    merchant_group: "Atlassian"
+    subcategory: "Cloud services"
+    descriptors: ["ATLASSIAN", "ATLASSIAN.NET"]
+    amount: [6, 100]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Slack"
+    merchant_group: "Slack"
+    subcategory: "Cloud services"
+    descriptors: ["SLACK TECHNOLOGIES", "SLACK"]
+    amount: [8.75, 15]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Zoom"
+    merchant_group: "Zoom"
+    subcategory: "Cloud services"
+    descriptors: ["ZOOM.US", "ZOOM VIDEO COMM"]
+    amount: [13.32, 21.99]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Notion"
+    merchant_group: "Notion"
+    subcategory: "Cloud services"
+    descriptors: ["NOTION LABS", "NOTION"]
+    amount: [8, 20]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "1Password"
+    merchant_group: "1Password"
+    subcategory: "Cloud services"
+    descriptors: ["1PASSWORD", "AGILEBITS INC"]
+    amount: [2.99, 8]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Bitwarden"
+    merchant_group: "Bitwarden"
+    subcategory: "Cloud services"
+    descriptors: ["BITWARDEN INC", "BITWARDEN"]
+    amount: [10, 40]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Evernote"
+    merchant_group: "Evernote"
+    subcategory: "Cloud services"
+    descriptors: ["EVERNOTE CORP", "EVERNOTE"]
+    amount: [8.99, 15]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Docker"
+    merchant_group: "Docker"
+    subcategory: "Cloud services"
+    descriptors: ["DOCKER INC", "DOCKER.COM"]
+    amount: [5, 24]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "JetBrains"
+    merchant_group: "JetBrains"
+    subcategory: "Cloud services"
+    descriptors: ["JETBRAINS SRO", "JETBRAINS"]
+    amount: [9, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Twilio"
+    merchant_group: "Twilio"
+    subcategory: "Cloud services"
+    descriptors: ["TWILIO INC", "TWILIO"]
+    amount: [5, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Datadog"
+    merchant_group: "Datadog"
+    subcategory: "Cloud services"
+    descriptors: ["DATADOG INC", "DATADOG"]
+    amount: [15, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Zapier"
+    merchant_group: "Zapier"
+    subcategory: "Cloud services"
+    descriptors: ["ZAPIER INC", "ZAPIER"]
+    amount: [20, 120]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Airtable"
+    merchant_group: "Airtable"
+    subcategory: "Cloud services"
+    descriptors: ["AIRTABLE", "AIRTABLE INC"]
+    amount: [20, 45]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "GitHub"
+    merchant_group: "GitHub"
+    subcategory: "Cloud services"
+    descriptors: ["GITHUB, INC.", "GITHUB INC"]
+    amount: [4, 21]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Proton"
+    merchant_group: "Proton"
+    subcategory: "Email & VPN"
+    descriptors: ["PROTON AG", "PROTONMAIL"]
+    amount: [4, 30]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "NordVPN"
+    merchant_group: "NordVPN"
+    subcategory: "Email & VPN"
+    descriptors: ["NORDVPN", "NORDVPN.COM"]
+    amount: [3.99, 15]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "ExpressVPN"
+    merchant_group: "ExpressVPN"
+    subcategory: "Email & VPN"
+    descriptors: ["EXPRESSVPN", "EXPRESSVPN INTL"]
+    amount: [6.67, 13]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Surfshark"
+    merchant_group: "Surfshark"
+    subcategory: "Email & VPN"
+    descriptors: ["SURFSHARK", "SURFSHARK VPN"]
+    amount: [2.49, 15]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Mullvad"
+    merchant_group: "Mullvad"
+    subcategory: "Email & VPN"
+    descriptors: ["MULLVAD VPN", "MULLVAD"]
+    amount: [5, 6]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "PIA VPN"
+    merchant_group: "PIA VPN"
+    subcategory: "Email & VPN"
+    descriptors: ["PIA VPN SERVICES", "PIA VPN"]
+    amount: [3, 12]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Fastmail"
+    merchant_group: "Fastmail"
+    subcategory: "Email & VPN"
+    descriptors: ["FASTMAIL PTY", "FASTMAIL"]
+    amount: [5, 10]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Adobe"
+    merchant_group: "Adobe"
+    subcategory: "Design software"
+    descriptors: ["ADOBE *CREATIVE CLD", "ADOBE INC"]
+    amount: [22.99, 89.99]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Figma"
+    merchant_group: "Figma"
+    subcategory: "Design software"
+    descriptors: ["FIGMA", "FIGMA INC"]
+    amount: [12, 45]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Canva"
+    merchant_group: "Canva"
+    subcategory: "Design software"
+    descriptors: ["CANVA* SUBSCR", "CANVA PTY LTD"]
+    amount: [15, 120]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Autodesk"
+    merchant_group: "Autodesk"
+    subcategory: "Design software"
+    descriptors: ["AUTODESK INC", "AUTODESK"]
+    amount: [85, 2000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Procreate"
+    merchant_group: "Procreate"
+    subcategory: "Design software"
+    descriptors: ["PROCREATE", "SAVAGE INTERACTIVE"]
+    amount: [11.99, 12.99]
+    processor: apple
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Descript"
+    merchant_group: "Descript"
+    subcategory: "Design software"
+    descriptors: ["DESCRIPT INC", "DESCRIPT"]
+    amount: [24, 50]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Squarespace"
+    merchant_group: "Squarespace"
+    subcategory: "Domains & hosting"
+    descriptors: ["SQUARESPACE", "SQSP* SQUARESPACE"]
+    amount: [16, 65]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "GoDaddy"
+    merchant_group: "GoDaddy"
+    subcategory: "Domains & hosting"
+    descriptors: ["GODADDY.COM", "GODADDY"]
+    amount: [10, 300]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Namecheap"
+    merchant_group: "Namecheap"
+    subcategory: "Domains & hosting"
+    descriptors: ["NAMECHEAP.COM", "NAMECHEAP INC"]
+    amount: [8, 50]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "WordPress.com"
+    merchant_group: "WordPress.com"
+    subcategory: "Domains & hosting"
+    descriptors: ["WORDPRESS.COM", "AUTOMATTIC INC"]
+    amount: [4, 45]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Wix"
+    merchant_group: "Wix"
+    subcategory: "Domains & hosting"
+    descriptors: ["WIX.COM", "WIX.COM LTD"]
+    amount: [17, 60]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Bluehost"
+    merchant_group: "Bluehost"
+    subcategory: "Domains & hosting"
+    descriptors: ["BLUEHOST", "BLUEHOST.COM"]
+    amount: [10, 30]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Hostinger"
+    merchant_group: "Hostinger"
+    subcategory: "Domains & hosting"
+    descriptors: ["HOSTINGER.COM", "HOSTINGER"]
+    amount: [3, 30]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Shopify"
+    merchant_group: "Shopify"
+    subcategory: "Domains & hosting"
+    descriptors: ["SHOPIFY", "SHOPIFY INC"]
+    amount: [29, 399]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Webflow"
+    merchant_group: "Webflow"
+    subcategory: "Domains & hosting"
+    descriptors: ["WEBFLOW", "WEBFLOW INC"]
+    amount: [14, 39]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "Porkbun"
+    merchant_group: "Porkbun"
+    subcategory: "Domains & hosting"
+    descriptors: ["PORKBUN LLC", "PORKBUN"]
+    amount: [10, 20]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  - brand: "New York Times"
+    merchant_group: "New York Times"
+    subcategory: "App Store & iCloud"
+    descriptors: ["NYTIMES", "NYTIMES.COM"]
+    amount: [4, 25]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Publishing", simplefin: "news"}
+  - brand: "Wall Street Journal"
+    merchant_group: "Wall Street Journal"
+    subcategory: "App Store & iCloud"
+    descriptors: ["WSJ", "DOW JONES*WSJ"]
+    amount: [4, 40]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Publishing", simplefin: "news"}
+  - brand: "Washington Post"
+    merchant_group: "Washington Post"
+    subcategory: "App Store & iCloud"
+    descriptors: ["WASHINGTONPOST.COM", "WASHINGTON POST"]
+    amount: [10, 20]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Publishing", simplefin: "news"}
+  - brand: "The Atlantic"
+    merchant_group: "The Atlantic"
+    subcategory: "App Store & iCloud"
+    descriptors: ["THE ATLANTIC", "ATLANTIC MONTHLY"]
+    amount: [10, 80]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Publishing", simplefin: "news"}
+  - brand: "The Economist"
+    merchant_group: "The Economist"
+    subcategory: "App Store & iCloud"
+    descriptors: ["ECONOMIST", "THE ECONOMIST"]
+    amount: [12, 150]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Publishing", simplefin: "news"}
+  - brand: "Charlotte Observer"
+    merchant_group: "Charlotte Observer"
+    subcategory: "App Store & iCloud"
+    descriptors: ["CHARLOTTE OBSERVER", "CHARLOTTEOBSERVER"]
+    amount: [5, 30]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Publishing", simplefin: "news"}
+  - brand: "Substack"
+    merchant_group: "Substack"
+    subcategory: "App Store & iCloud"
+    descriptors: ["SUBSTACK", "SUBSTACK INC"]
+    amount: [5, 15]
+    processor: stripe
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Publishing", simplefin: "news"}
+  - brand: "Bloomberg"
+    merchant_group: "Bloomberg"
+    subcategory: "App Store & iCloud"
+    descriptors: ["BLOOMBERG.COM", "BLOOMBERG LP"]
+    amount: [35, 500]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Publishing", simplefin: "news"}
+  - brand: "Apple News+"
+    merchant_group: "Apple News+"
+    subcategory: "App Store & iCloud"
+    descriptors: ["APPLE.COM/BILL"]
+    amount: [9.99, 12.99]
+    processor: apple
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Publishing", simplefin: "news"}
+  - brand: "WFAE Public Radio"
+    merchant_group: "WFAE Public Radio"
+    subcategory: "App Store & iCloud"
+    descriptors: ["WFAE 90.7", "WFAE PUBLIC RADIO"]
+    amount: [5, 100]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Publishing", simplefin: "news"}

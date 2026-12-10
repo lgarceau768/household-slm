@@ -1,0 +1,121 @@
+category: Loans
+brands:
+  - brand: Nelnet
+    merchant_group: Nelnet
+    subcategory: Student loan
+    descriptors:
+      - "NELNET ONLINE PMT"
+      - "NELNET PAYMENT"
+      - "NELNET BUS SVC"
+    amount: [150, 600]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: MOHELA
+    merchant_group: MOHELA
+    subcategory: Student loan
+    descriptors:
+      - "MOHELA PAYMENT"
+      - "MOHELA LOAN PMT"
+    amount: [100, 550]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: Aidvantage
+    merchant_group: Aidvantage
+    subcategory: Student loan
+    descriptors:
+      - "AIDVANTAGE ONLINE PMT"
+      - "AIDVANTAGE ACH"
+    amount: [100, 500]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: Navient
+    merchant_group: Navient
+    subcategory: Student loan
+    descriptors:
+      - "NAVIENT PAYMENT"
+      - "NAVIENT ONLINE PMT"
+    amount: [120, 500]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: Sallie Mae
+    merchant_group: Sallie Mae
+    subcategory: Student loan
+    descriptors:
+      - "SALLIE MAE BANK PMT"
+      - "SALLIE MAE ONLINE"
+      - "SALLIE MAE EPAY"
+    amount: [100, 600]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: EdFinancial Services
+    merchant_group: EdFinancial Services
+    subcategory: Student loan
+    descriptors:
+      - "EDFINANCIAL SVCS"
+      - "EDFINANCIAL PMT"
+    amount: [75, 400]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: Great Lakes Educational Loan Services
+    merchant_group: Great Lakes
+    subcategory: Student loan
+    descriptors:
+      - "GREAT LAKES EDU LN"
+      - "GREAT LAKES PMT"
+    amount: [80, 450]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: FedLoan Servicing
+    merchant_group: FedLoan Servicing
+    subcategory: Student loan
+    descriptors:
+      - "FEDLOAN SERVICING"
+      - "PHEAA FEDLOAN PMT"
+    amount: [50, 400]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: SoFi
+    merchant_group: SoFi
+    subcategory: Student loan
+    descriptors:
+      - "SOFI LENDING PMT"
+      - "SOFI STUDENT LOAN"
+    amount: [150, 900]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: Discover Student Loans
+    merchant_group: Discover Student Loans
+    subcategory: Student loan
+    descriptors:
+      - "DISCOVER STUDENT LN"
+      - "DISCOVER BANK ACH"
+    amount: [100, 700]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: Earnest
+    merchant_group: Earnest
+    subcategory: Student loan
+    descriptors:
+      - "EARNEST LOAN PMT"
+      - "EARNEST ACH DEBIT"
+    amount: [150, 800]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: Ascent Funding
+    merchant_group: Ascent
+    subcategory: Student loan
+    descriptors:
+      - "ASCENT FUNDING PMT"
+      - "ASCENT STUDENT LN"
+    amount: [120, 650]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}
+  - brand: U.S. Department of Education
+    merchant_group: Federal Student Aid
+    subcategory: Student loan
+    descriptors:
+      - "US DEPT OF EDUC"
+      - "STUDENTAID.GOV PMT"
+    amount: [25, 500]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Bills & Utilities, truist: "Loans & Credit", simplefin: loans}

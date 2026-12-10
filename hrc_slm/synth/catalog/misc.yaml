@@ -1,0 +1,548 @@
+category: Gifts
+brands:
+  - brand: "American Red Cross"
+    merchant_group: "American Red Cross"
+    subcategory: "Donation"
+    descriptors:
+      - "AMERICAN RED CROSS"
+      - "REDCROSS.ORG DONATE"
+    amount: [10, 500]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "GoFundMe"
+    merchant_group: "GoFundMe"
+    subcategory: "Donation"
+    descriptors:
+      - "GOFUNDME.COM"
+      - "GOFUNDME DONATION"
+    amount: [5, 250]
+    processor: stripe
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Feeding America"
+    merchant_group: "Feeding America"
+    subcategory: "Donation"
+    descriptors:
+      - "FEEDING AMERICA"
+      - "FEEDINGAMERICA.ORG"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "St. Jude Children's Research Hospital"
+    merchant_group: "St. Jude Children's Research Hospital"
+    subcategory: "Donation"
+    descriptors:
+      - "ST JUDE CHILDRENS RES"
+      - "STJUDE.ORG DONATE"
+    amount: [10, 300]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "The Salvation Army"
+    merchant_group: "The Salvation Army"
+    subcategory: "Donation"
+    descriptors:
+      - "SALVATION ARMY {state}"
+      - "SALVATION ARMY KETTLE"
+    amount: [5, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Habitat for Humanity"
+    merchant_group: "Habitat for Humanity"
+    subcategory: "Donation"
+    descriptors:
+      - "HABITAT FOR HUMANITY"
+      - "HABITAT FOR HUMANITY {state}"
+    amount: [20, 500]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Home", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "United Way of Central Carolinas"
+    merchant_group: "United Way"
+    subcategory: "Donation"
+    descriptors:
+      - "UNITED WAY OF CENTRAL"
+      - "UNITEDWAY CHARLOTTE"
+    amount: [10, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Charlotte Rescue Mission"
+    merchant_group: "Charlotte Rescue Mission"
+    subcategory: "Donation"
+    descriptors:
+      - "CHARLOTTE RESCUE MISS"
+      - "CRM DONATIONS {city} {state}"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Metrolina Food Bank"
+    merchant_group: "Metrolina Food Bank"
+    subcategory: "Donation"
+    descriptors:
+      - "METROLINA FOOD BANK"
+      - "METROLINA FOODBANK"
+    amount: [10, 150]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Samaritan's Purse"
+    merchant_group: "Samaritan's Purse"
+    subcategory: "Donation"
+    descriptors:
+      - "SAMARITANS PURSE"
+      - "SAMARITANSPURSE.ORG"
+    amount: [15, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Doctors Without Borders"
+    merchant_group: "MSF USA"
+    subcategory: "Donation"
+    descriptors:
+      - "MSF USA DONATE"
+      - "DOCTORS W/O BORDERS"
+    amount: [10, 300]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Make-A-Wish"
+    merchant_group: "Make-A-Wish"
+    subcategory: "Donation"
+    descriptors:
+      - "MAKE A WISH FOUNDATION"
+      - "MAKE-A-WISH DONATE"
+    amount: [10, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Wounded Warrior Project"
+    merchant_group: "Wounded Warrior Project"
+    subcategory: "Donation"
+    descriptors:
+      - "WOUNDED WARRIOR PROJ"
+      - "WOUNDEDWARRIOR.ORG"
+    amount: [10, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "ASPCA"
+    merchant_group: "ASPCA"
+    subcategory: "Donation"
+    descriptors:
+      - "ASPCA DONATION"
+      - "ASPCA.ORG"
+    amount: [10, 150]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Operation Smile"
+    merchant_group: "Operation Smile"
+    subcategory: "Donation"
+    descriptors:
+      - "OPERATION SMILE"
+      - "OPERATIONSMILE.ORG"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Toys for Tots"
+    merchant_group: "Toys for Tots"
+    subcategory: "Holiday gift"
+    descriptors:
+      - "USMC TOYS FOR TOTS"
+      - "TOYS FOR TOTS {state}"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Prison Fellowship Angel Tree"
+    merchant_group: "Angel Tree"
+    subcategory: "Holiday gift"
+    descriptors:
+      - "PRISON FELLOWSHIP"
+      - "ANGEL TREE DONATE"
+    amount: [10, 150]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Atrium Health Foundation"
+    merchant_group: "Atrium Health Foundation"
+    subcategory: "Donation"
+    descriptors:
+      - "ATRIUM HEALTH FDN"
+      - "ATRIUM HEALTH GIVING"
+    amount: [10, 500]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Charlotte Symphony"
+    merchant_group: "Charlotte Symphony"
+    subcategory: "Donation"
+    descriptors:
+      - "CHARLOTTE SYMPHONY"
+      - "CHARLOTTE SYMPHONY {state}"
+    amount: [25, 300]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "WFAE Public Radio"
+    merchant_group: "WFAE Public Radio"
+    subcategory: "Donation"
+    descriptors:
+      - "WFAE PUBLIC RADIO"
+      - "WFAE MEMBERSHIP"
+    amount: [5, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Trees Charlotte"
+    merchant_group: "Trees Charlotte"
+    subcategory: "Donation"
+    descriptors:
+      - "TREES CHARLOTTE"
+      - "TREESCHARLOTTE.ORG"
+    amount: [25, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Foundation For The Carolinas"
+    merchant_group: "Foundation For The Carolinas"
+    subcategory: "Donation"
+    descriptors:
+      - "FDN FOR THE CAROLINAS"
+      - "FFTC DONATIONS"
+    amount: [25, 500]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Planned Parenthood"
+    merchant_group: "Planned Parenthood"
+    subcategory: "Donation"
+    descriptors:
+      - "PLANNED PARENTHOOD"
+      - "PPFA DONATE"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Alzheimer's Association"
+    merchant_group: "Alzheimer's Association"
+    subcategory: "Donation"
+    descriptors:
+      - "ALZ ASSOCIATION"
+      - "ALZHEIMERS ASSN"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "American Cancer Society"
+    merchant_group: "American Cancer Society"
+    subcategory: "Donation"
+    descriptors:
+      - "AMERICAN CANCER SOC"
+      - "CANCER.ORG DONATE"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Susan G. Komen"
+    merchant_group: "Susan G. Komen"
+    subcategory: "Donation"
+    descriptors:
+      - "SUSAN G KOMEN"
+      - "KOMEN.ORG DONATION"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Direct Relief"
+    merchant_group: "Direct Relief"
+    subcategory: "Donation"
+    descriptors:
+      - "DIRECT RELIEF"
+      - "DIRECTRELIEF.ORG"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Givelify"
+    merchant_group: "Givelify"
+    subcategory: "Donation"
+    descriptors:
+      - "GIVELIFY"
+      - "GIVELIFY.COM CHURCH"
+    amount: [10, 250]
+    processor: stripe
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Crisis Assistance Ministry"
+    merchant_group: "Crisis Assistance Ministry"
+    subcategory: "Donation"
+    descriptors:
+      - "CRISIS ASSISTANCE MIN"
+      - "CRISIS ASSIST DONATE"
+    amount: [10, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Mecklenburg Ministries"
+    merchant_group: "Mecklenburg Ministries"
+    subcategory: "Donation"
+    descriptors:
+      - "MECKLENBURG MINISTRI"
+      - "MECKLENBURG MIN {state}"
+    amount: [10, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "Discovery Place"
+    merchant_group: "Discovery Place"
+    subcategory: "Donation"
+    descriptors:
+      - "DISCOVERY PLACE"
+      - "DISCOVERYPLACE.ORG"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Entertainment", chase: "Entertainment", truist: "Charitable Organizations", simplefin: "charity"}
+  - brand: "1-800-Flowers"
+    merchant_group: "1-800-Flowers"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "1800FLOWERS.COM"
+      - "1-800-FLOWERS"
+    amount: [30, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "FTD"
+    merchant_group: "FTD"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "FTD.COM"
+      - "FTD FLOWERS {state}"
+    amount: [35, 110]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Teleflora"
+    merchant_group: "Teleflora"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "TELEFLORA"
+      - "TELEFLORA.COM"
+    amount: [35, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Bouqs"
+    merchant_group: "Bouqs"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "BOUQS.COM"
+      - "BOUQS FLOWERS"
+    amount: [45, 100]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Urban Stems"
+    merchant_group: "Urban Stems"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "URBAN STEMS"
+      - "URBANSTEMS.COM"
+    amount: [50, 130]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Edible Arrangements"
+    merchant_group: "Edible Arrangements"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "EDIBLE ARRANGEMENTS"
+      - "EDIBLE ARRANGE #{store}"
+    amount: [30, 90]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Bloomsbury Florals"
+    merchant_group: "Bloomsbury Florals"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "BLOOMSBURY FLORAL"
+      - "BLOOMSBURY FLRL {city}"
+    amount: [25, 150]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Petal & Vine Florist"
+    merchant_group: "Petal & Vine Florist"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "PETAL & VINE FLOR"
+      - "PETAL VINE {city}"
+    amount: [30, 120]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Magnolia Lane Florals"
+    merchant_group: "Magnolia Lane Florals"
+    subcategory: "Holiday gift"
+    descriptors:
+      - "MAGNOLIA LANE FLORAL"
+      - "MAGNOLIA FLRL {city}"
+    amount: [30, 150]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Hallmark"
+    merchant_group: "Hallmark"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "HALLMARK #{store}"
+      - "HALLMARK {city} {state}"
+    amount: [10, 80]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Papyrus"
+    merchant_group: "Papyrus"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "PAPYRUS #{store}"
+      - "PAPYRUS {city}"
+    amount: [10, 60]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Spencer's"
+    merchant_group: "Spencer's"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "SPENCERS GIFTS"
+      - "SPENCER GIFTS #{store}"
+    amount: [10, 60]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Yankee Candle"
+    merchant_group: "Yankee Candle"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "YANKEE CANDLE"
+      - "YANKEE CANDLE #{store}"
+    amount: [20, 80]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Things Remembered"
+    merchant_group: "Things Remembered"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "THINGS REMEMBERED"
+      - "THINGS REMEMBERED #{store}"
+    amount: [25, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "World Market"
+    merchant_group: "World Market"
+    subcategory: "Holiday gift"
+    descriptors:
+      - "WORLD MARKET #{store}"
+      - "WORLD MARKET ONLINE"
+    amount: [20, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Paper Source"
+    merchant_group: "Paper Source"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "PAPER SOURCE"
+      - "PAPERSOURCE.COM"
+    amount: [15, 80]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Uncommon Goods"
+    merchant_group: "Uncommon Goods"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "UNCOMMON GOODS"
+      - "UNCOMMONGOODS.COM"
+    amount: [30, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Harry & David"
+    merchant_group: "Harry & David"
+    subcategory: "Holiday gift"
+    descriptors:
+      - "HARRY AND DAVID"
+      - "HARRY & DAVID"
+    amount: [30, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Hickory Farms"
+    merchant_group: "Hickory Farms"
+    subcategory: "Holiday gift"
+    descriptors:
+      - "HICKORY FARMS"
+      - "HICKORY FARMS #{store}"
+    amount: [30, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Mrs. Fields"
+    merchant_group: "Mrs. Fields"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "MRS FIELDS #{store}"
+      - "MRSFIELDS.COM"
+    amount: [10, 60]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Goldbelly"
+    merchant_group: "Goldbelly"
+    subcategory: "Holiday gift"
+    descriptors:
+      - "GOLDBELLY"
+      - "GOLDBELLY.COM"
+    amount: [30, 120]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Bath & Body Works"
+    merchant_group: "Bath & Body Works"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "BATH & BODY WORKS"
+      - "BATH BODY WORKS #{store}"
+    amount: [15, 70]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Carolina Gift Gallery"
+    merchant_group: "Carolina Gift Gallery"
+    subcategory: "Birthday gift"
+    descriptors:
+      - "CAROLINA GIFT GALLERY"
+      - "CAROLINA GIFT {city}"
+    amount: [15, 120]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "gifts"}
+  - brand: "Blowout Cards"
+    merchant_group: "Blowout Cards"
+    category: "Shopping"
+    subcategory: "General merchandise"
+    descriptors:
+      - "BLOWOUT CARDS #{store}"
+      - "BLOWOUT CARDS {city}"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "shopping"}
+  - brand: "Dave & Adam's Card World"
+    merchant_group: "Dave & Adam's Card World"
+    category: "Shopping"
+    subcategory: "General merchandise"
+    descriptors:
+      - "DAVE ADAMS CARD WLD"
+      - "DAVE & ADAMS CARD"
+    amount: [20, 300]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "shopping"}
+  - brand: "Card Kingdom"
+    merchant_group: "Card Kingdom"
+    category: "Shopping"
+    subcategory: "General merchandise"
+    descriptors:
+      - "CARD KINGDOM"
+      - "CARDKINGDOM.COM"
+    amount: [20, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "shopping"}
+  - brand: "TCGplayer"
+    merchant_group: "TCGplayer"
+    category: "Shopping"
+    subcategory: "General merchandise"
+    descriptors:
+      - "TCGPLAYER.COM"
+      - "TCGPLAYER INC"
+    amount: [10, 300]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "shopping"}
+  - brand: "Pokemon Center"
+    merchant_group: "Pokemon Center"
+    category: "Shopping"
+    subcategory: "General merchandise"
+    descriptors:
+      - "POKEMON CENTER"
+      - "POKEMONCENTER.COM"
+    amount: [20, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "shopping"}
+  - brand: "Queen City Card Shop"
+    merchant_group: "Queen City Card Shop"
+    category: "Shopping"
+    subcategory: "General merchandise"
+    descriptors:
+      - "QUEEN CITY CARDS"
+      - "QUEEN CITY CARDS {city}"
+    amount: [15, 200]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Shopping", truist: "Gift, Novelty & Souvenir Shops", simplefin: "shopping"}

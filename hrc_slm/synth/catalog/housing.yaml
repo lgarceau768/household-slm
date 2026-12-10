@@ -1,0 +1,942 @@
+category: "Housing"
+brands:
+  - brand: "Duke Energy"
+    merchant_group: "Duke Energy"
+    subcategory: "Electric utility"
+    descriptors:
+      - "DUKE ENERGY"
+      - "DUKE ENERGY PAYMENT"
+      - "DUKE ENERGY CAROLI"
+    amount: [60, 260]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Bills & Utilities"
+      truist: "Utilities"
+      simplefin: "utilities"
+  - brand: "Charlotte Water"
+    merchant_group: "Charlotte Water"
+    subcategory: "Water & sewer"
+    descriptors:
+      - "CHARLOTTE WATER"
+      - "CITY OF CHARLOTTE WTR"
+      - "CHARLOTTE WTR PMT"
+    amount: [40, 180]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Bills & Utilities"
+      truist: "Utilities"
+      simplefin: "utilities"
+  - brand: "Spectrum"
+    merchant_group: "Spectrum"
+    subcategory: "Internet"
+    descriptors:
+      - "SPECTRUM"
+      - "CHARTER COMM"
+      - "SPECTRUM CABLE"
+    amount: [60, 140]
+    processor: none
+    issuer:
+      capitalone: "Internet"
+      chase: "Bills & Utilities"
+      truist: "Internet Services"
+      simplefin: "internet"
+  - brand: "AT&T"
+    merchant_group: "AT&T"
+    subcategory: "Phone"
+    descriptors:
+      - "ATT*BILL PAYMENT"
+      - "AT&T WIRELESS"
+      - "ATT BILL PMT"
+    amount: [45, 220]
+    processor: none
+    issuer:
+      capitalone: "Phone/Cable"
+      chase: "Bills & Utilities"
+      truist: "Telephone"
+      simplefin: "phone"
+  - brand: "T-Mobile"
+    merchant_group: "T-Mobile"
+    subcategory: "Phone"
+    descriptors:
+      - "T-MOBILE"
+      - "TMOBILE*AUTOPAY"
+      - "T-MOBILE POS"
+    amount: [40, 180]
+    processor: none
+    issuer:
+      capitalone: "Phone/Cable"
+      chase: "Bills & Utilities"
+      truist: "Telephone"
+      simplefin: "phone"
+  - brand: "Verizon"
+    merchant_group: "Verizon"
+    subcategory: "Phone"
+    descriptors:
+      - "VERIZON WRLS"
+      - "VERIZON*PAYMENT"
+      - "VZW*AUTOPAY"
+    amount: [40, 200]
+    processor: none
+    issuer:
+      capitalone: "Phone/Cable"
+      chase: "Bills & Utilities"
+      truist: "Telephone"
+      simplefin: "phone"
+  - brand: "Xfinity"
+    merchant_group: "Xfinity"
+    subcategory: "Internet"
+    descriptors:
+      - "COMCAST CABLE"
+      - "XFINITY"
+      - "COMCAST*XFINITY"
+    amount: [60, 190]
+    processor: none
+    issuer:
+      capitalone: "Internet"
+      chase: "Bills & Utilities"
+      truist: "Internet Services"
+      simplefin: "internet"
+  - brand: "Piedmont Natural Gas"
+    merchant_group: "Piedmont Natural Gas"
+    subcategory: "Electric utility"
+    descriptors:
+      - "PIEDMONT NATURAL GAS"
+      - "PIEDMONT NAT GAS"
+      - "PIEDMONT GAS PAY"
+    amount: [30, 200]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Bills & Utilities"
+      truist: "Utilities"
+      simplefin: "utilities"
+  - brand: "Starlink"
+    merchant_group: "Starlink"
+    subcategory: "Internet"
+    descriptors:
+      - "STARLINK"
+      - "SPACEX STARLINK"
+      - "STARLINK INTERNET"
+    amount: [90, 140]
+    processor: none
+    issuer:
+      capitalone: "Internet"
+      chase: "Bills & Utilities"
+      truist: "Internet Services"
+      simplefin: "internet"
+  - brand: "Mint Mobile"
+    merchant_group: "Mint Mobile"
+    subcategory: "Phone"
+    descriptors:
+      - "MINT MOBILE"
+      - "MINTMOBILE AUTOPAY"
+    amount: [15, 160]
+    processor: none
+    issuer:
+      capitalone: "Phone/Cable"
+      chase: "Bills & Utilities"
+      truist: "Telephone"
+      simplefin: "phone"
+  - brand: "Google Fi"
+    merchant_group: "Google Fi"
+    subcategory: "Phone"
+    descriptors:
+      - "GOOGLE *FI WIRELESS"
+      - "GOOGLE FI"
+    amount: [20, 70]
+    processor: google
+    issuer:
+      capitalone: "Phone/Cable"
+      chase: "Bills & Utilities"
+      truist: "Telephone"
+      simplefin: "phone"
+  - brand: "Cricket Wireless"
+    merchant_group: "Cricket Wireless"
+    subcategory: "Phone"
+    descriptors:
+      - "CRICKET WIRELESS"
+      - "CRICKET PAYMENT"
+    amount: [30, 70]
+    processor: none
+    issuer:
+      capitalone: "Phone/Cable"
+      chase: "Bills & Utilities"
+      truist: "Telephone"
+      simplefin: "phone"
+  - brand: "Metro by T-Mobile"
+    merchant_group: "Metro by T-Mobile"
+    subcategory: "Phone"
+    descriptors:
+      - "METRO BY TMO"
+      - "METROPCS AUTOPAY"
+    amount: [25, 60]
+    processor: none
+    issuer:
+      capitalone: "Phone/Cable"
+      chase: "Bills & Utilities"
+      truist: "Telephone"
+      simplefin: "phone"
+  - brand: "Visible"
+    merchant_group: "Visible"
+    subcategory: "Phone"
+    descriptors:
+      - "VISIBLE"
+      - "VISIBLE.COM"
+    amount: [25, 50]
+    processor: none
+    issuer:
+      capitalone: "Phone/Cable"
+      chase: "Bills & Utilities"
+      truist: "Telephone"
+      simplefin: "phone"
+  - brand: "Waste Management"
+    merchant_group: "Waste Management"
+    subcategory: "Water & sewer"
+    descriptors:
+      - "WM ONLINE PAYMENT"
+      - "WASTE MANAGEMENT"
+      - "WM COMM SVC"
+    amount: [25, 60]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Bills & Utilities"
+      truist: "Utilities"
+      simplefin: "utilities"
+  - brand: "ADT"
+    merchant_group: "ADT"
+    subcategory: "Home improvement"
+    descriptors:
+      - "ADT SECURITY"
+      - "ADT*MONITORING"
+      - "ADT COMMERCIAL"
+    amount: [30, 70]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Bills & Utilities"
+      truist: "Security Services"
+      simplefin: "security"
+  - brand: "Vivint"
+    merchant_group: "Vivint"
+    subcategory: "Home improvement"
+    descriptors:
+      - "VIVINT INC"
+      - "VIVINT*SMART HOME"
+    amount: [40, 120]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Bills & Utilities"
+      truist: "Security Services"
+      simplefin: "security"
+  - brand: "Terminix"
+    merchant_group: "Terminix"
+    subcategory: "Home improvement"
+    descriptors:
+      - "TERMINIX"
+      - "TERMINIX SERVICE"
+      - "TERMINIX*AUTOPAY"
+    amount: [80, 250]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Pest Control"
+      simplefin: "housing"
+  - brand: "Orkin"
+    merchant_group: "Orkin"
+    subcategory: "Home improvement"
+    descriptors:
+      - "ORKIN PEST CONTROL"
+      - "ORKIN INC"
+    amount: [75, 220]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Pest Control"
+      simplefin: "housing"
+  - brand: "Frontdoor"
+    merchant_group: "Frontdoor"
+    subcategory: "Home improvement"
+    descriptors:
+      - "FRONTDOOR INC"
+      - "FRONTDOOR HOME"
+    amount: [60, 120]
+    processor: none
+    issuer:
+      capitalone: "Insurance"
+      chase: "Home"
+      truist: "Insurance"
+      simplefin: "housing"
+  - brand: "Angi"
+    merchant_group: "Angi"
+    subcategory: "Home improvement"
+    descriptors:
+      - "ANGI*HOME SERVICES"
+      - "ANGI INC"
+    amount: [50, 400]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Home Services"
+      simplefin: "housing"
+  - brand: "Roto-Rooter"
+    merchant_group: "Roto-Rooter"
+    subcategory: "Home improvement"
+    descriptors:
+      - "ROTO-ROOTER"
+      - "ROTO ROOTER PLUMB"
+    amount: [120, 600]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Home Services"
+      simplefin: "housing"
+  - brand: "TruGreen"
+    merchant_group: "TruGreen"
+    subcategory: "Home improvement"
+    descriptors:
+      - "TRUGREEN LP"
+      - "TRUGREEN*CHEMLAWN"
+    amount: [60, 200]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Home Services"
+      simplefin: "housing"
+  - brand: "Greystar"
+    merchant_group: "Greystar"
+    subcategory: "Rent"
+    descriptors:
+      - "GREYSTAR RESIDENT"
+      - "GREYSTAR {city} {state}"
+      - "GREYSTAR RENT PMT"
+    amount: [900, 2600]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "Camden Property Trust"
+    merchant_group: "Camden Property Trust"
+    subcategory: "Rent"
+    descriptors:
+      - "CAMDEN PROPERTY"
+      - "CAMDEN ONLINE PMT"
+    amount: [900, 2400]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "Mid-America Apartments"
+    merchant_group: "Mid-America Apartments"
+    subcategory: "Rent"
+    descriptors:
+      - "MID AMERICA APT COMM"
+      - "MAA ONLINE PAYMENT"
+    amount: [900, 2300]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "Bell Partners"
+    merchant_group: "Bell Partners"
+    subcategory: "Rent"
+    descriptors:
+      - "BELL PARTNERS INC"
+      - "BELL RENT PAYMENT"
+    amount: [900, 2200]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "Crescent Communities"
+    merchant_group: "Crescent Communities"
+    subcategory: "Rent"
+    descriptors:
+      - "CRESCENT COMMUNITIES"
+      - "CRESCENT RESIDENT"
+    amount: [1000, 2800]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "AvalonBay"
+    merchant_group: "AvalonBay"
+    subcategory: "Rent"
+    descriptors:
+      - "AVALONBAY ONLINE"
+      - "AVALONBAY COMMUNITIES"
+    amount: [1300, 3500]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "Equity Residential"
+    merchant_group: "Equity Residential"
+    subcategory: "Rent"
+    descriptors:
+      - "EQUITY RESIDENTIAL"
+      - "EQR ONLINE RENT"
+    amount: [1200, 3200]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "Cortland"
+    merchant_group: "Cortland"
+    subcategory: "Rent"
+    descriptors:
+      - "CORTLAND PROPERTY"
+      - "CORTLAND RENT PMT"
+    amount: [1000, 2600]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "Lincoln Property Company"
+    merchant_group: "Lincoln Property Company"
+    subcategory: "Rent"
+    descriptors:
+      - "LINCOLN PROPERTY"
+      - "LPC RESIDENT PMT"
+    amount: [900, 2500]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "Bilt Rewards"
+    merchant_group: "Bilt Rewards"
+    subcategory: "Rent"
+    descriptors:
+      - "BILT REWARDS"
+      - "BILT*RENT PAYMENT"
+    amount: [800, 3000]
+    processor: none
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "AppFolio"
+    merchant_group: "AppFolio"
+    subcategory: "Rent"
+    descriptors:
+      - "APPFOLIO INC"
+      - "APPFOLIO*RENT PMT"
+    amount: [700, 2500]
+    processor: stripe
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "RentRedi"
+    merchant_group: "RentRedi"
+    subcategory: "Rent"
+    descriptors:
+      - "RENTREDI"
+      - "RENTREDI INC"
+    amount: [600, 2000]
+    processor: stripe
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "Dilworth Property Group"
+    merchant_group: "Dilworth Property Group"
+    subcategory: "Rent"
+    descriptors:
+      - "DILWORTH PROP GRP"
+      - "DILWORTH RENT PMT"
+    amount: [800, 1800]
+    processor: square
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "Plaza Midwood Rentals"
+    merchant_group: "Plaza Midwood Rentals"
+    subcategory: "Rent"
+    descriptors:
+      - "PLAZA MW RENTALS"
+      - "PLAZA MW RENT"
+    amount: [700, 1600]
+    processor: square
+    issuer:
+      capitalone: "Other Services"
+      chase: "Home"
+      truist: "Real Estate"
+      simplefin: "housing"
+  - brand: "IKEA"
+    merchant_group: "IKEA"
+    subcategory: "Home goods"
+    descriptors:
+      - "IKEA #{store}"
+      - "IKEA {city} {state}"
+      - "IKEA.COM US"
+    amount: [20, 800]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "HomeGoods"
+    merchant_group: "HomeGoods"
+    subcategory: "Home goods"
+    descriptors:
+      - "HOMEGOODS #{store}"
+      - "HOMEGOODS {city} {state}"
+    amount: [20, 300]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Pottery Barn"
+    merchant_group: "Pottery Barn"
+    subcategory: "Home goods"
+    descriptors:
+      - "POTTERY BARN #{store}"
+      - "POTTERYBARN.COM"
+      - "POTTERY BARN {city} {state}"
+    amount: [30, 600]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Williams-Sonoma"
+    merchant_group: "Williams-Sonoma"
+    subcategory: "Home goods"
+    descriptors:
+      - "WILLIAMS SONOMA #{store}"
+      - "WILLIAMS-SONOMA.COM"
+    amount: [25, 500]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Crate & Barrel"
+    merchant_group: "Crate & Barrel"
+    subcategory: "Home goods"
+    descriptors:
+      - "CRATE AND BARREL #{store}"
+      - "CRATEANDBARREL.COM"
+    amount: [30, 600]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "West Elm"
+    merchant_group: "West Elm"
+    subcategory: "Home goods"
+    descriptors:
+      - "WEST ELM #{store}"
+      - "WESTELM.COM"
+    amount: [40, 700]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Wayfair"
+    merchant_group: "Wayfair"
+    subcategory: "Home goods"
+    descriptors:
+      - "WAYFAIR INC"
+      - "WAYFAIR.COM"
+      - "WAYFAIR SHIPPING"
+    amount: [40, 900]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Online Retail"
+      simplefin: "shopping"
+  - brand: "At Home"
+    merchant_group: "At Home"
+    subcategory: "Home goods"
+    descriptors:
+      - "AT HOME #{store}"
+      - "ATHOME.COM"
+    amount: [30, 500]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Kirkland's"
+    merchant_group: "Kirkland's"
+    subcategory: "Home goods"
+    descriptors:
+      - "KIRKLANDS #{store}"
+      - "KIRKLANDS.COM"
+    amount: [20, 200]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Bed Bath & Beyond"
+    merchant_group: "Bed Bath & Beyond"
+    subcategory: "Home goods"
+    descriptors:
+      - "BED BATH BEYOND #{store}"
+      - "BBB ONLINE ORDER"
+    amount: [15, 250]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "The Container Store"
+    merchant_group: "The Container Store"
+    subcategory: "Home goods"
+    descriptors:
+      - "CONTAINER STORE #{store}"
+      - "CONTAINERSTORE.COM"
+    amount: [20, 300]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "RH"
+    merchant_group: "RH"
+    subcategory: "Home goods"
+    descriptors:
+      - "RESTORATION HDWR"
+      - "RH.COM"
+    amount: [150, 4000]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Arhaus"
+    merchant_group: "Arhaus"
+    subcategory: "Home goods"
+    descriptors:
+      - "ARHAUS #{store}"
+      - "ARHAUS.COM"
+    amount: [200, 3000]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Ashley HomeStore"
+    merchant_group: "Ashley HomeStore"
+    subcategory: "Home goods"
+    descriptors:
+      - "ASHLEY HOMESTORE #{store}"
+      - "ASHLEY FURNITURE {state}"
+    amount: [300, 2500]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Havertys"
+    merchant_group: "Havertys"
+    subcategory: "Home goods"
+    descriptors:
+      - "HAVERTYS #{store}"
+      - "HAVERTYS FURNITURE"
+    amount: [300, 3000]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Rooms To Go"
+    merchant_group: "Rooms To Go"
+    subcategory: "Home goods"
+    descriptors:
+      - "ROOMS TO GO #{store}"
+      - "ROOMSTOGO.COM"
+    amount: [300, 3000]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Lovesac"
+    merchant_group: "Lovesac"
+    subcategory: "Home goods"
+    descriptors:
+      - "LOVESAC"
+      - "LOVESAC.COM"
+    amount: [200, 2500]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Brooklinen"
+    merchant_group: "Brooklinen"
+    subcategory: "Home goods"
+    descriptors:
+      - "BROOKLINEN"
+      - "BROOKLINEN.COM"
+    amount: [50, 400]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Parachute"
+    merchant_group: "Parachute"
+    subcategory: "Home goods"
+    descriptors:
+      - "PARACHUTE HOME"
+      - "PARACHUTE.COM"
+    amount: [60, 500]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Tuesday Morning"
+    merchant_group: "Tuesday Morning"
+    subcategory: "Home goods"
+    descriptors:
+      - "TUESDAY MORNING #{store}"
+    amount: [15, 200]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Home Furnishings"
+      simplefin: "shopping"
+  - brand: "Home Depot"
+    merchant_group: "Home Depot"
+    subcategory: "Home improvement"
+    descriptors:
+      - "HOME DEPOT #{store}"
+      - "THE HOME DEPOT #{store}"
+      - "HOMEDEPOT.COM"
+    amount: [10, 1500]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Home Improvement"
+      simplefin: "home"
+  - brand: "Lowe's"
+    merchant_group: "Lowe's"
+    subcategory: "Home improvement"
+    descriptors:
+      - "LOWES #{store}"
+      - "LOWE'S #{store}"
+      - "LOWES HOME IMPR"
+    amount: [10, 1200]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Home Improvement"
+      simplefin: "home"
+  - brand: "Ace Hardware"
+    merchant_group: "Ace Hardware"
+    subcategory: "Home improvement"
+    descriptors:
+      - "ACE HARDWARE #{store}"
+      - "ACE HDW {city}"
+    amount: [5, 300]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Hardware Stores"
+      simplefin: "home"
+  - brand: "True Value"
+    merchant_group: "True Value"
+    subcategory: "Home improvement"
+    descriptors:
+      - "TRUE VALUE #{store}"
+      - "TRUE VALUE HDW"
+    amount: [5, 250]
+    processor: square
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Hardware Stores"
+      simplefin: "home"
+  - brand: "Floor & Decor"
+    merchant_group: "Floor & Decor"
+    subcategory: "Home improvement"
+    descriptors:
+      - "FLOOR AND DECOR #{store}"
+      - "FLOORANDDECOR.COM"
+    amount: [30, 1500]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Home Improvement"
+      simplefin: "home"
+  - brand: "LL Flooring"
+    merchant_group: "LL Flooring"
+    subcategory: "Home improvement"
+    descriptors:
+      - "LL FLOORING #{store}"
+      - "LUMBER LIQUIDATORS"
+    amount: [30, 1500]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Home Improvement"
+      simplefin: "home"
+  - brand: "Sherwin-Williams"
+    merchant_group: "Sherwin-Williams"
+    subcategory: "Home improvement"
+    descriptors:
+      - "SHERWIN WILLIAMS #{store}"
+      - "SHERWIN-WILLIAMS"
+    amount: [15, 300]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Paint Stores"
+      simplefin: "home"
+  - brand: "Benjamin Moore"
+    merchant_group: "Benjamin Moore"
+    subcategory: "Home improvement"
+    descriptors:
+      - "BENJAMIN MOORE #{store}"
+      - "BENJ MOORE PAINT"
+    amount: [30, 250]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Paint Stores"
+      simplefin: "home"
+  - brand: "Harbor Freight"
+    merchant_group: "Harbor Freight"
+    subcategory: "Home improvement"
+    descriptors:
+      - "HARBOR FREIGHT #{store}"
+      - "HARBOR FREIGHT TOOLS"
+    amount: [10, 250]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Hardware Stores"
+      simplefin: "home"
+  - brand: "Tractor Supply"
+    merchant_group: "Tractor Supply"
+    subcategory: "Home improvement"
+    descriptors:
+      - "TRACTOR SUPPLY CO #{store}"
+      - "TRACTOR SUPPLY"
+    amount: [15, 250]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Hardware Stores"
+      simplefin: "home"
+  - brand: "Ferguson"
+    merchant_group: "Ferguson"
+    subcategory: "Home improvement"
+    descriptors:
+      - "FERGUSON ENTERPRISES"
+      - "FERGUSON #{store}"
+    amount: [40, 1500]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Plumbing Supplies"
+      simplefin: "home"
+  - brand: "Northern Tool"
+    merchant_group: "Northern Tool"
+    subcategory: "Home improvement"
+    descriptors:
+      - "NORTHERN TOOL #{store}"
+      - "NORTHERN TOOL+EQUIP"
+    amount: [20, 400]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Hardware Stores"
+      simplefin: "home"
+  - brand: "Eastway Hardware"
+    merchant_group: "Eastway Hardware"
+    subcategory: "Home improvement"
+    descriptors:
+      - "EASTWAY HARDWARE"
+      - "EASTWAY HDW CLT"
+    amount: [5, 200]
+    processor: square
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Hardware Stores"
+      simplefin: "home"
+  - brand: "Carolina Lumber & Supply"
+    merchant_group: "Carolina Lumber & Supply"
+    subcategory: "Home improvement"
+    descriptors:
+      - "CAROLINA LUMBER CO"
+      - "CAROLINA LUMBER {city}"
+    amount: [30, 800]
+    processor: square
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Home"
+      truist: "Lumber Yards"
+      simplefin: "home"

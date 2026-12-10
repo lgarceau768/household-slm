@@ -1,0 +1,724 @@
+category: "Health & Fitness"
+brands:
+  - brand: "Atrium Health"
+    merchant_group: "Atrium Health"
+    subcategory: "Medical"
+    descriptors:
+      - "ATRIUM HEALTH #{store}"
+      - "ATRIUM HEALTH {city} {state}"
+      - "ATRIUM MYCHART PAY"
+    amount: [25, 1800]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Novant Health"
+    merchant_group: "Novant Health"
+    subcategory: "Medical"
+    descriptors:
+      - "NOVANT HEALTH #{store}"
+      - "NOVANT HLTH {city} {state}"
+      - "NOVANT HEALTH PAYMT"
+    amount: [25, 1800]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Atrium Health Urgent Care"
+    merchant_group: "Atrium Health Urgent Care"
+    subcategory: "Medical"
+    descriptors:
+      - "ATRIUM URGENT CARE"
+      - "ATRIUM HLTH UC #{store}"
+    amount: [75, 350]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "MedExpress Urgent Care"
+    merchant_group: "MedExpress Urgent Care"
+    subcategory: "Medical"
+    descriptors:
+      - "MEDEXPRESS #{store}"
+      - "MEDEXPRESS URGENT CA"
+    amount: [90, 300]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "MinuteClinic"
+    merchant_group: "MinuteClinic"
+    subcategory: "Medical"
+    descriptors:
+      - "MINUTE CLINIC #{store}"
+      - "CVS MINUTECLINIC"
+    amount: [60, 250]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "One Medical"
+    merchant_group: "One Medical"
+    subcategory: "Medical"
+    descriptors:
+      - "ONE MEDICAL GROUP"
+      - "ONE MEDICAL MEMBER"
+    amount: [30, 400]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Kaiser Permanente"
+    merchant_group: "Kaiser Permanente"
+    subcategory: "Medical"
+    descriptors:
+      - "KAISER PERMANENTE"
+      - "KAISER PERMANENTE {state}"
+    amount: [25, 1200]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Charlotte Radiology"
+    merchant_group: "Charlotte Radiology"
+    subcategory: "Medical"
+    descriptors:
+      - "CHARLOTTE RADIOLOGY"
+      - "CHARLOTTE RADIOLOGY #{store}"
+    amount: [50, 900]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Quest Diagnostics"
+    merchant_group: "Quest Diagnostics"
+    subcategory: "Medical"
+    descriptors:
+      - "QUEST DIAGNOSTICS"
+      - "QUEST DX PAYMENT"
+    amount: [20, 400]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "LabCorp"
+    merchant_group: "LabCorp"
+    subcategory: "Medical"
+    descriptors:
+      - "LABCORP"
+      - "LABCORP #{store}"
+    amount: [15, 350]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Teladoc Health"
+    merchant_group: "Teladoc"
+    subcategory: "Medical"
+    descriptors:
+      - "TELADOC HEALTH"
+      - "TELADOC VIDEO VISIT"
+    amount: [60, 120]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Amwell"
+    merchant_group: "Amwell"
+    subcategory: "Medical"
+    descriptors:
+      - "AMWELL"
+      - "AMWELL VIRTUAL CARE"
+    amount: [59, 129]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Zocdoc"
+    merchant_group: "Zocdoc"
+    subcategory: "Medical"
+    descriptors:
+      - "ZOCDOC INC"
+      - "ZOCDOC BOOKING FEE"
+    amount: [10, 50]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Hims & Hers"
+    merchant_group: "Hims & Hers"
+    subcategory: "Medical"
+    descriptors:
+      - "HIMS HERS HEALTH"
+      - "HIMS & HERS"
+    amount: [25, 150]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Aspen Dental"
+    merchant_group: "Aspen Dental"
+    subcategory: "Dental"
+    descriptors:
+      - "ASPEN DENTAL #{store}"
+      - "ASPEN DENTAL {city} {state}"
+    amount: [60, 800]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Dentists", simplefin: "health"}
+  - brand: "Heartland Dental"
+    merchant_group: "Heartland Dental"
+    subcategory: "Dental"
+    descriptors:
+      - "HEARTLAND DENTAL"
+      - "HEARTLAND DNTL #{store}"
+    amount: [80, 900]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Dentists", simplefin: "health"}
+  - brand: "Smile Brands"
+    merchant_group: "Smile Brands"
+    subcategory: "Dental"
+    descriptors:
+      - "SMILE BRANDS INC"
+      - "SMILE BRANDS BILLING"
+    amount: [50, 600]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Dentists", simplefin: "health"}
+  - brand: "Gentle Dental"
+    merchant_group: "Gentle Dental"
+    subcategory: "Dental"
+    descriptors:
+      - "GENTLE DENTAL #{store}"
+      - "GENTLE DENTAL {city}"
+    amount: [60, 700]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Dentists", simplefin: "health"}
+  - brand: "Ballantyne Family Dentistry"
+    merchant_group: "Ballantyne Family Dentistry"
+    subcategory: "Dental"
+    descriptors:
+      - "BALLANTYNE FAMILY DNT"
+      - "BALLANTYNE FAM DENT"
+    amount: [75, 650]
+    processor: square
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Dentists", simplefin: "health"}
+  - brand: "Park Road Dental"
+    merchant_group: "Park Road Dental"
+    subcategory: "Dental"
+    descriptors:
+      - "PARK RD DENTAL"
+      - "PARK ROAD DENTAL"
+    amount: [70, 500]
+    processor: square
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Dentists", simplefin: "health"}
+  - brand: "Carolina Smiles Dental"
+    merchant_group: "Carolina Smiles Dental"
+    subcategory: "Dental"
+    descriptors:
+      - "CAROLINA SMILES DDS"
+      - "CAROLINA SMILES DENT"
+    amount: [60, 450]
+    processor: square
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Dentists", simplefin: "health"}
+  - brand: "Coastal Orthodontics"
+    merchant_group: "Coastal Orthodontics"
+    subcategory: "Dental"
+    descriptors:
+      - "COASTAL ORTHO #{store}"
+      - "COASTAL ORTHODONTICS"
+    amount: [150, 900]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Dentists", simplefin: "health"}
+  - brand: "CVS Pharmacy"
+    merchant_group: "CVS Pharmacy"
+    subcategory: "Pharmacy"
+    descriptors:
+      - "CVS/PHARMACY #{store}"
+      - "CVS PHARMACY {city} {state}"
+    amount: [5, 200]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Pharmacies and Drug Stores", simplefin: "pharmacy"}
+  - brand: "Walgreens"
+    merchant_group: "Walgreens"
+    subcategory: "Pharmacy"
+    descriptors:
+      - "WALGREENS #{store}"
+      - "WALGREENS {city} {state}"
+    amount: [4, 180]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Pharmacies and Drug Stores", simplefin: "pharmacy"}
+  - brand: "Rite Aid"
+    merchant_group: "Rite Aid"
+    subcategory: "Pharmacy"
+    descriptors:
+      - "RITE AID #{store}"
+      - "RITE AID PHARMACY"
+    amount: [5, 150]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Pharmacies and Drug Stores", simplefin: "pharmacy"}
+  - brand: "Amazon Pharmacy"
+    merchant_group: "Amazon Pharmacy"
+    subcategory: "Pharmacy"
+    descriptors:
+      - "AMAZON PHARMACY"
+      - "AMZN PHARMACY"
+    amount: [8, 250]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Pharmacies and Drug Stores", simplefin: "pharmacy"}
+  - brand: "GoodRx"
+    merchant_group: "GoodRx"
+    subcategory: "Pharmacy"
+    descriptors:
+      - "GOODRX"
+      - "GOODRX.COM"
+    amount: [5, 90]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Pharmacies and Drug Stores", simplefin: "pharmacy"}
+  - brand: "Cost Plus Drugs"
+    merchant_group: "Cost Plus Drugs"
+    subcategory: "Pharmacy"
+    descriptors:
+      - "COST PLUS DRUGS"
+      - "COSTPLUS DRUGS"
+    amount: [5, 120]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Pharmacies and Drug Stores", simplefin: "pharmacy"}
+  - brand: "PillPack"
+    merchant_group: "PillPack"
+    subcategory: "Pharmacy"
+    descriptors:
+      - "PILLPACK"
+      - "PILLPACK PHARMACY"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Pharmacies and Drug Stores", simplefin: "pharmacy"}
+  - brand: "Medicine Shoppe"
+    merchant_group: "Medicine Shoppe"
+    subcategory: "Pharmacy"
+    descriptors:
+      - "MEDICINE SHOPPE #{store}"
+      - "MEDICINE SHOPPE {city}"
+    amount: [10, 180]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Pharmacies and Drug Stores", simplefin: "pharmacy"}
+  - brand: "BetterHelp"
+    merchant_group: "BetterHelp"
+    subcategory: "Therapy"
+    descriptors:
+      - "BETTERHELP"
+      - "BETTERHELP INC"
+    amount: [65, 400]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Counseling Services", simplefin: "health"}
+  - brand: "Talkspace"
+    merchant_group: "Talkspace"
+    subcategory: "Therapy"
+    descriptors:
+      - "TALKSPACE"
+      - "TALKSPACE INC"
+    amount: [70, 380]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Counseling Services", simplefin: "health"}
+  - brand: "Cerebral"
+    merchant_group: "Cerebral"
+    subcategory: "Therapy"
+    descriptors:
+      - "CEREBRAL INC"
+      - "CEREBRAL HEALTH"
+    amount: [80, 300]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Counseling Services", simplefin: "health"}
+  - brand: "Headway"
+    merchant_group: "Headway"
+    subcategory: "Therapy"
+    descriptors:
+      - "HEADWAY INC"
+      - "HEADWAY THERAPY"
+    amount: [60, 250]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Counseling Services", simplefin: "health"}
+  - brand: "Alma"
+    merchant_group: "Alma"
+    subcategory: "Therapy"
+    descriptors:
+      - "ALMA THERAPY"
+      - "ALMA PAYMENTS"
+    amount: [70, 250]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Counseling Services", simplefin: "health"}
+  - brand: "Queen City Counseling"
+    merchant_group: "Queen City Counseling"
+    subcategory: "Therapy"
+    descriptors:
+      - "QUEEN CITY COUNSEL"
+      - "QC COUNSELING {state}"
+    amount: [90, 220]
+    processor: square
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Counseling Services", simplefin: "health"}
+  - brand: "Lake Norman Behavioral Health"
+    merchant_group: "Lake Norman Behavioral Health"
+    subcategory: "Therapy"
+    descriptors:
+      - "LK NORMAN BEHAV HLTH"
+      - "LAKE NORMAN BH {city}"
+    amount: [120, 250]
+    processor: square
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Counseling Services", simplefin: "health"}
+  - brand: "Sunrise Counseling Group"
+    merchant_group: "Sunrise Counseling Group"
+    subcategory: "Therapy"
+    descriptors:
+      - "SUNRISE COUNSEL GRP"
+      - "SUNRISE COUNSELING"
+    amount: [100, 220]
+    processor: square
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Counseling Services", simplefin: "health"}
+  - brand: "Athletico Physical Therapy"
+    merchant_group: "Athletico"
+    subcategory: "Therapy"
+    descriptors:
+      - "ATHLETICO PHYSICAL"
+      - "ATHLETICO #{store}"
+    amount: [30, 250]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "U.S. Physical Therapy"
+    merchant_group: "U.S. Physical Therapy"
+    subcategory: "Therapy"
+    descriptors:
+      - "US PHYSICAL THERAPY"
+      - "USPT {city} {state}"
+    amount: [25, 200]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "The Joint Chiropractic"
+    merchant_group: "The Joint Chiropractic"
+    subcategory: "Medical"
+    descriptors:
+      - "THE JOINT CHIRO"
+      - "THE JOINT #{store}"
+    amount: [35, 120]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Massage Envy"
+    merchant_group: "Massage Envy"
+    subcategory: "Therapy"
+    descriptors:
+      - "MASSAGE ENVY #{store}"
+      - "MASSAGE ENVY SPA"
+    amount: [50, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Personal Care Services", simplefin: "health"}
+  - brand: "Hand & Stone Massage"
+    merchant_group: "Hand & Stone"
+    subcategory: "Therapy"
+    descriptors:
+      - "HAND AND STONE"
+      - "HAND & STONE {city}"
+    amount: [60, 180]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Personal Care Services", simplefin: "health"}
+  - brand: "LensCrafters"
+    merchant_group: "LensCrafters"
+    subcategory: "Medical"
+    descriptors:
+      - "LENSCRAFTERS #{store}"
+      - "LENSCRAFTERS INC"
+    amount: [60, 600]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "General Merchandise Stores", simplefin: "health"}
+  - brand: "Warby Parker"
+    merchant_group: "Warby Parker"
+    subcategory: "Medical"
+    descriptors:
+      - "WARBY PARKER"
+      - "WARBY PARKER {city}"
+    amount: [95, 350]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "General Merchandise Stores", simplefin: "health"}
+  - brand: "Eyemart Express"
+    merchant_group: "Eyemart Express"
+    subcategory: "Medical"
+    descriptors:
+      - "EYEMART EXPRESS"
+      - "EYEMART #{store}"
+    amount: [70, 300]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "General Merchandise Stores", simplefin: "health"}
+  - brand: "Visionworks"
+    merchant_group: "Visionworks"
+    subcategory: "Medical"
+    descriptors:
+      - "VISIONWORKS #{store}"
+      - "VISIONWORKS {city}"
+    amount: [80, 350]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "General Merchandise Stores", simplefin: "health"}
+  - brand: "Charlotte Eye Associates"
+    merchant_group: "Charlotte Eye Associates"
+    subcategory: "Medical"
+    descriptors:
+      - "CHARLOTTE EYE ASSOC"
+      - "CHARLOTTE EYE #{store}"
+    amount: [100, 400]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Miracle-Ear"
+    merchant_group: "Miracle-Ear"
+    subcategory: "Medical"
+    descriptors:
+      - "MIRACLE EAR #{store}"
+      - "MIRACLE-EAR HEARING"
+    amount: [400, 3000]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Ideal Image"
+    merchant_group: "Ideal Image"
+    subcategory: "Medical"
+    descriptors:
+      - "IDEAL IMAGE #{store}"
+      - "IDEAL IMAGE SPA"
+    amount: [150, 800]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "RadNet"
+    merchant_group: "RadNet"
+    subcategory: "Medical"
+    descriptors:
+      - "RADNET"
+      - "RADNET IMAGING"
+    amount: [150, 1400]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health Care Providers", simplefin: "health"}
+  - brand: "Planet Fitness"
+    merchant_group: "Planet Fitness"
+    subcategory: "Gym membership"
+    descriptors:
+      - "PLANET FITNESS #{store}"
+      - "PLANET FITNESS {city}"
+    amount: [10, 60]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "LA Fitness"
+    merchant_group: "LA Fitness"
+    subcategory: "Gym membership"
+    descriptors:
+      - "LA FITNESS #{store}"
+      - "LA FITNESS CLUB"
+    amount: [30, 90]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Life Time"
+    merchant_group: "Life Time"
+    subcategory: "Gym membership"
+    descriptors:
+      - "LIFE TIME #{store}"
+      - "LIFETIME FITNESS"
+    amount: [150, 300]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Crunch Fitness"
+    merchant_group: "Crunch Fitness"
+    subcategory: "Gym membership"
+    descriptors:
+      - "CRUNCH FITNESS #{store}"
+      - "CRUNCH {city} {state}"
+    amount: [10, 60]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Anytime Fitness"
+    merchant_group: "Anytime Fitness"
+    subcategory: "Gym membership"
+    descriptors:
+      - "ANYTIME FITNESS #{store}"
+      - "ANYTIME FITNESS {city}"
+    amount: [10, 70]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Orangetheory Fitness"
+    merchant_group: "Orangetheory Fitness"
+    subcategory: "Gym membership"
+    descriptors:
+      - "ORANGETHEORY #{store}"
+      - "ORANGETHEORY FIT"
+    amount: [30, 200]
+    processor: stripe
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "F45 Training"
+    merchant_group: "F45 Training"
+    subcategory: "Gym membership"
+    descriptors:
+      - "F45 TRAINING #{store}"
+      - "F45 TRAINING {city}"
+    amount: [40, 220]
+    processor: stripe
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "YMCA of Greater Charlotte"
+    merchant_group: "YMCA of Greater Charlotte"
+    subcategory: "Gym membership"
+    descriptors:
+      - "YMCA OF CHARLOTTE"
+      - "YMCA {city} {state}"
+    amount: [30, 150]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Equinox"
+    merchant_group: "Equinox"
+    subcategory: "Gym membership"
+    descriptors:
+      - "EQUINOX #{store}"
+      - "EQUINOX FITNESS CLUB"
+    amount: [200, 350]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Gold's Gym"
+    merchant_group: "Gold's Gym"
+    subcategory: "Gym membership"
+    descriptors:
+      - "GOLDS GYM #{store}"
+      - "GOLDS GYM {city} {state}"
+    amount: [25, 60]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "24 Hour Fitness"
+    merchant_group: "24 Hour Fitness"
+    subcategory: "Gym membership"
+    descriptors:
+      - "24 HOUR FITNESS"
+      - "24HR FITNESS #{store}"
+    amount: [30, 70]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Blink Fitness"
+    merchant_group: "Blink Fitness"
+    subcategory: "Gym membership"
+    descriptors:
+      - "BLINK FITNESS #{store}"
+      - "BLINK FITNESS {city}"
+    amount: [10, 30]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "EoS Fitness"
+    merchant_group: "EoS Fitness"
+    subcategory: "Gym membership"
+    descriptors:
+      - "EOS FITNESS #{store}"
+      - "EOS FITNESS {city}"
+    amount: [15, 40]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Barry's"
+    merchant_group: "Barry's"
+    subcategory: "Gym membership"
+    descriptors:
+      - "BARRYS BOOTCAMP"
+      - "BARRYS {city} {state}"
+    amount: [35, 80]
+    processor: stripe
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "SoulCycle"
+    merchant_group: "SoulCycle"
+    subcategory: "Gym membership"
+    descriptors:
+      - "SOULCYCLE #{store}"
+      - "SOULCYCLE INC"
+    amount: [30, 200]
+    processor: stripe
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Pure Barre"
+    merchant_group: "Pure Barre"
+    subcategory: "Gym membership"
+    descriptors:
+      - "PURE BARRE #{store}"
+      - "PURE BARRE {city}"
+    amount: [25, 200]
+    processor: stripe
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Club Pilates"
+    merchant_group: "Club Pilates"
+    subcategory: "Gym membership"
+    descriptors:
+      - "CLUB PILATES #{store}"
+      - "CLUB PILATES {city}"
+    amount: [35, 250]
+    processor: stripe
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "ClassPass"
+    merchant_group: "ClassPass"
+    subcategory: "Gym membership"
+    descriptors:
+      - "CLASSPASS"
+      - "CLASSPASS INC"
+    amount: [45, 150]
+    processor: stripe
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Peloton"
+    merchant_group: "Peloton"
+    subcategory: "Gym membership"
+    descriptors:
+      - "PELOTON INTERACTIVE"
+      - "PELOTON MEMBERSHIP"
+    amount: [13, 2500]
+    processor: stripe
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Dilworth Yoga"
+    merchant_group: "Dilworth Yoga"
+    subcategory: "Gym membership"
+    descriptors:
+      - "DILWORTH YOGA"
+      - "DILWORTH YOGA {city}"
+    amount: [20, 180]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "Uptown CrossFit"
+    merchant_group: "Uptown CrossFit"
+    subcategory: "Gym membership"
+    descriptors:
+      - "UPTOWN CROSSFIT"
+      - "UPTOWN CROSSFIT LLC"
+    amount: [120, 200]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Fitness Centers", simplefin: "fitness"}
+  - brand: "VCA Animal Hospital"
+    merchant_group: "VCA Animal Hospital"
+    subcategory: "Vet"
+    descriptors:
+      - "VCA ANIMAL HOSP #{store}"
+      - "VCA {city} {state}"
+    amount: [60, 900]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Pets", truist: "Veterinary Services", simplefin: "pets"}
+  - brand: "Banfield Pet Hospital"
+    merchant_group: "Banfield Pet Hospital"
+    subcategory: "Vet"
+    descriptors:
+      - "BANFIELD PET HOSP"
+      - "BANFIELD #{store}"
+    amount: [60, 1200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Pets", truist: "Veterinary Services", simplefin: "pets"}
+  - brand: "BluePearl Veterinary Partners"
+    merchant_group: "BluePearl Veterinary Partners"
+    subcategory: "Vet"
+    descriptors:
+      - "BLUEPEARL VET #{store}"
+      - "BLUEPEARL VET PARTNERS"
+    amount: [150, 3000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Pets", truist: "Veterinary Services", simplefin: "pets"}
+  - brand: "Medvet"
+    merchant_group: "Medvet"
+    subcategory: "Vet"
+    descriptors:
+      - "MEDVET {city}"
+      - "MEDVET {state} EMERG"
+    amount: [200, 2500]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Pets", truist: "Veterinary Services", simplefin: "pets"}
+  - brand: "Animal Hospital of Ballantyne"
+    merchant_group: "Animal Hospital of Ballantyne"
+    subcategory: "Vet"
+    descriptors:
+      - "ANIMAL HOSP BALLANTYNE"
+      - "ANIMAL HOSP BALLANT"
+    amount: [50, 600]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Pets", truist: "Veterinary Services", simplefin: "pets"}
+  - brand: "Arbor Glen Veterinary"
+    merchant_group: "Arbor Glen Veterinary"
+    subcategory: "Vet"
+    descriptors:
+      - "ARBOR GLEN VET"
+      - "ARBOR GLEN VET #{store}"
+    amount: [40, 500]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Pets", truist: "Veterinary Services", simplefin: "pets"}
+  - brand: "Sunset Road Animal Clinic"
+    merchant_group: "Sunset Road Animal Clinic"
+    subcategory: "Vet"
+    descriptors:
+      - "SUNSET RD ANIMAL"
+      - "SUNSET RD ANIMAL CL"
+    amount: [45, 450]
+    processor: clover
+    issuer: {capitalone: "Other Services", chase: "Pets", truist: "Veterinary Services", simplefin: "pets"}
+  - brand: "Lake Norman Animal Hospital"
+    merchant_group: "Lake Norman Animal Hospital"
+    subcategory: "Vet"
+    descriptors:
+      - "LK NORMAN ANIMAL H"
+      - "LK NORMAN ANIMAL {state}"
+    amount: [50, 500]
+    processor: clover
+    issuer: {capitalone: "Other Services", chase: "Pets", truist: "Veterinary Services", simplefin: "pets"}

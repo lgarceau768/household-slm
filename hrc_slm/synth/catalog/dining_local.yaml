@@ -1,0 +1,1034 @@
+category: "Dining & Bars"
+brands:
+  - brand: "Price's Chicken Coop"
+    merchant_group: "Price's Chicken Coop"
+    subcategory: "Restaurant"
+    descriptors:
+      - "TST* PRICES CHICKEN"
+      - "PRICES CHICKEN COOP {city} {state}"
+    amount: [12, 45]
+    processor: toast
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Midwood Smokehouse"
+    merchant_group: "Midwood Smokehouse"
+    subcategory: "Restaurant"
+    descriptors:
+      - "SQ *MIDWOOD SMOKEHOUSE"
+      - "MIDWOOD SMOKEHOUSE {city}"
+    amount: [15, 55]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Haberdish"
+    merchant_group: "Haberdish"
+    subcategory: "Restaurant"
+    descriptors:
+      - "TST* HABERDISH"
+      - "HABERDISH {city} {state}"
+    amount: [20, 70]
+    processor: toast
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Dressler's"
+    merchant_group: "Dressler's"
+    subcategory: "Restaurant"
+    descriptors:
+      - "TST* DRESSLERS"
+      - "DRESSLERS {city} {state}"
+    amount: [25, 80]
+    processor: toast
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Mama Ricotta's"
+    merchant_group: "Mama Ricotta's"
+    subcategory: "Restaurant"
+    descriptors:
+      - "MAMA RICOTTAS {store}"
+      - "MAMA RICOTTAS {city}"
+    amount: [20, 75]
+    processor: toast
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Leah & Louise"
+    merchant_group: "Leah & Louise"
+    subcategory: "Restaurant"
+    descriptors:
+      - "SQ *LEAH AND LOUISE"
+      - "LEAH AND LOUISE {city}"
+    amount: [25, 80]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Cabo Fish Taco"
+    merchant_group: "Cabo Fish Taco"
+    subcategory: "Restaurant"
+    descriptors:
+      - "CABO FISH TACO {store}"
+      - "CABO FISH TACO {city} {state}"
+    amount: [10, 40]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Yafo Kitchen"
+    merchant_group: "Yafo Kitchen"
+    subcategory: "Restaurant"
+    descriptors:
+      - "SQ *YAFO KITCHEN"
+      - "YAFO KITCHEN {city}"
+    amount: [15, 50]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "The Cowfish"
+    merchant_group: "The Cowfish"
+    subcategory: "Restaurant"
+    descriptors:
+      - "THE COWFISH {store}"
+      - "THE COWFISH {city} {state}"
+    amount: [25, 90]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Fuel Pizza"
+    merchant_group: "Fuel Pizza"
+    subcategory: "Restaurant"
+    descriptors:
+      - "FUEL PIZZA {store}"
+      - "SQ *FUEL PIZZA"
+    amount: [12, 45]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Bad Daddy's Burger Bar"
+    merchant_group: "Bad Daddy's Burger Bar"
+    subcategory: "Restaurant"
+    descriptors:
+      - "BAD DADDYS BURGER"
+      - "BAD DADDYS {city} {state}"
+    amount: [15, 50]
+    processor: toast
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Good Food on Montford"
+    merchant_group: "Good Food on Montford"
+    subcategory: "Restaurant"
+    descriptors:
+      - "GOOD FOOD ON MONTFORD"
+      - "TST* GOOD FOOD MTFD"
+    amount: [20, 70]
+    processor: toast
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Mac's Speed Shop"
+    merchant_group: "Mac's Speed Shop"
+    subcategory: "Restaurant"
+    descriptors:
+      - "MACS SPEED SHOP"
+      - "SQ *MACS SPEED SHOP"
+    amount: [15, 45]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Cafe Monte"
+    merchant_group: "Cafe Monte"
+    subcategory: "Restaurant"
+    descriptors:
+      - "CAFE MONTE {city}"
+      - "TST* CAFE MONTE"
+    amount: [18, 60]
+    processor: toast
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Tupelo Honey Cafe"
+    merchant_group: "Tupelo Honey Cafe"
+    subcategory: "Restaurant"
+    descriptors:
+      - "TUPELO HONEY {store}"
+      - "TUPELO HONEY CAFE"
+    amount: [15, 50]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Rooster's Wood-Fired Kitchen"
+    merchant_group: "Rooster's Wood-Fired Kitchen"
+    subcategory: "Restaurant"
+    descriptors:
+      - "ROOSTERS WOOD FIRED"
+      - "ROOSTERS {city} {state}"
+    amount: [20, 60]
+    processor: toast
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Hickory Tavern"
+    merchant_group: "Hickory Tavern"
+    subcategory: "Restaurant"
+    descriptors:
+      - "HICKORY TAVERN {store}"
+      - "HICKORY TAVERN {city}"
+    amount: [20, 70]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Sticky Fingers"
+    merchant_group: "Sticky Fingers"
+    subcategory: "Restaurant"
+    descriptors:
+      - "STICKY FINGERS {store}"
+      - "STICKY FINGERS {city}"
+    amount: [15, 50]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Mellow Mushroom"
+    merchant_group: "Mellow Mushroom"
+    subcategory: "Restaurant"
+    descriptors:
+      - "MELLOW MUSHROOM {store}"
+      - "MELLOW MUSHROOM {city}"
+    amount: [15, 55]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Yard House"
+    merchant_group: "Yard House"
+    subcategory: "Restaurant"
+    descriptors:
+      - "YARD HOUSE {store}"
+      - "YARD HOUSE {city} {state}"
+    amount: [25, 80]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Ri Ra Irish Pub"
+    merchant_group: "Ri Ra Irish Pub"
+    subcategory: "Bar"
+    descriptors:
+      - "RI RA IRISH PUB"
+      - "RI RA {city}"
+    amount: [20, 60]
+    processor: toast
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Snug Harbor"
+    merchant_group: "Snug Harbor"
+    subcategory: "Bar"
+    descriptors:
+      - "SNUG HARBOR {city}"
+      - "SQ *SNUG HARBOR"
+    amount: [10, 40]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Sugar Creek Brewing"
+    merchant_group: "Sugar Creek Brewing"
+    subcategory: "Brewery"
+    descriptors:
+      - "SQ *SUGAR CREEK BREW"
+      - "SUGAR CREEK BREWING {city}"
+    amount: [15, 60]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Olde Mecklenburg Brewery"
+    merchant_group: "Olde Mecklenburg Brewery"
+    subcategory: "Brewery"
+    descriptors:
+      - "OLDE MECKLENBURG"
+      - "OLDE MECKLENBURG BREW {city}"
+    amount: [15, 60]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Birdsong Brewing"
+    merchant_group: "Birdsong Brewing"
+    subcategory: "Brewery"
+    descriptors:
+      - "BIRDSONG BREWING"
+      - "SQ *BIRDSONG BREWING"
+    amount: [15, 60]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Heist Brewery"
+    merchant_group: "Heist Brewery"
+    subcategory: "Brewery"
+    descriptors:
+      - "HEIST BREWERY {city}"
+      - "SQ *HEIST BREWERY"
+    amount: [12, 50]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "NoDa Brewing"
+    merchant_group: "NoDa Brewing"
+    subcategory: "Brewery"
+    descriptors:
+      - "NODA BREWING CO"
+      - "SQ *NODA BREWING"
+    amount: [15, 55]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Wooden Robot Brewery"
+    merchant_group: "Wooden Robot Brewery"
+    subcategory: "Brewery"
+    descriptors:
+      - "WOODEN ROBOT BREW"
+      - "SQ *WOODEN ROBOT"
+    amount: [15, 50]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Triple C Brewing"
+    merchant_group: "Triple C Brewing"
+    subcategory: "Brewery"
+    descriptors:
+      - "TRIPLE C BREWING"
+      - "TRIPLE C {city}"
+    amount: [15, 55]
+    processor: toast
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Resident Culture Brewing"
+    merchant_group: "Resident Culture Brewing"
+    subcategory: "Brewery"
+    descriptors:
+      - "RESIDENT CULTURE"
+      - "RESIDENT CULTURE {city}"
+    amount: [12, 45]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Free Range Brewing"
+    merchant_group: "Free Range Brewing"
+    subcategory: "Brewery"
+    descriptors:
+      - "FREE RANGE BREWING"
+      - "FREE RANGE BREW {city}"
+    amount: [12, 50]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Legion Brewing"
+    merchant_group: "Legion Brewing"
+    subcategory: "Brewery"
+    descriptors:
+      - "LEGION BREWING"
+      - "LEGION BREW {city}"
+    amount: [12, 50]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Smelly Cat Coffee"
+    merchant_group: "Smelly Cat Coffee"
+    subcategory: "Coffee"
+    descriptors:
+      - "SMELLY CAT COFFEE"
+      - "SQ *SMELLY CAT"
+    amount: [4, 25]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Coffee Shops", simplefin: "coffee"}
+  - brand: "Summit Coffee"
+    merchant_group: "Summit Coffee"
+    subcategory: "Coffee"
+    descriptors:
+      - "SUMMIT COFFEE {store}"
+      - "SQ *SUMMIT COFFEE"
+    amount: [4, 20]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Coffee Shops", simplefin: "coffee"}
+  - brand: "Dilworth Coffee"
+    merchant_group: "Dilworth Coffee"
+    subcategory: "Coffee"
+    descriptors:
+      - "DILWORTH COFFEE"
+      - "SQ *DILWORTH COFFEE"
+    amount: [4, 20]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Coffee Shops", simplefin: "coffee"}
+  - brand: "Amelie's French Bakery"
+    merchant_group: "Amelie's French Bakery"
+    subcategory: "Bakery"
+    descriptors:
+      - "SQ *AMELIES BAKERY"
+      - "AMELIES FRENCH BAK"
+    amount: [8, 40]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bakeries", simplefin: "bakery"}
+  - brand: "Suarez Bakery"
+    merchant_group: "Suarez Bakery"
+    subcategory: "Bakery"
+    descriptors:
+      - "SUAREZ BAKERY"
+      - "SUAREZ BAKERY {city}"
+    amount: [5, 35]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bakeries", simplefin: "bakery"}
+  - brand: "Total Wine"
+    merchant_group: "Total Wine"
+    subcategory: "Liquor store"
+    descriptors:
+      - "TOTAL WINE #{store}"
+      - "TOTAL WINE {city} {state}"
+    amount: [15, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Liquor Stores", simplefin: "alcohol"}
+  - brand: "Mecklenburg ABC Store"
+    merchant_group: "Mecklenburg ABC Store"
+    subcategory: "Liquor store"
+    descriptors:
+      - "MECKLENBURG ABC"
+      - "ABC STORE #{store}"
+    amount: [8, 60]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Liquor Stores", simplefin: "alcohol"}
+  - brand: "Canteen Vending"
+    merchant_group: "Canteen Vending"
+    subcategory: "Vending"
+    descriptors:
+      - "CANTEEN VENDING"
+      - "CANTEEN {store}"
+    amount: [1, 8]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Vending Machines", simplefin: "vending"}
+  - brand: "Uber Eats"
+    merchant_group: "Uber Eats"
+    subcategory: "Food delivery"
+    descriptors:
+      - "UBER EATS"
+      - "UBER *EATS"
+    amount: [12, 60]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Food Delivery", simplefin: "delivery"}
+  - brand: "DoorDash"
+    merchant_group: "DoorDash"
+    subcategory: "Food delivery"
+    descriptors:
+      - "DOORDASH*{store}"
+      - "DOORDASH DASHPASS"
+    amount: [12, 60]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Food Delivery", simplefin: "delivery"}
+  - brand: "Grubhub"
+    merchant_group: "Grubhub"
+    subcategory: "Food delivery"
+    descriptors:
+      - "GRUBHUB*{store}"
+      - "GRUBHUB INC"
+    amount: [12, 55]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Food Delivery", simplefin: "delivery"}
+  - brand: "Bojangles"
+    merchant_group: "Bojangles"
+    subcategory: "Fast food"
+    descriptors:
+      - "BOJANGLES {store}"
+      - "BOJANGLES {city} {state}"
+    amount: [5, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Chick-fil-A"
+    merchant_group: "Chick-fil-A"
+    subcategory: "Fast food"
+    descriptors:
+      - "CHICK-FIL-A #{store}"
+      - "CHICK-FIL-A {city}"
+    amount: [6, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Cook Out"
+    merchant_group: "Cook Out"
+    subcategory: "Fast food"
+    descriptors:
+      - "COOK OUT #{store}"
+      - "COOKOUT {store}"
+    amount: [8, 35]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Chipotle"
+    merchant_group: "Chipotle"
+    subcategory: "Fast casual"
+    descriptors:
+      - "CHIPOTLE ONLINE"
+      - "CHIPOTLE {store} {state}"
+    amount: [10, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Starbucks"
+    merchant_group: "Starbucks"
+    subcategory: "Coffee"
+    descriptors:
+      - "STARBUCKS STORE {store}"
+      - "STARBUCKS CARD REL"
+    amount: [4, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Coffee Shops", simplefin: "coffee"}
+  - brand: "Dunkin'"
+    merchant_group: "Dunkin'"
+    subcategory: "Coffee"
+    descriptors:
+      - "DUNKIN #{store}"
+      - "DD/BR {store}"
+    amount: [3, 15]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Coffee Shops", simplefin: "coffee"}
+  - brand: "Panera Bread"
+    merchant_group: "Panera Bread"
+    subcategory: "Fast casual"
+    descriptors:
+      - "PANERA BREAD #{store}"
+      - "PANERA 6{store}"
+    amount: [9, 35]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Chili's"
+    merchant_group: "Chili's"
+    subcategory: "Restaurant"
+    descriptors:
+      - "CHILIS #{store}"
+      - "CHILIS GRILL {city}"
+    amount: [20, 80]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Cracker Barrel"
+    merchant_group: "Cracker Barrel"
+    subcategory: "Restaurant"
+    descriptors:
+      - "CRACKER BARREL #{store}"
+    amount: [15, 70]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Texas Roadhouse"
+    merchant_group: "Texas Roadhouse"
+    subcategory: "Restaurant"
+    descriptors:
+      - "TEXAS ROADHOUSE {store}"
+    amount: [25, 90]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Olive Garden"
+    merchant_group: "Olive Garden"
+    subcategory: "Restaurant"
+    descriptors:
+      - "OLIVE GARDEN #{store}"
+    amount: [25, 90]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Waffle House"
+    merchant_group: "Waffle House"
+    subcategory: "Restaurant"
+    descriptors:
+      - "WAFFLE HOUSE #{store}"
+    amount: [8, 35]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Wendy's"
+    merchant_group: "Wendy's"
+    subcategory: "Fast food"
+    descriptors:
+      - "WENDYS #{store}"
+    amount: [6, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "McDonald's"
+    merchant_group: "McDonald's"
+    subcategory: "Fast food"
+    descriptors:
+      - "MCDONALD'S F{store}"
+    amount: [5, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Taco Bell"
+    merchant_group: "Taco Bell"
+    subcategory: "Fast food"
+    descriptors:
+      - "TACO BELL {store}"
+    amount: [5, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Subway"
+    merchant_group: "Subway"
+    subcategory: "Fast food"
+    descriptors:
+      - "SUBWAY {store}"
+      - "SUBWAY 0{store}"
+    amount: [7, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Domino's"
+    merchant_group: "Domino's"
+    subcategory: "Fast food"
+    descriptors:
+      - "DOMINOS {store}"
+      - "DOMINO'S {store}"
+    amount: [15, 60]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Papa John's"
+    merchant_group: "Papa John's"
+    subcategory: "Fast food"
+    descriptors:
+      - "PAPA JOHNS #{store}"
+    amount: [15, 50]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Pizza Hut"
+    merchant_group: "Pizza Hut"
+    subcategory: "Fast food"
+    descriptors:
+      - "PIZZA HUT {store}"
+    amount: [12, 40]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Little Caesars"
+    merchant_group: "Little Caesars"
+    subcategory: "Fast food"
+    descriptors:
+      - "LITTLE CAESARS {store}"
+    amount: [8, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Raising Cane's"
+    merchant_group: "Raising Cane's"
+    subcategory: "Fast food"
+    descriptors:
+      - "RAISING CANES {store}"
+    amount: [10, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Zaxby's"
+    merchant_group: "Zaxby's"
+    subcategory: "Fast food"
+    descriptors:
+      - "ZAXBYS {store}"
+    amount: [8, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Wingstop"
+    merchant_group: "Wingstop"
+    subcategory: "Fast food"
+    descriptors:
+      - "WINGSTOP {store}"
+    amount: [10, 35]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Shake Shack"
+    merchant_group: "Shake Shack"
+    subcategory: "Fast casual"
+    descriptors:
+      - "SHAKE SHACK {store}"
+    amount: [12, 40]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Five Guys"
+    merchant_group: "Five Guys"
+    subcategory: "Fast casual"
+    descriptors:
+      - "FIVE GUYS {store}"
+    amount: [12, 35]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Jersey Mike's"
+    merchant_group: "Jersey Mike's"
+    subcategory: "Fast casual"
+    descriptors:
+      - "JERSEY MIKES {store}"
+    amount: [10, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Jimmy John's"
+    merchant_group: "Jimmy John's"
+    subcategory: "Fast food"
+    descriptors:
+      - "JIMMY JOHNS {store}"
+    amount: [8, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Firehouse Subs"
+    merchant_group: "Firehouse Subs"
+    subcategory: "Fast casual"
+    descriptors:
+      - "FIREHOUSE SUBS {store}"
+    amount: [9, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Moe's Southwest Grill"
+    merchant_group: "Moe's Southwest Grill"
+    subcategory: "Fast casual"
+    descriptors:
+      - "MOES SW GRILL {store}"
+    amount: [9, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Qdoba"
+    merchant_group: "Qdoba"
+    subcategory: "Fast casual"
+    descriptors:
+      - "QDOBA {store}"
+    amount: [9, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Sweetgreen"
+    merchant_group: "Sweetgreen"
+    subcategory: "Fast casual"
+    descriptors:
+      - "SWEETGREEN {store}"
+    amount: [12, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Cava"
+    merchant_group: "Cava"
+    subcategory: "Fast casual"
+    descriptors:
+      - "CAVA {store}"
+      - "CAVA {city}"
+    amount: [12, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Noodles & Company"
+    merchant_group: "Noodles & Company"
+    subcategory: "Fast casual"
+    descriptors:
+      - "NOODLES & CO {store}"
+    amount: [10, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Tropical Smoothie Cafe"
+    merchant_group: "Tropical Smoothie Cafe"
+    subcategory: "Fast casual"
+    descriptors:
+      - "TROPICAL SMOOTHIE {store}"
+    amount: [7, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Einstein Bros. Bagels"
+    merchant_group: "Einstein Bros. Bagels"
+    subcategory: "Bakery"
+    descriptors:
+      - "EINSTEIN BROS {store}"
+    amount: [6, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bakeries", simplefin: "bakery"}
+  - brand: "Krispy Kreme"
+    merchant_group: "Krispy Kreme"
+    subcategory: "Bakery"
+    descriptors:
+      - "KRISPY KREME {store}"
+    amount: [5, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bakeries", simplefin: "bakery"}
+  - brand: "Buffalo Wild Wings"
+    merchant_group: "Buffalo Wild Wings"
+    subcategory: "Bar"
+    descriptors:
+      - "BUFFALO WILD WINGS {store}"
+      - "BWW {store}"
+    amount: [20, 60]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  - brand: "Applebee's"
+    merchant_group: "Applebee's"
+    subcategory: "Restaurant"
+    descriptors:
+      - "APPLEBEES #{store}"
+    amount: [20, 60]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "IHOP"
+    merchant_group: "IHOP"
+    subcategory: "Restaurant"
+    descriptors:
+      - "IHOP #{store}"
+    amount: [12, 40]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Denny's"
+    merchant_group: "Denny's"
+    subcategory: "Restaurant"
+    descriptors:
+      - "DENNYS #{store}"
+    amount: [10, 35]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Red Robin"
+    merchant_group: "Red Robin"
+    subcategory: "Restaurant"
+    descriptors:
+      - "RED ROBIN {store}"
+    amount: [20, 60]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Hooters"
+    merchant_group: "Hooters"
+    subcategory: "Restaurant"
+    descriptors:
+      - "HOOTERS {store}"
+    amount: [20, 60]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Outback Steakhouse"
+    merchant_group: "Outback Steakhouse"
+    subcategory: "Restaurant"
+    descriptors:
+      - "OUTBACK STEAKHOUSE {store}"
+    amount: [25, 90]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "LongHorn Steakhouse"
+    merchant_group: "LongHorn Steakhouse"
+    subcategory: "Restaurant"
+    descriptors:
+      - "LONGHORN STEAKHOUSE {store}"
+    amount: [25, 80]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Carrabba's Italian Grill"
+    merchant_group: "Carrabba's Italian Grill"
+    subcategory: "Restaurant"
+    descriptors:
+      - "CARRABBAS {store}"
+    amount: [20, 70]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Ruby Tuesday"
+    merchant_group: "Ruby Tuesday"
+    subcategory: "Restaurant"
+    descriptors:
+      - "RUBY TUESDAY {store}"
+    amount: [15, 50]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "P.F. Chang's"
+    merchant_group: "P.F. Chang's"
+    subcategory: "Restaurant"
+    descriptors:
+      - "P F CHANGS {store}"
+    amount: [25, 70]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Cheddar's Scratch Kitchen"
+    merchant_group: "Cheddar's Scratch Kitchen"
+    subcategory: "Restaurant"
+    descriptors:
+      - "CHEDDARS {store}"
+    amount: [15, 45]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Golden Corral"
+    merchant_group: "Golden Corral"
+    subcategory: "Restaurant"
+    descriptors:
+      - "GOLDEN CORRAL {store}"
+    amount: [12, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Arby's"
+    merchant_group: "Arby's"
+    subcategory: "Fast food"
+    descriptors:
+      - "ARBYS {store}"
+    amount: [7, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Sonic Drive-In"
+    merchant_group: "Sonic Drive-In"
+    subcategory: "Fast food"
+    descriptors:
+      - "SONIC DRIVE IN {store}"
+    amount: [6, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Culver's"
+    merchant_group: "Culver's"
+    subcategory: "Fast food"
+    descriptors:
+      - "CULVERS {store}"
+    amount: [7, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Hardee's"
+    merchant_group: "Hardee's"
+    subcategory: "Fast food"
+    descriptors:
+      - "HARDEES #{store}"
+    amount: [6, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Dairy Queen"
+    merchant_group: "Dairy Queen"
+    subcategory: "Fast food"
+    descriptors:
+      - "DAIRY QUEEN {store}"
+      - "DQ {store}"
+    amount: [4, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Smoothie King"
+    merchant_group: "Smoothie King"
+    subcategory: "Fast casual"
+    descriptors:
+      - "SMOOTHIE KING {store}"
+    amount: [6, 15]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Panda Express"
+    merchant_group: "Panda Express"
+    subcategory: "Fast casual"
+    descriptors:
+      - "PANDA EXPRESS {store}"
+    amount: [8, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Mission BBQ"
+    merchant_group: "Mission BBQ"
+    subcategory: "Fast casual"
+    descriptors:
+      - "MISSION BBQ {store}"
+    amount: [10, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Dickey's Barbecue Pit"
+    merchant_group: "Dickey's Barbecue Pit"
+    subcategory: "Fast casual"
+    descriptors:
+      - "DICKEYS BBQ {store}"
+    amount: [10, 35]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Jason's Deli"
+    merchant_group: "Jason's Deli"
+    subcategory: "Fast casual"
+    descriptors:
+      - "JASONS DELI {store}"
+    amount: [9, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Biscuitville"
+    merchant_group: "Biscuitville"
+    subcategory: "Fast casual"
+    descriptors:
+      - "BISCUITVILLE #{store}"
+    amount: [6, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Dave's Hot Chicken"
+    merchant_group: "Dave's Hot Chicken"
+    subcategory: "Fast casual"
+    descriptors:
+      - "DAVES HOT CHICKEN"
+    amount: [12, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Caribou Coffee"
+    merchant_group: "Caribou Coffee"
+    subcategory: "Coffee"
+    descriptors:
+      - "CARIBOU COFFEE {store}"
+    amount: [4, 15]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Coffee Shops", simplefin: "coffee"}
+  - brand: "Peet's Coffee"
+    merchant_group: "Peet's Coffee"
+    subcategory: "Coffee"
+    descriptors:
+      - "PEETS COFFEE {store}"
+    amount: [4, 15]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Coffee Shops", simplefin: "coffee"}
+  - brand: "Tim Hortons"
+    merchant_group: "Tim Hortons"
+    subcategory: "Coffee"
+    descriptors:
+      - "TIM HORTONS #{store}"
+    amount: [3, 12]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Coffee Shops", simplefin: "coffee"}
+  - brand: "Auntie Anne's"
+    merchant_group: "Auntie Anne's"
+    subcategory: "Bakery"
+    descriptors:
+      - "AUNTIE ANNES {store}"
+    amount: [5, 15]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bakeries", simplefin: "bakery"}
+  - brand: "Maggiano's Little Italy"
+    merchant_group: "Maggiano's Little Italy"
+    subcategory: "Restaurant"
+    descriptors:
+      - "MAGGIANOS {store}"
+    amount: [25, 80]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Capital Grille"
+    merchant_group: "Capital Grille"
+    subcategory: "Restaurant"
+    descriptors:
+      - "CAPITAL GRILLE {store}"
+    amount: [60, 180]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Ruth's Chris Steak House"
+    merchant_group: "Ruth's Chris Steak House"
+    subcategory: "Restaurant"
+    descriptors:
+      - "RUTHS CHRIS {store}"
+    amount: [50, 160]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Popeyes"
+    merchant_group: "Popeyes"
+    subcategory: "Fast food"
+    descriptors:
+      - "POPEYES {store}"
+    amount: [6, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "KFC"
+    merchant_group: "KFC"
+    subcategory: "Fast food"
+    descriptors:
+      - "KFC {store}"
+    amount: [6, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Burger King"
+    merchant_group: "Burger King"
+    subcategory: "Fast food"
+    descriptors:
+      - "BURGER KING {store}"
+    amount: [5, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Fast Food", simplefin: "fastfood"}
+  - brand: "Taco Mac"
+    merchant_group: "Taco Mac"
+    subcategory: "Restaurant"
+    descriptors:
+      - "TACO MAC {store}"
+    amount: [10, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Bahama Breeze"
+    merchant_group: "Bahama Breeze"
+    subcategory: "Restaurant"
+    descriptors:
+      - "BAHAMA BREEZE {store}"
+    amount: [25, 70]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Ted's Montana Grill"
+    merchant_group: "Ted's Montana Grill"
+    subcategory: "Restaurant"
+    descriptors:
+      - "TEDS MONTANA GRILL {store}"
+    amount: [20, 60]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Chuy's"
+    merchant_group: "Chuy's"
+    subcategory: "Restaurant"
+    descriptors:
+      - "CHUYS {store}"
+    amount: [20, 70]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Bob Evans"
+    merchant_group: "Bob Evans"
+    subcategory: "Restaurant"
+    descriptors:
+      - "BOB EVANS #{store}"
+    amount: [10, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: "Crumbl Cookies"
+    merchant_group: "Crumbl Cookies"
+    subcategory: "Bakery"
+    descriptors:
+      - "CRUMBL COOKIES {store}"
+    amount: [6, 30]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bakeries", simplefin: "bakery"}
+  - brand: "Insomnia Cookies"
+    merchant_group: "Insomnia Cookies"
+    subcategory: "Bakery"
+    descriptors:
+      - "INSOMNIA COOKIES {store}"
+    amount: [6, 25]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bakeries", simplefin: "bakery"}
+  - brand: "Duck Donuts"
+    merchant_group: "Duck Donuts"
+    subcategory: "Bakery"
+    descriptors:
+      - "DUCK DONUTS {store}"
+    amount: [5, 20]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Bakeries", simplefin: "bakery"}

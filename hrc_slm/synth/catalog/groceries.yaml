@@ -1,0 +1,642 @@
+category: "Groceries"
+brands:
+  - brand: "Harris Teeter"
+    merchant_group: "Harris Teeter"
+    subcategory: "Supermarket"
+    descriptors:
+      - "HARRIS TEETER #{store}"
+      - "HARRIS TEETER {city} {state}"
+      - "HT ONLINE ORDER"
+    amount: [15, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Food Lion"
+    merchant_group: "Food Lion"
+    subcategory: "Supermarket"
+    descriptors:
+      - "FOOD LION #{store}"
+      - "FOOD LION {city} {state}"
+      - "FOOD LION FEEDS"
+    amount: [12, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Lowes Foods"
+    merchant_group: "Lowes Foods"
+    subcategory: "Supermarket"
+    descriptors:
+      - "LOWES FOODS #{store}"
+      - "LOWES FOODS {city} {state}"
+    amount: [15, 240]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Publix"
+    merchant_group: "Publix"
+    subcategory: "Supermarket"
+    descriptors:
+      - "PUBLIX SUPER MKT #{store}"
+      - "PUBLIX.COM ORDER"
+    amount: [15, 260]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Kroger"
+    merchant_group: "Kroger"
+    subcategory: "Supermarket"
+    descriptors:
+      - "KROGER #{store}"
+      - "KROGER {city} {state}"
+      - "KROGER.COM PICKUP"
+    amount: [12, 230]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Aldi"
+    merchant_group: "ALDI"
+    subcategory: "Supermarket"
+    descriptors:
+      - "ALDI #{store}"
+      - "ALDI {city} {state}"
+    amount: [10, 140]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Lidl"
+    merchant_group: "Lidl"
+    subcategory: "Supermarket"
+    descriptors:
+      - "LIDL US #{store}"
+      - "LIDL {city} {state}"
+    amount: [10, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Trader Joe's"
+    merchant_group: "Trader Joe's"
+    subcategory: "Supermarket"
+    descriptors:
+      - "TRADER JOE'S #{store}"
+      - "TRADER JOES {city} {state}"
+    amount: [12, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Whole Foods Market"
+    merchant_group: "Whole Foods Market"
+    subcategory: "Supermarket"
+    descriptors:
+      - "WHOLE FOODS MKT"
+      - "WHOLE FOODS {city} {state}"
+      - "WHOLEFDS MKT #{store}"
+    amount: [15, 260]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Sprouts Farmers Market"
+    merchant_group: "Sprouts Farmers Market"
+    subcategory: "Supermarket"
+    descriptors:
+      - "SPROUTS FARMERS MKT"
+      - "SPROUTS #{store}"
+    amount: [12, 190]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "The Fresh Market"
+    merchant_group: "The Fresh Market"
+    subcategory: "Supermarket"
+    descriptors:
+      - "THE FRESH MARKET #{store}"
+      - "FRESH MARKET {city} {state}"
+    amount: [20, 240]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Earth Fare"
+    merchant_group: "Earth Fare"
+    subcategory: "Supermarket"
+    descriptors:
+      - "EARTH FARE #{store}"
+      - "EARTH FARE {city} {state}"
+    amount: [15, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Ingles Markets"
+    merchant_group: "Ingles"
+    subcategory: "Supermarket"
+    descriptors:
+      - "INGLES #{store}"
+      - "INGLES MKTS {city} {state}"
+    amount: [15, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Piggly Wiggly"
+    merchant_group: "Piggly Wiggly"
+    subcategory: "Supermarket"
+    descriptors:
+      - "PIGGLY WIGGLY #{store}"
+      - "PIGGLY WIGGLY {city} {state}"
+    amount: [12, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Winn-Dixie"
+    merchant_group: "Winn-Dixie"
+    subcategory: "Supermarket"
+    descriptors:
+      - "WINN DIXIE #{store}"
+      - "WINN-DIXIE {city} {state}"
+    amount: [12, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Giant Food"
+    merchant_group: "Giant Food"
+    subcategory: "Supermarket"
+    descriptors:
+      - "GIANT FOOD #{store}"
+      - "GIANT {city} {state}"
+    amount: [15, 230]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Safeway"
+    merchant_group: "Safeway"
+    subcategory: "Supermarket"
+    descriptors:
+      - "SAFEWAY #{store}"
+      - "SAFEWAY.COM"
+    amount: [15, 230]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Walmart Supercenter"
+    merchant_group: "Walmart"
+    subcategory: "Supermarket"
+    descriptors:
+      - "WAL-MART #{store}"
+      - "WALMART GROCERY"
+      - "WM SUPERCENTER #{store}"
+    amount: [15, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Meijer"
+    merchant_group: "Meijer"
+    subcategory: "Supermarket"
+    descriptors:
+      - "MEIJER #{store}"
+      - "MEIJER {city} {state}"
+    amount: [15, 230]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Hy-Vee"
+    merchant_group: "Hy-Vee"
+    subcategory: "Supermarket"
+    descriptors:
+      - "HY-VEE #{store}"
+      - "HY VEE {city} {state}"
+    amount: [15, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Wegmans"
+    merchant_group: "Wegmans"
+    subcategory: "Supermarket"
+    descriptors:
+      - "WEGMANS #{store}"
+      - "WEGMANS FOOD MKT"
+    amount: [18, 260]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Stop & Shop"
+    merchant_group: "Stop & Shop"
+    subcategory: "Supermarket"
+    descriptors:
+      - "STOP & SHOP #{store}"
+      - "STOP SHOP {city} {state}"
+    amount: [15, 230]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Hannaford"
+    merchant_group: "Hannaford"
+    subcategory: "Supermarket"
+    descriptors:
+      - "HANNAFORD #{store}"
+      - "HANNAFORD {city} {state}"
+    amount: [15, 230]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "ShopRite"
+    merchant_group: "ShopRite"
+    subcategory: "Supermarket"
+    descriptors:
+      - "SHOPRITE #{store}"
+      - "SHOPRITE {city} {state}"
+    amount: [15, 230]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Weis Markets"
+    merchant_group: "Weis Markets"
+    subcategory: "Supermarket"
+    descriptors:
+      - "WEIS MARKETS #{store}"
+    amount: [15, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Albertsons"
+    merchant_group: "Albertsons"
+    subcategory: "Supermarket"
+    descriptors:
+      - "ALBERTSONS #{store}"
+      - "ALBERTSONS.COM"
+    amount: [15, 230]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Vons"
+    merchant_group: "Vons"
+    subcategory: "Supermarket"
+    descriptors:
+      - "VONS #{store}"
+    amount: [15, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Save A Lot"
+    merchant_group: "Save A Lot"
+    subcategory: "Supermarket"
+    descriptors:
+      - "SAVE A LOT #{store}"
+      - "SAVE A LOT {city} {state}"
+    amount: [10, 140]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Market Basket"
+    merchant_group: "Market Basket"
+    subcategory: "Supermarket"
+    descriptors:
+      - "MARKET BASKET #{store}"
+    amount: [15, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Natural Grocers"
+    merchant_group: "Natural Grocers"
+    subcategory: "Supermarket"
+    descriptors:
+      - "NATURAL GROCERS #{store}"
+      - "NATURAL GROCERS {city}"
+    amount: [15, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Fresh Thyme"
+    merchant_group: "Fresh Thyme"
+    subcategory: "Supermarket"
+    descriptors:
+      - "FRESH THYME #{store}"
+      - "FRESH THYME {city} {state}"
+    amount: [15, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Fairway Market"
+    merchant_group: "Fairway Market"
+    subcategory: "Supermarket"
+    descriptors:
+      - "FAIRWAY MARKET #{store}"
+    amount: [18, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Big Y"
+    merchant_group: "Big Y"
+    subcategory: "Supermarket"
+    descriptors:
+      - "BIG Y #{store}"
+      - "BIG Y {city} {state}"
+    amount: [15, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Costco Wholesale"
+    merchant_group: "Costco"
+    subcategory: "Warehouse club"
+    descriptors:
+      - "COSTCO WHSE #{store}"
+      - "COSTCO WHSE {city} {state}"
+      - "COSTCO.COM"
+    amount: [40, 400]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Warehouse Clubs & Supercenters", simplefin: "groceries"}
+  - brand: "Sam's Club"
+    merchant_group: "Sam's Club"
+    subcategory: "Warehouse club"
+    descriptors:
+      - "SAMS CLUB #{store}"
+      - "SAMSCLUB.COM"
+    amount: [40, 350]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Warehouse Clubs & Supercenters", simplefin: "groceries"}
+  - brand: "BJ's Wholesale Club"
+    merchant_group: "BJ's Wholesale"
+    subcategory: "Warehouse club"
+    descriptors:
+      - "BJS WHOLESALE #{store}"
+      - "BJS WHSLE {city} {state}"
+    amount: [40, 320]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Warehouse Clubs & Supercenters", simplefin: "groceries"}
+  - brand: "HelloFresh"
+    merchant_group: "HelloFresh"
+    subcategory: "Meal kit subscription"
+    descriptors:
+      - "HELLOFRESH.COM"
+      - "HELLOFRESH"
+    amount: [60, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Grocery Delivery", simplefin: "food"}
+  - brand: "Blue Apron"
+    merchant_group: "Blue Apron"
+    subcategory: "Meal kit subscription"
+    descriptors:
+      - "BLUE APRON"
+      - "BLUE APRON INC"
+    amount: [60, 110]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Grocery Delivery", simplefin: "food"}
+  - brand: "Home Chef"
+    merchant_group: "Home Chef"
+    subcategory: "Meal kit subscription"
+    descriptors:
+      - "HOME CHEF"
+      - "HOMECHEF.COM"
+    amount: [60, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Grocery Delivery", simplefin: "food"}
+  - brand: "EveryPlate"
+    merchant_group: "EveryPlate"
+    subcategory: "Meal kit subscription"
+    descriptors:
+      - "EVERYPLATE"
+      - "EVERYPLATE.COM"
+    amount: [35, 70]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Grocery Delivery", simplefin: "food"}
+  - brand: "Factor"
+    merchant_group: "Factor"
+    subcategory: "Meal kit subscription"
+    descriptors:
+      - "FACTOR75 MEALS"
+      - "FACTOR75.COM"
+    amount: [80, 150]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Grocery Delivery", simplefin: "food"}
+  - brand: "Sun Basket"
+    merchant_group: "Sun Basket"
+    subcategory: "Meal kit subscription"
+    descriptors:
+      - "SUN BASKET"
+      - "SUNBASKET.COM"
+    amount: [70, 130]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Grocery Delivery", simplefin: "food"}
+  - brand: "Green Chef"
+    merchant_group: "Green Chef"
+    subcategory: "Meal kit subscription"
+    descriptors:
+      - "GREEN CHEF"
+      - "GREENCHEF.COM"
+    amount: [70, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Grocery Delivery", simplefin: "food"}
+  - brand: "Freshly"
+    merchant_group: "Freshly"
+    subcategory: "Meal kit subscription"
+    descriptors:
+      - "FRESHLY"
+      - "FRESHLY FOOD"
+    amount: [60, 120]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Grocery Delivery", simplefin: "food"}
+  - brand: "Purple Carrot"
+    merchant_group: "Purple Carrot"
+    subcategory: "Meal kit subscription"
+    descriptors:
+      - "PURPLE CARROT"
+      - "PURPLECARROT.COM"
+    amount: [55, 100]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Grocery Delivery", simplefin: "food"}
+  - brand: "Misfits Market"
+    merchant_group: "Misfits Market"
+    subcategory: "Supermarket"
+    descriptors:
+      - "MISFITS MARKET"
+      - "MISFITS MKT"
+    amount: [30, 120]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Grocery Delivery", simplefin: "groceries"}
+  - brand: "Imperfect Foods"
+    merchant_group: "Imperfect Foods"
+    subcategory: "Supermarket"
+    descriptors:
+      - "IMPERFECT FOODS"
+      - "IMPERFECT FDS"
+    amount: [30, 120]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Grocery Delivery", simplefin: "groceries"}
+  - brand: "Thrive Market"
+    merchant_group: "Thrive Market"
+    subcategory: "Supermarket"
+    descriptors:
+      - "THRIVE MARKET"
+      - "THRIVEMARKET.COM"
+    amount: [30, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Internet Shopping", simplefin: "groceries"}
+  - brand: "Instacart"
+    merchant_group: "Instacart"
+    subcategory: "Supermarket"
+    descriptors:
+      - "INSTACART"
+      - "INSTACART.COM"
+    amount: [30, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Grocery Delivery", simplefin: "groceries"}
+  - brand: "Shipt"
+    merchant_group: "Shipt"
+    subcategory: "Supermarket"
+    descriptors:
+      - "SHIPT"
+      - "SHIPT *ORDER"
+    amount: [30, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Grocery Delivery", simplefin: "groceries"}
+  - brand: "Amazon Fresh"
+    merchant_group: "Amazon Fresh"
+    subcategory: "Supermarket"
+    descriptors:
+      - "AMAZON FRESH"
+      - "AMZN MKTP US*"
+    amount: [20, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Internet Shopping", simplefin: "groceries"}
+  - brand: "Peapod"
+    merchant_group: "Peapod"
+    subcategory: "Supermarket"
+    descriptors:
+      - "PEAPOD"
+      - "PEAPOD DELIVERY"
+    amount: [40, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Grocery Delivery", simplefin: "groceries"}
+  - brand: "FreshDirect"
+    merchant_group: "FreshDirect"
+    subcategory: "Supermarket"
+    descriptors:
+      - "FRESH DIRECT"
+      - "FRESHDIRECT.COM"
+    amount: [40, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Grocery Delivery", simplefin: "groceries"}
+  - brand: "H Mart"
+    merchant_group: "H Mart"
+    subcategory: "Supermarket"
+    descriptors:
+      - "H MART #{store}"
+      - "H MART {city} {state}"
+    amount: [10, 160]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "99 Ranch Market"
+    merchant_group: "99 Ranch Market"
+    subcategory: "Supermarket"
+    descriptors:
+      - "99 RANCH MARKET"
+      - "99 RANCH #{store}"
+    amount: [10, 160]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Patel Brothers"
+    merchant_group: "Patel Brothers"
+    subcategory: "Supermarket"
+    descriptors:
+      - "PATEL BROTHERS #{store}"
+      - "PATEL BROS {city}"
+    amount: [10, 140]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Weee!"
+    merchant_group: "Weee!"
+    subcategory: "Supermarket"
+    descriptors:
+      - "WEEE! INC"
+      - "WEEE! ONLINE"
+    amount: [25, 160]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Internet Shopping", simplefin: "groceries"}
+  - brand: "Compare Foods"
+    merchant_group: "Compare Foods"
+    subcategory: "Supermarket"
+    descriptors:
+      - "COMPARE FOODS #{store}"
+      - "COMPARE FOODS {city} NC"
+    amount: [10, 150]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Lee Lee Oriental Market"
+    merchant_group: "Lee Lee Oriental Market"
+    subcategory: "Supermarket"
+    descriptors:
+      - "LEE LEE ORIENTAL"
+      - "LEE LEE MARKET"
+    amount: [10, 120]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "El Super"
+    merchant_group: "El Super"
+    subcategory: "Supermarket"
+    descriptors:
+      - "EL SUPER #{store}"
+      - "EL SUPER {city} {state}"
+    amount: [10, 140]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Ralphs"
+    merchant_group: "Ralphs"
+    subcategory: "Supermarket"
+    descriptors:
+      - "RALPHS #{store}"
+      - "RALPHS {city} {state}"
+    amount: [15, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Smart & Final"
+    merchant_group: "Smart & Final"
+    subcategory: "Warehouse club"
+    descriptors:
+      - "SMART & FINAL #{store}"
+      - "SMART FINAL {city}"
+    amount: [25, 260]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Warehouse Clubs & Supercenters", simplefin: "groceries"}
+  - brand: "Grocery Outlet"
+    merchant_group: "Grocery Outlet"
+    subcategory: "Supermarket"
+    descriptors:
+      - "GROCERY OUTLET #{store}"
+      - "GROCERY OUTLET {city} {state}"
+    amount: [10, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Food City"
+    merchant_group: "Food City"
+    subcategory: "Supermarket"
+    descriptors:
+      - "FOOD CITY #{store}"
+      - "FOOD CITY {city} {state}"
+    amount: [12, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Seafood City"
+    merchant_group: "Seafood City"
+    subcategory: "Supermarket"
+    descriptors:
+      - "SEAFOOD CITY #{store}"
+      - "SEAFOOD CITY {state}"
+    amount: [10, 150]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Mitsuwa Marketplace"
+    merchant_group: "Mitsuwa Marketplace"
+    subcategory: "Supermarket"
+    descriptors:
+      - "MITSUWA MKTPLC"
+      - "MITSUWA {city} {state}"
+    amount: [10, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Uwajimaya"
+    merchant_group: "Uwajimaya"
+    subcategory: "Supermarket"
+    descriptors:
+      - "UWAJIMAYA #{store}"
+      - "UWAJIMAYA {city} {state}"
+    amount: [10, 160]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Fiesta Mart"
+    merchant_group: "Fiesta Mart"
+    subcategory: "Supermarket"
+    descriptors:
+      - "FIESTA MART #{store}"
+      - "FIESTA MART {city} {state}"
+    amount: [10, 160]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Cardenas Markets"
+    merchant_group: "Cardenas Markets"
+    subcategory: "Supermarket"
+    descriptors:
+      - "CARDENAS #{store}"
+      - "CARDENAS MKTS {city}"
+    amount: [10, 140]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "Nugget Markets"
+    merchant_group: "Nugget Markets"
+    subcategory: "Supermarket"
+    descriptors:
+      - "NUGGET MARKET #{store}"
+    amount: [15, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Groceries", truist: "Supermarket Grocery & Convenience Stores", simplefin: "groceries"}
+  - brand: "ButcherBox"
+    merchant_group: "ButcherBox"
+    subcategory: "Supermarket"
+    descriptors:
+      - "BUTCHERBOX"
+      - "BUTCHERBOX.COM"
+    amount: [80, 160]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Food & Drink", truist: "Grocery Delivery", simplefin: "food"}

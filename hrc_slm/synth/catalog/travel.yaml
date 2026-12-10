@@ -1,0 +1,860 @@
+category: Travel
+brands:
+  - brand: Delta Air Lines
+    merchant_group: Delta Air Lines
+    subcategory: Airfare
+    descriptors:
+      - "DELTA AIR 0062345678"
+      - "DELTA AIR LINES"
+      - "DL *INFLIGHT"
+    amount: [120, 900]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: United Airlines
+    merchant_group: United Airlines
+    subcategory: Airfare
+    descriptors:
+      - "UNITED 0162345678"
+      - "UNITED AIRLINES"
+      - "UNITED.COM"
+    amount: [120, 950]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: American Airlines
+    merchant_group: American Airlines
+    subcategory: Airfare
+    descriptors:
+      - "AMERICAN AIRLINES"
+      - "AMERICAN AIR 0012345"
+      - "AA.COM"
+    amount: [110, 900]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Southwest Airlines
+    merchant_group: Southwest Airlines
+    subcategory: Airfare
+    descriptors:
+      - "SOUTHWEST AIR"
+      - "WN 5261234567"
+      - "SOUTHWEST AIRLINES"
+    amount: [80, 500]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Alaska Airlines
+    merchant_group: Alaska Airlines
+    subcategory: Airfare
+    descriptors:
+      - "ALASKA AIR 0272"
+      - "ALASKA AIRLINES"
+    amount: [120, 800]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: JetBlue Airways
+    merchant_group: JetBlue
+    subcategory: Airfare
+    descriptors:
+      - "JETBLUE 2792345678"
+      - "JETBLUE AIRWAYS"
+    amount: [70, 500]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Spirit Airlines
+    merchant_group: Spirit Airlines
+    subcategory: Airfare
+    descriptors:
+      - "SPIRIT AIRLINES"
+      - "SPIRIT AIR 0018"
+    amount: [45, 350]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Frontier Airlines
+    merchant_group: Frontier Airlines
+    subcategory: Airfare
+    descriptors:
+      - "FRONTIER AIRLINES"
+      - "FRONTIER AIR 0014"
+    amount: [45, 350]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Allegiant Air
+    merchant_group: Allegiant Air
+    subcategory: Airfare
+    descriptors:
+      - "ALLEGIANT AIR"
+      - "ALLEGIANT.COM"
+    amount: [50, 300]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Hawaiian Airlines
+    merchant_group: Hawaiian Airlines
+    subcategory: Airfare
+    descriptors:
+      - "HAWAIIAN AIR 0173"
+      - "HAWAIIAN AIRLINES"
+    amount: [150, 1000]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Breeze Airways
+    merchant_group: Breeze Airways
+    subcategory: Airfare
+    descriptors:
+      - "BREEZE AIRWAYS"
+      - "BREEZE AIR 0656"
+    amount: [60, 400]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Avelo Airlines
+    merchant_group: Avelo Airlines
+    subcategory: Airfare
+    descriptors:
+      - "AVELO AIRLINES"
+      - "AVELO AIR 0796"
+    amount: [50, 300]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Sun Country Airlines
+    merchant_group: Sun Country Airlines
+    subcategory: Airfare
+    descriptors:
+      - "SUN COUNTRY AIR"
+      - "SUN COUNTRY 0337"
+    amount: [60, 400]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: JSX
+    merchant_group: JSX
+    subcategory: Airfare
+    descriptors:
+      - "JSX AIR"
+      - "JSX FLIGHT 0547"
+    amount: [150, 700]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: British Airways
+    merchant_group: British Airways
+    subcategory: Airfare
+    descriptors:
+      - "BRITISH AIRWAYS"
+      - "BA 0125 LONDON"
+    amount: [300, 2000]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Lufthansa
+    merchant_group: Lufthansa
+    subcategory: Airfare
+    descriptors:
+      - "LUFTHANSA 0220"
+      - "LUFTHANSA AIR"
+    amount: [300, 2000]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Air Canada
+    merchant_group: Air Canada
+    subcategory: Airfare
+    descriptors:
+      - "AIR CANADA 0014"
+      - "AIR CANADA TORONTO"
+    amount: [200, 1200]
+    processor: none
+    issuer: {capitalone: "Airfare", chase: "Travel", truist: "Airlines", simplefin: "travel"}
+  - brand: Marriott Hotels
+    merchant_group: Marriott
+    subcategory: Lodging
+    descriptors:
+      - "MARRIOTT HOTEL 0412"
+      - "MARRIOTT {city} {state}"
+      - "MARRIOTT BONVOY"
+    amount: [120, 450]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Courtyard by Marriott
+    merchant_group: Courtyard by Marriott
+    subcategory: Lodging
+    descriptors:
+      - "COURTYARD MARRIOTT"
+      - "CRTYRD {city} {state}"
+    amount: [110, 320]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Residence Inn
+    merchant_group: Residence Inn
+    subcategory: Lodging
+    descriptors:
+      - "RESIDENCE INN 0371"
+      - "RESIDENCE INN {city}"
+    amount: [120, 350]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Fairfield Inn
+    merchant_group: Fairfield Inn
+    subcategory: Lodging
+    descriptors:
+      - "FAIRFIELD INN 0442"
+      - "FAIRFIELD INN {city}"
+    amount: [90, 220]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Hilton Hotels
+    merchant_group: Hilton
+    subcategory: Lodging
+    descriptors:
+      - "HILTON HOTELS 0391"
+      - "HILTON {city} {state}"
+    amount: [120, 450]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Hampton Inn
+    merchant_group: Hampton Inn
+    subcategory: Lodging
+    descriptors:
+      - "HAMPTON INN 0288"
+      - "HAMPTON INN {city}"
+    amount: [90, 260]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Embassy Suites
+    merchant_group: Embassy Suites
+    subcategory: Lodging
+    descriptors:
+      - "EMBASSY SUITES"
+      - "EMBASSY STES {city}"
+    amount: [130, 380]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: DoubleTree by Hilton
+    merchant_group: DoubleTree
+    subcategory: Lodging
+    descriptors:
+      - "DOUBLETREE 0523"
+      - "DOUBLETREE HOTEL"
+    amount: [110, 350]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Hyatt Hotels
+    merchant_group: Hyatt
+    subcategory: Lodging
+    descriptors:
+      - "HYATT HOTELS 0417"
+      - "HYATT {city} {state}"
+    amount: [130, 500]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Holiday Inn Express
+    merchant_group: Holiday Inn Express
+    subcategory: Lodging
+    descriptors:
+      - "HOLIDAY INN EXP 0311"
+      - "HOLIDAY INN EXPRESS"
+    amount: [90, 240]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Best Western
+    merchant_group: Best Western
+    subcategory: Lodging
+    descriptors:
+      - "BEST WESTERN 0148"
+      - "BEST WESTERN {city}"
+    amount: [70, 220]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Wyndham Hotels
+    merchant_group: Wyndham
+    subcategory: Lodging
+    descriptors:
+      - "WYNDHAM HOTELS"
+      - "WYNDHAM {city} {state}"
+    amount: [80, 250]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Comfort Inn
+    merchant_group: Comfort Inn
+    subcategory: Lodging
+    descriptors:
+      - "COMFORT INN 0223"
+      - "COMFORT INN {city}"
+    amount: [70, 200]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: La Quinta
+    merchant_group: La Quinta
+    subcategory: Lodging
+    descriptors:
+      - "LA QUINTA 0305"
+      - "LA QUINTA INN"
+    amount: [70, 200]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Motel 6
+    merchant_group: Motel 6
+    subcategory: Lodging
+    descriptors:
+      - "MOTEL 6 0415"
+      - "MOTEL 6 {city} {state}"
+    amount: [50, 130]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Super 8
+    merchant_group: Super 8
+    subcategory: Lodging
+    descriptors:
+      - "SUPER 8 0097"
+      - "SUPER 8 {city}"
+    amount: [50, 140]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Sheraton
+    merchant_group: Sheraton
+    subcategory: Lodging
+    descriptors:
+      - "SHERATON 0344"
+      - "SHERATON {city} {state}"
+    amount: [120, 420]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Westin
+    merchant_group: Westin
+    subcategory: Lodging
+    descriptors:
+      - "WESTIN HOTELS 0319"
+      - "WESTIN {city}"
+    amount: [140, 480]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Ritz-Carlton
+    merchant_group: The Ritz-Carlton
+    subcategory: Lodging
+    descriptors:
+      - "RITZ CARLTON 0126"
+      - "RITZ CARLTON {city}"
+    amount: [300, 1200]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Four Seasons
+    merchant_group: Four Seasons
+    subcategory: Lodging
+    descriptors:
+      - "FOUR SEASONS HTL"
+      - "FOUR SEASONS {city}"
+    amount: [400, 1800]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Kimpton Hotels
+    merchant_group: Kimpton Hotels
+    subcategory: Lodging
+    descriptors:
+      - "KIMPTON HOTELS"
+      - "KIMPTON {city} {state}"
+    amount: [200, 600]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Omni Hotels
+    merchant_group: Omni Hotels & Resorts
+    subcategory: Lodging
+    descriptors:
+      - "OMNI HOTELS 0280"
+      - "OMNI HOTEL {city}"
+    amount: [200, 700]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Hilton Garden Inn
+    merchant_group: Hilton Garden Inn
+    subcategory: Lodging
+    descriptors:
+      - "HILTON GARDEN INN"
+      - "HGI {city} {state}"
+    amount: [100, 280]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Tru by Hilton
+    merchant_group: Tru by Hilton
+    subcategory: Lodging
+    descriptors:
+      - "TRU BY HILTON 0307"
+      - "TRU HILTON {city}"
+    amount: [90, 220]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Homewood Suites
+    merchant_group: Homewood Suites
+    subcategory: Lodging
+    descriptors:
+      - "HOMEWOOD STES 0213"
+      - "HOMEWOOD SUITES"
+    amount: [110, 300]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Aloft Hotels
+    merchant_group: Aloft
+    subcategory: Lodging
+    descriptors:
+      - "ALOFT HOTELS 0144"
+      - "ALOFT {city} {state}"
+    amount: [110, 300]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Hotel Indigo
+    merchant_group: Hotel Indigo
+    subcategory: Lodging
+    descriptors:
+      - "HOTEL INDIGO 0362"
+      - "INDIGO {city} {state}"
+    amount: [150, 450]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Ivey's Hotel
+    merchant_group: Ivey's Hotel
+    subcategory: Lodging
+    descriptors:
+      - "IVEYS HOTEL CLT"
+      - "IVEY'S HOTEL CLT"
+    amount: [180, 450]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: The Ballantyne Hotel
+    merchant_group: The Ballantyne Hotel
+    subcategory: Lodging
+    descriptors:
+      - "BALLANTYNE HOTEL"
+      - "BALLANTYNE HTL CLT NC"
+    amount: [150, 400]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Airbnb
+    merchant_group: Airbnb
+    subcategory: Lodging
+    descriptors:
+      - "AIRBNB * HMK3F2"
+      - "AIRBNB PAYMENTS"
+      - "AIRBNB 4152612345"
+    amount: [80, 900]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Vrbo
+    merchant_group: Vrbo
+    subcategory: Lodging
+    descriptors:
+      - "VRBO * 4417239"
+      - "VRBO.COM"
+    amount: [150, 1500]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Sonder
+    merchant_group: Sonder
+    subcategory: Lodging
+    descriptors:
+      - "SONDER 0382"
+      - "SONDER HOSPITALITY"
+    amount: [120, 500]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Vacasa
+    merchant_group: Vacasa
+    subcategory: Lodging
+    descriptors:
+      - "VACASA LLC"
+      - "VACASA {city} {state}"
+    amount: [150, 1200]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Evolve Vacation Rentals
+    merchant_group: Evolve Vacation Rentals
+    subcategory: Lodging
+    descriptors:
+      - "EVOLVE VACATION RN"
+      - "EVOLVE VACATION"
+    amount: [150, 1200]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Expedia
+    merchant_group: Expedia
+    subcategory: "Lodging"
+    descriptors:
+      - "EXPEDIA 7253318804"
+      - "EXPEDIA TRAVEL"
+      - "EXPEDIA.COM"
+    amount: [100, 1500]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Travel Agencies", simplefin: "travel"}
+  - brand: Booking.com
+    merchant_group: Booking.com
+    subcategory: "Lodging"
+    descriptors:
+      - "BOOKING.COM 4000"
+      - "BOOKING.COM AMSTERDAM"
+    amount: [80, 1200]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Travel Agencies", simplefin: "travel"}
+  - brand: Hotels.com
+    merchant_group: Hotels.com
+    subcategory: "Lodging"
+    descriptors:
+      - "HOTELS.COM 6200"
+      - "HOTELS COM 8004"
+    amount: [80, 800]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Travel Agencies", simplefin: "travel"}
+  - brand: Priceline
+    merchant_group: Priceline
+    subcategory: "Lodging"
+    descriptors:
+      - "PRICELINE.COM"
+      - "PRICELINE TRAVEL"
+    amount: [80, 900]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Travel Agencies", simplefin: "travel"}
+  - brand: Kayak
+    merchant_group: KAYAK
+    subcategory: "Lodging"
+    descriptors:
+      - "KAYAK.COM"
+      - "KAYAK 800-555-0100"
+    amount: [60, 900]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Travel Agencies", simplefin: "travel"}
+  - brand: Travelocity
+    merchant_group: Travelocity
+    subcategory: "Lodging"
+    descriptors:
+      - "TRAVELOCITY.COM"
+      - "TRAVELOCITY 8002"
+    amount: [80, 900]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Travel Agencies", simplefin: "travel"}
+  - brand: Hopper
+    merchant_group: Hopper
+    subcategory: "Lodging"
+    descriptors:
+      - "HOPPER INC"
+      - "HOPPER TRAVEL"
+    amount: [60, 900]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Travel Agencies", simplefin: "travel"}
+  - brand: Hotwire
+    merchant_group: Hotwire
+    subcategory: "Lodging"
+    descriptors:
+      - "HOTWIRE.COM"
+      - "HOTWIRE 8779"
+    amount: [70, 800]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Travel Agencies", simplefin: "travel"}
+  - brand: Trip.com
+    merchant_group: Trip.com
+    subcategory: "Lodging"
+    descriptors:
+      - "TRIP.COM"
+      - "TRIP COM SINGAPORE"
+    amount: [60, 900]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Travel Agencies", simplefin: "travel"}
+  - brand: Orbitz
+    merchant_group: Orbitz
+    subcategory: "Lodging"
+    descriptors:
+      - "ORBITZ 8005"
+      - "ORBITZ.COM"
+    amount: [70, 900]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Travel Agencies", simplefin: "travel"}
+  - brand: AAA Travel
+    merchant_group: AAA Travel
+    subcategory: "Lodging"
+    descriptors:
+      - "AAA TRAVEL 0088"
+      - "AAA TRAVEL CHARLOTTE"
+    amount: [100, 2000]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Travel Agencies", simplefin: "travel"}
+  - brand: Hilton Grand Vacations
+    merchant_group: Hilton Grand Vacations
+    subcategory: Lodging
+    descriptors:
+      - "HILTON GRAND VAC"
+      - "HGV RESORT {city}"
+    amount: [200, 1500]
+    processor: none
+    issuer: {capitalone: "Lodging", chase: "Travel", truist: "Hotels & Motels", simplefin: "lodging"}
+  - brand: Carnival Cruise Line
+    merchant_group: Carnival Cruise Line
+    subcategory: "Lodging"
+    descriptors:
+      - "CARNIVAL CRUISE 0371"
+      - "CARNIVAL CRUISE LINE"
+    amount: [300, 3000]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Cruise Lines", simplefin: "travel"}
+  - brand: Royal Caribbean
+    merchant_group: Royal Caribbean
+    subcategory: "Lodging"
+    descriptors:
+      - "ROYAL CARIBBEAN"
+      - "RCL CRUISES 8005"
+    amount: [400, 4000]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Cruise Lines", simplefin: "travel"}
+  - brand: Norwegian Cruise Line
+    merchant_group: Norwegian Cruise Line
+    subcategory: "Lodging"
+    descriptors:
+      - "NORWEGIAN CRUISE"
+      - "NCL CRUISE LINE"
+    amount: [400, 4000]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Cruise Lines", simplefin: "travel"}
+  - brand: Disney Cruise Line
+    merchant_group: Disney Cruise Line
+    subcategory: "Lodging"
+    descriptors:
+      - "DISNEY CRUISE LINE"
+      - "DCL 8005632434"
+    amount: [800, 5000]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Cruise Lines", simplefin: "travel"}
+  - brand: Amtrak
+    merchant_group: Amtrak
+    subcategory: "Airfare"
+    descriptors:
+      - "AMTRAK 0039876543"
+      - "AMTRAK TICKETS"
+    amount: [30, 300]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Passenger Railways", simplefin: "transportation"}
+  - brand: Greyhound
+    merchant_group: Greyhound
+    subcategory: "Airfare"
+    descriptors:
+      - "GREYHOUND 0100"
+      - "GREYHOUND LINES"
+    amount: [15, 150]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Bus Lines", simplefin: "transportation"}
+  - brand: FlixBus
+    merchant_group: FlixBus
+    subcategory: "Airfare"
+    descriptors:
+      - "FLIXBUS 8002"
+      - "FLIXBUS.COM"
+    amount: [10, 120]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Bus Lines", simplefin: "transportation"}
+  - brand: Enterprise Rent-A-Car
+    merchant_group: Enterprise Rent-A-Car
+    subcategory: Rental car
+    descriptors:
+      - "ENTERPRISE RENT-A-CAR"
+      - "ENTERPRISE RAC {city} {state}"
+      - "ENTERPRISE RENT A CAR"
+    amount: [60, 500]
+    processor: none
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: Hertz
+    merchant_group: Hertz
+    subcategory: Rental car
+    descriptors:
+      - "HERTZ 0413"
+      - "HERTZ CAR RENTAL"
+      - "HERTZ {city} {state}"
+    amount: [60, 500]
+    processor: none
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: Avis Car Rental
+    merchant_group: Avis
+    subcategory: Rental car
+    descriptors:
+      - "AVIS RENT A CAR"
+      - "AVIS CAR RENTAL 0229"
+    amount: [60, 500]
+    processor: none
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: Budget Rent a Car
+    merchant_group: Budget Rent a Car
+    subcategory: Rental car
+    descriptors:
+      - "BUDGET RENT A CAR"
+      - "BUDGET RAC 0508"
+    amount: [50, 450]
+    processor: none
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: National Car Rental
+    merchant_group: National Car Rental
+    subcategory: Rental car
+    descriptors:
+      - "NATIONAL CAR RENTAL"
+      - "NATIONAL CAR 0274"
+    amount: [60, 500]
+    processor: none
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: Alamo Rent A Car
+    merchant_group: Alamo Rent A Car
+    subcategory: Rental car
+    descriptors:
+      - "ALAMO RENT A CAR"
+      - "ALAMO 0355 CLT"
+    amount: [50, 450]
+    processor: none
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: Advantage Rent A Car
+    merchant_group: Advantage Rent A Car
+    subcategory: Rental car
+    descriptors:
+      - "ADVANTAGE RENT A CAR"
+      - "ADVANTAGE RAC 0119"
+    amount: [45, 400]
+    processor: none
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: Sixt
+    merchant_group: Sixt
+    subcategory: Rental car
+    descriptors:
+      - "SIXT RENT A CAR"
+      - "SIXT CAR RENTAL 0177"
+    amount: [60, 450]
+    processor: none
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: Dollar Rent A Car
+    merchant_group: Dollar Rent A Car
+    subcategory: Rental car
+    descriptors:
+      - "DOLLAR RENT A CAR"
+      - "DOLLAR RAC 0264"
+    amount: [40, 400]
+    processor: none
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: Thrifty Car Rental
+    merchant_group: Thrifty Car Rental
+    subcategory: Rental car
+    descriptors:
+      - "THRIFTY CAR RENTAL"
+      - "THRIFTY RAC 0193"
+    amount: [40, 400]
+    processor: none
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: Turo
+    merchant_group: Turo
+    subcategory: Rental car
+    descriptors:
+      - "TURO INC 4152"
+      - "TURO * TRIP 8831"
+    amount: [50, 600]
+    processor: stripe
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: Zipcar
+    merchant_group: Zipcar
+    subcategory: Rental car
+    descriptors:
+      - "ZIPCAR 8005"
+      - "ZIPCAR MEMBERSHIP"
+    amount: [10, 120]
+    processor: none
+    issuer: {capitalone: "Car Rental", chase: "Travel", truist: "Car Rental", simplefin: "transportation"}
+  - brand: Hudson News
+    merchant_group: Hudson News
+    subcategory: Airport dining
+    descriptors:
+      - "HUDSON NEWS CLT"
+      - "HUDSON GROUP 0622"
+    amount: [5, 60]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "General Merchandise", simplefin: "shopping"}
+  - brand: Paradies Lagardere
+    merchant_group: Paradies Lagardere
+    subcategory: Airport dining
+    descriptors:
+      - "PARADIES CLT 0441"
+      - "PARADIES LAGARDERE"
+    amount: [8, 45]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: Wolfgang Puck Express
+    merchant_group: Wolfgang Puck Express
+    subcategory: Airport dining
+    descriptors:
+      - "WOLFGANG PUCK EXP"
+      - "WOLFGANG PUCK {city}"
+    amount: [8, 40]
+    processor: square
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: Cibo Express Gourmet Markets
+    merchant_group: Cibo Express
+    subcategory: Airport dining
+    descriptors:
+      - "CIBO EXPRESS 0517"
+      - "CIBO EXPRESS CLT"
+    amount: [5, 35]
+    processor: none
+    issuer: {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  - brand: Park 'N Fly
+    merchant_group: Park 'N Fly
+    category: "Transportation"
+    subcategory: "Parking"
+    descriptors:
+      - "PARK N FLY 0311"
+      - "PARK N FLY {city}"
+    amount: [60, 300]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Automotive", truist: "Parking Lots & Garages", simplefin: "transportation"}
+  - brand: SP+ Airport Parking
+    merchant_group: SP+ Airport Parking
+    category: "Transportation"
+    subcategory: "Parking"
+    descriptors:
+      - "SP PLUS AIRPORT PKG"
+      - "SP+ PARKING 0722"
+    amount: [25, 200]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Automotive", truist: "Parking Lots & Garages", simplefin: "transportation"}
+  - brand: Charlotte Douglas International Airport
+    merchant_group: CLT Airport Parking
+    category: "Transportation"
+    subcategory: "Parking"
+    descriptors:
+      - "CLT AIRPORT PARKING"
+      - "CHARLOTTE AIRPORT PKG"
+    amount: [15, 150]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Automotive", truist: "Parking Lots & Garages", simplefin: "transportation"}
+  - brand: TSA PreCheck
+    merchant_group: TSA PreCheck
+    subcategory: "Airfare"
+    descriptors:
+      - "US DEPT HOMELAND SE"
+      - "TSA PRECHECK"
+    amount: [78, 85]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Travel", truist: "Other Services", simplefin: "travel"}
+  - brand: CLEAR
+    merchant_group: CLEAR
+    subcategory: "Airfare"
+    descriptors:
+      - "CLEAR SECURE"
+      - "CLEAR MEMBERSHIP"
+    amount: [189, 209]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Travel", truist: "Other Services", simplefin: "travel"}
+  - brand: Priority Pass
+    merchant_group: Priority Pass
+    subcategory: "Airfare"
+    descriptors:
+      - "PRIORITY PASS"
+      - "PRIORITY PASS LOUNGE"
+    amount: [35, 120]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Other Services", simplefin: "travel"}
+  - brand: Minute Suites
+    merchant_group: Minute Suites
+    subcategory: "Airfare"
+    descriptors:
+      - "MINUTE SUITES 0214"
+      - "MINUTE SUITES CLT"
+    amount: [10, 60]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Travel", truist: "Other Services", simplefin: "travel"}
+  - brand: Blade
+    merchant_group: Blade
+    subcategory: "Airfare"
+    descriptors:
+      - "BLADE AIR MOBILITY"
+      - "BLADE 8447"
+    amount: [150, 1200]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Other Services", simplefin: "travel"}

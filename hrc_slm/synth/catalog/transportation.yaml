@@ -1,0 +1,983 @@
+category: "Transportation"
+brands:
+  - brand: "Shell"
+    merchant_group: "Shell"
+    subcategory: "Gas"
+    descriptors:
+      - "SHELL OIL {store}"
+      - "SHELL OIL {city} {state}"
+      - "SHELL SERVICE STN {store}"
+    amount: [20, 75]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Gas Stations", simplefin: "gas"}
+  - brand: "BP"
+    merchant_group: "BP"
+    subcategory: "Gas"
+    descriptors:
+      - "BP#{store} {city} {state}"
+      - "BP#{store}"
+    amount: [20, 75]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Gas Stations", simplefin: "gas"}
+  - brand: "Exxon"
+    merchant_group: "Exxon"
+    subcategory: "Gas"
+    descriptors:
+      - "EXXONMOBIL {store}"
+      - "EXXONMOBIL {city} {state}"
+    amount: [20, 80]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Gas Stations", simplefin: "gas"}
+  - brand: "Mobil"
+    merchant_group: "Mobil"
+    subcategory: "Gas"
+    descriptors:
+      - "MOBIL OIL {store}"
+      - "MOBIL {city} {state}"
+    amount: [20, 75]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Gas Stations", simplefin: "gas"}
+  - brand: "Chevron"
+    merchant_group: "Chevron"
+    subcategory: "Gas"
+    descriptors:
+      - "CHEVRON {store} {city} {state}"
+      - "CHEVRON 0{store}"
+    amount: [20, 75]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Gas Stations", simplefin: "gas"}
+  - brand: "Texaco"
+    merchant_group: "Texaco"
+    subcategory: "Gas"
+    descriptors:
+      - "TEXACO {store} {city}"
+      - "TEXACO #{store}"
+    amount: [20, 70]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Gas Stations", simplefin: "gas"}
+  - brand: "Marathon"
+    merchant_group: "Marathon"
+    subcategory: "Gas"
+    descriptors:
+      - "MARATHON PETRO {store}"
+      - "MARATHON {city} {state}"
+    amount: [20, 75]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Gas Stations", simplefin: "gas"}
+  - brand: "Sunoco"
+    merchant_group: "Sunoco"
+    subcategory: "Gas"
+    descriptors:
+      - "SUNOCO {store} {city} {state}"
+      - "SUNOCO #{store}"
+    amount: [20, 75]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Gas Stations", simplefin: "gas"}
+  - brand: "Valero"
+    merchant_group: "Valero"
+    subcategory: "Gas"
+    descriptors:
+      - "VALERO {store} {city}"
+      - "VALERO #{store}"
+    amount: [20, 75]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Gas Stations", simplefin: "gas"}
+  - brand: "Citgo"
+    merchant_group: "Citgo"
+    subcategory: "Gas"
+    descriptors:
+      - "CITGO {store} {city} {state}"
+      - "CITGO PETRO {store}"
+    amount: [20, 70]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Gas Stations", simplefin: "gas"}
+  - brand: "Phillips 66"
+    merchant_group: "Phillips 66"
+    subcategory: "Gas"
+    descriptors:
+      - "PHILLIPS 66 {store}"
+      - "PHILLIPS 66 {city} {state}"
+    amount: [20, 75]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Gas Stations", simplefin: "gas"}
+  - brand: "Speedway"
+    merchant_group: "Speedway"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "SPEEDWAY {store} {city} {state}"
+      - "SPEEDWAY #{store}"
+    amount: [15, 70]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Circle K"
+    merchant_group: "Circle K"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "CIRCLE K {store} {city}"
+      - "CIRCLE K #{store}"
+    amount: [12, 70]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Wawa"
+    merchant_group: "Wawa"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "WAWA {store} {city} {state}"
+      - "WAWA #{store}"
+    amount: [5, 60]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Sheetz"
+    merchant_group: "Sheetz"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "SHEETZ {store} {city} {state}"
+      - "SHEETZ #{store}"
+    amount: [5, 60]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "RaceTrac"
+    merchant_group: "RaceTrac"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "RACETRAC {store} {city} {state}"
+      - "RACETRAC #{store}"
+    amount: [15, 70]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "QuikTrip"
+    merchant_group: "QuikTrip"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "QUIKTRIP {store} {city} {state}"
+      - "QT #{store}"
+    amount: [10, 70]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Pilot Flying J"
+    merchant_group: "Pilot Flying J"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "PILOT {store} {city} {state}"
+      - "FLYING J {store}"
+    amount: [25, 120]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Love's Travel Stops"
+    merchant_group: "Love's Travel Stops"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "LOVES TRAVEL STOP {store}"
+      - "LOVES {city} {state}"
+    amount: [25, 120]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Buc-ee's"
+    merchant_group: "Buc-ee's"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "BUC-EE'S {city} {state}"
+      - "BUC-EE'S #{store}"
+    amount: [15, 90]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Casey's"
+    merchant_group: "Casey's"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "CASEYS GEN STORE {store}"
+      - "CASEY'S #{store}"
+    amount: [8, 50]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Kwik Trip"
+    merchant_group: "Kwik Trip"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "KWIK TRIP {store} {city} {state}"
+      - "KWIK TRIP #{store}"
+    amount: [8, 60]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Cumberland Farms"
+    merchant_group: "Cumberland Farms"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "CUMBERLAND FARMS {store}"
+      - "CUMBERLAND FARM {city}"
+    amount: [5, 50]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Maverik"
+    merchant_group: "Maverik"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "MAVERIK {store} {city} {state}"
+      - "MAVERIK #{store}"
+    amount: [10, 70]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Thorntons"
+    merchant_group: "Thorntons"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "THORNTONS {store}"
+      - "THORNTONS #{store} {city}"
+    amount: [10, 60]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "7-Eleven"
+    merchant_group: "7-Eleven"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "7-ELEVEN {store} {city} {state}"
+      - "7-ELEVEN #{store}"
+    amount: [3, 40]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Dash In"
+    merchant_group: "Dash In"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "DASH IN #{store}"
+      - "DASH IN {city} {state}"
+    amount: [10, 60]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "Kangaroo Express"
+    merchant_group: "Kangaroo Express"
+    subcategory: "Gas & convenience"
+    descriptors:
+      - "KANGAROO EXPRESS {store}"
+      - "KANGAROO {city} {state}"
+    amount: [10, 60]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Gas", truist: "Convenience Stores", simplefin: "gas"}
+  - brand: "SpotHero"
+    merchant_group: "SpotHero"
+    subcategory: "Parking"
+    descriptors:
+      - "SPOTHERO.COM"
+      - "SPOTHERO {city} {state}"
+    amount: [8, 45]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Parking Lots & Garages", simplefin: "parking"}
+  - brand: "ParkMobile"
+    merchant_group: "ParkMobile"
+    subcategory: "Parking"
+    descriptors:
+      - "PARKMOBILE USA"
+      - "PARKMOBILE {city} {state}"
+    amount: [1, 25]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Parking Lots & Garages", simplefin: "parking"}
+  - brand: "ParkWhiz"
+    merchant_group: "ParkWhiz"
+    subcategory: "Parking"
+    descriptors:
+      - "PARKWHIZ"
+      - "PARKWHIZ.COM"
+    amount: [8, 45]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Parking Lots & Garages", simplefin: "parking"}
+  - brand: "Passport Parking"
+    merchant_group: "Passport Parking"
+    subcategory: "Parking"
+    descriptors:
+      - "PASSPORT {city} {state}"
+      - "PASSPORT PARKING"
+    amount: [2, 25]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Parking Lots & Garages", simplefin: "parking"}
+  - brand: "SP+ Parking"
+    merchant_group: "SP+ Parking"
+    subcategory: "Parking"
+    descriptors:
+      - "SP PLUS {city} {state}"
+      - "SP+ PARKING {store}"
+    amount: [5, 40]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Parking Lots & Garages", simplefin: "parking"}
+  - brand: "Impark"
+    merchant_group: "Impark"
+    subcategory: "Parking"
+    descriptors:
+      - "IMPARK {city} {state}"
+      - "IMPARK PARKING"
+    amount: [5, 35]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Parking Lots & Garages", simplefin: "parking"}
+  - brand: "Charlotte Douglas Airport Parking"
+    merchant_group: "Charlotte Douglas Airport Parking"
+    subcategory: "Parking"
+    descriptors:
+      - "CHARLOTTE AIRPORT PKG"
+      - "CLT AIRPORT PARKING"
+    amount: [10, 80]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Parking Lots & Garages", simplefin: "parking"}
+  - brand: "Metropolis Parking"
+    merchant_group: "Metropolis Parking"
+    subcategory: "Parking"
+    descriptors:
+      - "METROPOLIS PARKING"
+      - "METROPOLIS PKG {city}"
+    amount: [3, 30]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Parking Lots & Garages", simplefin: "parking"}
+  - brand: "Uber"
+    merchant_group: "Uber"
+    subcategory: "Rideshare"
+    descriptors:
+      - "UBER *TRIP"
+      - "UBER *PENDING"
+      - "UBER TRIP HELP.UBER.COM"
+    amount: [8, 60]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Taxis & Ride Shares", simplefin: "transportation"}
+  - brand: "Lyft"
+    merchant_group: "Lyft"
+    subcategory: "Rideshare"
+    descriptors:
+      - "LYFT *RIDE"
+      - "LYFT *RIDE {city}"
+    amount: [8, 60]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Taxis & Ride Shares", simplefin: "transportation"}
+  - brand: "Lime"
+    merchant_group: "Lime"
+    subcategory: "Rideshare"
+    descriptors:
+      - "LIME*RIDE"
+      - "LIME RIDE {city}"
+    amount: [1, 20]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Taxis & Ride Shares", simplefin: "transportation"}
+  - brand: "Bird"
+    merchant_group: "Bird"
+    subcategory: "Rideshare"
+    descriptors:
+      - "BIRD RIDES INC"
+      - "BIRD RIDE {city}"
+    amount: [1, 15]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Taxis & Ride Shares", simplefin: "transportation"}
+  - brand: "Revel"
+    merchant_group: "Revel"
+    subcategory: "Rideshare"
+    descriptors:
+      - "REVEL*RIDE"
+      - "REVEL RIDES"
+    amount: [3, 25]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Taxis & Ride Shares", simplefin: "transportation"}
+  - brand: "Waymo"
+    merchant_group: "Waymo"
+    subcategory: "Rideshare"
+    descriptors:
+      - "WAYMO*RIDE"
+      - "WAYMO RIDE"
+    amount: [8, 40]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Taxis & Ride Shares", simplefin: "transportation"}
+  - brand: "Zipcar"
+    merchant_group: "Zipcar"
+    subcategory: "Rideshare"
+    descriptors:
+      - "ZIPCAR"
+      - "ZIPCAR INC"
+    amount: [8, 80]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Taxis & Ride Shares", simplefin: "transportation"}
+  - brand: "Getaround"
+    merchant_group: "Getaround"
+    subcategory: "Rideshare"
+    descriptors:
+      - "GETAROUND"
+      - "GETAROUND INC"
+    amount: [15, 90]
+    processor: none
+    issuer: {capitalone: "Other Travel", chase: "Travel", truist: "Taxis & Ride Shares", simplefin: "transportation"}
+  - brand: "Jiffy Lube"
+    merchant_group: "Jiffy Lube"
+    subcategory: "Maintenance"
+    descriptors:
+      - "JIFFY LUBE #{store}"
+      - "JIFFY LUBE {city} {state}"
+    amount: [35, 120]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Valvoline Instant Oil Change"
+    merchant_group: "Valvoline Instant Oil Change"
+    subcategory: "Maintenance"
+    descriptors:
+      - "VALVOLINE INSTANT OIL"
+      - "VALVOLINE #{store}"
+    amount: [35, 110]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Midas"
+    merchant_group: "Midas"
+    subcategory: "Maintenance"
+    descriptors:
+      - "MIDAS #{store}"
+      - "MIDAS {city} {state}"
+    amount: [40, 400]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Monro"
+    merchant_group: "Monro"
+    subcategory: "Maintenance"
+    descriptors:
+      - "MONRO AUTO SERVICE"
+      - "MONRO #{store}"
+    amount: [40, 350]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Firestone Complete Auto Care"
+    merchant_group: "Firestone Complete Auto Care"
+    subcategory: "Maintenance"
+    descriptors:
+      - "FIRESTONE COMPLETE AUTO"
+      - "FIRESTONE #{store}"
+    amount: [40, 500]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Goodyear Auto Service"
+    merchant_group: "Goodyear Auto Service"
+    subcategory: "Maintenance"
+    descriptors:
+      - "GOODYEAR AUTO SVC"
+      - "GOODYEAR #{store}"
+    amount: [40, 400]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Pep Boys"
+    merchant_group: "Pep Boys"
+    subcategory: "Maintenance"
+    descriptors:
+      - "PEP BOYS #{store}"
+      - "PEP BOYS {city} {state}"
+    amount: [15, 250]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Meineke Car Care"
+    merchant_group: "Meineke Car Care"
+    subcategory: "Maintenance"
+    descriptors:
+      - "MEINEKE CAR CARE"
+      - "MEINEKE #{store}"
+    amount: [40, 350]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Mavis Discount Tire"
+    merchant_group: "Mavis Discount Tire"
+    subcategory: "Maintenance"
+    descriptors:
+      - "MAVIS DISCOUNT TIRE"
+      - "MAVIS #{store}"
+    amount: [40, 400]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Take 5 Oil Change"
+    merchant_group: "Take 5 Oil Change"
+    subcategory: "Maintenance"
+    descriptors:
+      - "TAKE 5 OIL CHANGE"
+      - "TAKE 5 #{store}"
+    amount: [35, 110]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Tire Kingdom"
+    merchant_group: "Tire Kingdom"
+    subcategory: "Maintenance"
+    descriptors:
+      - "TIRE KINGDOM #{store}"
+      - "TIRE KINGDOM {city} {state}"
+    amount: [40, 500]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Discount Tire"
+    merchant_group: "Discount Tire"
+    subcategory: "Maintenance"
+    descriptors:
+      - "DISCOUNT TIRE {store}"
+      - "DISCOUNT TIRE CO {store}"
+    amount: [40, 500]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Big O Tires"
+    merchant_group: "Big O Tires"
+    subcategory: "Maintenance"
+    descriptors:
+      - "BIG O TIRES #{store}"
+    amount: [40, 500]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Belle Tire"
+    merchant_group: "Belle Tire"
+    subcategory: "Maintenance"
+    descriptors:
+      - "BELLE TIRE {store}"
+    amount: [40, 500]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Tire Discounters"
+    merchant_group: "Tire Discounters"
+    subcategory: "Maintenance"
+    descriptors:
+      - "TIRE DISCOUNTERS"
+      - "TIRE DISCOUNTERS #{store}"
+    amount: [40, 450]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Chapel Hill Tire"
+    merchant_group: "Chapel Hill Tire"
+    subcategory: "Maintenance"
+    descriptors:
+      - "CHAPEL HILL TIRE"
+      - "CHAPEL HILL TIRE {city}"
+    amount: [40, 500]
+    processor: square
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Mister Car Wash"
+    merchant_group: "Mister Car Wash"
+    subcategory: "Maintenance"
+    descriptors:
+      - "MISTER CAR WASH #{store}"
+      - "MR CAR WASH {store}"
+    amount: [10, 30]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Tidal Wave Auto Spa"
+    merchant_group: "Tidal Wave Auto Spa"
+    subcategory: "Maintenance"
+    descriptors:
+      - "TIDAL WAVE AUTO SPA"
+      - "TIDAL WAVE {city} {state}"
+    amount: [8, 25]
+    processor: square
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Christian Brothers Automotive"
+    merchant_group: "Christian Brothers Automotive"
+    subcategory: "Maintenance"
+    descriptors:
+      - "CHRISTIAN BROS AUTO"
+      - "CHRISTIAN BROS #{store}"
+    amount: [40, 300]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Precision Tune Auto Care"
+    merchant_group: "Precision Tune Auto Care"
+    subcategory: "Maintenance"
+    descriptors:
+      - "PRECISION TUNE #{store}"
+      - "PRECISION TUNE {city}"
+    amount: [50, 300]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Ziebart"
+    merchant_group: "Ziebart"
+    subcategory: "Maintenance"
+    descriptors:
+      - "ZIEBART {store}"
+      - "ZIEBART {city} {state}"
+    amount: [150, 700]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Caliber Collision"
+    merchant_group: "Caliber Collision"
+    subcategory: "Maintenance"
+    descriptors:
+      - "CALIBER COLLISION"
+      - "CALIBER {city} {state}"
+    amount: [200, 2500]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Gerber Collision"
+    merchant_group: "Gerber Collision"
+    subcategory: "Maintenance"
+    descriptors:
+      - "GERBER COLLISION"
+      - "GERBER #{store}"
+    amount: [200, 2500]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "AAA"
+    merchant_group: "AAA"
+    subcategory: "Maintenance"
+    descriptors:
+      - "AAA MEMBERSHIP"
+      - "AAA {city} {state}"
+    amount: [60, 200]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Carfax"
+    merchant_group: "Carfax"
+    subcategory: "Maintenance"
+    descriptors:
+      - "CARFAX INC"
+      - "CARFAX.COM"
+    amount: [20, 45]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Automotive Repair", simplefin: "automotive"}
+  - brand: "Advance Auto Parts"
+    merchant_group: "Advance Auto Parts"
+    subcategory: "Maintenance"
+    descriptors:
+      - "ADVANCE AUTO PARTS {store}"
+      - "ADVANCE AUTO {city} {state}"
+    amount: [5, 150]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Auto Parts", simplefin: "automotive"}
+  - brand: "AutoZone"
+    merchant_group: "AutoZone"
+    subcategory: "Maintenance"
+    descriptors:
+      - "AUTOZONE #{store}"
+      - "AUTOZONE {city} {state}"
+    amount: [5, 150]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Auto Parts", simplefin: "automotive"}
+  - brand: "O'Reilly Auto Parts"
+    merchant_group: "O'Reilly Auto Parts"
+    subcategory: "Maintenance"
+    descriptors:
+      - "O REILLY AUTO PARTS"
+      - "OREILLY AUTO #{store}"
+    amount: [5, 150]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Auto Parts", simplefin: "automotive"}
+  - brand: "NAPA Auto Parts"
+    merchant_group: "NAPA Auto Parts"
+    subcategory: "Maintenance"
+    descriptors:
+      - "NAPA AUTO PARTS"
+      - "NAPA #{store} {city}"
+    amount: [5, 150]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Auto Parts", simplefin: "automotive"}
+  - brand: "E-ZPass"
+    merchant_group: "E-ZPass"
+    subcategory: "Tolls"
+    descriptors:
+      - "E-ZPASS REPLENISH"
+      - "EZPASS {city} {state}"
+    amount: [5, 25]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Tolls", simplefin: "transportation"}
+  - brand: "SunPass"
+    merchant_group: "SunPass"
+    subcategory: "Tolls"
+    descriptors:
+      - "SUNPASS PRE-PAID"
+      - "SUNPASS {city} {state}"
+    amount: [3, 25]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Tolls", simplefin: "transportation"}
+  - brand: "Peach Pass"
+    merchant_group: "Peach Pass"
+    subcategory: "Tolls"
+    descriptors:
+      - "PEACH PASS"
+      - "PEACHPASS {store}"
+    amount: [3, 20]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Tolls", simplefin: "transportation"}
+  - brand: "NC Quick Pay"
+    merchant_group: "NC Quick Pay"
+    subcategory: "Tolls"
+    descriptors:
+      - "NCQUICKPAY"
+      - "NC QUICKPAY ACCT"
+    amount: [3, 25]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Tolls", simplefin: "transportation"}
+  - brand: "I-PASS"
+    merchant_group: "I-PASS"
+    subcategory: "Tolls"
+    descriptors:
+      - "I-PASS REPLENISH"
+      - "I-PASS {city} {state}"
+    amount: [5, 25]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Tolls", simplefin: "transportation"}
+  - brand: "PikePass"
+    merchant_group: "PikePass"
+    subcategory: "Tolls"
+    descriptors:
+      - "PIKEPASS"
+      - "PIKEPASS TOLL"
+    amount: [3, 20]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Tolls", simplefin: "transportation"}
+  - brand: "Toll By Plate"
+    merchant_group: "Toll By Plate"
+    subcategory: "Tolls"
+    descriptors:
+      - "TOLL BY PLATE"
+      - "TOLLBYPLATE {state}"
+    amount: [2, 15]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Tolls", simplefin: "transportation"}
+  - brand: "FasTrak"
+    merchant_group: "FasTrak"
+    subcategory: "Tolls"
+    descriptors:
+      - "FASTRAK"
+      - "FASTRAK CSC"
+    amount: [3, 25]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Tolls", simplefin: "transportation"}
+  - brand: "Good To Go"
+    merchant_group: "Good To Go"
+    subcategory: "Tolls"
+    descriptors:
+      - "GOOD TO GO"
+      - "GOODTOGO {city}"
+    amount: [2, 20]
+    processor: none
+    issuer: {capitalone: "Gas/Automotive", chase: "Automotive", truist: "Tolls", simplefin: "transportation"}
+  - brand: "NC DMV"
+    merchant_group: "NC DMV"
+    subcategory: "Registration & taxes"
+    descriptors:
+      - "NC DMV RENEWAL"
+      - "NCDMV ONLINE"
+    amount: [25, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Automotive", truist: "Government Services", simplefin: "government"}
+  - brand: "SC DMV"
+    merchant_group: "SC DMV"
+    subcategory: "Registration & taxes"
+    descriptors:
+      - "SC DMV ONLINE"
+      - "SCDMV TITLE"
+    amount: [25, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Automotive", truist: "Government Services", simplefin: "government"}
+  - brand: "Virginia DMV"
+    merchant_group: "Virginia DMV"
+    subcategory: "Registration & taxes"
+    descriptors:
+      - "VIRGINIA DMV"
+      - "VA DMV ONLINE"
+    amount: [25, 250]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Automotive", truist: "Government Services", simplefin: "government"}
+  - brand: "Mecklenburg County Tax"
+    merchant_group: "Mecklenburg County Tax"
+    subcategory: "Registration & taxes"
+    descriptors:
+      - "MECKLENBURG CO TAX"
+      - "MECK CO VEH TAX"
+    amount: [50, 600]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Automotive", truist: "Government Services", simplefin: "government"}
+  - brand: "Ally Financial"
+    merchant_group: "Ally Financial"
+    subcategory: "Car payment"
+    descriptors:
+      - "ALLY FINANCIAL PMT"
+      - "ALLY AUTO PAYMENT"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Capital One Auto Finance"
+    merchant_group: "Capital One Auto Finance"
+    subcategory: "Car payment"
+    descriptors:
+      - "CAPITAL ONE AUTO"
+      - "CAP ONE AUTO PMT"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Honda Financial Services"
+    merchant_group: "Honda Financial Services"
+    subcategory: "Car payment"
+    descriptors:
+      - "HONDA FIN SVCS"
+      - "HONDA FINANCIAL PMT"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Toyota Financial Services"
+    merchant_group: "Toyota Financial Services"
+    subcategory: "Car payment"
+    descriptors:
+      - "TOYOTA FIN SVCS"
+      - "TOYOTA MOTOR CR"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Ford Credit"
+    merchant_group: "Ford Credit"
+    subcategory: "Car payment"
+    descriptors:
+      - "FORD MOTOR CREDIT"
+      - "FORD CREDIT PMT"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "GM Financial"
+    merchant_group: "GM Financial"
+    subcategory: "Car payment"
+    descriptors:
+      - "GM FINANCIAL"
+      - "GMF PAYMENT"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Hyundai Motor Finance"
+    merchant_group: "Hyundai Motor Finance"
+    subcategory: "Car payment"
+    descriptors:
+      - "HYUNDAI MTR FIN"
+      - "HYUNDAI MOTOR FIN"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Nissan Motor Acceptance"
+    merchant_group: "Nissan Motor Acceptance"
+    subcategory: "Car payment"
+    descriptors:
+      - "NISSAN MOTOR ACC"
+      - "NISSAN MTR PMT"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Santander Consumer"
+    merchant_group: "Santander Consumer"
+    subcategory: "Car payment"
+    descriptors:
+      - "SANTANDER CONSUMER"
+      - "SANTANDER AUTO PMT"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Westlake Financial"
+    merchant_group: "Westlake Financial"
+    subcategory: "Car payment"
+    descriptors:
+      - "WESTLAKE FINANCIAL"
+      - "WESTLAKE AUTO PMT"
+    amount: [250, 900]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Credit Acceptance"
+    merchant_group: "Credit Acceptance"
+    subcategory: "Car payment"
+    descriptors:
+      - "CREDIT ACCEPTANCE"
+      - "CREDIT ACCEPT PMT"
+    amount: [250, 900]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Exeter Finance"
+    merchant_group: "Exeter Finance"
+    subcategory: "Car payment"
+    descriptors:
+      - "EXETER FINANCE"
+      - "EXETER AUTO PMT"
+    amount: [250, 900]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "World Omni"
+    merchant_group: "World Omni"
+    subcategory: "Car payment"
+    descriptors:
+      - "WORLD OMNI PMT"
+      - "WORLD OMNI FIN"
+    amount: [250, 900]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Truist Auto Loan"
+    merchant_group: "Truist Auto Loan"
+    subcategory: "Car payment"
+    descriptors:
+      - "TRUIST AUTO LOAN"
+      - "TRUIST PMT {store}"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Bank of America Auto Loan"
+    merchant_group: "Bank of America Auto Loan"
+    subcategory: "Car payment"
+    descriptors:
+      - "BANK OF AMERICA"
+      - "BOA AUTO LOAN"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Regional Acceptance"
+    merchant_group: "Regional Acceptance"
+    subcategory: "Car payment"
+    descriptors:
+      - "REGIONAL ACCEPT"
+      - "REGIONAL ACCEPT PMT"
+    amount: [250, 900]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Bridgecrest"
+    merchant_group: "Bridgecrest"
+    subcategory: "Car payment"
+    descriptors:
+      - "BRIDGECREST PMT"
+      - "BRIDGECREST AUTO"
+    amount: [250, 900]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Mercedes-Benz Financial"
+    merchant_group: "Mercedes-Benz Financial"
+    subcategory: "Car payment"
+    descriptors:
+      - "MERCEDES-BENZ FS"
+      - "MB FINANCIAL SVC"
+    amount: [500, 1500]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "BMW Financial Services"
+    merchant_group: "BMW Financial Services"
+    subcategory: "Car payment"
+    descriptors:
+      - "BMW FINANCIAL SVC"
+      - "BMW FIN PMT"
+    amount: [500, 1500]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Volkswagen Credit"
+    merchant_group: "Volkswagen Credit"
+    subcategory: "Car payment"
+    descriptors:
+      - "VW CREDIT INC"
+      - "VOLKSWAGEN CR"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Subaru Motors Finance"
+    merchant_group: "Subaru Motors Finance"
+    subcategory: "Car payment"
+    descriptors:
+      - "SUBARU MOTORS FIN"
+      - "SUBARU FIN PMT"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Mazda American Credit"
+    merchant_group: "Mazda American Credit"
+    subcategory: "Car payment"
+    descriptors:
+      - "MAZDA AMERICAN CR"
+      - "MAZDA AM CREDIT"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}
+  - brand: "Kia Motors Finance"
+    merchant_group: "Kia Motors Finance"
+    subcategory: "Car payment"
+    descriptors:
+      - "KIA MOTORS FIN"
+      - "KIA FINANCE PMT"
+    amount: [250, 1000]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Loan Payments", simplefin: "loans"}

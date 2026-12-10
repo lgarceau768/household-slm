@@ -1,0 +1,276 @@
+category: Insurance
+brands:
+  - brand: GEICO
+    merchant_group: GEICO
+    subcategory: Auto insurance
+    descriptors:
+      - "GEICO *AUTO PMT"
+      - "GEICO *PREMIUM"
+      - "GEICO INSURANCE"
+    amount: [90, 320]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: Progressive
+    merchant_group: Progressive
+    subcategory: Auto insurance
+    descriptors:
+      - "PROGRESSIVE PAYMT"
+      - "PROGRESSIVE INS"
+      - "PROGRESSIVE CASUALTY"
+    amount: [85, 300]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: State Farm
+    merchant_group: State Farm
+    subcategory: Auto insurance
+    descriptors:
+      - "STATE FARM INSURANCE"
+      - "STATE FARM AUTO PMT"
+      - "STATE FARM {city} {state}"
+    amount: [90, 300]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: Allstate
+    merchant_group: Allstate
+    subcategory: Auto insurance
+    descriptors:
+      - "ALLSTATE INSURANCE"
+      - "ALLSTATE PREMIUM"
+    amount: [85, 290]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: USAA
+    merchant_group: USAA
+    subcategory: Auto insurance
+    descriptors:
+      - "USAA INSURANCE PMT"
+      - "USAA P&C PREMIUM"
+    amount: [80, 310]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: Liberty Mutual
+    merchant_group: Liberty Mutual
+    subcategory: Auto insurance
+    descriptors:
+      - "LIBERTY MUTUAL"
+      - "LIBERTY MUTUAL INS"
+    amount: [90, 300]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: Nationwide
+    merchant_group: Nationwide
+    subcategory: Auto insurance
+    descriptors:
+      - "NATIONWIDE INS"
+      - "NATIONWIDE PAYMENT"
+    amount: [85, 290]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: Travelers
+    merchant_group: Travelers
+    subcategory: Auto insurance
+    descriptors:
+      - "TRAVELERS INSURANCE"
+      - "TRAVELERS PREMIUM"
+    amount: [85, 280]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: Farmers
+    merchant_group: Farmers Insurance
+    subcategory: Auto insurance
+    descriptors:
+      - "FARMERS INSURANCE"
+      - "FARMERS INS PAYMT"
+    amount: [90, 300]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: Erie Insurance
+    merchant_group: Erie Insurance
+    subcategory: Auto insurance
+    descriptors:
+      - "ERIE INSURANCE"
+      - "ERIE INS PREMIUM"
+    amount: [80, 260]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: Root Insurance
+    merchant_group: Root Insurance
+    subcategory: Auto insurance
+    descriptors:
+      - "ROOT INSURANCE"
+      - "ROOT INSURANCE CO"
+    amount: [60, 220]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: Hagerty
+    merchant_group: Hagerty
+    subcategory: Auto insurance
+    descriptors:
+      - "HAGERTY INSURANCE"
+      - "HAGERTY INS"
+    amount: [120, 500]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: Auto-Owners
+    merchant_group: Auto-Owners Insurance
+    subcategory: Auto insurance
+    descriptors:
+      - "AUTO OWNERS INS"
+      - "AUTO-OWNERS INS CO"
+    amount: [85, 280]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}
+  - brand: Lemonade
+    merchant_group: Lemonade
+    subcategory: Renters insurance
+    descriptors:
+      - "LEMONADE INS"
+      - "LEMONADE INSURANCE"
+    amount: [10, 30]
+    processor: none
+    issuer: {capitalone: Insurance, chase: Home, truist: Insurance, simplefin: insurance}
+  - brand: Assurant
+    merchant_group: Assurant
+    subcategory: Renters insurance
+    descriptors:
+      - "ASSURANT RENTERS"
+      - "ASSURANT INC"
+    amount: [10, 35]
+    processor: none
+    issuer: {capitalone: Insurance, chase: Home, truist: Insurance, simplefin: insurance}
+  - brand: Safeco
+    merchant_group: Safeco
+    subcategory: Renters insurance
+    descriptors:
+      - "SAFECO INSURANCE"
+      - "SAFECO PREMIUM"
+    amount: [12, 40]
+    processor: none
+    issuer: {capitalone: Insurance, chase: Home, truist: Insurance, simplefin: insurance}
+  - brand: Mercury Insurance
+    merchant_group: Mercury Insurance
+    subcategory: Renters insurance
+    descriptors:
+      - "MERCURY INS"
+      - "MERCURY INSURANCE"
+    amount: [10, 35]
+    processor: none
+    issuer: {capitalone: Insurance, chase: Home, truist: Insurance, simplefin: insurance}
+  - brand: Chubb
+    merchant_group: Chubb
+    subcategory: Renters insurance
+    descriptors:
+      - "CHUBB INSURANCE"
+      - "CHUBB PERSONAL"
+    amount: [25, 75]
+    processor: none
+    issuer: {capitalone: Insurance, chase: Home, truist: Insurance, simplefin: insurance}
+  - brand: UnitedHealthcare
+    merchant_group: UnitedHealthcare
+    subcategory: Health insurance
+    descriptors:
+      - "UNITEDHEALTHCARE PREM"
+      - "UHC PAYMENT"
+    amount: [250, 700]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: Insurance, simplefin: insurance}
+  - brand: Aetna
+    merchant_group: Aetna
+    subcategory: Health insurance
+    descriptors:
+      - "AETNA *PREMIUM"
+      - "AETNA HEALTH PMT"
+    amount: [250, 650]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: Insurance, simplefin: insurance}
+  - brand: Cigna
+    merchant_group: Cigna
+    subcategory: Health insurance
+    descriptors:
+      - "CIGNA HEALTHCARE"
+      - "CIGNA PREMIUM"
+    amount: [250, 650]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: Insurance, simplefin: insurance}
+  - brand: Anthem Blue Cross Blue Shield
+    merchant_group: Anthem Blue Cross
+    subcategory: Health insurance
+    descriptors:
+      - "ANTHEM BCBS PREM"
+      - "ANTHEM INS PMT"
+    amount: [200, 600]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: Insurance, simplefin: insurance}
+  - brand: Blue Cross NC
+    merchant_group: Blue Cross NC
+    subcategory: Health insurance
+    descriptors:
+      - "BLUE CROSS NC PREM"
+      - "BCBSNC PAYMENT"
+    amount: [250, 650]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: Insurance, simplefin: insurance}
+  - brand: Humana
+    merchant_group: Humana
+    subcategory: Health insurance
+    descriptors:
+      - "HUMANA PREMIUM"
+      - "HUMANA INC PMT"
+    amount: [200, 600]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: Insurance, simplefin: insurance}
+  - brand: Kaiser Permanente
+    merchant_group: Kaiser Permanente
+    subcategory: Health insurance
+    descriptors:
+      - "KAISER PERMANENTE"
+      - "KAISER PREMIUM PMT"
+    amount: [200, 650]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: Insurance, simplefin: insurance}
+  - brand: Oscar Health
+    merchant_group: Oscar Health
+    subcategory: Health insurance
+    descriptors:
+      - "OSCAR HEALTH"
+      - "OSCAR PREMIUM"
+    amount: [200, 600]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: Insurance, simplefin: insurance}
+  - brand: Molina Healthcare
+    merchant_group: Molina Healthcare
+    subcategory: Health insurance
+    descriptors:
+      - "MOLINA HEALTHCARE"
+      - "MOLINA PREMIUM"
+    amount: [150, 550]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: Insurance, simplefin: insurance}
+  - brand: Ambetter from Centene
+    merchant_group: Ambetter Health
+    subcategory: Health insurance
+    descriptors:
+      - "AMBETTER HEALTH"
+      - "CENTENE AMBETTER PMT"
+    amount: [200, 550]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: Insurance, simplefin: insurance}
+  - brand: Delta Dental
+    merchant_group: Delta Dental
+    subcategory: Health insurance
+    descriptors:
+      - "DELTA DENTAL"
+      - "DELTA DENTAL PREM"
+    amount: [30, 120]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: Insurance, simplefin: insurance}
+  - brand: Aflac
+    merchant_group: Aflac
+    subcategory: Health insurance
+    descriptors:
+      - "AFLAC"
+      - "AFLAC PREMIUM"
+      - "AFLAC INSURANCE"
+    amount: [25, 120]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: Insurance, simplefin: insurance}

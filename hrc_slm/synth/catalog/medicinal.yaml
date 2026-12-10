@@ -1,0 +1,284 @@
+category: "Medicinal plants"
+brands:
+  - brand: "CBDfx"
+    merchant_group: "CBDfx"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "CBDFX.COM"
+      - "CBDFX ONLINE ORDER"
+      - "CBDFX INC"
+    amount: [25, 120]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Charlotte's Web"
+    merchant_group: "Charlotte's Web"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "CHARLOTTES WEB HEMP"
+      - "CHARLOTTESWEB.COM"
+    amount: [40, 150]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Green Roads"
+    merchant_group: "Green Roads"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "GREEN ROADS WORLD"
+      - "GREENROADS.COM"
+    amount: [30, 120]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Medterra"
+    merchant_group: "Medterra"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "MEDTERRA CBD"
+      - "MEDTERRA ONLINE"
+    amount: [35, 140]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Cornbread Hemp"
+    merchant_group: "Cornbread Hemp"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "CORNBREAD HEMP LLC"
+      - "CORNBREAD HEMP CO"
+    amount: [25, 90]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Hemp Bombs"
+    merchant_group: "Hemp Bombs"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "HEMP BOMBS"
+      - "HEMPBOMBS.COM"
+    amount: [20, 80]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Lazarus Naturals"
+    merchant_group: "Lazarus Naturals"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "LAZARUS NATURALS"
+      - "LAZARUS NAT ONLINE"
+    amount: [30, 110]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Joy Organics"
+    merchant_group: "Joy Organics"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "JOY ORGANICS"
+      - "JOYORGANICS.COM"
+    amount: [40, 160]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Diamond CBD"
+    merchant_group: "Diamond CBD"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "DIAMOND CBD"
+      - "DIAMONDCBD.COM"
+    amount: [30, 140]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Penguin CBD"
+    merchant_group: "Penguin CBD"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "PENGUIN CBD"
+      - "PENGUINCBD.COM"
+    amount: [20, 90]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Lord Jones"
+    merchant_group: "Lord Jones"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "LORD JONES LLC"
+      - "LORDJONES.COM"
+    amount: [35, 150]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Papa & Barkley"
+    merchant_group: "Papa & Barkley"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "PAPA AND BARKLEY"
+      - "PAPA BARKLEY ONLINE"
+    amount: [30, 120]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Plus CBD Oil"
+    merchant_group: "Plus CBD Oil"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "PLUS CBD OIL"
+      - "PLUSCBDOIL.COM"
+    amount: [25, 100]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Ananda Hemp"
+    merchant_group: "Ananda Hemp"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "ANANDA HEMP"
+      - "ANANDAHEMP.COM"
+    amount: [25, 110]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Sunday Scaries"
+    merchant_group: "Sunday Scaries"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "SUNDAY SCARIES"
+      - "SUNDAYSCARIES.CO"
+    amount: [25, 90]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Bluebird Botanicals"
+    merchant_group: "Bluebird Botanicals"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "BLUEBIRD BOTANICALS"
+      - "BLUEBIRDBOTANICALS"
+    amount: [25, 100]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Pure Kana"
+    merchant_group: "Pure Kana"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "PURE KANA LLC"
+      - "PUREKANA.COM"
+    amount: [30, 120]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Kanha"
+    merchant_group: "Kanha"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "KANHA BRANDS"
+      - "KANHA.COM"
+    amount: [30, 120]
+    processor: stripe
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Kats Botanicals"
+    merchant_group: "Kats Botanicals"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "KATS BOTANICALS"
+      - "KATSBOTANICALS.C"
+    amount: [20, 100]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shopping", simplefin: "shopping"}
+  - brand: "Golden Monk Kratom"
+    merchant_group: "Golden Monk Kratom"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "GOLDEN MONK KRATOM"
+      - "GOLDENMONK.COM"
+    amount: [25, 100]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shopping", simplefin: "shopping"}
+  - brand: "Kraken Kratom"
+    merchant_group: "Kraken Kratom"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "KRAKEN KRATOM LLC"
+      - "KRAKENKRATOM.CO"
+    amount: [25, 120]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shopping", simplefin: "shopping"}
+  - brand: "Kratom Crew"
+    merchant_group: "Kratom Crew"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "KRATOM CREW"
+      - "KRATOMCREW.COM"
+    amount: [20, 90]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shopping", simplefin: "shopping"}
+  - brand: "CBD American Shaman"
+    merchant_group: "CBD American Shaman"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "CBD AMERICAN SHAMAN"
+      - "AMERICAN SHAMAN {city} {state}"
+    amount: [30, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Smoke Cartel"
+    merchant_group: "Smoke Cartel"
+    category: "Personal Care"
+    category: "Personal Care"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "SMOKE CARTEL"
+      - "SMOKECARTEL.COM"
+    amount: [20, 120]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shopping", simplefin: "shopping"}
+  - brand: "Queen City Hemp Co"
+    merchant_group: "Queen City Hemp"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "QUEEN CITY HEMP CO"
+      - "QUEEN CITY HEMP #{store}"
+    amount: [20, 110]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shopping", simplefin: "shopping"}
+  - brand: "Carolina Botanicals"
+    merchant_group: "Carolina Botanicals"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "CAROLINA BOTANICALS"
+      - "CAROLINA BOTANICAL {city} {state}"
+    amount: [20, 100]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shopping", simplefin: "shopping"}
+  - brand: "Lake Norman Kratom"
+    merchant_group: "Lake Norman Kratom"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "LK NORMAN KRATOM"
+      - "LAKE NORMAN KRATOM"
+    amount: [20, 90]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shopping", simplefin: "shopping"}
+  - brand: "Hemp Haven Charlotte"
+    merchant_group: "Hemp Haven"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "HEMP HAVEN CLT"
+      - "HEMP HAVEN {city} {state}"
+    amount: [20, 100]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shopping", simplefin: "shopping"}
+  - brand: "Smoky Mountain Hemp"
+    merchant_group: "Smoky Mountain Hemp"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "SMOKY MTN HEMP"
+      - "SMOKY MOUNTAIN HEMP"
+    amount: [20, 90]
+    processor: clover
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shopping", simplefin: "shopping"}
+  - brand: "Sugar Creek Hemp Wellness"
+    merchant_group: "Sugar Creek Hemp"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "SUGAR CREEK HEMP"
+      - "SUGAR CRK HEMP #{store}"
+    amount: [20, 100]
+    processor: square
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}
+  - brand: "Exhale Wellness"
+    merchant_group: "Exhale Wellness"
+    subcategory: "Medicinal plants"
+    descriptors:
+      - "EXHALE WELLNESS"
+      - "EXHALE WELLNESS {city} {state}"
+    amount: [25, 100]
+    processor: none
+    issuer: {capitalone: "Health Care", chase: "Health & Wellness", truist: "Health & Wellness", simplefin: "health"}

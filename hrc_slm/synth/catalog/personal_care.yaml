@@ -1,0 +1,516 @@
+category: "Personal Care"
+brands:
+  - brand: "Smoker Friendly"
+    merchant_group: "Smoker Friendly"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "SMOKER FRIENDLY #{store}"
+      - "SMOKER FRIENDLY {city} {state}"
+    amount: [5, 80]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Tobacco Outlet Plus"
+    merchant_group: "Tobacco Outlet Plus"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "TOBACCO OUTLET #{store}"
+      - "TOBACCO OUTLET PLUS"
+    amount: [4, 60]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Vapor Kingdom"
+    merchant_group: "Vapor Kingdom"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "VAPOR KINGDOM"
+      - "VAPOR KINGDOM {city} {state}"
+    amount: [15, 120]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Kings Vapor & Smoke"
+    merchant_group: "Kings Vapor & Smoke"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "KINGS VAPOR SMOKE"
+      - "KINGS VAPOR {city}"
+    amount: [10, 100]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Puff Palace Vapes"
+    merchant_group: "Puff Palace Vapes"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "PUFF PALACE VAPE"
+      - "PUFF PALACE {state}"
+    amount: [10, 90]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Cloud Nine Vapor Co"
+    merchant_group: "Cloud Nine Vapor"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "CLOUD 9 VAPOR"
+      - "CLOUD NINE VAPOR CO"
+    amount: [10, 120]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Hookah Hut Lounge"
+    merchant_group: "Hookah Hut Lounge"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "HOOKAH HUT"
+      - "HOOKAH HUT LOUNGE"
+    amount: [20, 60]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Smokers Outlet"
+    merchant_group: "Smokers Outlet"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "SMOKERS OUTLET #{store}"
+    amount: [5, 70]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Smoke Shop Plus"
+    merchant_group: "Smoke Shop Plus"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "SMOKE SHOP PLUS"
+    amount: [5, 80]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Juice Lab Vapor"
+    merchant_group: "Juice Lab Vapor"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "JUICE LAB VAPOR"
+      - "JUICE LAB {city} {state}"
+    amount: [15, 70]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Lucky Leaf Tobacco"
+    merchant_group: "Lucky Leaf Tobacco"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "LUCKY LEAF TOBACCO"
+    amount: [5, 75]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Vapor Shack Cigar Lounge"
+    merchant_group: "Vapor Shack"
+    subcategory: "Vape & tobacco"
+    descriptors:
+      - "VAPOR SHACK CIGAR"
+      - "VAPOR SHACK {city}"
+    amount: [20, 200]
+    processor: clover
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Tobacco & Vape Shops", simplefin: "shopping"}
+  - brand: "Great Clips"
+    merchant_group: "Great Clips"
+    subcategory: "Haircut"
+    descriptors:
+      - "GREAT CLIPS #{store}"
+      - "GREAT CLIPS {city} {state}"
+    amount: [15, 45]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Supercuts"
+    merchant_group: "Supercuts"
+    subcategory: "Haircut"
+    descriptors:
+      - "SUPERCUTS #{store}"
+      - "SUPERCUTS {city} {state}"
+    amount: [15, 50]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Sport Clips"
+    merchant_group: "Sport Clips"
+    subcategory: "Haircut"
+    descriptors:
+      - "SPORT CLIPS #{store}"
+      - "SPORT CLIPS HAIRCUTS"
+    amount: [18, 50]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Fantastic Sams"
+    merchant_group: "Fantastic Sams"
+    subcategory: "Haircut"
+    descriptors:
+      - "FANTASTIC SAMS #{store}"
+    amount: [15, 50]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Hair Cuttery"
+    merchant_group: "Hair Cuttery"
+    subcategory: "Haircut"
+    descriptors:
+      - "HAIR CUTTERY #{store}"
+      - "HAIR CUTTERY {city}"
+    amount: [15, 60]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "SmartStyle"
+    merchant_group: "SmartStyle"
+    subcategory: "Haircut"
+    descriptors:
+      - "SMARTSTYLE #{store}"
+    amount: [15, 55]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Cost Cutters"
+    merchant_group: "Cost Cutters"
+    subcategory: "Haircut"
+    descriptors:
+      - "COST CUTTERS #{store}"
+    amount: [12, 40]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Blade & Co Barbers"
+    merchant_group: "Blade & Co Barbers"
+    subcategory: "Haircut"
+    descriptors:
+      - "BLADE & CO BARBERS"
+      - "BLADE CO {city} {state}"
+    amount: [25, 70]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Uptown Barber Co"
+    merchant_group: "Uptown Barber Co"
+    subcategory: "Haircut"
+    descriptors:
+      - "UPTOWN BARBER CO"
+    amount: [25, 65]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Matthews Barber Shop"
+    merchant_group: "Matthews Barber Shop"
+    subcategory: "Haircut"
+    descriptors:
+      - "MATTHEWS BARBER"
+      - "MATTHEWS BARBERSHOP"
+    amount: [20, 50]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Ballantyne Barbers"
+    merchant_group: "Ballantyne Barbers"
+    subcategory: "Haircut"
+    descriptors:
+      - "BALLANTYNE BARBERS"
+    amount: [20, 55]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Dapper Dan Barbers"
+    merchant_group: "Dapper Dan Barbers"
+    subcategory: "Haircut"
+    descriptors:
+      - "DAPPER DAN BARBER"
+    amount: [25, 60]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Clean Cut Lounge"
+    merchant_group: "Clean Cut Lounge"
+    subcategory: "Haircut"
+    descriptors:
+      - "CLEAN CUT LOUNGE"
+    amount: [25, 80]
+    processor: clover
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Drybar"
+    merchant_group: "Drybar"
+    subcategory: "Haircut"
+    descriptors:
+      - "DRYBAR #{store}"
+      - "DRYBAR PRODUCTS"
+    amount: [30, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Pinnacle Blowout Bar"
+    merchant_group: "Pinnacle Blowout Bar"
+    subcategory: "Haircut"
+    descriptors:
+      - "PINNACLE BLOWOUT"
+      - "PINNACLE BLOWOUT {city}"
+    amount: [35, 75]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Bella Salon & Spa"
+    merchant_group: "Bella Salon"
+    subcategory: "Haircut"
+    descriptors:
+      - "BELLA SALON SPA"
+    amount: [40, 200]
+    processor: clover
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Shear Elegance Salon"
+    merchant_group: "Shear Elegance"
+    subcategory: "Haircut"
+    descriptors:
+      - "SHEAR ELEGANCE"
+    amount: [40, 180]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Charlotte Hair Studio"
+    merchant_group: "Charlotte Hair Studio"
+    subcategory: "Haircut"
+    descriptors:
+      - "CLT HAIR STUDIO"
+    amount: [60, 250]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Salon Riviera"
+    merchant_group: "Salon Riviera"
+    subcategory: "Haircut"
+    descriptors:
+      - "SALON RIVIERA"
+      - "SALON RIVIERA {city}"
+    amount: [40, 200]
+    processor: clover
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Mane Event Salon"
+    merchant_group: "Mane Event Salon"
+    subcategory: "Haircut"
+    descriptors:
+      - "MANE EVENT SALON"
+    amount: [35, 160]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Hand & Stone Massage"
+    merchant_group: "Hand & Stone"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "HAND AND STONE"
+      - "HAND & STONE MASSAGE"
+    amount: [60, 150]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Personal Care Services", simplefin: "health"}
+  - brand: "Massage Envy"
+    merchant_group: "Massage Envy"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "MASSAGE ENVY #{store}"
+    amount: [50, 140]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Personal Care Services", simplefin: "health"}
+  - brand: "European Wax Center"
+    merchant_group: "European Wax Center"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "EUROPEAN WAX CTR"
+      - "EUROPEAN WAX {city}"
+    amount: [35, 120]
+    processor: none
+    issuer: {capitalone: "Other Services", chase: "Health & Wellness", truist: "Personal Care Services", simplefin: "health"}
+  - brand: "Sephora"
+    merchant_group: "Sephora"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "SEPHORA #{store}"
+      - "SEPHORA {city} {state}"
+      - "SEPHORA.COM"
+    amount: [10, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Ulta Beauty"
+    merchant_group: "Ulta Beauty"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "ULTA BEAUTY #{store}"
+      - "ULTA.COM"
+    amount: [8, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "MAC Cosmetics"
+    merchant_group: "MAC Cosmetics"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "M.A.C COSMETICS"
+      - "MAC COSMETICS #{store}"
+    amount: [20, 80]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Sally Beauty"
+    merchant_group: "Sally Beauty"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "SALLY BEAUTY #{store}"
+    amount: [8, 90]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "e.l.f. Cosmetics"
+    merchant_group: "e.l.f. Cosmetics"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "ELF COSMETICS"
+      - "E.L.F. COSMETICS"
+    amount: [6, 40]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Glossier"
+    merchant_group: "Glossier"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "GLOSSIER.COM"
+    amount: [20, 120]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Fenty Beauty"
+    merchant_group: "Fenty Beauty"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "FENTY BEAUTY"
+      - "FENTY BEAUTY.COM"
+    amount: [20, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Rare Beauty"
+    merchant_group: "Rare Beauty"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "RARE BEAUTY"
+      - "RAREBEAUTY.COM"
+    amount: [15, 80]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Morphe"
+    merchant_group: "Morphe"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "MORPHE COSMETICS"
+    amount: [10, 60]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Bath & Body Works"
+    merchant_group: "Bath & Body Works"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "BATH & BODY WORKS #{store}"
+      - "BATH BODY WORKS"
+    amount: [10, 90]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Lush"
+    merchant_group: "Lush Cosmetics"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "LUSH {city} {state}"
+      - "LUSH COSMETICS"
+    amount: [15, 90]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "The Body Shop"
+    merchant_group: "The Body Shop"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "THE BODY SHOP #{store}"
+    amount: [10, 80]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Olaplex"
+    merchant_group: "Olaplex"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "OLAPLEX"
+      - "OLAPLEX.COM"
+    amount: [15, 60]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Native Deodorant"
+    merchant_group: "Native"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "NATIVE DEODORANT"
+    amount: [10, 35]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Glam Beauty Bar"
+    merchant_group: "Glam Beauty Bar"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "GLAM BEAUTY BAR"
+      - "GLAM BEAUTY {city}"
+    amount: [10, 120]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Dollar Shave Club"
+    merchant_group: "Dollar Shave Club"
+    subcategory: "Haircut"
+    descriptors:
+      - "DOLLAR SHAVE CLUB"
+      - "DSC MEMBERSHIP"
+    amount: [10, 40]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Harry's"
+    merchant_group: "Harry's"
+    subcategory: "Haircut"
+    descriptors:
+      - "HARRY'S INC"
+      - "HARRYS SHAVE CO"
+    amount: [10, 50]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Billie"
+    merchant_group: "Billie"
+    subcategory: "Haircut"
+    descriptors:
+      - "BILLIE INC"
+    amount: [10, 35]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Beauty & Cosmetics", simplefin: "beauty"}
+  - brand: "Polished Nail Bar"
+    merchant_group: "Polished Nail Bar"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "POLISHED NAIL BAR"
+    amount: [25, 70]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Lily Nail Spa"
+    merchant_group: "Lily Nail Spa"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "LILY NAIL SPA"
+    amount: [20, 60]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Sunshine Nails"
+    merchant_group: "Sunshine Nails"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "SUNSHINE NAILS"
+      - "SUNSHINE NAILS {city}"
+    amount: [20, 70]
+    processor: clover
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Nail Palace"
+    merchant_group: "Nail Palace"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "NAIL PALACE {city}"
+    amount: [20, 65]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Gel Nail Bar"
+    merchant_group: "Gel Nail Bar"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "GEL NAIL BAR"
+    amount: [25, 80]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Zen Nails & Lash"
+    merchant_group: "Zen Nails & Lash"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "ZEN NAILS LASH"
+    amount: [25, 90]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}
+  - brand: "Pure Nail Lounge"
+    merchant_group: "Pure Nail Lounge"
+    subcategory: "Cosmetics"
+    descriptors:
+      - "PURE NAIL LOUNGE"
+    amount: [20, 70]
+    processor: square
+    issuer: {capitalone: "Other Services", chase: "Personal", truist: "Personal Care Services", simplefin: "personal"}

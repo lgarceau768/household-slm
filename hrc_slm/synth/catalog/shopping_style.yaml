@@ -1,0 +1,902 @@
+category: "Shopping"
+brands:
+  - brand: "Target"
+    merchant_group: "Target"
+    subcategory: "General merchandise"
+    descriptors:
+      - "TARGET {store}"
+      - "TARGET {city} {state}"
+      - "TARGET.COM"
+    amount: [12, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Department Stores", simplefin: "shopping"}
+  - brand: "Walmart"
+    merchant_group: "Walmart"
+    subcategory: "General merchandise"
+    descriptors:
+      - "WAL-MART #{store}"
+      - "WALMART.COM"
+    amount: [8, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Discount Stores", simplefin: "shopping"}
+  - brand: "Macy's"
+    merchant_group: "Macy's"
+    subcategory: "General merchandise"
+    descriptors:
+      - "MACYS {store}"
+      - "MACY'S {city} {state}"
+    amount: [20, 300]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Department Stores", simplefin: "clothing"}
+  - brand: "Nordstrom"
+    merchant_group: "Nordstrom"
+    subcategory: "Clothing"
+    descriptors:
+      - "NORDSTROM {store}"
+      - "NORDSTROM.COM"
+    amount: [30, 400]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Department Stores", simplefin: "clothing"}
+  - brand: "Kohl's"
+    merchant_group: "Kohl's"
+    subcategory: "General merchandise"
+    descriptors:
+      - "KOHLS #{store}"
+      - "KOHLS.COM"
+    amount: [15, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Department Stores", simplefin: "shopping"}
+  - brand: "Dillard's"
+    merchant_group: "Dillard's"
+    subcategory: "General merchandise"
+    descriptors:
+      - "DILLARDS {store}"
+      - "DILLARD'S {city} {state}"
+    amount: [20, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Department Stores", simplefin: "clothing"}
+  - brand: "Belk"
+    merchant_group: "Belk"
+    subcategory: "General merchandise"
+    descriptors:
+      - "BELK #{store}"
+      - "BELK {city} {state}"
+    amount: [20, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Department Stores", simplefin: "clothing"}
+  - brand: "JCPenney"
+    merchant_group: "JCPenney"
+    subcategory: "General merchandise"
+    descriptors:
+      - "JCPENNEY {store}"
+      - "JCPENNEY.COM"
+    amount: [15, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Department Stores", simplefin: "clothing"}
+  - brand: "Bloomingdale's"
+    merchant_group: "Bloomingdale's"
+    subcategory: "Clothing"
+    descriptors:
+      - "BLOOMINGDALES {store}"
+    amount: [60, 600]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Department Stores", simplefin: "clothing"}
+  - brand: "Neiman Marcus"
+    merchant_group: "Neiman Marcus"
+    subcategory: "Clothing"
+    descriptors:
+      - "NEIMAN MARCUS {store}"
+    amount: [100, 900]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Department Stores", simplefin: "clothing"}
+  - brand: "Saks Fifth Avenue"
+    merchant_group: "Saks Fifth Avenue"
+    subcategory: "Clothing"
+    descriptors:
+      - "SAKS FIFTH AVE"
+      - "SAKS {store}"
+    amount: [100, 900]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Department Stores", simplefin: "clothing"}
+  - brand: "Ross Dress for Less"
+    merchant_group: "Ross"
+    subcategory: "Clothing"
+    descriptors:
+      - "ROSS STORES #{store}"
+      - "ROSS {city} {state}"
+    amount: [12, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Discount Stores", simplefin: "clothing"}
+  - brand: "TJ Maxx"
+    merchant_group: "TJ Maxx"
+    subcategory: "Clothing"
+    descriptors:
+      - "TJ MAXX #{store}"
+      - "TJMAXX {city} {state}"
+    amount: [15, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Discount Stores", simplefin: "clothing"}
+  - brand: "Marshalls"
+    merchant_group: "Marshalls"
+    subcategory: "Clothing"
+    descriptors:
+      - "MARSHALLS #{store}"
+    amount: [15, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Discount Stores", simplefin: "clothing"}
+  - brand: "Burlington"
+    merchant_group: "Burlington"
+    subcategory: "Clothing"
+    descriptors:
+      - "BURLINGTON #{store}"
+      - "BURLINGTON {city} {state}"
+    amount: [15, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Discount Stores", simplefin: "clothing"}
+  - brand: "Five Below"
+    merchant_group: "Five Below"
+    subcategory: "General merchandise"
+    descriptors:
+      - "FIVE BELOW #{store}"
+    amount: [3, 45]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Discount Stores", simplefin: "shopping"}
+  - brand: "Dollar Tree"
+    merchant_group: "Dollar Tree"
+    subcategory: "General merchandise"
+    descriptors:
+      - "DOLLAR TREE {store}"
+      - "DOLLARTREE {city} {state}"
+    amount: [2, 40]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Discount Stores", simplefin: "shopping"}
+  - brand: "Old Navy"
+    merchant_group: "Old Navy"
+    subcategory: "Clothing"
+    descriptors:
+      - "OLD NAVY #{store}"
+      - "OLD NAVY {city} {state}"
+    amount: [15, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Gap"
+    merchant_group: "Gap"
+    subcategory: "Clothing"
+    descriptors:
+      - "GAP #{store}"
+      - "GAP FACTORY {store}"
+    amount: [20, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Banana Republic"
+    merchant_group: "Banana Republic"
+    subcategory: "Clothing"
+    descriptors:
+      - "BANANA REPUBLIC {store}"
+    amount: [30, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "J.Crew"
+    merchant_group: "J.Crew"
+    subcategory: "Clothing"
+    descriptors:
+      - "J CREW #{store}"
+      - "JCREW.COM"
+    amount: [30, 300]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Madewell"
+    merchant_group: "Madewell"
+    subcategory: "Clothing"
+    descriptors:
+      - "MADEWELL #{store}"
+      - "MADEWELL.COM"
+    amount: [30, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Uniqlo"
+    merchant_group: "Uniqlo"
+    subcategory: "Clothing"
+    descriptors:
+      - "UNIQLO {store}"
+      - "UNIQLO US"
+    amount: [15, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "H&M"
+    merchant_group: "H&M"
+    subcategory: "Clothing"
+    descriptors:
+      - "H&M {store}"
+      - "HM.COM"
+    amount: [12, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Zara"
+    merchant_group: "Zara"
+    subcategory: "Clothing"
+    descriptors:
+      - "ZARA USA {store}"
+      - "ZARA.COM"
+    amount: [25, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Abercrombie & Fitch"
+    merchant_group: "Abercrombie & Fitch"
+    subcategory: "Clothing"
+    descriptors:
+      - "ABERCROMBIE & FITCH"
+      - "ABERCROMBIE {city} {state}"
+    amount: [30, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "American Eagle"
+    merchant_group: "American Eagle"
+    subcategory: "Clothing"
+    descriptors:
+      - "AMERICAN EAGLE {store}"
+      - "AE OUTFITTERS"
+    amount: [20, 160]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Urban Outfitters"
+    merchant_group: "Urban Outfitters"
+    subcategory: "Clothing"
+    descriptors:
+      - "URBAN OUTFITTERS"
+      - "URBN {store}"
+    amount: [30, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Free People"
+    merchant_group: "Free People"
+    subcategory: "Clothing"
+    descriptors:
+      - "FREE PEOPLE {store}"
+      - "FREEPEOPLE.COM"
+    amount: [40, 300]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Anthropologie"
+    merchant_group: "Anthropologie"
+    subcategory: "Clothing"
+    descriptors:
+      - "ANTHROPOLOGIE {store}"
+      - "ANTHROPOLOGIE.COM"
+    amount: [40, 300]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Lululemon"
+    merchant_group: "Lululemon"
+    subcategory: "Clothing"
+    descriptors:
+      - "LULULEMON {store}"
+      - "LULULEMON ATHLETICA"
+    amount: [50, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Athleta"
+    merchant_group: "Athleta"
+    subcategory: "Clothing"
+    descriptors:
+      - "ATHLETA {store}"
+      - "ATHLETA.COM"
+    amount: [40, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Patagonia"
+    merchant_group: "Patagonia"
+    subcategory: "Clothing"
+    descriptors:
+      - "PATAGONIA {store}"
+      - "PATAGONIA.COM"
+    amount: [40, 400]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "The North Face"
+    merchant_group: "The North Face"
+    subcategory: "Clothing"
+    descriptors:
+      - "THE NORTH FACE"
+      - "NORTH FACE {store}"
+    amount: [40, 350]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Columbia Sportswear"
+    merchant_group: "Columbia"
+    subcategory: "Clothing"
+    descriptors:
+      - "COLUMBIA SPORTSWEAR"
+      - "COLUMBIA {store}"
+    amount: [30, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "L.L.Bean"
+    merchant_group: "L.L.Bean"
+    subcategory: "Clothing"
+    descriptors:
+      - "L L BEAN {store}"
+      - "LLBEAN.COM"
+    amount: [25, 300]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Levi's"
+    merchant_group: "Levi's"
+    subcategory: "Clothing"
+    descriptors:
+      - "LEVIS {store}"
+      - "LEVI STRAUSS"
+    amount: [30, 160]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Under Armour"
+    merchant_group: "Under Armour"
+    subcategory: "Clothing"
+    descriptors:
+      - "UNDER ARMOUR {store}"
+      - "UA.COM"
+    amount: [25, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Sporting Goods", simplefin: "clothing"}
+  - brand: "Vuori"
+    merchant_group: "Vuori"
+    subcategory: "Clothing"
+    descriptors:
+      - "SP * VUORI"
+      - "VUORI.COM"
+    amount: [60, 200]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Gymshark"
+    merchant_group: "Gymshark"
+    subcategory: "Clothing"
+    descriptors:
+      - "GYMSHARK.COM"
+      - "GYMSHARK US"
+    amount: [30, 120]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Tommy Hilfiger"
+    merchant_group: "Tommy Hilfiger"
+    subcategory: "Clothing"
+    descriptors:
+      - "TOMMY HILFIGER {store}"
+    amount: [30, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Ralph Lauren"
+    merchant_group: "Ralph Lauren"
+    subcategory: "Clothing"
+    descriptors:
+      - "RALPH LAUREN {store}"
+      - "POLO RALPH LAUREN"
+    amount: [40, 300]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Calvin Klein"
+    merchant_group: "Calvin Klein"
+    subcategory: "Clothing"
+    descriptors:
+      - "CALVIN KLEIN {store}"
+      - "CALVIN KLEIN.COM"
+    amount: [30, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Brooks Brothers"
+    merchant_group: "Brooks Brothers"
+    subcategory: "Clothing"
+    descriptors:
+      - "BROOKS BROTHERS"
+      - "BROOKS BROTHERS {store}"
+    amount: [60, 400]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Men's Wearhouse"
+    merchant_group: "Men's Wearhouse"
+    subcategory: "Clothing"
+    descriptors:
+      - "MENS WEARHOUSE #{store}"
+      - "MENSWEARHOUSE {city} {state}"
+    amount: [50, 500]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Everlane"
+    merchant_group: "Everlane"
+    subcategory: "Clothing"
+    descriptors:
+      - "SP * EVERLANE"
+      - "EVERLANE.COM"
+    amount: [40, 200]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Bombas"
+    merchant_group: "Bombas"
+    subcategory: "Clothing"
+    descriptors:
+      - "SP * BOMBAS"
+      - "BOMBAS.COM"
+    amount: [20, 80]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Taylor Stitch"
+    merchant_group: "Taylor Stitch"
+    subcategory: "Clothing"
+    descriptors:
+      - "SP * TAYLOR STITCH"
+      - "TAYLORSTITCH.COM"
+    amount: [60, 250]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Nike"
+    merchant_group: "Nike"
+    subcategory: "Clothing"
+    descriptors:
+      - "NIKE.COM"
+      - "NIKE {store}"
+    amount: [40, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Sporting Goods", simplefin: "clothing"}
+  - brand: "Adidas"
+    merchant_group: "Adidas"
+    subcategory: "Clothing"
+    descriptors:
+      - "ADIDAS {store}"
+      - "ADIDAS.COM"
+    amount: [30, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Sporting Goods", simplefin: "clothing"}
+  - brand: "Foot Locker"
+    merchant_group: "Foot Locker"
+    subcategory: "Clothing"
+    descriptors:
+      - "FOOT LOCKER #{store}"
+      - "FOOTLOCKER.COM"
+    amount: [40, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shoe Stores", simplefin: "clothing"}
+  - brand: "Shoe Carnival"
+    merchant_group: "Shoe Carnival"
+    subcategory: "Clothing"
+    descriptors:
+      - "SHOE CARNIVAL {store}"
+      - "SHOE CARNIVAL {city} {state}"
+    amount: [25, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shoe Stores", simplefin: "clothing"}
+  - brand: "DSW"
+    merchant_group: "DSW"
+    subcategory: "Clothing"
+    descriptors:
+      - "DSW #{store}"
+      - "DSW DESIGNER SHOE"
+    amount: [30, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shoe Stores", simplefin: "clothing"}
+  - brand: "Rack Room Shoes"
+    merchant_group: "Rack Room Shoes"
+    subcategory: "Clothing"
+    descriptors:
+      - "RACK ROOM SHOES"
+      - "RACK ROOM {store}"
+    amount: [30, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shoe Stores", simplefin: "clothing"}
+  - brand: "Hoka"
+    merchant_group: "HOKA"
+    subcategory: "Clothing"
+    descriptors:
+      - "HOKA {store}"
+      - "HOKA.COM"
+    amount: [120, 190]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shoe Stores", simplefin: "clothing"}
+  - brand: "Brooks Running"
+    merchant_group: "Brooks Running"
+    subcategory: "Clothing"
+    descriptors:
+      - "BROOKS RUNNING"
+      - "BROOKS {store}"
+    amount: [100, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Sporting Goods", simplefin: "clothing"}
+  - brand: "Birkenstock"
+    merchant_group: "Birkenstock"
+    subcategory: "Clothing"
+    descriptors:
+      - "BIRKENSTOCK {store}"
+      - "BIRKENSTOCK.COM"
+    amount: [80, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shoe Stores", simplefin: "clothing"}
+  - brand: "Dr. Martens"
+    merchant_group: "Dr. Martens"
+    subcategory: "Clothing"
+    descriptors:
+      - "DR MARTENS {store}"
+      - "DRMARTENS.COM"
+    amount: [100, 220]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shoe Stores", simplefin: "clothing"}
+  - brand: "Vans"
+    merchant_group: "Vans"
+    subcategory: "Clothing"
+    descriptors:
+      - "VANS {store}"
+      - "VANS.COM"
+    amount: [50, 110]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shoe Stores", simplefin: "clothing"}
+  - brand: "Allbirds"
+    merchant_group: "Allbirds"
+    subcategory: "Clothing"
+    descriptors:
+      - "SP * ALLBIRDS"
+      - "ALLBIRDS.COM"
+    amount: [80, 160]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shoe Stores", simplefin: "clothing"}
+  - brand: "Rothy's"
+    merchant_group: "Rothy's"
+    subcategory: "Clothing"
+    descriptors:
+      - "SP * ROTHYS"
+      - "ROTHYS.COM"
+    amount: [100, 200]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shoe Stores", simplefin: "clothing"}
+  - brand: "Dick's Sporting Goods"
+    merchant_group: "Dick's Sporting Goods"
+    subcategory: "General merchandise"
+    descriptors:
+      - "DICKS SPORTING #{store}"
+      - "DICKS SPORTING GD"
+    amount: [15, 350]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Sporting Goods", simplefin: "shopping"}
+  - brand: "Academy Sports"
+    merchant_group: "Academy Sports + Outdoors"
+    subcategory: "General merchandise"
+    descriptors:
+      - "ACADEMY SPORTS {store}"
+    amount: [15, 300]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Sporting Goods", simplefin: "shopping"}
+  - brand: "Hibbett Sports"
+    merchant_group: "Hibbett Sports"
+    subcategory: "General merchandise"
+    descriptors:
+      - "HIBBETT SPORTS #{store}"
+    amount: [20, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Sporting Goods", simplefin: "shopping"}
+  - brand: "REI"
+    merchant_group: "REI"
+    subcategory: "General merchandise"
+    descriptors:
+      - "REI.COM"
+      - "REI CO-OP {store}"
+    amount: [30, 400]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Sporting Goods", simplefin: "shopping"}
+  - brand: "Big 5 Sporting Goods"
+    merchant_group: "Big 5"
+    subcategory: "General merchandise"
+    descriptors:
+      - "BIG 5 SPORTING GD #{store}"
+    amount: [15, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Sporting Goods", simplefin: "shopping"}
+  - brand: "Sephora"
+    merchant_group: "Sephora"
+    subcategory: "Personal goods"
+    descriptors:
+      - "SEPHORA #{store}"
+      - "SEPHORA.COM"
+    amount: [15, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Personal", truist: "Beauty & Cosmetics", simplefin: "shopping"}
+  - brand: "Ulta Beauty"
+    merchant_group: "Ulta Beauty"
+    subcategory: "Personal goods"
+    descriptors:
+      - "ULTA BEAUTY #{store}"
+      - "ULTA.COM"
+    amount: [10, 180]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Personal", truist: "Beauty & Cosmetics", simplefin: "shopping"}
+  - brand: "Bath & Body Works"
+    merchant_group: "Bath & Body Works"
+    subcategory: "Personal goods"
+    descriptors:
+      - "BATH & BODY WORKS"
+      - "BBW #{store}"
+    amount: [15, 100]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Personal", truist: "Beauty & Cosmetics", simplefin: "shopping"}
+  - brand: "Victoria's Secret"
+    merchant_group: "Victoria's Secret"
+    subcategory: "Personal goods"
+    descriptors:
+      - "VICTORIAS SECRET #{store}"
+      - "VS.COM"
+    amount: [30, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Personal", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Claire's"
+    merchant_group: "Claire's"
+    subcategory: "Personal goods"
+    descriptors:
+      - "CLAIRES #{store}"
+      - "CLAIRE'S {city} {state}"
+    amount: [8, 60]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Personal", truist: "Jewelry Stores", simplefin: "shopping"}
+  - brand: "Pandora"
+    merchant_group: "Pandora"
+    subcategory: "Personal goods"
+    descriptors:
+      - "PANDORA {store}"
+      - "PANDORA.COM"
+    amount: [40, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Personal", truist: "Jewelry Stores", simplefin: "shopping"}
+  - brand: "Warby Parker"
+    merchant_group: "Warby Parker"
+    subcategory: "Personal goods"
+    descriptors:
+      - "WARBY PARKER"
+      - "WARBYPARKER.COM"
+    amount: [95, 350]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Health & Wellness", truist: "Eyewear", simplefin: "shopping"}
+  - brand: "Fenty Beauty"
+    merchant_group: "Fenty Beauty"
+    subcategory: "Personal goods"
+    descriptors:
+      - "FENTY BEAUTY"
+      - "FENTYBEAUTY.COM"
+    amount: [25, 80]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Personal", truist: "Beauty & Cosmetics", simplefin: "shopping"}
+  - brand: "e.l.f. Cosmetics"
+    merchant_group: "e.l.f. Cosmetics"
+    subcategory: "Personal goods"
+    descriptors:
+      - "ELF COSMETICS"
+      - "ELF.COM"
+    amount: [5, 40]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Personal", truist: "Beauty & Cosmetics", simplefin: "shopping"}
+  - brand: "Kate Spade"
+    merchant_group: "Kate Spade"
+    subcategory: "Personal goods"
+    descriptors:
+      - "KATE SPADE {store}"
+      - "KATESPADE.COM"
+    amount: [60, 350]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Brooklinen"
+    merchant_group: "Brooklinen"
+    subcategory: "Home goods"
+    descriptors:
+      - "SP * BROOKLINEN"
+      - "BROOKLINEN.COM"
+    amount: [80, 300]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Home Furnishings", simplefin: "shopping"}
+  - brand: "Parachute"
+    merchant_group: "Parachute"
+    subcategory: "Home goods"
+    descriptors:
+      - "SP * PARACHUTE"
+      - "PARACHUTE HOME"
+    amount: [60, 300]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Home Furnishings", simplefin: "shopping"}
+  - brand: "Pottery Barn"
+    merchant_group: "Pottery Barn"
+    subcategory: "Home goods"
+    descriptors:
+      - "POTTERY BARN {store}"
+      - "POTTERYBARN.COM"
+    amount: [40, 500]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Home Furnishings", simplefin: "shopping"}
+  - brand: "West Elm"
+    merchant_group: "West Elm"
+    subcategory: "Home goods"
+    descriptors:
+      - "WEST ELM {store}"
+      - "WESTELM.COM"
+    amount: [40, 600]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Home Furnishings", simplefin: "shopping"}
+  - brand: "Crate & Barrel"
+    merchant_group: "Crate & Barrel"
+    subcategory: "Home goods"
+    descriptors:
+      - "CRATE & BARREL {store}"
+    amount: [20, 400]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Home Furnishings", simplefin: "shopping"}
+  - brand: "Williams-Sonoma"
+    merchant_group: "Williams-Sonoma"
+    subcategory: "Home goods"
+    descriptors:
+      - "WILLIAMS SONOMA {store}"
+      - "WILLIAMS-SONOMA.COM"
+    amount: [25, 300]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Home Furnishings", simplefin: "shopping"}
+  - brand: "HomeGoods"
+    merchant_group: "HomeGoods"
+    subcategory: "Home goods"
+    descriptors:
+      - "HOMEGOODS #{store}"
+      - "HOMEGOODS {city} {state}"
+    amount: [15, 250]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Home Furnishings", simplefin: "shopping"}
+  - brand: "The Container Store"
+    merchant_group: "The Container Store"
+    subcategory: "Home goods"
+    descriptors:
+      - "CONTAINER STORE {store}"
+      - "CONTAINERSTORE.COM"
+    amount: [15, 200]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Home Furnishings", simplefin: "shopping"}
+  - brand: "IKEA"
+    merchant_group: "IKEA"
+    subcategory: "Home goods"
+    descriptors:
+      - "IKEA {store}"
+      - "IKEA USA {city} {state}"
+    amount: [20, 600]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Home Furnishings", simplefin: "shopping"}
+  - brand: "Wayfair"
+    merchant_group: "Wayfair"
+    subcategory: "Home goods"
+    descriptors:
+      - "WAYFAIR.COM"
+      - "WAYFAIR {store}"
+    amount: [40, 800]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Home", truist: "Home Furnishings", simplefin: "shopping"}
+  - brand: "Etsy"
+    merchant_group: "Etsy"
+    subcategory: "Online retail"
+    descriptors:
+      - "ETSY.COM"
+      - "ETSY INC"
+    amount: [10, 150]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Online Marketplaces", simplefin: "shopping"}
+  - brand: "eBay"
+    merchant_group: "eBay"
+    subcategory: "Online retail"
+    descriptors:
+      - "EBAY {store}"
+      - "EBAY.COM"
+    amount: [10, 300]
+    processor: paypal
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Online Marketplaces", simplefin: "shopping"}
+  - brand: "Poshmark"
+    merchant_group: "Poshmark"
+    subcategory: "Online retail"
+    descriptors:
+      - "POSHMARK"
+      - "POSHMARK INC"
+    amount: [15, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Online Marketplaces", simplefin: "clothing"}
+  - brand: "ThredUp"
+    merchant_group: "ThredUp"
+    subcategory: "Online retail"
+    descriptors:
+      - "THREDUP.COM"
+      - "THREDUP INC"
+    amount: [15, 120]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Online Marketplaces", simplefin: "clothing"}
+  - brand: "The RealReal"
+    merchant_group: "The RealReal"
+    subcategory: "Online retail"
+    descriptors:
+      - "THE REALREAL"
+      - "REALREAL.COM"
+    amount: [80, 800]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Online Marketplaces", simplefin: "clothing"}
+  - brand: "StockX"
+    merchant_group: "StockX"
+    subcategory: "Clothing"
+    descriptors:
+      - "STOCKX"
+      - "STOCKX.COM"
+    amount: [150, 400]
+    processor: stripe
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Online Marketplaces", simplefin: "clothing"}
+  - brand: "Queen City Outfitters"
+    merchant_group: "Queen City Outfitters"
+    subcategory: "Clothing"
+    descriptors:
+      - "QUEEN CITY OUTFITTERS"
+      - "QUEEN CITY OUTFIT {state}"
+    amount: [30, 180]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Dilworth Shoe Co"
+    merchant_group: "Dilworth Shoe Co"
+    subcategory: "Clothing"
+    descriptors:
+      - "DILWORTH SHOE CO"
+      - "DILWORTH SHOE {city}"
+    amount: [60, 220]
+    processor: clover
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Shoe Stores", simplefin: "clothing"}
+  - brand: "Plaza Midwood Vintage"
+    merchant_group: "Plaza Midwood Vintage"
+    subcategory: "Clothing"
+    descriptors:
+      - "PLAZA MIDWOOD VNTG"
+      - "PLAZA MIDWOOD {state}"
+    amount: [15, 120]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Thrift Stores", simplefin: "clothing"}
+  - brand: "SouthPark Threads"
+    merchant_group: "SouthPark Threads"
+    subcategory: "Clothing"
+    descriptors:
+      - "SOUTHPARK THREADS"
+      - "SOUTHPARK THRD {store}"
+    amount: [40, 250]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Matthews Mercantile"
+    merchant_group: "Matthews Mercantile"
+    subcategory: "Personal goods"
+    descriptors:
+      - "MATTHEWS MERCANTILE"
+      - "MATTHEWS MERCANT {state}"
+    amount: [15, 150]
+    processor: clover
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift Shops", simplefin: "shopping"}
+  - brand: "NC Hosiery Co"
+    merchant_group: "NC Hosiery Co"
+    subcategory: "Clothing"
+    descriptors:
+      - "NC HOSIERY CO"
+      - "NC HOSIERY {store}"
+    amount: [10, 80]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "clothing"}
+  - brand: "Elizabeth Fine Goods"
+    merchant_group: "Elizabeth Fine Goods"
+    subcategory: "Personal goods"
+    descriptors:
+      - "ELIZABETH FINE GDS"
+      - "ELIZABETH FINE {city}"
+    amount: [20, 300]
+    processor: square
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Gift Shops", simplefin: "shopping"}
+  - brand: "Goodwill"
+    merchant_group: "Goodwill"
+    subcategory: "General merchandise"
+    descriptors:
+      - "GOODWILL #{store}"
+      - "GOODWILL {city} {state}"
+    amount: [3, 80]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Thrift Stores", simplefin: "shopping"}
+  - brand: "Savers"
+    merchant_group: "Savers"
+    subcategory: "General merchandise"
+    descriptors:
+      - "SAVERS #{store}"
+      - "SAVERS {city} {state}"
+    amount: [5, 90]
+    processor: none
+    issuer: {capitalone: "Merchandise", chase: "Shopping", truist: "Thrift Stores", simplefin: "shopping"}

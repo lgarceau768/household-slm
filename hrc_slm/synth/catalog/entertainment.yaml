@@ -1,0 +1,1042 @@
+category: "Entertainment & Recreation"
+brands:
+  - brand: "Movement Climbing"
+    merchant_group: "Movement Climbing + Fitness"
+    subcategory: "Climbing gym"
+    descriptors:
+      - "MOVEMENT CLIMBING"
+      - "MOVEMENT {city} {state}"
+    amount: [20, 180]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Recreation"
+      simplefin: "entertainment"
+  - brand: "Earth Treks"
+    merchant_group: "Earth Treks Climbing"
+    subcategory: "Climbing gym"
+    descriptors:
+      - "EARTH TREKS {store}"
+      - "EARTH TREKS {city} {state}"
+    amount: [25, 150]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Recreation"
+      simplefin: "entertainment"
+  - brand: "Triangle Rock Club"
+    merchant_group: "Triangle Rock Club"
+    subcategory: "Climbing gym"
+    descriptors:
+      - "TRIANGLE ROCK CLUB"
+      - "TRI ROCK CLUB {state}"
+    amount: [20, 160]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Recreation"
+      simplefin: "entertainment"
+  - brand: "Sportrock Climbing"
+    merchant_group: "Sportrock Climbing Centers"
+    subcategory: "Climbing gym"
+    descriptors:
+      - "SPORTROCK CLIMBING"
+      - "SPORTROCK {store}"
+    amount: [20, 120]
+    processor: square
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Recreation"
+      simplefin: "entertainment"
+  - brand: "Vertical Endeavors"
+    merchant_group: "Vertical Endeavors"
+    subcategory: "Climbing gym"
+    descriptors:
+      - "VERTICAL ENDEAVORS"
+      - "VERT ENDEAVORS {state}"
+    amount: [25, 120]
+    processor: square
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Recreation"
+      simplefin: "entertainment"
+  - brand: "The Bouldering Project"
+    merchant_group: "The Bouldering Project"
+    subcategory: "Climbing gym"
+    descriptors:
+      - "BOULDERING PROJECT"
+      - "BOULDERING PRJ {city}"
+    amount: [20, 80]
+    processor: square
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Recreation"
+      simplefin: "entertainment"
+  - brand: "Steam"
+    merchant_group: "Steam"
+    subcategory: "Video games"
+    descriptors:
+      - "STEAMGAMES.COM"
+      - "STEAM PURCHASE"
+    amount: [5, 70]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "PlayStation Store"
+    merchant_group: "PlayStation"
+    subcategory: "Video games"
+    descriptors:
+      - "PLAYSTATION NETWORK"
+      - "SONY INTERACTIVE"
+    amount: [10, 80]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "Nintendo eShop"
+    merchant_group: "Nintendo"
+    subcategory: "Video games"
+    descriptors:
+      - "NINTENDO OF AMER"
+      - "NINTENDO ESHOP"
+    amount: [5, 70]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "Xbox"
+    merchant_group: "Xbox"
+    subcategory: "Video games"
+    descriptors:
+      - "MICROSOFT *XBOX"
+      - "XBOX GAME PASS"
+    amount: [10, 80]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "Epic Games"
+    merchant_group: "Epic Games"
+    subcategory: "Video games"
+    descriptors:
+      - "EPIC GAMES"
+      - "EPICGAMES.COM"
+    amount: [5, 60]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "GameStop"
+    merchant_group: "GameStop"
+    subcategory: "Video games"
+    descriptors:
+      - "GAMESTOP {store}"
+      - "GAMESTOP {city} {state}"
+    amount: [10, 200]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Electronics & Appliance Stores"
+      simplefin: "shopping"
+  - brand: "Roblox"
+    merchant_group: "Roblox"
+    subcategory: "Video games"
+    descriptors:
+      - "ROBLOX CORP"
+      - "ROBLOX ROBUX"
+    amount: [5, 50]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "Electronic Arts"
+    merchant_group: "Electronic Arts"
+    subcategory: "Video games"
+    descriptors:
+      - "ELECTRONIC ARTS"
+      - "EA ORIGIN"
+    amount: [10, 70]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "Ubisoft"
+    merchant_group: "Ubisoft"
+    subcategory: "Video games"
+    descriptors:
+      - "UBISOFT"
+      - "UBISOFT CONNECT"
+    amount: [10, 70]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "Blizzard Entertainment"
+    merchant_group: "Blizzard Entertainment"
+    subcategory: "Video games"
+    descriptors:
+      - "BLIZZARD ENT"
+      - "BATTLE.NET"
+    amount: [10, 70]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "Riot Games"
+    merchant_group: "Riot Games"
+    subcategory: "Video games"
+    descriptors:
+      - "RIOT GAMES"
+      - "RIOT GAMES LOL"
+    amount: [5, 60]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "Humble Bundle"
+    merchant_group: "Humble Bundle"
+    subcategory: "Video games"
+    descriptors:
+      - "HUMBLE BUNDLE"
+      - "HUMBLEBUNDLE.COM"
+    amount: [5, 40]
+    processor: paypal
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "Rockstar Games"
+    merchant_group: "Rockstar Games"
+    subcategory: "Video games"
+    descriptors:
+      - "ROCKSTAR GAMES"
+      - "TAKE2 GAMES"
+    amount: [20, 80]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "Bungie"
+    merchant_group: "Bungie"
+    subcategory: "Video games"
+    descriptors:
+      - "BUNGIE.NET"
+      - "BUNGIE INC"
+    amount: [10, 40]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "GameFly"
+    merchant_group: "GameFly"
+    subcategory: "Video games"
+    descriptors:
+      - "GAMEFLY"
+      - "GAMEFLY.COM"
+    amount: [10, 30]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Digital Entertainment"
+      simplefin: "entertainment"
+  - brand: "Carowinds"
+    merchant_group: "Carowinds"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "CAROWINDS TICKET"
+      - "CAROWINDS {city} {state}"
+    amount: [40, 120]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Six Flags"
+    merchant_group: "Six Flags"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "SIX FLAGS {store}"
+      - "SIX FLAGS {city} {state}"
+    amount: [40, 130]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Cedar Point"
+    merchant_group: "Cedar Point"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "CEDAR POINT"
+      - "CEDAR POINT {state}"
+    amount: [40, 120]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Busch Gardens"
+    merchant_group: "Busch Gardens"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "BUSCH GARDENS"
+      - "BUSCH GARDENS {state}"
+    amount: [40, 120]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Kings Dominion"
+    merchant_group: "Kings Dominion"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "KINGS DOMINION"
+      - "KINGS DOMINION {state}"
+    amount: [40, 110]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Dollywood"
+    merchant_group: "Dollywood"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "DOLLYWOOD"
+      - "DOLLYWOOD TICKETS"
+    amount: [40, 110]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Disney Parks"
+    merchant_group: "Disney Parks"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "DISNEY PARKS"
+      - "DISNEYWORLD TKT"
+    amount: [60, 200]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Universal Orlando"
+    merchant_group: "Universal Orlando"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "UNIVERSAL ORLANDO"
+      - "UNIVERSAL STUDIOS"
+    amount: [60, 200]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "SeaWorld"
+    merchant_group: "SeaWorld"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "SEAWORLD {store}"
+      - "SEAWORLD TICKETS"
+    amount: [50, 120]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Discovery Place"
+    merchant_group: "Discovery Place Science"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "DISCOVERY PLACE"
+      - "DISCOVERY PL SCI"
+    amount: [10, 40]
+    processor: square
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Mint Museum"
+    merchant_group: "Mint Museum"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "MINT MUSEUM"
+      - "MINT MUSEUM SHOP"
+    amount: [5, 40]
+    processor: square
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "NASCAR Hall of Fame"
+    merchant_group: "NASCAR Hall of Fame"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "NASCAR HALL OF FAME"
+      - "NASCAR HALL FAME {city}"
+    amount: [25, 60]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Tweetsie Railroad"
+    merchant_group: "Tweetsie Railroad"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "TWEETSIE RR"
+      - "TWEETSIE RAILROAD"
+    amount: [25, 60]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Ghost Town in the Sky"
+    merchant_group: "Ghost Town in the Sky"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "GHOST TOWN SKY"
+      - "GHOST TOWN {state}"
+    amount: [20, 50]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Carolina Raptor Center"
+    merchant_group: "Carolina Raptor Center"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "CAROLINA RAPTOR"
+      - "CAROLINA RAPTOR CTR"
+    amount: [10, 40]
+    processor: square
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Charlotte Museum of History"
+    merchant_group: "Charlotte Museum of History"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "CHARLOTTE MUSEUM"
+      - "CHAR MUSEUM HIST"
+    amount: [10, 30]
+    processor: square
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Sky Zone"
+    merchant_group: "Sky Zone"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "SKY ZONE {store}"
+      - "SKY ZONE {city}"
+    amount: [15, 50]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Urban Air"
+    merchant_group: "Urban Air"
+    subcategory: "Park & attraction"
+    descriptors:
+      - "URBAN AIR {store}"
+      - "URBAN AIR ADV PK"
+    amount: [20, 60]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Amusement & Theme Parks"
+      simplefin: "entertainment"
+  - brand: "Ticketmaster"
+    merchant_group: "Ticketmaster"
+    subcategory: "Events"
+    descriptors:
+      - "TICKETMASTER"
+      - "TICKETMASTER.COM"
+    amount: [40, 300]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "AXS"
+    merchant_group: "AXS"
+    subcategory: "Events"
+    descriptors:
+      - "AXS*TICKETS"
+      - "AXS.COM"
+    amount: [40, 300]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "SeatGeek"
+    merchant_group: "SeatGeek"
+    subcategory: "Events"
+    descriptors:
+      - "SEATGEEK"
+      - "SEATGEEK.COM"
+    amount: [40, 250]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Eventbrite"
+    merchant_group: "Eventbrite"
+    subcategory: "Events"
+    descriptors:
+      - "EVENTBRITE"
+      - "EVENTBRITE {city} {state}"
+    amount: [10, 120]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "StubHub"
+    merchant_group: "StubHub"
+    subcategory: "Events"
+    descriptors:
+      - "STUBHUB"
+      - "STUBHUB INC"
+    amount: [50, 400]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Vivid Seats"
+    merchant_group: "Vivid Seats"
+    subcategory: "Events"
+    descriptors:
+      - "VIVID SEATS"
+      - "VIVIDSEATS.COM"
+    amount: [50, 350]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Live Nation"
+    merchant_group: "Live Nation"
+    subcategory: "Events"
+    descriptors:
+      - "LIVE NATION"
+      - "LIVENATION.COM"
+    amount: [50, 300]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Charlotte Hornets"
+    merchant_group: "Charlotte Hornets"
+    subcategory: "Events"
+    descriptors:
+      - "CHARLOTTE HORNETS"
+      - "SPECTRUM CENTER {store}"
+    amount: [25, 250]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Charlotte FC"
+    merchant_group: "Charlotte FC"
+    subcategory: "Events"
+    descriptors:
+      - "CHARLOTTE FC"
+      - "CHARLOTTE FC TIX"
+    amount: [25, 150]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Charlotte Knights"
+    merchant_group: "Charlotte Knights"
+    subcategory: "Events"
+    descriptors:
+      - "CHARLOTTE KNIGHTS"
+      - "TRUIST FIELD {store}"
+    amount: [12, 60]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Charlotte Checkers"
+    merchant_group: "Charlotte Checkers"
+    subcategory: "Events"
+    descriptors:
+      - "CHARLOTTE CHECKERS"
+      - "CHECKERS HOCKEY"
+    amount: [15, 90]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Blumenthal Arts"
+    merchant_group: "Blumenthal Performing Arts"
+    subcategory: "Events"
+    descriptors:
+      - "BLUMENTHAL PAC"
+      - "BLUMENTHAL ARTS"
+    amount: [25, 150]
+    processor: square
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Carolina Ballet"
+    merchant_group: "Carolina Ballet"
+    subcategory: "Events"
+    descriptors:
+      - "CAROLINA BALLET"
+      - "CAROLINA BALLET TIX"
+    amount: [25, 120]
+    processor: square
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Charlotte Motor Speedway"
+    merchant_group: "Charlotte Motor Speedway"
+    subcategory: "Events"
+    descriptors:
+      - "CHARLOTTE MOTOR SPD"
+      - "CMS TICKETS"
+    amount: [60, 300]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "The Fillmore Charlotte"
+    merchant_group: "The Fillmore Charlotte"
+    subcategory: "Events"
+    descriptors:
+      - "FILLMORE CHARLOTTE"
+      - "FILLMORE TICKETS"
+    amount: [25, 120]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Dave & Buster's"
+    merchant_group: "Dave & Buster's"
+    subcategory: "Events"
+    descriptors:
+      - "DAVE & BUSTERS"
+      - "DAVE&BUSTERS {store}"
+    amount: [15, 100]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Main Event"
+    merchant_group: "Main Event"
+    subcategory: "Events"
+    descriptors:
+      - "MAIN EVENT {store}"
+      - "MAIN EVENT ENT"
+    amount: [15, 80]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Round1"
+    merchant_group: "Round1"
+    subcategory: "Events"
+    descriptors:
+      - "ROUND1 {store}"
+      - "ROUND1 USA"
+    amount: [20, 90]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Lucky Strike"
+    merchant_group: "Lucky Strike"
+    subcategory: "Events"
+    descriptors:
+      - "LUCKY STRIKE"
+      - "LUCKY STRIKE {store}"
+    amount: [20, 90]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Chuck E. Cheese"
+    merchant_group: "Chuck E. Cheese"
+    subcategory: "Events"
+    descriptors:
+      - "CHUCK E CHEESE"
+      - "CEC {store}"
+    amount: [15, 60]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Topgolf"
+    merchant_group: "Topgolf"
+    subcategory: "Events"
+    descriptors:
+      - "TOPGOLF {store}"
+      - "TOPGOLF {city} {state}"
+    amount: [25, 120]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Puttshack"
+    merchant_group: "Puttshack"
+    subcategory: "Events"
+    descriptors:
+      - "PUTTSHACK"
+      - "PUTTSHACK {city}"
+    amount: [20, 80]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Drive Shack"
+    merchant_group: "Drive Shack"
+    subcategory: "Events"
+    descriptors:
+      - "DRIVE SHACK"
+      - "DRIVESHACK {city}"
+    amount: [20, 100]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Bowlero"
+    merchant_group: "Bowlero"
+    subcategory: "Events"
+    descriptors:
+      - "BOWLERO {store}"
+      - "BOWLERO {city} {state}"
+    amount: [20, 100]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Bowl America"
+    merchant_group: "Bowl America"
+    subcategory: "Events"
+    descriptors:
+      - "BOWL AMERICA"
+      - "BOWL AMERICA {store}"
+    amount: [15, 60]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "Pinstack"
+    merchant_group: "Pinstack"
+    subcategory: "Events"
+    descriptors:
+      - "PINSTACK"
+      - "PINSTACK {city}"
+    amount: [20, 90]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Event Tickets"
+      simplefin: "entertainment"
+  - brand: "AMC Theatres"
+    merchant_group: "AMC Theatres"
+    subcategory: "Events"
+    descriptors:
+      - "AMC THEATRES {store}"
+      - "AMC {city} {state}"
+    amount: [12, 60]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Movie Theaters"
+      simplefin: "entertainment"
+  - brand: "Regal Cinemas"
+    merchant_group: "Regal Cinemas"
+    subcategory: "Events"
+    descriptors:
+      - "REGAL CINEMAS {store}"
+      - "REGAL {city} {state}"
+    amount: [12, 50]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Movie Theaters"
+      simplefin: "entertainment"
+  - brand: "Cinemark"
+    merchant_group: "Cinemark"
+    subcategory: "Events"
+    descriptors:
+      - "CINEMARK {store}"
+      - "CINEMARK {city} {state}"
+    amount: [12, 50]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Movie Theaters"
+      simplefin: "entertainment"
+  - brand: "Alamo Drafthouse"
+    merchant_group: "Alamo Drafthouse"
+    subcategory: "Events"
+    descriptors:
+      - "ALAMO DRAFTHOUSE"
+      - "ALAMO DRAFT {city}"
+    amount: [15, 60]
+    processor: square
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Movie Theaters"
+      simplefin: "entertainment"
+  - brand: "Marcus Theatres"
+    merchant_group: "Marcus Theatres"
+    subcategory: "Events"
+    descriptors:
+      - "MARCUS THEATRE"
+      - "MARCUS THEATRES {store}"
+    amount: [12, 50]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Movie Theaters"
+      simplefin: "entertainment"
+  - brand: "Studio Movie Grill"
+    merchant_group: "Studio Movie Grill"
+    subcategory: "Events"
+    descriptors:
+      - "STUDIO MOVIE GRILL"
+      - "SMG {store} {city}"
+    amount: [15, 60]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Movie Theaters"
+      simplefin: "entertainment"
+  - brand: "Fandango"
+    merchant_group: "Fandango"
+    subcategory: "Events"
+    descriptors:
+      - "FANDANGO.COM"
+      - "FANDANGO {store}"
+    amount: [10, 50]
+    processor: none
+    issuer:
+      capitalone: "Entertainment"
+      chase: "Entertainment"
+      truist: "Movie Theaters"
+      simplefin: "entertainment"
+  - brand: "Bandcamp"
+    merchant_group: "Bandcamp"
+    subcategory: "Records & media"
+    descriptors:
+      - "BANDCAMP"
+      - "BANDCAMP.COM"
+    amount: [8, 60]
+    processor: stripe
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Music Stores"
+      simplefin: "shopping"
+  - brand: "Discogs"
+    merchant_group: "Discogs"
+    subcategory: "Records & media"
+    descriptors:
+      - "DISCOGS.COM"
+      - "DISCOGS MARKET"
+    amount: [10, 150]
+    processor: paypal
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Music Stores"
+      simplefin: "shopping"
+  - brand: "Amoeba Music"
+    merchant_group: "Amoeba Music"
+    subcategory: "Records & media"
+    descriptors:
+      - "AMOEBA MUSIC"
+      - "AMOEBA {city}"
+    amount: [10, 80]
+    processor: square
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Music Stores"
+      simplefin: "shopping"
+  - brand: "Vinyl Me, Please"
+    merchant_group: "Vinyl Me, Please"
+    subcategory: "Records & media"
+    descriptors:
+      - "VINYL ME PLEASE"
+      - "VINYLMEPLEASE"
+    amount: [30, 60]
+    processor: stripe
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Music Stores"
+      simplefin: "shopping"
+  - brand: "Waxwork Records"
+    merchant_group: "Waxwork Records"
+    subcategory: "Records & media"
+    descriptors:
+      - "WAXWORK RECORDS"
+      - "WAXWORK REC"
+    amount: [25, 60]
+    processor: square
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Music Stores"
+      simplefin: "shopping"
+  - brand: "Newbury Comics"
+    merchant_group: "Newbury Comics"
+    subcategory: "Records & media"
+    descriptors:
+      - "NEWBURY COMICS"
+      - "NEWBURY COMICS {store}"
+    amount: [10, 80]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Music Stores"
+      simplefin: "shopping"
+  - brand: "Easy Street Records"
+    merchant_group: "Easy Street Records"
+    subcategory: "Records & media"
+    descriptors:
+      - "EASY STREET REC"
+      - "EASY STREET"
+    amount: [10, 60]
+    processor: square
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Music Stores"
+      simplefin: "shopping"
+  - brand: "Criterion Collection"
+    merchant_group: "Criterion Collection"
+    subcategory: "Records & media"
+    descriptors:
+      - "CRITERION COLL"
+      - "CRITERION.COM"
+    amount: [20, 60]
+    processor: none
+    issuer:
+      capitalone: "Merchandise"
+      chase: "Shopping"
+      truist: "Music Stores"
+      simplefin: "shopping"

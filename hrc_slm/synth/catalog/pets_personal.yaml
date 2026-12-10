@@ -1,0 +1,329 @@
+category: Pets
+brands:
+  - brand: Petco
+    merchant_group: Petco
+    subcategory: Pet supplies
+    descriptors:
+      - "PETCO #{store}"
+      - "PETCO {city} {state}"
+      - "PETCO.COM"
+    amount: [15, 180]
+    processor: none
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: PetSmart
+    merchant_group: PetSmart
+    subcategory: Pet supplies
+    descriptors:
+      - "PETSMART #{store}"
+      - "PETSMART {city} {state}"
+      - "PETSMART.COM"
+    amount: [12, 220]
+    processor: none
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: Chewy
+    merchant_group: Chewy
+    subcategory: Pet supplies
+    descriptors:
+      - "CHEWY.COM"
+      - "CHEWY INC"
+      - "CHEWY.COM*AUTOSHIP"
+    amount: [20, 160]
+    processor: none
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: Petsense
+    merchant_group: Petsense
+    subcategory: Pet supplies
+    descriptors:
+      - "PETSENSE #{store}"
+      - "PETSENSE {city} {state}"
+    amount: [10, 120]
+    processor: none
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: Pet Supplies Plus
+    merchant_group: Pet Supplies Plus
+    subcategory: Pet supplies
+    descriptors:
+      - "PET SUPPLIES PLUS #{store}"
+      - "PET SUPPLIES PLUS {city} {state}"
+    amount: [12, 150]
+    processor: none
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: Pet Supermarket
+    merchant_group: Pet Supermarket
+    subcategory: Pet supplies
+    descriptors:
+      - "PET SUPERMARKET #{store}"
+      - "PET SUPERMARKET {city} {state}"
+    amount: [12, 140]
+    processor: none
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: Petland
+    merchant_group: Petland
+    subcategory: Pet supplies
+    descriptors:
+      - "PETLAND #{store}"
+      - "PETLAND {city} {state}"
+    amount: [15, 200]
+    processor: none
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: Carolina Feed and Pet Supply
+    merchant_group: Carolina Feed & Pet Supply
+    subcategory: Pet supplies
+    descriptors:
+      - "SQ *CAROLINA FEED"
+      - "CAROLINA FEED {city} {state}"
+    amount: [15, 120]
+    processor: square
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: Animal Crackers Pet Co
+    merchant_group: Animal Crackers Pet Co
+    subcategory: Pet supplies
+    descriptors:
+      - "SQ *ANIMAL CRACKERS"
+      - "ANIMAL CRACKERS PET {state}"
+    amount: [10, 90]
+    processor: square
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: BarkBox
+    merchant_group: BarkBox
+    subcategory: Pet supplies
+    descriptors:
+      - "BARKBOX"
+      - "BARKBOX INC NEW YORK NY"
+    amount: [30, 70]
+    processor: none
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: Ollie
+    merchant_group: Ollie
+    subcategory: Pet supplies
+    descriptors:
+      - "OLLIE DOG FOOD"
+      - "OLLIEPET.COM"
+    amount: [35, 130]
+    processor: none
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: The Farmer's Dog
+    merchant_group: The Farmer's Dog
+    subcategory: Pet supplies
+    descriptors:
+      - "THE FARMERS DOG"
+      - "FARMERSDOG.COM"
+    amount: [40, 160]
+    processor: stripe
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: Central Bark
+    merchant_group: Central Bark
+    subcategory: Pet supplies
+    descriptors:
+      - "CENTRAL BARK"
+      - "CENTRALBARK.COM"
+    amount: [30, 90]
+    processor: none
+    issuer: {capitalone: Merchandise, chase: Shopping, truist: "Pet Supplies Stores", simplefin: shopping}
+  - brand: Banfield Pet Hospital
+    merchant_group: Banfield Pet Hospital
+    subcategory: Vet
+    descriptors:
+      - "BANFIELD PET HOSP #{store}"
+      - "BANFIELD {city} {state}"
+    amount: [60, 450]
+    processor: none
+    issuer: {capitalone: Health Care, chase: "Health & Wellness", truist: "Veterinary Services", simplefin: health}
+  - brand: VCA Animal Hospitals
+    merchant_group: VCA Animal Hospital
+    subcategory: Vet
+    descriptors:
+      - "VCA ANIMAL HOSP #{store}"
+      - "VCA {city} {state}"
+    amount: [60, 500]
+    processor: none
+    issuer: {capitalone: Health Care, chase: "Health & Wellness", truist: "Veterinary Services", simplefin: health}
+  - brand: BluePearl Veterinary Partners
+    merchant_group: BluePearl Veterinary
+    subcategory: Vet
+    descriptors:
+      - "BLUEPEARL VET {city}"
+      - "BLUEPEARL {state}"
+    amount: [250, 2500]
+    processor: none
+    issuer: {capitalone: Health Care, chase: "Health & Wellness", truist: "Veterinary Services", simplefin: health}
+  - brand: Park Road Animal Hospital
+    merchant_group: Park Road Animal Hospital
+    subcategory: Vet
+    descriptors:
+      - "PARK RD ANIMAL HOSP"
+      - "SQ *PARK RD ANIMAL"
+    amount: [50, 350]
+    processor: square
+    issuer: {capitalone: Health Care, chase: "Health & Wellness", truist: "Veterinary Services", simplefin: health}
+  - brand: Eastway Veterinary Hospital
+    merchant_group: Eastway Veterinary Hospital
+    subcategory: Vet
+    descriptors:
+      - "EASTWAY VET HOSP"
+      - "EASTWAY VETERINARY {state}"
+    amount: [50, 400]
+    processor: none
+    issuer: {capitalone: Health Care, chase: "Health & Wellness", truist: "Veterinary Services", simplefin: health}
+  - brand: Lake Norman Animal Hospital
+    merchant_group: Lake Norman Animal Hospital
+    subcategory: Vet
+    descriptors:
+      - "LAKE NORMAN ANIMAL"
+      - "LK NORMAN ANML HOSP"
+    amount: [50, 380]
+    processor: clover
+    issuer: {capitalone: Health Care, chase: "Health & Wellness", truist: "Veterinary Services", simplefin: health}
+  - brand: Plaza Midwood Animal Clinic
+    merchant_group: Plaza Midwood Animal Clinic
+    subcategory: Vet
+    descriptors:
+      - "PLAZA MIDWOOD ANML"
+      - "SQ *PLAZA MIDWOOD"
+    amount: [40, 300]
+    processor: square
+    issuer: {capitalone: Health Care, chase: "Health & Wellness", truist: "Veterinary Services", simplefin: health}
+  - brand: Vetster
+    merchant_group: Vetster
+    subcategory: Vet
+    descriptors:
+      - "VETSTER.COM"
+      - "VETSTER INC"
+    amount: [25, 90]
+    processor: stripe
+    issuer: {capitalone: Health Care, chase: "Health & Wellness", truist: "Veterinary Services", simplefin: health}
+  - brand: Dutch
+    merchant_group: Dutch
+    subcategory: Vet
+    descriptors:
+      - "DUTCH.COM"
+      - "DUTCH PET HEALTH"
+    amount: [25, 120]
+    processor: none
+    issuer: {capitalone: Health Care, chase: "Health & Wellness", truist: "Veterinary Services", simplefin: health}
+  - brand: Camp Bow Wow
+    merchant_group: Camp Bow Wow
+    subcategory: "Pet supplies"
+    descriptors:
+      - "CAMP BOW WOW {city} {state}"
+      - "CAMP BOW WOW #{store}"
+    amount: [30, 400]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Personal, truist: "Personal Services", simplefin: personal}
+  - brand: Dogtopia
+    merchant_group: Dogtopia
+    subcategory: "Pet supplies"
+    descriptors:
+      - "DOGTOPIA {city} {state}"
+      - "DOGTOPIA #{store}"
+    amount: [30, 300]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Personal, truist: "Personal Services", simplefin: personal}
+  - brand: Happy Hounds Boarding
+    merchant_group: Happy Hounds Boarding
+    subcategory: "Pet supplies"
+    descriptors:
+      - "SQ *HAPPY HOUNDS"
+      - "HAPPY HOUNDS {state}"
+    amount: [30, 250]
+    processor: square
+    issuer: {capitalone: Other Services, chase: Personal, truist: "Personal Services", simplefin: personal}
+  - brand: Rover
+    merchant_group: Rover
+    subcategory: "Pet supplies"
+    descriptors:
+      - "ROVER.COM"
+      - "ROVER*PET SITTING"
+    amount: [25, 300]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Personal, truist: "Personal Services", simplefin: personal}
+  - brand: Wag!
+    merchant_group: Wag!
+    subcategory: "Pet supplies"
+    descriptors:
+      - "WAG! PET CARE"
+      - "WAG.COM DOG WALK"
+    amount: [20, 200]
+    processor: none
+    issuer: {capitalone: Other Services, chase: Personal, truist: "Personal Services", simplefin: personal}
+  - brand: Pawsh Dog Grooming
+    merchant_group: Pawsh Dog Grooming
+    subcategory: "Pet supplies"
+    descriptors:
+      - "SQ *PAWSH GROOMING"
+      - "PAWSH GROOMING {city}"
+    amount: [40, 130]
+    processor: square
+    issuer: {capitalone: Other Services, chase: Personal, truist: "Personal Services", simplefin: personal}
+  - brand: Spot On Pet Spa
+    merchant_group: Spot On Pet Spa
+    subcategory: "Pet supplies"
+    descriptors:
+      - "SPOT ON PET SPA"
+      - "TST* SPOT ON PET SPA"
+    amount: [35, 120]
+    processor: toast
+    issuer: {capitalone: Other Services, chase: Personal, truist: "Personal Services", simplefin: personal}
+  - brand: Suds and Bubbles Dog Wash
+    merchant_group: Suds & Bubbles Dog Wash
+    subcategory: "Pet supplies"
+    descriptors:
+      - "SUDS N BUBBLES DW"
+      - "SQ *SUDS BUBBLES"
+    amount: [20, 75]
+    processor: square
+    issuer: {capitalone: Other Services, chase: Personal, truist: "Personal Services", simplefin: personal}
+  - brand: Trupanion
+    merchant_group: Trupanion
+    subcategory: Pet insurance
+    descriptors:
+      - "TRUPANION INC"
+      - "TRUPANION PREMIUM"
+    amount: [40, 150]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: "Insurance", simplefin: insurance}
+  - brand: Lemonade
+    merchant_group: Lemonade Pet Insurance
+    subcategory: Pet insurance
+    descriptors:
+      - "LEMONADE INS"
+      - "LEMONADE INSURANCE"
+    amount: [25, 90]
+    processor: stripe
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: "Insurance", simplefin: insurance}
+  - brand: Healthy Paws
+    merchant_group: Healthy Paws Pet Insurance
+    subcategory: Pet insurance
+    descriptors:
+      - "HEALTHY PAWS PET INS"
+      - "HEALTHYPAWS.COM"
+    amount: [35, 120]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: "Insurance", simplefin: insurance}
+  - brand: Embrace Pet Insurance
+    merchant_group: Embrace Pet Insurance
+    subcategory: Pet insurance
+    descriptors:
+      - "EMBRACE PET INS"
+      - "EMBRACE PET INSURANCE"
+    amount: [30, 110]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: "Insurance", simplefin: insurance}
+  - brand: ASPCA Pet Health Insurance
+    merchant_group: ASPCA Pet Health Insurance
+    subcategory: Pet insurance
+    descriptors:
+      - "ASPCA PET HEALTH"
+      - "ASPCA PET HLTH INS"
+    amount: [30, 100]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: "Insurance", simplefin: insurance}
+  - brand: Nationwide Pet Insurance
+    merchant_group: Nationwide Pet Insurance
+    subcategory: Pet insurance
+    descriptors:
+      - "NATIONWIDE PET INS"
+      - "NATIONWIDE PET PREM"
+    amount: [30, 120]
+    processor: none
+    issuer: {capitalone: Insurance, chase: "Bills & Utilities", truist: "Insurance", simplefin: insurance}
