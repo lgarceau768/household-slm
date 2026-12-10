@@ -1,7 +1,8 @@
 # Open questions for the HITL operator
 
-1. **Base model**: OK with Qwen3-4B-Instruct-2507 (plus a 1.7B stretch), or do you have a preference?
-2. **Teacher and baseline access**: Anthropic API key / `ant auth login`, or Bedrock through your AWS profile? And a dollar cap for the teacher and baseline runs (proposed: $40 in total).
-3. **Real data**: may the real ledger and merchant-map rows from `money/analysis/data/` be sent to the Claude API for the baseline arm? (They never go into git or training.) Is there a newer export from the live HRC host's DB you can give me?
-4. **Deployment target for the cost argument**: SageMaker for the demo plus llama.cpp on the HRC host for the "real" number. Is that OK?
-5. **Agent tool scope**: read-only tools only (report, budget, transactions, plan), or also writes the UI already allows (set a budget target, add a rule, mark reimbursable) with a confirmation step?
+Answered on 2026-12-10: see [decisions.md](decisions.md).
+
+1. **AWS profile** for Bedrock and SageMaker: which profile in `~/.aws/config` (e.g. `luke-dev-personal`), which region, and are the Claude models (Opus 5.5 / Sonnet 5.5 / Haiku 5.5) enabled on Bedrock there?
+2. **Spend caps**: Bedrock teacher plus baselines (proposed $40), and SageMaker training plus endpoint time (proposed $60).
+3. **More real data**: an export of the live HRC host's SQLite DB (`scripts/backup.sh` output) would grow the private golden set beyond the ~120 November rows. Can you copy one to `data/private/`?
+4. **7B pick**: OK with Qwen2.5-7B-Instruct (known-good in HW9/HW10), or do you prefer Qwen3-8B?

@@ -18,6 +18,14 @@ Roles: "I am the HITL operator, I touch things you can't like running commands i
 
 The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `pr-review-model-final`), and its old `main` branch is untouched.
 
+## 2026-12-10: answers to the first open questions
+
+1. Base model: "Yes probably need a 7B one imo, still need content about the world as a whole."
+2. Teacher and baseline access: "Bedrock through my aws profile for those runs."
+3. Real data: "I would also like elect to not share my finances with everyone 😆 but am alright with leveraging my rich data."
+4. Deployment: "Sagemaker demo it all needs to be very production like"
+5. Agent tools: "Writes the UI allows"
+
 ## Open (waiting on me)
 
 See [docs/open-questions.md](open-questions.md).

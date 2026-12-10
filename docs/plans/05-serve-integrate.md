@@ -6,7 +6,7 @@
 - `deploy/llamacpp/`: docker-compose service for llama-server with the GGUF, for the HRC host.
 
 ## HRC integration (separate PR in household-report-card)
-- `LLM_PROVIDER=anthropic|local`, plus `LOCAL_LLM_URL`. `llm/categorize.ts` and `intel/ask.ts` get a provider interface. The local provider uses an OpenAI-compatible chat API with the same tool schemas. Cost is logged as $0 marginal, with GPU time noted.
+- `LLM_PROVIDER=anthropic|sagemaker`, plus `SAGEMAKER_ENDPOINT` / region. `llm/categorize.ts` and `intel/ask.ts` get a provider interface. The local provider uses an OpenAI-compatible chat API with the same tool schemas. Cost is logged as $0 marginal, with GPU time noted.
 - Ask moves from a context dump to tool calls for both providers, so the comparison is fair.
 
 ## Cost analysis (`docs/cost.md`, `scripts/cost_curve.py`)

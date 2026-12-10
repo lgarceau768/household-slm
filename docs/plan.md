@@ -45,18 +45,21 @@ Real data is small: about 120 hand-checked ledger rows (`money/analysis/data/nov
 - Real household rows are **eval only**, never trained on.
 - Households in the agent test set are generated from seeds that are never used for training.
 
-**Privacy:** real transactions are the household's own financial data. They stay in `data/` (gitignored), never go into the repo or a public model, and are sent to a frontier API only for the baseline run, after the HITL operator approves.
+**Privacy (decision 3):** the real data may be used (eval golden set, merchant-map hints, and the Bedrock baseline in the operator's own AWS account), but it is never published. It stays in `data/` (gitignored), out of the repo, slides and demo, and out of any shared model weights. The demo uses a synthetic household. Reports give only aggregate metrics for the real set.
 
 ## Model
 
-- Proposed base: **Qwen3-4B-Instruct-2507** (Apache-2.0, native tool calling, fits a 24 GB GPU in bf16 and a laptop at Q4). Stretch: a 1.7B model for categorization only, to see how small it can go.
-- QLoRA (Unsloth + TRL) on a SageMaker GPU (`ml.g5.2xlarge` or a Studio space). One adapter trained on both tasks, mixed. Response-only loss.
+- Base: a **7B-class instruct model** (decision 1: it must keep general world knowledge, such as what a merchant brand is). Proposed: **Qwen2.5-7B-Instruct**, which is known to work in the class's HW9/HW10 TGI setup and supports Hermes-style tool calls. Alternative if tool calling is weak: Qwen3-8B. Both fit a 24 GB GPU in bf16.
+- QLoRA (Unsloth + TRL) on a SageMaker GPU. One adapter trained on both tasks, mixed. Response-only loss.
 - Hyperparameters are chosen on validation loss and dev accuracy, never on the test or golden sets (the class's HW6 discipline).
 
-## Serving
+## Serving (decision 4: SageMaker, production-like)
 
-- **Class demo**: merged fp16 model behind SageMaker (vLLM or TGI container with tool-call parsing), with an OpenAI-compatible `/v1/chat/completions` endpoint. Greedy decoding for categorization (temperature 0), and low temperature with top-p for the agent. The sampling choice is documented and measured.
-- **Real deployment**: GGUF Q4_K_M served by llama.cpp `llama-server` on the HRC host. HRC gets an `LLM_PROVIDER=local|anthropic` switch so the same app can run on either. That HRC change is a separate PR in the HRC repo.
+- Merged fp16 model behind a **SageMaker real-time endpoint** (LMI/vLLM container with tool-call parsing, OpenAI-style chat schema), deployed by a script that works like infrastructure-as-code: idempotent, tagged, and refusing to clobber a live endpoint.
+- Production touches: an inference component with **managed instance scaling, including scale to zero** when idle (which also helps the cost story), CloudWatch alarms on errors and latency, structured request logs without transaction text, IAM-scoped invoke role, a health check, and a teardown command.
+- HRC calls it through an `LLM_PROVIDER=sagemaker|anthropic` switch (SigV4-signed invoke). The same tool schemas are used for both providers.
+- Sampling: greedy (temperature 0) for categorization; low temperature with top-p for agent replies. Both are documented and measured.
+- A GGUF build for llama.cpp on the HRC host is optional, reported only as a cost point.
 
 ## Evaluation
 
@@ -71,8 +74,8 @@ Runs the same harness against every arm: base model (no LoRA), tuned model, Haik
 | 2 | Synthetic data A+B | `hrc_slm/synth/`, `data/synth/` | none |
 | 3 | Tool spec + mock household simulator | `hrc_slm/tools/` | none |
 | 4 | Eval harness + real golden set | `hrc_slm/eval/` | approve sending real rows to Claude |
-| 5 | Frontier baselines (categorization) | `results/baseline_*.json` | Anthropic creds / budget |
-| 6 | Teacher trajectories C | `data/agent/` | Anthropic creds / budget |
+| 5 | Frontier baselines (categorization) | `results/baseline_*.json` | AWS profile with Bedrock access |
+| 6 | Teacher trajectories C | `data/agent/` | AWS profile with Bedrock access |
 | 7 | Training | adapter in S3 | run the SageMaker job / notebook |
 | 8 | Serve + eval tuned model | endpoint, `results/tuned_*.json` | deploy, then teardown |
 | 9 | Cost analysis + HRC integration + demo | `docs/cost.md`, HRC PR, demo script | review the HRC PR |
