@@ -1,6 +1,6 @@
 # HRC integration (household-report-card)
 
-Branch `feature/llm-provider-sagemaker` in `household-report-card` (not pushed; 3 commits). It lets HRC use the household
+Branch `feature/llm-provider-sagemaker` in `household-report-card` (not pushed; 4 commits). It lets HRC use the household
 SLM on SageMaker instead of Claude, behind one switch.
 
 ## Config (server env)
@@ -13,7 +13,7 @@ SLM on SageMaker instead of Claude, behind one switch.
 | `AWS_REGION` | default `us-east-1` |
 
 Credentials: the default AWS chain (`AWS_PROFILE`, env keys, role). Only `@aws-sdk/client-sagemaker-runtime` is used,
-imported lazily. Request: `InvokeEndpoint`, `application/json`, an OpenAI chat-completions body (`temperature: 0`).
+imported lazily. Request: `InvokeEndpoint`, `application/json`, an OpenAI chat-completions body (`temperature: 0`, `chat_template_kwargs: {"enable_thinking": false}`). The model is Qwen3-8B with thinking off; any `<think>...</think>` in a reply is stripped before use.
 
 ## What changed
 
@@ -38,8 +38,8 @@ imported lazily. Request: `InvokeEndpoint`, `application/json`, an OpenAI chat-c
 ## Keep in sync with this repo
 
 If `hrc_slm/prompts.py` or `hrc_slm/tools/schema.py` changes, update `hrc-prompts.ts` and regenerate `hrc-tool-schemas.ts`
-(the command is in its header). The write-tool preview replaces the simulator's immediate execution, a small shift from
-the training trajectories; measure it in the agent eval if it matters.
+(the command is in its header). `AGENT_SYSTEM` in `hrc-prompts.ts` includes the confirmation rule. The write-tool preview (HRC never
+executes a write itself) matches the confirmation-flow tasks (about 30% of write tasks), where the model makes one write call, gets the preview, and asks the user to confirm. The remaining write tasks carry an explicit confirmation and execute immediately in the simulator, a small shift from production; the confirm-flow metric (`confirm_flow_acc`) in the agent eval measures the production behaviour.
 
 ## Operator
 

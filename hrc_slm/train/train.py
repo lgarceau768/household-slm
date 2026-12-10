@@ -13,8 +13,16 @@ from pathlib import Path
 
 import yaml
 
-QWEN_INSTRUCTION_PART = "<|im_start|>user\n"
-QWEN_RESPONSE_PART = "<|im_start|>assistant\n"
+from hrc_slm.prompts import CHAT_TEMPLATE_KWARGS
+
+# Qwen3 with enable_thinking=False: the generation prompt (what vLLM renders at inference) already ends with an
+# empty think block, so the model answers right after it. The response marker includes that block: the trained
+# span starts after it, and assistant turns rendered as plain history (no block) are never trained.
+THINK_OFF = "<think>\n\n</think>\n\n"
+QWEN_INSTRUCTION_PART = (
+    "<|im_start|>user\n"  # also matches tool results (the Qwen3 template wraps them in a user turn)
+)
+QWEN_RESPONSE_PART = "<|im_start|>assistant\n" + THINK_OFF
 CHECKPOINT_DIR = "/opt/ml/checkpoints"  # SageMaker spot checkpoint sync dir
 
 
@@ -24,7 +32,7 @@ def _bool(v: str | bool) -> bool:
 
 # name -> (type, default); config yaml overrides defaults, argv overrides yaml.
 ARGS: dict[str, tuple[type | None, object]] = {
-    "model_name": (str, "unsloth/Qwen2.5-7B-Instruct"),
+    "model_name": (str, "unsloth/Qwen3-8B"),
     "max_seq_length": (int, 4096),
     "load_in_4bit": (_bool, True),
     "r": (int, 16),
@@ -47,7 +55,7 @@ ARGS: dict[str, tuple[type | None, object]] = {
 def parse_args(argv: list[str] | None = None, env: dict | None = None) -> argparse.Namespace:
     env = os.environ if env is None else env
     ap = argparse.ArgumentParser(prog="hrc_slm.train.train")
-    ap.add_argument("--config", help="YAML with defaults, e.g. configs/qwen25-7b.yaml")
+    ap.add_argument("--config", help="YAML with defaults, e.g. configs/qwen3-8b.yaml")
     ap.add_argument("--train-file", "--train_file", dest="train_file")
     ap.add_argument("--dev-file", "--dev_file", dest="dev_file")
     ap.add_argument("--model-dir", "--model_dir", dest="model_dir")
@@ -92,22 +100,41 @@ def load_records(path: str) -> list[dict]:
         return [json.loads(line) for line in f if line.strip()]
 
 
-def render(tokenizer, rec: dict) -> str:
-    """Render one SFT record with the model's own Qwen2.5 chat template (tools included when present)."""
-    return tokenizer.apply_chat_template(
-        rec["messages"], tools=rec.get("tools") or None, tokenize=False, add_generation_prompt=False
-    )
+def render_turns(tokenizer, rec: dict) -> list[str]:
+    """One training text per assistant turn, rendered exactly as inference will see that turn.
+
+    At inference vLLM renders messages[:i] with add_generation_prompt=True and enable_thinking=False, and the model
+    continues from the end of that prompt. The Qwen3 template renders earlier assistant turns as plain history (no
+    think block), so a whole conversation rendered once would train tool-call turns without the block they get at
+    serving time. Each text is therefore the full render up to and including assistant turn i, which must start with
+    that inference prompt; only turn i carries the response marker, so only it is trained.
+    """
+    msgs = rec["messages"]
+    tools = rec.get("tools") or None
+    kw = {"tools": tools, "tokenize": False, **CHAT_TEMPLATE_KWARGS}
+    texts = []
+    for i, m in enumerate(msgs):
+        if m["role"] != "assistant":
+            continue
+        prompt = tokenizer.apply_chat_template(msgs[:i], add_generation_prompt=True, **kw)
+        full = tokenizer.apply_chat_template(msgs[: i + 1], add_generation_prompt=False, **kw)
+        if not prompt.endswith(QWEN_RESPONSE_PART) or not full.startswith(prompt):
+            raise ValueError(
+                "chat template does not render as the response marker expects (Qwen3 with enable_thinking=False)"
+            )
+        texts.append(full)
+    return texts
 
 
 def build_texts(tokenizer, records: list[dict], max_len: int) -> tuple[list[dict], int]:
-    """Render to {"text"} rows; drop rows that exceed max_len tokens (truncation would cut the answer)."""
+    """Render to {"text"} rows (one per assistant turn); drop rows over max_len tokens (truncation would cut the answer)."""
     rows, dropped = [], 0
     for rec in records:
-        text = render(tokenizer, rec)
-        if len(tokenizer(text, add_special_tokens=False)["input_ids"]) > max_len:
-            dropped += 1
-            continue
-        rows.append({"text": text})
+        for text in render_turns(tokenizer, rec):
+            if len(tokenizer(text, add_special_tokens=False)["input_ids"]) > max_len:
+                dropped += 1
+                continue
+            rows.append({"text": text})
     return rows, dropped
 
 

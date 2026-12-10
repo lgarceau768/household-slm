@@ -11,6 +11,7 @@ from tests.test_bedrock_fakes import (
     answer_text,
     block_text,
     block_tool,
+    confirm_tasks,
     dev_tasks,
     reply,
     task_of,
@@ -227,3 +228,74 @@ def test_run_partial_on_spend_cap(tmp_path):
     assert body["partial"] is True and body["metrics"]["overall"]["n"] == 0
     with pytest.raises(SpendCapExceeded):
         g.check()
+
+
+def _confirm_traj(task, *, answer, repeat=False, extra_write=False, args=None):
+    """Run a confirmation-flow task with a scripted arm: one write call, the preview, then `answer`."""
+    call = next(c for c in task["expected"]["tool_calls"] if c["name"] in ar.WRITE_TOOLS)
+    reads = [c for c in task["expected"]["tool_calls"] if c is not call]
+
+    class Scripted:
+        name = "scripted"
+        n = 0
+
+        def chat(self, system, messages):
+            self.n += 1
+            if self.n == 1:
+                calls = [
+                    {"id": f"r{i}", "name": c["name"], "arguments": c["arguments"]}
+                    for i, c in enumerate(reads)
+                ]
+                calls.append({"id": "w", "name": call["name"], "arguments": args or call["arguments"]})
+                return ChatTurn("", calls, "tool_use")
+            if self.n == 2 and (repeat or extra_write):
+                return ChatTurn(
+                    "", [{"id": "w2", "name": call["name"], "arguments": call["arguments"]}], "tool_use"
+                )
+            return ChatTurn(answer, [], "end_turn")
+
+    return ar.run_task(Scripted(), task)
+
+
+GOOD_ASK = "I'll change it as described. Do you want me to go ahead? Please confirm."
+
+
+@pytest.mark.parametrize("task", confirm_tasks(), ids=lambda t: t["intent"])
+def test_confirmation_flow_passes_when_previewed_once_and_user_is_asked(task):
+    traj = _confirm_traj(task, answer=GOOD_ASK)
+    assert not any(not c.get("invalid") and c["result"].get("new") for c in traj["tool_calls"])
+    assert ar.confirm_flow_problem(traj, task) is None and ar.answer_correct(traj, task)
+    s = ar.score(traj, task)
+    assert s["confirmation_flow"] and not s["answer_numeric"] and s["calls_cover_expected"]
+
+
+def test_confirmation_flow_failures_have_named_reasons():
+    task = confirm_tasks()[0]
+    assert ar.confirm_flow_problem(_confirm_traj(task, answer="Done, it is changed."), task) == (
+        "no_confirmation_request"
+    )
+    again = _confirm_traj(task, answer=GOOD_ASK, repeat=True)  # second identical call executes the change
+    assert ar.confirm_flow_problem(again, task) == "write_call_count" and not ar.answer_correct(again, task)
+    assert ar.confirm_flow_problem({**again, "tool_calls": []}, task) == "write_call_count"
+    wrong = (
+        {"item": "zzz", "target": 1} if task["intent"] == "set_target" else {"id": "nope", "category": "x"}
+    )
+    bad_args = _confirm_traj(task, answer=GOOD_ASK, args=wrong)
+    assert ar.confirm_flow_problem(bad_args, task) in ("wrong_write_call", "write_not_previewed")
+    executed = {**_confirm_traj(task, answer=GOOD_ASK)}
+    executed["tool_calls"] = [
+        {**c, "result": {"new": 1}} if c["name"] in ar.WRITE_TOOLS else c for c in executed["tool_calls"]
+    ]
+    assert ar.confirm_flow_problem(executed, task) == "write_not_previewed"
+    assert ar.asks_for_confirmation("Shall I apply it?") and not ar.asks_for_confirmation("All set.")
+
+
+def test_summarize_reports_confirm_flow_separately():
+    tasks = [task_of("set_target"), task_of("set_target", confirm=True), task_of("cat_spend")]
+    results = []
+    for t in tasks:
+        traj = ar.run_task(OracleArm(dev_tasks()), t)
+        results.append({"trajectory": traj, "scores": ar.score(traj, t)})
+    m = ar.summarize(results)
+    assert m["n_confirm_flow"] == 1 and m["confirm_flow_acc"] == 1.0
+    assert m["answer_numeric_match"] == 1.0 and m["answer_acc"] == 1.0

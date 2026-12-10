@@ -7,7 +7,7 @@
       "Action": [
         "sagemaker:InvokeEndpoint"
       ],
-      "Resource": "arn:aws:sagemaker:us-east-1:ACCOUNT_ID:endpoint/hrc-slm-qwen25-7b"
+      "Resource": "arn:aws:sagemaker:us-east-1:ACCOUNT_ID:endpoint/hrc-slm-qwen3-8b"
     }
   ]
 }

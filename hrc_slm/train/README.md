@@ -1,4 +1,4 @@
-# Training (Unsloth QLoRA, Qwen2.5-7B-Instruct)
+# Training (Unsloth QLoRA, Qwen3-8B, thinking off)
 
 ## 1. Build SFT data
 ```
@@ -16,7 +16,7 @@ uv run --group aws python -m hrc_slm.train sagemaker --bucket BUCKET --role-arn 
 uv run --group aws python -m hrc_slm.train status JOB
 uv run --group aws python -m hrc_slm.train logs JOB
 ```
-Role ARN may come from `HRC_SLM_ROLE_ARN`. The role needs SageMaker training permissions, S3 read/write on the bucket and CloudWatch logs. The job refuses an existing name. Output: `s3://BUCKET/hrc-slm/models/JOB/output/model.tar.gz` containing `adapter/` and `merged/` (16-bit). The instance quota for ml.g5.2xlarge (or ml.g6e.xlarge) for *training job usage* must be above 0; spot has its own quota.
+Role ARN may come from `HRC_SLM_ROLE_ARN`. The role needs SageMaker training permissions, S3 read/write on the bucket and CloudWatch logs. The job refuses an existing name. Output (uncompressed, `CompressionType NONE`): `s3://BUCKET/hrc-slm/models/JOB/output/model/` containing `adapter/` and `merged/` (16-bit); point serving at `.../model/merged/`. The command prints both prefixes. `--image repo:tag` (or a full URI) overrides the training image; see the unverified-compatibility note in `sagemaker_job.py`. The instance quota for ml.g5.2xlarge (or ml.g6e.xlarge) for *training job usage* must be above 0; spot has its own quota.
 
 ## 3. Fallback: SageMaker Studio JupyterLab space (no training job)
 Use a GPU space (g5/g6e, 100 GB+ storage). In a terminal:
@@ -24,11 +24,11 @@ Use a GPU space (g5/g6e, 100 GB+ storage). In a terminal:
 git clone <this repo> && cd llm-class-final && git checkout household-slm
 pip install -r hrc_slm/train/requirements-train.txt pyyaml
 # copy data/sft/{train,dev}.jsonl into data/sft/ (aws s3 cp from your bucket)
-python -m hrc_slm.train train --config configs/qwen25-7b.yaml --model-dir outputs/model
+python -m hrc_slm.train train --config configs/qwen3-8b.yaml --model-dir outputs/model
 ```
 Stop the space when finished.
 
 ## Notes
-- Chat template: the model's own Qwen2.5 template via `apply_chat_template(messages, tools=...)`; loss only on assistant turns (`train_on_responses_only`).
+- Chat template: the model's own Qwen3 template, always rendered with `enable_thinking=False` (`prompts.CHAT_TEMPLATE_KWARGS`, also sent by every serving client). Each assistant turn of a trajectory becomes its own training text, rendered as the full conversation up to that turn, which must start with the prompt vLLM renders at inference (generation prompt ending in the empty `<think>\n\n</think>\n\n` block). `train_on_responses_only` uses response marker `<|im_start|>assistant\n<think>\n\n</think>\n\n`, so only that turn is trained; earlier assistant turns (plain history, no think block) are masked. The marker is inferred from the template, not from Unsloth docs: before the full run, render one sample and check the label mask (only the answer or tool call, plus `<|im_end|>`, should have labels).
 - Best checkpoint by dev `eval_loss` (`load_best_model_at_end`); never selected on test or golden data.
 - Examples longer than `max_seq_length` are dropped, not truncated.

@@ -11,7 +11,7 @@ export HRC_SLM_ROLE_ARN=ROLE                     # used by training and deploy
 uv sync
 ```
 
-Spend caps (hard, shared across runs, ledger at `data/spend/ledger.jsonl`, never contains prompt text): teacher $25 (`HRC_SPEND_CAP_TEACHER`), baseline $15 (`HRC_SPEND_CAP_BASELINE`). Bedrock cost figures are list-price estimates (see `BEDROCK_PRICE_NOTE` in `hrc_slm/eval/arms.py`); reconcile against the AWS bill. SageMaker has no cap: training about 4 to 8 h of ml.g5.2xlarge (about $6 to $12; spot is cheaper), the endpoint about $1.52/h while up (about $1,100 a month if left running). Tear it down the same session.
+Spend: there is no spending limit by default (operator decision), but every paid Bedrock call is still logged in the ledger at `data/spend/ledger.jsonl` (never contains prompt text). A cap is opt-in: `--cap USD` on `hrc_slm.teacher` / `hrc_slm.eval`, or env `HRC_SPEND_CAP_TEACHER` / `HRC_SPEND_CAP_BASELINE`; it is shared across runs. Bedrock cost figures are list-price estimates (see `BEDROCK_PRICE_NOTE` in `hrc_slm/eval/arms.py` and `docs/aws-facts.md`); reconcile against the AWS bill. Expect roughly $5 to $15 for baselines and $15 to $40 for teacher runs, but nothing stops a run. SageMaker: training about 4 to 8 h of ml.g5.2xlarge (about $6 to $12; spot is cheaper), the endpoint about $1.52/h while up (about $1,100 a month if left running; the g5.2xlarge rate is from an AWS pricing example, see aws-facts.md). Tear it down the same session.
 
 Privacy: `data/`, `outputs/` and `results/private/` are gitignored. Anything computed from the real golden set goes to `results/private/`, never `results/`. Endpoint data capture is never configured.
 
@@ -29,7 +29,7 @@ uv run python -m hrc_slm.tools tasks --n 4000 --split train --out data/agent/tas
 uv run python -m hrc_slm.tools tasks --n 400  --split dev   --out data/agent/tasks_dev.jsonl
 uv run python -m hrc_slm.tools tasks --n 400  --split test  --out data/agent/tasks_test.jsonl
 ```
-Prints a JSON summary (tasks per intent, write tasks). Write tasks get an explicit "Yes, I confirm" appended at run time (`agent_runner.CONFIRM_SUFFIX`), so training and eval see the same user text.
+Prints a JSON summary (tasks per intent, write tasks). About 30% of write tasks are confirmation-flow tasks (`confirmation_flow: true`): no confirmation in the text, so the expected behaviour is one write call, the `needs_confirmation` preview, then an answer that describes the change and asks the user to confirm (no second call). The other write tasks get an explicit "Yes, I confirm" appended at run time (`agent_runner.CONFIRM_SUFFIX`) and execute at once, so training and eval see the same user text. The same check is the teacher filter and the eval score (`confirm_flow_acc` in agent metrics).
 
 ## 3. Real golden set (offline, private)
 
@@ -38,7 +38,7 @@ uv run python scripts/build_golden.py          # reads the money analysis CSVs; 
 ```
 Writes `data/private/golden.jsonl` (about 116 rows) and `golden_map.jsonl`. Never copy them out of `data/`.
 
-## 4. Bedrock baselines (about $5 to $15 total, capped at $15)
+## 4. Bedrock baselines (about $5 to $15 total, uncapped)
 
 Smoke first, then full. Golden runs go to `results/private/`.
 
@@ -53,9 +53,9 @@ done
 uv run python -m hrc_slm.eval agent --arm bedrock:claude-sonnet-5-5 --tasks data/agent/tasks_test.jsonl --limit 5 --out-dir results/smoke
 uv run python -m hrc_slm.eval agent --arm bedrock:claude-sonnet-5-5 --tasks data/agent/tasks_test.jsonl --concurrency 4
 ```
-Each prints the result path (`results/<task>_<arm>_<runid>.json`; files are never overwritten). If it stops with "spend ... reached the cap", the partial file is marked `"partial": true`; raise the cap with `--cap USD` only deliberately. If Bedrock returns AccessDenied or model-not-found, enable the three Anthropic models in the Bedrock console for REGION.
+Each prints the result path (`results/<task>_<arm>_<runid>.json`; files are never overwritten). If you set a cap and it stops with "spend ... reached the cap", the partial file is marked `"partial": true`; raise the cap deliberately. If Bedrock returns AccessDenied or model-not-found, enable the three Anthropic models in the Bedrock console for REGION.
 
-## 5. Teacher trajectories (capped at $25)
+## 5. Teacher trajectories (uncapped; ledger kept)
 
 ```bash
 uv run python -m hrc_slm.teacher agent --tasks data/agent/tasks_train.jsonl --out data/agent/traj_train.jsonl --limit 20   # smoke
@@ -81,20 +81,19 @@ uv run python -m hrc_slm.train sagemaker --bucket BUCKET --job-name JOB --spot -
 uv run python -m hrc_slm.train status JOB      # repeat until TrainingJobStatus is Completed
 uv run python -m hrc_slm.train logs JOB        # train/eval loss; look for dropped_too_long
 ```
-Output: `s3://BUCKET/hrc-slm/models/JOB/output/model.tar.gz` with `adapter/` and `merged/`. If the quota is zero, use the Studio JupyterLab fallback in `hrc_slm/train/README.md`.
+Output is uncompressed (`CompressionType NONE`): `s3://BUCKET/hrc-slm/models/JOB/output/model/adapter/` and `.../model/merged/`; the launch command prints both prefixes. Before relying on it, check that the first minutes of the log show the Unsloth and torch imports working: the training image (`sagemaker_job.DLC_TAG`: torch 2.10, py313, CUDA 13.0) is the only current SageMaker GPU PyTorch image, and Unsloth compatibility with it is unverified. If it fails at import, retry with `--image huggingface-pytorch-training:2.11.0-transformers5.13.1-cu130-amzn2023` (also unverified) or use the Studio fallback. If the quota is zero, use the Studio JupyterLab fallback in `hrc_slm/train/README.md`.
 
 ## 8. Package and deploy (billing starts here)
 
-The endpoint needs the merged model as uncompressed files in S3:
+The training job already left the merged model as uncompressed files in S3, so serving points straight at that prefix (no download, untar or re-upload). `package` with an `s3://` source only checks that `config.json` is there:
 
 ```bash
-aws s3 cp s3://BUCKET/hrc-slm/models/JOB/output/model.tar.gz outputs/model.tar.gz --profile PROFILE
-mkdir -p outputs/model && tar -xzf outputs/model.tar.gz -C outputs/model
-uv run python -m hrc_slm.serve package --model-dir outputs/model/merged --s3-prefix s3://BUCKET/hrc-slm/serve/JOB/ --endpoint hrc-slm-tuned
-uv run python -m hrc_slm.serve deploy --endpoint hrc-slm-tuned --model-s3 s3://BUCKET/hrc-slm/serve/JOB/ --role-arn ROLE
+MERGED=s3://BUCKET/hrc-slm/models/JOB/output/model/merged/
+uv run python -m hrc_slm.serve package --model-dir $MERGED --endpoint hrc-slm-tuned
+uv run python -m hrc_slm.serve deploy --endpoint hrc-slm-tuned --model-s3 $MERGED --role-arn ROLE
 uv run python -m hrc_slm.serve invoke "How much did we spend on groceries last month?" --endpoint hrc-slm-tuned
 ```
-Deploy waits until InService (10 to 20 minutes), refuses to replace a live endpoint, and writes a record to `deploy/records/`. The LMI container tag in `hrc_slm/serve/sagemaker.py` (`LMI_IMAGE_TAG`) is unverified: if the endpoint fails to start, check the container logs in CloudWatch and bump it. Add `--scale-to-zero` for the scale-to-zero mode (first request after idle fails until a copy returns; retry). Keep the endpoint name containing "tuned": the cost script finds the self-hosted arm by that substring.
+Deploy waits until InService (10 to 20 minutes), refuses to replace a live endpoint, and writes a record to `deploy/records/`. The LMI container tag in `hrc_slm/serve/sagemaker.py` (`LMI_IMAGE_TAG`, 0.40.0-lmi31.0.0-cu130, vLLM 0.33.0) is the newest on AWS's list but its Qwen3-8B support and CUDA 13 on the g5 driver are unverified: if the endpoint fails to start, check the container logs in CloudWatch and try `0.38.0-lmi30.0.0-cu130`. The request body carries `chat_template_kwargs: {"enable_thinking": false}` (same as training); whether LMI forwards it is unverified, so the `invoke` smoke test above warns on stderr if the reply contained a `<think>` block (the client strips it either way). Do not set the `OPTION_*REASONING*` variables: they broke hermes tool calls in a user report. Add `--scale-to-zero` for the scale-to-zero mode (first request after idle fails until a copy returns; retry). Keep the endpoint name containing "tuned": the cost script finds the self-hosted arm by that substring.
 
 ## 9. Evaluate the tuned model
 

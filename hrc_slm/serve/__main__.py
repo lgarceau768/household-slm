@@ -16,7 +16,7 @@ def _parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def common(sp):
-        sp.add_argument("--endpoint", default="hrc-slm-qwen25-7b")
+        sp.add_argument("--endpoint", default="hrc-slm-qwen3-8b")
         sp.add_argument("--profile", help="AWS profile (default: env AWS_PROFILE)")
         sp.add_argument("--region", help="AWS region (default: env AWS_REGION, then us-east-1)")
 
@@ -80,6 +80,12 @@ def main(argv: list[str] | None = None, clients: sm.Clients | None = None) -> in
         ic = json.loads(rec.read_text()).get("inference_component") if rec.exists() else None
         client = SageMakerChatClient(a.endpoint, region, a.profile, ic)
         resp = client.chat([{"role": "user", "content": a.question}])
+        if resp.get("thinking_stripped"):
+            print(
+                "warning: the reply contained a <think> block: the endpoint is not applying "
+                "chat_template_kwargs enable_thinking=false, so serving differs from training",
+                file=sys.stderr,
+            )
         print(json.dumps(resp["choices"][0]["message"], indent=2))
     return 0
 

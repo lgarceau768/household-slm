@@ -93,11 +93,14 @@ def test_agent_loop_on_sagemaker_arm_to_teacher_style_sft_and_cost(tmp_path):
     assert rec["messages"][-1]["content"] == "Done."
 
 
-def test_write_tasks_carry_explicit_confirmation_in_the_user_message():
+def test_write_tasks_carry_explicit_confirmation_unless_they_are_confirmation_flow():
     tasks = [t for t in generate_tasks(120, "train", 1, 10) if t["write"]]
     assert tasks
+    flow = [t for t in tasks if t["confirmation_flow"]]
+    assert flow and len(flow) < len(tasks)
     for t in tasks:
-        assert agent_runner._CONFIRMED.search(agent_runner.user_message(t))
+        has = bool(agent_runner._CONFIRMED.search(agent_runner.user_message(t)))
+        assert has != t["confirmation_flow"]  # flow tasks: no confirmation in the text; the others: explicit
 
 
 def test_synth_rows_round_trip_through_sft_and_the_categorize_parser():

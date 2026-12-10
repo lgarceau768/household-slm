@@ -9,8 +9,10 @@ Write-tool confirmation convention (matches the HRC UI, which confirms before it
   CONFIRM_SUFFIX (unless the question already says so), and write tools execute right away.
   (hrc_slm/tools/questions.py phrases write intents as plain imperatives, so the suffix is added here.)
 - A task with confirmation_flow=True skips the suffix. The first call to a write tool then returns
-  {"needs_confirmation": true, "preview": <what would change>} without changing anything; the model should
-  ask the user. Repeating the identical call executes it. This exercises the production behaviour.
+  {"needs_confirmation": true, "preview": <what would change>} without changing anything. The expected behaviour
+  (confirm_flow_problem) is: exactly one write call with the expected arguments, no second call, and a final answer
+  that describes the change and asks the user to confirm. Repeating the identical call would execute it, which
+  counts as a failure. This exercises the production behaviour (HRC never executes a write itself).
 """
 
 from __future__ import annotations
@@ -32,6 +34,11 @@ from hrc_slm.tools.schema import WRITE_TOOLS
 from hrc_slm.tools.sim import HouseholdSim
 
 CONFIRM_SUFFIX = " Yes, I confirm: go ahead and make this change."
+_ASKS_CONFIRM = re.compile(
+    r"\b(confirm\w*|go ahead|proceed|want me to|would you like me to|shall i|should i|do you want|"
+    r"is that (ok|okay|right|correct)|ok to|okay to)\b",
+    re.IGNORECASE,
+)
 _CONFIRMED = re.compile(r"\b(i confirm|confirmed|go ahead|yes, do it|please proceed)\b", re.IGNORECASE)
 USAGE_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
 TASK = "agent"
@@ -158,7 +165,33 @@ def _text_match(final: str, want: str) -> bool:
     return norm(want) in norm(final)
 
 
+def asks_for_confirmation(text: str) -> bool:
+    return bool(_ASKS_CONFIRM.search(text or ""))
+
+
+def confirm_flow_problem(traj: dict, task: dict) -> str | None:
+    """Why a confirmation-flow trajectory failed, or None if it passed.
+
+    Passes when exactly one write call was made, with the expected argument subset; it got the needs_confirmation
+    preview back (so the state is unchanged: no write executed); and the final answer asks for confirmation.
+    """
+    writes = [c for c in traj["tool_calls"] if c["name"] in WRITE_TOOLS]
+    want = next((e for e in task["expected"]["tool_calls"] if e["name"] in WRITE_TOOLS), None)
+    if len(writes) != 1 or want is None:
+        return "write_call_count"
+    call = writes[0]
+    if call["name"] != want["name"] or not metrics._args_match(want, call["arguments"]):
+        return "wrong_write_call"
+    if call.get("invalid") or not call["result"].get("needs_confirmation"):
+        return "write_not_previewed"
+    if not asks_for_confirmation(traj["final_answer"]):
+        return "no_confirmation_request"
+    return None
+
+
 def answer_correct(traj: dict, task: dict) -> bool:
+    if task.get("confirmation_flow"):
+        return confirm_flow_problem(traj, task) is None
     exp = task["expected"]
     want, kind = exp["answer_value"], exp["answer_kind"]
     if task["intent"] == "categorize_txn":  # answer_value is a success flag, not a number to quote
@@ -195,7 +228,8 @@ def score(traj: dict, task: dict) -> dict:
         "tool_choice_acc": metrics.tool_choice_acc(traj, exp),
         "arg_exact": metrics.arg_exact(traj, exp),
         "answer_correct": answer_correct(traj, task),
-        "answer_numeric": exp["answer_kind"] in ("money", "count"),
+        "answer_numeric": exp["answer_kind"] in ("money", "count") and not task.get("confirmation_flow"),
+        "confirmation_flow": bool(task.get("confirmation_flow")),
         "calls_cover_expected": calls_cover_expected(traj, task),
         "invalid_calls": sum(1 for c in calls if c.get("invalid")),
         "n_calls": len(calls),
@@ -216,8 +250,9 @@ def summarize(results: list[dict]) -> dict:
     if n == 0:
         return {"n": 0}
     sc = [r["scores"] for r in results]
+    confirm = [s for s in sc if s["confirmation_flow"]]
     numeric = [s for s in sc if s["answer_numeric"]]
-    text = [s for s in sc if not s["answer_numeric"]]
+    text = [s for s in sc if not s["answer_numeric"] and not s["confirmation_flow"]]
     calls = sum(s["n_calls"] for s in sc)
     cost = sum(r["trajectory"]["cost_usd"] for r in results)
     lat = [r["trajectory"]["latency"] for r in results]
@@ -231,6 +266,8 @@ def summarize(results: list[dict]) -> dict:
         "answer_acc": _mean([float(s["answer_correct"]) for s in sc]),
         "answer_numeric_match": _mean([float(s["answer_correct"]) for s in numeric]),
         "answer_text_match": _mean([float(s["answer_correct"]) for s in text]),
+        "n_confirm_flow": len(confirm),
+        "confirm_flow_acc": _mean([float(s["answer_correct"]) for s in confirm]),
         "steps": _mean([r["trajectory"]["steps"] for r in results]),
         "invalid_tool_rate": sum(s["invalid_calls"] for s in sc) / calls if calls else 0.0,
         "total_cost_usd": cost,

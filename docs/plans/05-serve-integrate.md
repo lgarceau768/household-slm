@@ -1,7 +1,7 @@
 # Workstreams 8 and 9: serving, HRC integration, cost
 
 ## Serving
-- `hrc_slm/serve/sagemaker.py`: deploy / teardown (like the class's HW7/HW9 tooling) using the LMI/vLLM container with `--enable-auto-tool-choice --tool-call-parser hermes`. Refuse to replace a live endpoint. Region resolution: argument, then session, then us-east-1.
+- `hrc_slm/serve/sagemaker.py`: deploy / teardown (like the class's HW7/HW9 tooling) using the LMI/vLLM container (tag in `docs/aws-facts.md`) with `OPTION_ENABLE_AUTO_TOOL_CHOICE=true` and `OPTION_TOOL_CALL_PARSER=hermes` (the reasoning-parser variables stay unset). Requests carry `chat_template_kwargs: {"enable_thinking": false}`, the same setting training uses. Refuse to replace a live endpoint. Region resolution: argument, then session, then us-east-1.
 - `hrc_slm/serve/client.py`: an OpenAI-compatible client that works for SageMaker (SigV4 invoke) and llama-server (HTTP).
 - `deploy/llamacpp/`: docker-compose service for llama-server with the GGUF, for the HRC host.
 

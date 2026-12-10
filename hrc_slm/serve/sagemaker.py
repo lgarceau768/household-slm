@@ -4,8 +4,14 @@ Flow: package (merged fp16 model -> uncompressed S3 prefix) -> deploy (Model + E
 Endpoint [+ InferenceComponent], autoscaling, alarms, deploy record) -> status -> teardown.
 
 Container: AWS Large Model Inference (DJL) with the vLLM backend, pinned in LMI_IMAGE_TAG below.
-VERIFY the tag against https://github.com/aws/deep-learning-containers/blob/master/available_images.md
-before deploying; newer LMI releases may rename OPTION_* keys (the vLLM engine args are what matter).
+Tag checked 2026-12-10 against https://aws.github.io/deep-learning-containers/reference/available_images/ (see
+docs/aws-facts.md). Tool calling env vars are from the LMI tool-calling guide:
+https://docs.djl.ai/master/docs/serving/serving/docs/lmi/user_guides/tool_calling.html
+
+Qwen3 is served with thinking off: the client sends chat_template_kwargs {"enable_thinking": false} in every request
+body (hrc_slm.prompts.CHAT_TEMPLATE_KWARGS), the same setting training renders with. UNVERIFIED that LMI forwards
+chat_template_kwargs to vLLM (its chat schema page does not mention it): test one request after deploying
+(`python -m hrc_slm.serve invoke` warns if the reply contained a think block).
 
 Modes
 - default: plain variant endpoint, 1 instance, endpoint autoscaling 1..2 on invocations per instance.
@@ -34,8 +40,14 @@ DEFAULT_INSTANCE = "ml.g5.2xlarge"
 
 # AWS Deep Learning Containers account for most commercial regions; override for others.
 DLC_ACCOUNT = "763104351884"
-LMI_IMAGE_TAG = "0.33.0-lmi15.0.0-cu126"  # DJL LMI with vLLM backend. Verify before deploying.
+# Newest tag on AWS's list: DJLServing 0.40, LMI 31.0.0, vLLM 0.33.0 (confidence medium: no tag-level release
+# page was opened, and the list has no literal "latest"). Older tags confirmed to exist: 0.38.0-lmi30.0.0-cu130
+# and 0.38.0-lmi29.0.0-cu130. UNVERIFIED: Qwen3-8B on LMI (only Qwen3 VL / Coder are in first-party notes; vLLM
+# 0.33 is far above the 0.8.5 that added Qwen3, so support is very likely) and CUDA 13.0 on the g5 host driver.
+LMI_IMAGE_TAG = "0.40.0-lmi31.0.0-cu130"
 
+# Do NOT set OPTION_ENABLE_REASONING / OPTION_REASONING_PARSER: with the deepseek_r1 reasoning parser, hermes tool
+# calls landed in `content` as raw text (https://github.com/vllm-project/vllm/issues/19513). Thinking is off anyway.
 CONTAINER_ENV = {
     "HF_MODEL_ID": "/opt/ml/model",
     "OPTION_ROLLING_BATCH": "vllm",

@@ -1,10 +1,15 @@
 """Agent tasks with programmatic answers: ~15 intents, paraphrase templates, expected tool calls.
 
-generate_tasks(n, split, seed) -> [{id, split, intent, household_seed, today, question, write, meta,
+generate_tasks(n, split, seed) -> [{id, split, intent, household_seed, today, question, write, confirmation_flow, meta,
   expected: {tool_calls: [{name, arguments, arguments_subset}], answer_value, answer_kind}}].
 answer_kind is money | letter | text | count. Each intent has a builder (picks parameters and computes the
 expected answer straight from the household state) and a solver (derives the answer from the tool results the
 model would see). Tests assert the two agree for every generated task.
+Write-intent tasks (about CONFIRM_FLOW_SHARE of them, chosen deterministically per task id) carry confirmation_flow=True:
+the question has no confirmation in it, so the expected behaviour is one write call, the needs_confirmation preview
+that comes back, and a final answer that describes the change and asks the user to confirm (no second call). The
+other write tasks get an explicit confirmation appended at run time and execute at once. Every task has the
+confirmation_flow key (False for reads). The reference calls and answer_value are the same either way.
 arguments is the full reference call; arguments_subset is the part a model must get right (create_rule omits the
 free-form regex). mark_reimbursable ids are order-insensitive.
 """
@@ -42,6 +47,12 @@ CAT_WORDS = {
 }
 RECLASSIFY = [c for c in CATEGORIES if c not in ("Income & Credits", "Transfers & Payments", "Uncategorized", "Fees & Interest") and CATEGORIES[c]]  # fmt: skip
 ARGS = dict[str, Any]
+CONFIRM_FLOW_SHARE = 0.3  # share of write-intent tasks that exercise the confirmation flow
+
+
+def is_confirm_flow(task_id: str, write: bool) -> bool:
+    """Deterministic ~30% of write tasks, independent of the generator's rng stream."""
+    return write and random.Random(f"hrc-confirm:{task_id}").random() < CONFIRM_FLOW_SHARE
 
 
 def _call(name: str, arguments: ARGS, subset: ARGS | None = None) -> dict:
@@ -534,14 +545,16 @@ def generate_tasks(n: int, split: str, seed: int = 0, per_household: int = 10) -
             built = INTENTS[intent][0](HouseholdSim(state), rng)
             if built is None:
                 continue
+            task_id = f"{split}-{seed}-{len(tasks):05d}"
             tasks.append(
                 {
-                    "id": f"{split}-{seed}-{len(tasks):05d}",
+                    "id": task_id,
                     "split": split,
                     "intent": intent,
                     "household_seed": hseed,
                     "today": state["today"],
                     **built,
+                    "confirmation_flow": is_confirm_flow(task_id, built["write"]),
                 }
             )
             made += 1

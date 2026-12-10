@@ -17,8 +17,13 @@ def dev_tasks() -> list[dict]:
     return _cache["t"]
 
 
-def task_of(intent: str) -> dict:
-    return next(t for t in dev_tasks() if t["intent"] == intent)
+def task_of(intent: str, confirm: bool = False) -> dict:
+    """First dev task of the intent; by default one whose write (if any) is explicitly confirmed in the text."""
+    return next(t for t in dev_tasks() if t["intent"] == intent and t["confirmation_flow"] == confirm)
+
+
+def confirm_tasks() -> list[dict]:
+    return [t for t in dev_tasks() if t["confirmation_flow"]]
 
 
 def block_text(text: str):
@@ -57,6 +62,8 @@ class ScriptedAnthropic:
 def answer_text(task: dict) -> str:
     exp = task["expected"]
     v = exp["answer_value"]
+    if task.get("confirmation_flow"):
+        return "I can make this change. Do you want me to go ahead? Please confirm."
     if task["intent"] == "categorize_txn":
         return "Done, I moved it."
     if exp["answer_kind"] == "money":

@@ -1,6 +1,7 @@
 # Installed by the SageMaker PyTorch DLC at job start (requirements.txt at the source root).
-# The DLC image already provides torch 2.5.1 + CUDA 12.4. Versions marked (?) are not verified
-# against that exact image; if the job fails at import time, loosen them.
+# The DLC image (sagemaker_job.DLC_TAG: torch 2.10, py313, CUDA 13.0) already provides torch.
+# UNVERIFIED (as of 2026-12-10): that these wheels install and run on that image. Qwen3 needs transformers >= 4.51,
+# which current unsloth pulls in. If the job fails at import time, loosen the pins or pick another image (--image).
 unsloth>=2025.1        # (?) pulls unsloth_zoo, xformers, bitsandbytes, peft, accelerate
 trl>=0.12,<0.20        # (?) SFTTrainer / SFTConfig; Unsloth patches it
 datasets>=3.0

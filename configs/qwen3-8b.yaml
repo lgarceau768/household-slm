@@ -1,0 +1,17 @@
+# Unsloth QLoRA on Qwen3-8B (hybrid thinking model, trained and served with enable_thinking=False). Keys match hrc_slm/train/train.py argument names.
+model_name: unsloth/Qwen3-8B   # bf16 repo; load_in_4bit below quantizes on load (QLoRA)
+max_seq_length: 4096
+load_in_4bit: true
+r: 16
+lora_alpha: 16
+lora_dropout: 0.0
+learning_rate: 2.0e-4
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+epochs: 1
+batch_size: 2
+grad_accum: 8
+eval_steps: 200
+seed: 3407
+bf16: true
+packing: false

@@ -1,5 +1,5 @@
 """uv run python -m hrc_slm.teacher agent --tasks data/agent/tasks_train.jsonl --model claude-sonnet-5-5 \
-    --out data/agent/traj_train.jsonl --cap 25 [--profile P --region R --limit N --concurrency 4]"""
+    --out data/agent/traj_train.jsonl [--cap USD --profile P --region R --limit N --concurrency 4]"""
 
 from __future__ import annotations
 
@@ -27,7 +27,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--model", default="claude-sonnet-5-5", help="bare model name, or provider:model")
         p.add_argument("--out", required=True)
         p.add_argument(
-            "--cap", type=float, help="teacher spend cap in USD (default 25, env HRC_SPEND_CAP_TEACHER)"
+            "--cap",
+            type=float,
+            help="optional teacher spend cap in USD (default: no cap, env HRC_SPEND_CAP_TEACHER)",
         )
         p.add_argument("--profile", help="AWS profile (default: env AWS_PROFILE)")
         p.add_argument("--region", help="AWS region (default: env AWS_REGION, then us-east-1)")

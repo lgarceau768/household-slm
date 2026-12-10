@@ -4,6 +4,11 @@ from __future__ import annotations
 
 import json
 
+# Qwen3 is a hybrid thinking model. Training (hrc_slm/train/train.py), every serving client and the HRC provider
+# pass these chat-template kwargs, so the rendered prompt ends with the empty `<think>\n\n</think>\n\n` block
+# in training and at inference alike.
+CHAT_TEMPLATE_KWARGS: dict = {"enable_thinking": False}
+
 KINDS = ("spend", "refund", "payment", "transfer", "income", "credit")
 
 
@@ -89,6 +94,7 @@ AGENT_SYSTEM = "\n".join(  # noqa: FLY002
         "Write for two busy people reading on a phone: lead with the answer in one or two sentences, then at most a few short bullets with the figures. Plain words, no jargon, no headings.",
         "Sign convention in transaction lists: negative = money out. Card payments and transfers are not spending.",
         "Format: Markdown. Short paragraphs, bullet lists and small tables are fine; no headings, no raw HTML, no images.",
+        "Changes need the user's confirmation. If the user's message already confirms the change, call the write tool. Otherwise the write tool returns a preview with needs_confirmation (nothing has changed yet): describe the change in plain words, ask the user to confirm, and stop. Do not call the write tool again until they say yes.",
         "Grading: ratio = actual / prorated target; A <= 0.85, B <= 1.00 (grace 1.02), C <= 1.15, D <= 1.40, else F.",
     ]
 )

@@ -49,7 +49,7 @@ Real data is small: about 120 hand-checked ledger rows (`money/analysis/data/nov
 
 ## Model
 
-- Base: a **7B-class instruct model** (decision 1: it must keep general world knowledge, such as what a merchant brand is). Proposed: **Qwen2.5-7B-Instruct**, which is known to work in the class's HW9/HW10 TGI setup and supports Hermes-style tool calls. Alternative if tool calling is weak: Qwen3-8B. Both fit a 24 GB GPU in bf16.
+- Base: a **7B-class model** (decision 1: it must keep general world knowledge, such as what a merchant brand is). **Chosen: Qwen3-8B** (the operator accepted the recommendation on 2026-12-10, see decisions.md), replacing the earlier Qwen2.5-7B-Instruct proposal. It supports Hermes-style tool calls and fits a 24 GB GPU in bf16. It is a hybrid thinking model, used with thinking off: training and serving both render the chat template with `enable_thinking=False` (the prompt ends with an empty `<think></think>` block), so the model answers directly. Training expands each agent trajectory into one example per assistant turn so every trained turn is rendered exactly as vLLM renders it at inference.
 - QLoRA (Unsloth + TRL) on a SageMaker GPU. One adapter trained on both tasks, mixed. Response-only loss.
 - Hyperparameters are chosen on validation loss and dev accuracy, never on the test or golden sets (the class's HW6 discipline).
 
@@ -76,7 +76,7 @@ Runs the same harness against every arm: base model (no LoRA), tuned model, Haik
 | 4 | Eval harness + real golden set | `hrc_slm/eval/` | approve sending real rows to Claude |
 | 5 | Frontier baselines (categorization) | `results/baseline_*.json` | AWS profile with Bedrock access |
 | 6 | Teacher trajectories C | `data/agent/` | AWS profile with Bedrock access |
-| 7 | Training | adapter in S3 | run the SageMaker job / notebook |
+| 7 | Training | adapter and merged model in S3 (uncompressed) | run the SageMaker job / notebook |
 | 8 | Serve + eval tuned model | endpoint, `results/tuned_*.json` | deploy, then teardown |
 | 9 | Cost analysis + HRC integration + demo | `docs/cost.md`, HRC PR, demo script | review the HRC PR |
 | 10 | Docs + presentation | README, `docs/`, slides | final review |

@@ -15,11 +15,17 @@ from pathlib import Path
 
 PKG_ROOT = Path(__file__).resolve().parents[2]
 
-# DLC choice: pytorch-training 2.5.1, py311, CUDA 12.4, Ubuntu 22.04 (SageMaker flavour). Registry account
-# 763104351884 hosts DLCs in the standard commercial regions (not GovCloud/China). Update here to bump.
+# DLC choice. Registry account 763104351884 hosts DLCs in the standard commercial regions (not GovCloud/China).
+# Checked 2026-12-10 against https://aws.github.io/deep-learning-containers/reference/available_images/ : no
+# py311/py312 CUDA 12.x pytorch-training GPU image is on the current list. The only current SageMaker GPU
+# pytorch-training image is torch 2.10.0, py313, CUDA 13.0 (confidence high that it exists).
+# UNVERIFIED: that unsloth, bitsandbytes and torch 2.10 / py313 / cu130 install together. Smoke-test with
+# --max-steps before the full run, or pass a different image with --image (see DLC_ALTERNATIVE below).
 DLC_ACCOUNT = "763104351884"
-DLC_TAG = "2.5.1-gpu-py311-cu124-ubuntu22.04-sagemaker"
+DLC_TAG = "2.10.0-gpu-py313-cu130-ubuntu22.04-sagemaker"
 DLC_REPO = "pytorch-training"
+# Alternative (medium confidence it exists; py312, cu130): the Hugging Face training image.
+DLC_ALTERNATIVE = "huggingface-pytorch-training:2.11.0-transformers5.13.1-cu130-amzn2023"
 INSTANCES = ("ml.g5.2xlarge", "ml.g6e.xlarge")  # 24GB A10G / 48GB L40S; others allowed with --instance
 DEFAULT_INSTANCE = "ml.g5.2xlarge"
 DEFAULT_MAX_RUNTIME = 8 * 3600
@@ -46,12 +52,15 @@ def _session(profile: str | None, region: str | None):
     return _boto3().Session(profile_name=profile, region_name=resolve_region(region))
 
 
-def image_uri(region: str) -> str:
-    return f"{DLC_ACCOUNT}.dkr.ecr.{region}.amazonaws.com/{DLC_REPO}:{DLC_TAG}"
+def image_uri(region: str, repo_tag: str | None = None) -> str:
+    """Default DLC, or repo_tag ('repo:tag', e.g. DLC_ALTERNATIVE), or a full image URI containing '/'."""
+    if repo_tag and "/" in repo_tag:
+        return repo_tag
+    return f"{DLC_ACCOUNT}.dkr.ecr.{region}.amazonaws.com/{repo_tag or f'{DLC_REPO}:{DLC_TAG}'}"
 
 
 def default_job_name() -> str:
-    return "hrc-slm-qwen25-7b-" + time.strftime("%Y%m%d-%H%M%S")
+    return "hrc-slm-qwen3-8b-" + time.strftime("%Y%m%d-%H%M%S")
 
 
 def build_source_tar(dest: str | Path, root: Path = PKG_ROOT) -> Path:
@@ -96,20 +105,21 @@ def build_request(
     max_runtime: int = DEFAULT_MAX_RUNTIME,
     volume_gb: int = 200,
     hyperparameters: dict | None = None,
+    image: str | None = None,
 ) -> dict:
     prefix = f"s3://{bucket}/hrc-slm"
     hp = {
         "sagemaker_program": ENTRY,
         "sagemaker_submit_directory": source_uri,
         "sagemaker_region": region,
-        "config": "configs/qwen25-7b.yaml",
+        "config": "configs/qwen3-8b.yaml",
         **(hyperparameters or {}),
     }
     stopping: dict = {"MaxRuntimeInSeconds": max_runtime}
     req: dict = {
         "TrainingJobName": job_name,
         "RoleArn": role_arn,
-        "AlgorithmSpecification": {"TrainingImage": image_uri(region), "TrainingInputMode": "File"},
+        "AlgorithmSpecification": {"TrainingImage": image_uri(region, image), "TrainingInputMode": "File"},
         "InputDataConfig": [
             {
                 "ChannelName": ch,
@@ -123,9 +133,11 @@ def build_request(
             }
             for ch in ("train", "dev")
         ],
-        "OutputDataConfig": {
-            "S3OutputPath": f"{prefix}/models"
-        },  # artifacts: models/<job>/output/model.tar.gz
+        # CompressionType NONE (documented, default is GZIP): SageMaker uploads the files of /opt/ml/model as they
+        # are under models/<job>/output/model/ (adapter/ and merged/), so serving can point straight at
+        # .../output/model/merged/ with no download, untar or re-upload.
+        # https://docs.aws.amazon.com/sagemaker/latest/dg/model-train-storage-uncompressed.html
+        "OutputDataConfig": {"S3OutputPath": f"{prefix}/models", "CompressionType": "NONE"},
         "ResourceConfig": {"InstanceType": instance, "InstanceCount": 1, "VolumeSizeInGB": volume_gb},
         "StoppingCondition": stopping,
         # SageMaker expects every hyperparameter JSON-encoded (what the SDK does for script mode).
@@ -153,6 +165,7 @@ def launch(
     spot: bool = False,
     max_runtime: int = DEFAULT_MAX_RUNTIME,
     hyperparameters: dict | None = None,
+    image: str | None = None,
     profile: str | None = None,
     region: str | None = None,
     root: Path = PKG_ROOT,
@@ -190,12 +203,15 @@ def launch(
         spot=spot,
         max_runtime=max_runtime,
         hyperparameters=hyperparameters,
+        image=image,
     )
     sm.create_training_job(**req)
+    model_prefix = f"s3://{bucket}/hrc-slm/models/{job_name}/output/model/"
     return {
         "job_name": job_name,
         "region": region,
-        "model_artifact": f"s3://{bucket}/hrc-slm/models/{job_name}/output/model.tar.gz",
+        "model_artifact": model_prefix,  # uncompressed: adapter/ and merged/ underneath
+        "merged_model": model_prefix + "merged/",  # pass to 'serve deploy --model-s3'
     }
 
 

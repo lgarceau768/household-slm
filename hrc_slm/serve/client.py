@@ -6,10 +6,12 @@ import json
 import re
 import uuid
 
+from hrc_slm.prompts import CHAT_TEMPLATE_KWARGS
 from hrc_slm.serve import sampling
 from hrc_slm.serve.aws import make_session, resolve_region
 
 _TOOL_CALL = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.DOTALL)
+_THINK = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 
 
 def parse_hermes_tool_calls(text: str) -> tuple[str, list[dict]]:
@@ -41,9 +43,13 @@ def parse_hermes_tool_calls(text: str) -> tuple[str, list[dict]]:
 
 
 def normalize_response(data: dict) -> dict:
-    """Ensure choices[0].message.tool_calls is populated when the server returned Hermes text instead."""
+    """Strip any <think>...</think> block (data["thinking_stripped"] is set when one was found) and ensure
+    choices[0].message.tool_calls is populated when the server returned Hermes text instead."""
     for choice in data.get("choices", []):
         msg = choice.get("message") or {}
+        if msg.get("content") and "</think>" in msg["content"]:
+            msg["content"] = _THINK.sub("", msg["content"]).strip()
+            data["thinking_stripped"] = True
         if not msg.get("tool_calls") and "<tool_call>" in (msg.get("content") or ""):
             content, calls = parse_hermes_tool_calls(msg["content"])
             if calls:
@@ -84,7 +90,12 @@ class SageMakerChatClient:
         max_tokens: int = sampling.AGENT.max_tokens,
     ) -> dict:
         """Return the OpenAI-style chat completion (dict). Token counts are in `usage`."""
-        body: dict = {"messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+        body: dict = {
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "chat_template_kwargs": dict(CHAT_TEMPLATE_KWARGS),
+        }
         if top_p is not None:
             body["top_p"] = top_p
         if tools:

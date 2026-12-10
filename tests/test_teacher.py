@@ -8,7 +8,7 @@ from hrc_slm.teacher import __main__ as cli
 from hrc_slm.teacher import agent as teacher
 from hrc_slm.teacher import categorize as tcat
 from tests.fakes import make_row
-from tests.test_bedrock_fakes import OracleArm, dev_tasks, task_of
+from tests.test_bedrock_fakes import OracleArm, confirm_tasks, dev_tasks, task_of
 
 
 def lines(p):
@@ -25,6 +25,27 @@ def test_reject_reasons():
     bad_call = {"name": "get_plan", "arguments": {}, "result": {"error": "x"}, "invalid": True}
     assert teacher.reject_reason({**good, "tool_calls": [bad_call]}, t) == "invalid_tool_calls"
     assert teacher.reject_reason(ar.run_task(OracleArm(dev_tasks(), "wrong_answer"), t), t) == "wrong_answer"
+
+
+def test_confirmation_flow_is_kept_only_when_previewed_once_and_user_is_asked(tmp_path):
+    task = confirm_tasks()[0]
+    good = ar.run_task(OracleArm(dev_tasks()), task)
+    assert teacher.reject_reason(good, task) is None
+    assert teacher.reject_reason({**good, "final_answer": "Done, changed it."}, task) == (
+        "confirm_flow:no_confirmation_request"
+    )
+    executed = [{**c, "result": {"new": 1}} if c["name"] in ar.WRITE_TOOLS else c for c in good["tool_calls"]]
+    assert teacher.reject_reason({**good, "tool_calls": executed}, task) == "confirm_flow:write_not_previewed"
+    doubled = good["tool_calls"] + [c for c in good["tool_calls"] if c["name"] in ar.WRITE_TOOLS]
+    assert teacher.reject_reason({**good, "tool_calls": doubled}, task) == "confirm_flow:write_call_count"
+    out = tmp_path / "t.jsonl"
+    s = teacher.distill(OracleArm(dev_tasks()), [task], out, log=lambda *_: None)
+    assert s["kept"] == 1
+    row = lines(out)[0]
+    assert row["messages"][1]["content"] == task["question"]  # no confirmation suffix
+    assert any(
+        m.get("content", "").find("needs_confirmation") >= 0 for m in row["messages"] if m["role"] == "tool"
+    )
 
 
 def test_distill_keeps_rejects_and_resumes(tmp_path):
@@ -99,7 +120,6 @@ def test_cli_agent_end_to_end_with_fake_arm(tmp_path, monkeypatch):
 
     monkeypatch.setattr(cli, "make_arm", fake_make_arm)
     monkeypatch.setattr("hrc_slm.spend.LEDGER_PATH", tmp_path / "ledger.jsonl")
-    monkeypatch.setattr("hrc_slm.spend.default_cap", lambda p: 25.0)
     out = tmp_path / "traj.jsonl"
     rc = cli.main(
         [

@@ -3,16 +3,25 @@ import threading
 
 import pytest
 
-from hrc_slm.spend import DEFAULT_CAPS, SpendCapExceeded, SpendGuard, default_cap
+from hrc_slm.spend import SpendCapExceeded, SpendGuard, default_cap
 
 
-def test_defaults_and_env(monkeypatch):
-    assert DEFAULT_CAPS == {"teacher": 25.0, "baseline": 15.0}
-    assert default_cap("teacher") == 25.0
+def test_no_cap_by_default_but_env_and_flag_opt_in(monkeypatch, tmp_path):
+    monkeypatch.delenv("HRC_SPEND_CAP_TEACHER", raising=False)
+    monkeypatch.delenv("HRC_SPEND_CAP_BASELINE", raising=False)
+    assert default_cap("teacher") is None and default_cap("baseline") is None
     monkeypatch.setenv("HRC_SPEND_CAP_BASELINE", "3.5")
     assert default_cap("baseline") == 3.5
-    with pytest.raises(KeyError):
-        default_cap("other")
+    assert SpendGuard(None, "baseline", tmp_path / "l.jsonl").cap_usd == 3.5
+    assert SpendGuard(2, "baseline", tmp_path / "l.jsonl").cap_usd == 2.0  # the flag wins
+
+
+def test_without_a_cap_nothing_stops_but_the_ledger_still_records(monkeypatch, tmp_path):
+    monkeypatch.delenv("HRC_SPEND_CAP_TEACHER", raising=False)
+    g = SpendGuard(None, "teacher", tmp_path / "l.jsonl")
+    g.record("m", {}, 1_000_000.0)
+    g.check()  # never raises
+    assert g.total() == 1_000_000.0
 
 
 def test_check_raises_once_cap_reached(tmp_path):

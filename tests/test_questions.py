@@ -52,6 +52,17 @@ def test_task_schema(train):
             assert all(c["arguments"].get(k) == v for k, v in c["arguments_subset"].items())
 
 
+def test_confirmation_flow_share_and_shape(train):
+    writes = [t for t in train if t["write"]]
+    flow = [t for t in writes if t["confirmation_flow"]]
+    assert flow and 0.1 <= len(flow) / len(writes) <= 0.5  # about 30%
+    assert not any(t["confirmation_flow"] for t in train if not t["write"])
+    for t in flow:  # same reference calls and answer; the text has no confirmation in it
+        assert not re.search(r"\b(confirm\w*|go ahead|yes)\b", t["question"], re.IGNORECASE)
+    assert {t["intent"] for t in flow} >= {"set_target", "categorize_txn"}
+    assert generate_tasks(40, "dev", seed=3) == generate_tasks(40, "dev", seed=3)  # deterministic
+
+
 def test_write_tasks_change_state(train):
     for t in [t for t in train if t["write"]][:30]:
         sim, _ = run_expected(t)

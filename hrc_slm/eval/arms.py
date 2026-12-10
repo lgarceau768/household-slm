@@ -12,12 +12,14 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 from hrc_slm.pricing import cost_claude
+from hrc_slm.prompts import CHAT_TEMPLATE_KWARGS
 
 BEDROCK_PRICE_NOTE = (
-    "Costs use the Anthropic list prices in hrc_slm.pricing for every provider. Amazon Bedrock list prices "
-    "for these models may differ (regional or cross-region inference profiles, batch/priority tiers), and no "
-    "authoritative Bedrock price sheet was available when this was written; treat Bedrock cost as an "
-    "estimate and reconcile against the AWS bill."
+    "Costs use the Anthropic list prices in hrc_slm.pricing, which are the Bedrock on-demand prices of the global "
+    "endpoint (checked 2026-12-10, see docs/aws-facts.md). Regional (geo) inference profiles cost about 10% more, "
+    "Haiku 5.5 charges more above 100K tokens per request, and batch/priority tiers differ; the AWS Bedrock "
+    "pricing page itself did not expose its tables, so treat Bedrock cost as an estimate and reconcile against the "
+    "AWS bill."
 )
 DEFAULT_REGION = "us-east-1"
 CLAUDE_PROVIDERS = ("bedrock", "anthropic")
@@ -311,6 +313,7 @@ class OpenAICompatArm:
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "temperature": 0,
             "max_tokens": self.max_tokens,
+            "chat_template_kwargs": dict(CHAT_TEMPLATE_KWARGS),
         }
         t0 = time.perf_counter()
         data = self._post(f"{self.base_url}/v1/chat/completions", payload, self._headers)
@@ -330,6 +333,7 @@ class OpenAICompatArm:
             "temperature": 0.2,
             "top_p": 0.9,
             "max_tokens": max(self.max_tokens, 1024),
+            "chat_template_kwargs": dict(CHAT_TEMPLATE_KWARGS),
         }
         t0 = time.perf_counter()
         data = self._post(f"{self.base_url}/v1/chat/completions", payload, self._headers)

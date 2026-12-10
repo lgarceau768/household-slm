@@ -290,7 +290,24 @@ def test_client_request_shape_and_ic():
     body = json.loads(kw["Body"])
     assert body["temperature"] == 0.2 and body["top_p"] == 0.9 and body["max_tokens"] == 1024
     assert body["tools"] == tools and body["messages"][0]["content"] == "q"
+    assert body["chat_template_kwargs"] == {"enable_thinking": False}
     assert out["choices"][0]["message"]["content"] == "hi"
+
+
+def test_client_strips_think_block_and_flags_it():
+    rt = FakeRuntime(reply("<think>\nhmm\n</think>\n\nThe answer."))
+    out = SageMakerChatClient("ep", "us-east-1", runtime=rt).chat([{"role": "user", "content": "q"}])
+    assert out["choices"][0]["message"]["content"] == "The answer." and out["thinking_stripped"] is True
+    clean = SageMakerChatClient("ep", "us-east-1", runtime=FakeRuntime(reply("plain"))).chat([])
+    assert "thinking_stripped" not in clean
+
+
+def test_container_env_matches_lmi_tool_calling_guide():
+    env = sm.CONTAINER_ENV
+    assert env["OPTION_ROLLING_BATCH"] == "vllm" and env["OPTION_TOOL_CALL_PARSER"] == "hermes"
+    assert env["OPTION_ENABLE_AUTO_TOOL_CHOICE"] == "true"
+    assert not [k for k in env if "REASONING" in k]  # reasoning parsers break hermes tool calls
+    assert sm.LMI_IMAGE_TAG.startswith("0.40.0-lmi31")
 
 
 def test_client_hermes_fallback():
@@ -316,6 +333,7 @@ def test_arm_complete_and_cost():
     body = json.loads(rt.of("invoke_endpoint")[0]["Body"])
     assert body["temperature"] == 0 and body["max_tokens"] == sampling.CATEGORIZE.max_tokens
     assert "top_p" not in body and "tools" not in body
+    assert body["chat_template_kwargs"] == {"enable_thinking": False}
 
 
 def test_make_sagemaker_arm_spec():

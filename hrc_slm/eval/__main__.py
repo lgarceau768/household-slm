@@ -30,7 +30,9 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--profile", help="AWS profile (default: env AWS_PROFILE)")
     p.add_argument("--region", help="AWS region (default: env AWS_REGION, then us-east-1)")
     p.add_argument(
-        "--cap", type=float, help="baseline spend cap in USD (default 15, env HRC_SPEND_CAP_BASELINE)"
+        "--cap",
+        type=float,
+        help="optional baseline spend cap in USD (default: no cap, env HRC_SPEND_CAP_BASELINE)",
     )
 
 

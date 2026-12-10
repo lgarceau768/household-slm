@@ -88,7 +88,8 @@ def test_launch(env):
         hyperparameters={"epochs": "2"},
     )  # fmt: skip
     assert seen == {"profile": "p", "region": "us-east-1"}
-    assert res["model_artifact"] == "s3://bk/hrc-slm/models/job1/output/model.tar.gz"
+    assert res["model_artifact"] == "s3://bk/hrc-slm/models/job1/output/model/"
+    assert res["merged_model"] == "s3://bk/hrc-slm/models/job1/output/model/merged/"
     req = sm.created[0]
     assert req["AlgorithmSpecification"]["TrainingImage"].endswith(sj.DLC_TAG)
     assert req["ResourceConfig"]["InstanceType"] == "ml.g5.2xlarge"
@@ -96,7 +97,8 @@ def test_launch(env):
     hp = {k: json.loads(v) for k, v in req["HyperParameters"].items()}
     assert hp["sagemaker_program"] == "run_train.py" and hp["epochs"] == "2"
     assert hp["sagemaker_submit_directory"] == "s3://bk/hrc-slm/code/job1/sourcedir.tar.gz"
-    assert req["OutputDataConfig"]["S3OutputPath"] == "s3://bk/hrc-slm/models"
+    assert req["OutputDataConfig"] == {"S3OutputPath": "s3://bk/hrc-slm/models", "CompressionType": "NONE"}
+    assert hp["config"] == "configs/qwen3-8b.yaml"
     assert [c["ChannelName"] for c in req["InputDataConfig"]] == ["train", "dev"]
     keys = [u[2] for u in s3.uploads]
     assert "hrc-slm/data/job1/train/train.jsonl" in keys and "hrc-slm/code/job1/sourcedir.tar.gz" in keys
@@ -119,6 +121,20 @@ def test_spot_and_role_env(env, monkeypatch):
     assert "us-west-2" in req["AlgorithmSpecification"]["TrainingImage"]
 
 
+def test_image_override(env):
+    sm, s3, seen, data, tmp = env
+    sj.launch(
+        bucket="b", role_arn="r", job_name="j1", data_dir=data, work_dir=tmp / "w", image=sj.DLC_ALTERNATIVE
+    )
+    sj.launch(
+        bucket="b", role_arn="r", job_name="j2", data_dir=data, work_dir=tmp / "w", image="1.dkr.ecr.x/y:z"
+    )
+    assert sm.created[0]["AlgorithmSpecification"]["TrainingImage"].endswith(
+        "/huggingface-pytorch-training:2.11.0-transformers5.13.1-cu130-amzn2023"
+    )
+    assert sm.created[1]["AlgorithmSpecification"]["TrainingImage"] == "1.dkr.ecr.x/y:z"
+
+
 def test_refuses_existing_job(env):
     sm, s3, seen, data, tmp = env
     sm.existing.add("dup")
@@ -139,7 +155,7 @@ def test_source_tar(tmp_path):
     t = sj.build_source_tar(tmp_path / "o" / "s.tar.gz")
     names = tarfile.open(t).getnames()
     assert "run_train.py" in names and "requirements.txt" in names
-    assert "hrc_slm/train/train.py" in names and "configs/qwen25-7b.yaml" in names
+    assert "hrc_slm/train/train.py" in names and "configs/qwen3-8b.yaml" in names
     assert not any("__pycache__" in n for n in names)
 
 
@@ -173,5 +189,5 @@ def test_cli_build_sft_and_dispatch(tmp_path, monkeypatch, capsys):
     assert json.loads(capsys.readouterr().out)["cat"] == 1
     got = {}
     monkeypatch.setattr(sj, "launch", lambda **kw: got.update(kw) or {"job_name": "j"})
-    main(["sagemaker", "--bucket", "b", "--role-arn", "r", "--hp", "epochs=2", "--spot"])
-    assert got["hyperparameters"] == {"epochs": "2"} and got["spot"] is True
+    main(["sagemaker", "--bucket", "b", "--role-arn", "r", "--hp", "epochs=2", "--spot", "--image", "r:t"])
+    assert got["hyperparameters"] == {"epochs": "2"} and got["spot"] is True and got["image"] == "r:t"

@@ -1,8 +1,14 @@
-"""List prices as of 2026-12-10. GPU prices: verify before quoting."""
+"""List prices as of 2026-12-10. Sources and confidence for every figure: docs/aws-facts.md."""
 
 from __future__ import annotations
 
-# (input, output) USD per 1M tokens
+# (input, output) USD per 1M tokens. Bedrock on-demand, global endpoint (checked 2026-12-10).
+# Opus/Sonnet match Anthropic's first-party page https://platform.claude.com/docs/en/about-claude/pricing (also
+# https://www.economize.cloud/blog/aws-bedrock-pricing/); Haiku is third-party only
+# (https://www.logeshwaran.org/2026/10/claude-opus-5-5-on-amazon-bedrock.html), confidence medium.
+# Regional (geo) endpoints cost about 10% more: Opus 4.40/22.00, Sonnet 2.20/11.00, Haiku 0.11/0.55. Haiku above
+# 100K tokens per request is 0.50/2.50 (not modelled: our calls are far below that).
+# The AWS page https://aws.amazon.com/bedrock/pricing/ did not expose its price tables to the check.
 CLAUDE_PRICES: dict[str, tuple[float, float]] = {
     "claude-opus-5-5": (4.0, 20.0),
     "claude-sonnet-5-5": (2.0, 10.0),
@@ -11,13 +17,21 @@ CLAUDE_PRICES: dict[str, tuple[float, float]] = {
 CACHE_READ_MULT = 0.1
 CACHE_WRITE_MULT = 1.25
 
-# SageMaker on-demand us-east-1 USD/hour. VERIFY BEFORE QUOTING.
+# SageMaker on-demand us-east-1 USD/hour.
+# ml.g5.2xlarge 1.52: the "LLM hosting" rate in a pricing example on https://aws.amazon.com/sagemaker/ai/pricing/
+# (checked 2026-12-10, confidence medium: not confirmed as the real-time inference list price, and the training
+# rate for this instance is unverified).
+# The other three are UNVERIFIED figures carried over from before 2026-12-10: the official page lists no price
+# for them. EC2 on-demand reference only (instances.vantage.sh, not SageMaker prices; SageMaker ml.* typically
+# carries a markup, about 25% for g5.2xlarge): g5.xlarge 1.006, g5.2xlarge 1.212, g6.xlarge 0.805,
+# g6e.xlarge 1.861. Check the AWS pricing page or the Billing console before quoting them.
 GPU_HOURLY: dict[str, float] = {
     "ml.g5.xlarge": 1.408,
-    "ml.g5.2xlarge": 1.515,
+    "ml.g5.2xlarge": 1.52,
     "ml.g6.xlarge": 1.222,
     "ml.g6e.xlarge": 2.699,
 }
+GPU_HOURLY_UNVERIFIED = frozenset({"ml.g5.xlarge", "ml.g6.xlarge", "ml.g6e.xlarge"})
 
 
 def cost_claude(model: str, usage: dict) -> float:

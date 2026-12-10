@@ -2,7 +2,8 @@
 
 A trajectory is kept when the run ended normally with a final answer, the answer passes the programmatic check
 (numeric match for money/count, text match otherwise), and the tool calls cover the task's expected calls with
-no unexpected write. Kept trajectories go to --out; rejected ones are logged to <out>.rejected.jsonl (reason
+no unexpected write. A confirmation-flow task (write intent, no confirmation in the text) is kept only if the
+model made exactly one write call, got the preview, did not repeat it, and ended by asking the user to confirm. Kept trajectories go to --out; rejected ones are logged to <out>.rejected.jsonl (reason
 only, no model text) and are not retried on resume. Tasks that failed with an API error are not recorded, so a
 resume retries them.
 """
@@ -34,6 +35,9 @@ def reject_reason(traj: dict, task: dict) -> str | None:
         return "invalid_tool_calls"
     if not agent_runner.calls_cover_expected(traj, task):
         return "tool_calls_mismatch"
+    if task.get("confirmation_flow"):
+        problem = agent_runner.confirm_flow_problem(traj, task)
+        return f"confirm_flow:{problem}" if problem else None
     if not agent_runner.answer_correct(traj, task):
         return "wrong_answer"
     return None
@@ -95,7 +99,8 @@ def distill(
                 stats["rejected"] += 1
             n = stats["kept"] + stats["rejected"]
             if n % 25 == 0:
-                spent = f" ledger ${guard.total():.2f}/${guard.cap_usd:.2f}" if guard else ""
+                cap = f"/${guard.cap_usd:.2f}" if guard and guard.cap_usd is not None else ""
+                spent = f" ledger ${guard.total():.2f}{cap}" if guard else ""
                 log(
                     f"{n}/{len(todo)} kept={stats['kept']} rejected={stats['rejected']} run_cost=${stats['cost_usd']:.2f}{spent}"
                 )
