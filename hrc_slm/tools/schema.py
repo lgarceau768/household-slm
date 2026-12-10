@@ -162,7 +162,11 @@ TOOLS: list[dict] = [
             "field": {
                 "type": "string",
                 "enum": ["description", "merchant", "counterparty", "issuer_category"],
-                "description": "Which transaction field the pattern is matched against. Default description.",
+                "description": (
+                    "Which transaction field the pattern is matched against. Default description (the raw "
+                    "bank text, often truncated or prefixed, e.g. 'TST* QUEEN CITY C'). To catch every "
+                    "charge from a merchant, use 'merchant' (the clean name shown in search results)."
+                ),
             },
             "category": {"type": "string", "minLength": 1, "description": "Category to assign."},
             "subcategory": {"type": ["string", "null"], "description": "Subcategory to assign, or null."},

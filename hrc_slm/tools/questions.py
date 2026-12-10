@@ -167,7 +167,7 @@ def b_on_pace(sim, rng):
     item = ln["item"]
     q = rng.choice([
         f"Are we on pace for {item} this month?",
-        f"Is {item} on track this month, or are we overspending?",
+        f"Is {item} on track this month?",
         f"Will we stay within budget on {item} at this rate?",
         f"How are we doing on {item} so far this month, on pace or over?",
     ])  # fmt: skip
