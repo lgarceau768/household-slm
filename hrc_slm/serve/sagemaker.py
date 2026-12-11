@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from hrc_slm.serve import sampling
 from hrc_slm.serve.aws import is_not_found, make_session
 
 PROJECT_TAG = {"Key": "project", "Value": "hrc-slm"}
@@ -51,7 +52,7 @@ LMI_IMAGE_TAG = "0.40.0-lmi31.0.0-cu130"
 CONTAINER_ENV = {
     "HF_MODEL_ID": "/opt/ml/model",
     "OPTION_ROLLING_BATCH": "vllm",
-    "OPTION_MAX_MODEL_LEN": "8192",
+    "OPTION_MAX_MODEL_LEN": str(sampling.MAX_CONTEXT_TOKENS),
     "OPTION_ENABLE_AUTO_TOOL_CHOICE": "true",
     "OPTION_TOOL_CALL_PARSER": "hermes",
     "OPTION_DTYPE": "fp16",

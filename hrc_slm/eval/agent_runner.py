@@ -28,6 +28,7 @@ from pathlib import Path
 from hrc_slm.eval import agent as metrics
 from hrc_slm.eval.categorize import norm
 from hrc_slm.prompts import AGENT_SYSTEM
+from hrc_slm.serve.sampling import ContextTooLong
 from hrc_slm.spend import SpendCapExceeded
 from hrc_slm.tools.household import generate_household
 from hrc_slm.tools.schema import WRITE_TOOLS
@@ -108,7 +109,11 @@ def run_task(arm, task: dict, sim_factory=default_sim_factory, max_steps: int = 
     cost = latency = 0.0
     final, stop, steps = "", "max_steps", 0
     for _ in range(max_steps):
-        turn = arm.chat(system, messages)
+        try:
+            turn = arm.chat(system, messages)
+        except ContextTooLong:
+            final, stop = "", "context_overflow"  # scored as a failed task, never sent to the endpoint
+            break
         steps += 1
         _add_usage(usage, turn.usage)
         cost += turn.cost_usd
@@ -305,6 +310,18 @@ def run(
             traj = run_task(arm, task, sim_factory, max_steps)
         except SpendCapExceeded:
             return None  # keep what was already paid for; the file is marked partial
+        except Exception as e:  # noqa: BLE001 - one failing task (endpoint error) must not lose the whole paid run
+            traj = {
+                "messages": [],
+                "tool_calls": [],
+                "final_answer": "",
+                "usage": {},
+                "cost_usd": 0.0,
+                "latency": 0.0,
+                "stop_reason": f"error:{type(e).__name__}",
+                "steps": 0,
+                "error": str(e)[:300],
+            }
         return {
             "id": task["id"],
             "intent": task["intent"],

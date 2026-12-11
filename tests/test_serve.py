@@ -150,7 +150,7 @@ def test_deploy_variant_mode(tmp_path):
     assert pc["Image"].startswith("763104351884.dkr.ecr.us-east-1.amazonaws.com/djl-inference:")
     env = pc["Environment"]
     assert env["OPTION_ROLLING_BATCH"] == "vllm"
-    assert env["OPTION_MAX_MODEL_LEN"] == "8192"
+    assert env["OPTION_MAX_MODEL_LEN"] == "16384"
     assert env["OPTION_ENABLE_AUTO_TOOL_CHOICE"] == "true"
     assert env["OPTION_TOOL_CALL_PARSER"] == "hermes"
     assert env["OPTION_DTYPE"] == "fp16"
@@ -357,3 +357,22 @@ def test_cli_status(capsys):
 
     assert main(["status", "--endpoint", "ep", "--region", "us-east-1"], clients=make()) == 0
     assert '"exists": false' in capsys.readouterr().out
+
+
+def test_client_refuses_over_long_prompt_before_sending():
+    import pytest
+
+    from hrc_slm.serve import sampling
+    from hrc_slm.serve.client import SageMakerChatClient
+
+    class NoCall:
+        def invoke_endpoint(self, **kw):
+            raise AssertionError("must not send")
+
+    c = SageMakerChatClient.__new__(SageMakerChatClient)
+    c.endpoint, c.inference_component, c._runtime = "e", None, NoCall()
+    big = [
+        {"role": "user", "content": "x" * int(sampling.MAX_CONTEXT_TOKENS * sampling.GUARD_CHARS_PER_TOKEN)}
+    ]
+    with pytest.raises(sampling.ContextTooLong):
+        c.chat(big, max_tokens=16)

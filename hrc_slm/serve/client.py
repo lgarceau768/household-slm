@@ -10,6 +10,12 @@ from hrc_slm.prompts import CHAT_TEMPLATE_KWARGS
 from hrc_slm.serve import sampling
 from hrc_slm.serve.aws import make_session, resolve_region
 
+
+def estimated_tokens(messages: list[dict], tools: list[dict] | None, max_tokens: int) -> int:
+    chars = len(json.dumps(messages, ensure_ascii=False)) + len(json.dumps(tools or [], ensure_ascii=False))
+    return int(chars / sampling.GUARD_CHARS_PER_TOKEN) + max_tokens
+
+
 _TOOL_CALL = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.DOTALL)
 _THINK = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 
@@ -90,6 +96,9 @@ class SageMakerChatClient:
         max_tokens: int = sampling.AGENT.max_tokens,
     ) -> dict:
         """Return the OpenAI-style chat completion (dict). Token counts are in `usage`."""
+        est = estimated_tokens(messages, tools, max_tokens)
+        if est > sampling.MAX_CONTEXT_TOKENS:
+            raise sampling.ContextTooLong(f"about {est} tokens > {sampling.MAX_CONTEXT_TOKENS}")
         body: dict = {
             "messages": messages,
             "temperature": temperature,

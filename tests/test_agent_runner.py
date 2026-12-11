@@ -299,3 +299,37 @@ def test_summarize_reports_confirm_flow_separately():
     m = ar.summarize(results)
     assert m["n_confirm_flow"] == 1 and m["confirm_flow_acc"] == 1.0
     assert m["answer_numeric_match"] == 1.0 and m["answer_acc"] == 1.0
+
+
+def test_context_overflow_stops_task_without_calling_endpoint():
+    from hrc_slm.serve.sampling import ContextTooLong
+
+    class TooLong:
+        name = "toolong"
+
+        def chat(self, system, messages):
+            raise ContextTooLong("about 20000 tokens > 16384")
+
+    traj = ar.run_task(TooLong(), task_of("cat_spend"))
+    assert traj["stop_reason"] == "context_overflow" and traj["steps"] == 0 and traj["final_answer"] == ""
+
+
+def test_run_keeps_other_tasks_when_one_task_errors(tmp_path):
+    task = task_of("cat_spend")
+
+    class Flaky(OracleArm):
+        def __init__(self, tasks):
+            super().__init__(tasks)
+            self.failed = False
+
+        def chat(self, system, messages):
+            if not self.failed:
+                self.failed = True
+                raise RuntimeError("endpoint 424")
+            return super().chat(system, messages)
+
+    path = ar.run(Flaky([task]), [task, task], tmp_path, runid="e")
+    body = json.loads(path.read_text())
+    stops = sorted(r["trajectory"]["stop_reason"] for r in body["results"])
+    assert body["metrics"]["overall"]["n"] == 2
+    assert stops[-1] == "error:RuntimeError"
