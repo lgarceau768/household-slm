@@ -30,6 +30,7 @@ GPU_HOURLY: dict[str, float] = {
     "ml.g5.2xlarge": 1.52,
     "ml.g6.xlarge": 1.222,
     "ml.g6e.xlarge": 2.61,
+    "ml.g6e.2xlarge": 2.8026,  # training, Price List API 2026-12-11
     "ml.p5.4xlarge": 7.91,
 }
 GPU_HOURLY_UNVERIFIED = frozenset({"ml.g5.xlarge", "ml.g6.xlarge"})
