@@ -41,9 +41,17 @@ def test_seed_ranges_disjoint_and_enforced():
         generate_household(5, "test")
     with pytest.raises(ValueError):
         generate_household(200_000, "train")
-    assert [split_for_seed(s) for s in (0, 100_000, 299_999)] == ["train", "dev", "test"]
+    assert [split_for_seed(s) for s in (0, 100_000, 299_999, 300_000)] == ["train", "dev", "test", "heldout"]
     with pytest.raises(ValueError):
-        split_for_seed(300_000)
+        split_for_seed(400_000)
+
+
+def test_heldout_household_uses_new_seeds_and_test_brands():
+    st = generate_household(300_001, "heldout")
+    assert st["split"] == "heldout" and st["seed"] == 300_001
+    with pytest.raises(ValueError):
+        generate_household(200_000, "heldout")
+    assert generate_household(300_001, "heldout") == st
 
 
 def test_shape_within_spec(states):

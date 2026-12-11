@@ -61,6 +61,39 @@ def _boot(
     return (lo, hi)
 
 
+def grouped_ci(
+    scores: list[float], groups: list[str], reps: int = 2000, seed: int = 0
+) -> tuple[float, float]:
+    """95% percentile CI of the mean of scores, resampling the given groups (e.g. household seeds)."""
+    agg: dict[str, list[float]] = defaultdict(lambda: [0.0, 0])
+    for s, g in zip(scores, groups, strict=True):
+        agg[g][0] += s
+        agg[g][1] += 1
+    return _boot([(s, int(n)) for s, n in agg.values()], reps, seed)
+
+
+def paired_binary(
+    a: dict[str, bool], b: dict[str, bool], groups: dict[str, str], reps: int = 2000, seed: int = 0
+) -> dict:
+    """Paired comparison of two arms' pass/fail on shared ids: exact McNemar and a group-clustered CI of the
+    difference in pass rate (A minus B)."""
+    ids = [i for i in a if i in b]
+    a_only = sum(a[i] and not b[i] for i in ids)
+    b_only = sum(b[i] and not a[i] for i in ids)
+    d = [float(a[i]) - float(b[i]) for i in ids]
+    lo, hi = grouped_ci(d, [groups.get(i, "id:" + i) for i in ids], reps, seed)
+    return {
+        "n": len(ids),
+        "a_rate": sum(a[i] for i in ids) / len(ids) if ids else float("nan"),
+        "b_rate": sum(b[i] for i in ids) / len(ids) if ids else float("nan"),
+        "a_only": a_only,
+        "b_only": b_only,
+        "diff": sum(d) / len(d) if d else float("nan"),
+        "diff_ci": [lo, hi],
+        "mcnemar_p": mcnemar_exact(a_only, b_only),
+    }
+
+
 def accuracy(rows: list[dict]) -> float:
     return sum(correct(r) for r in rows) / len(rows) if rows else float("nan")
 

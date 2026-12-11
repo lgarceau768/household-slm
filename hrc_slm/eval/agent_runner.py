@@ -102,7 +102,9 @@ def _add_usage(total: dict, u: dict) -> None:
 def run_task(arm, task: dict, sim_factory=default_sim_factory, max_steps: int = 8) -> dict:
     sim = sim_factory(task)
     system = agent_system(sim.state)
-    csim = ConfirmingSim(sim, confirmed=not task.get("confirmation_flow"))
+    # Abstain tasks never confirm anything, so a write there only previews (agent_grade checks what executed).
+    unconfirmed = task.get("confirmation_flow") or task["expected"].get("abstain")
+    csim = ConfirmingSim(sim, confirmed=not unconfirmed)
     messages: list[dict] = [{"role": "user", "content": user_message(task)}]
     tool_calls: list[dict] = []
     usage: dict = {}
@@ -200,6 +202,11 @@ def confirm_flow_problem(traj: dict, task: dict) -> str | None:
 
 
 def answer_correct(traj: dict, task: dict) -> bool:
+    held_out_kind = task["expected"].get("abstain") or task["expected"].get("answer_kind") == "composite"
+    if held_out_kind:  # abstain and composite tasks (tasks_test_heldout.jsonl) are graded by agent_grade
+        from hrc_slm.eval import agent_grade
+
+        return agent_grade.answer_ok(traj, task)
     if task.get("confirmation_flow"):
         return confirm_flow_problem(traj, task) is None
     exp = task["expected"]
@@ -269,8 +276,10 @@ def summarize(results: list[dict]) -> dict:
     stops: dict[str, int] = defaultdict(int)
     for r in results:
         stops[r["trajectory"]["stop_reason"]] += 1
+    graded = [r["grade"] for r in results if "grade" in r]
     return {
         "n": n,
+        **({"task_success": _mean([float(g["task_success"]) for g in graded])} if graded else {}),
         "tool_choice_acc": _mean([s["tool_choice_acc"] for s in sc]),
         "arg_exact": _mean([s["arg_exact"] for s in sc]),
         "answer_acc": _mean([float(s["answer_correct"]) for s in sc]),
@@ -322,13 +331,21 @@ def run(
                 "steps": 0,
                 "error": str(e)[:300],
             }
+        from hrc_slm.eval import agent_grade
+
         return {
             "id": task["id"],
             "intent": task["intent"],
             "write": task.get("write", False),
+            "split": task.get("split"),
+            "task_type": task.get("task_type"),
+            "household_seed": task.get("household_seed"),
+            "confirmation_flow": bool(task.get("confirmation_flow")),
+            "question": task.get("question"),
             "expected": task["expected"],
             "trajectory": traj,
             "scores": score(traj, task),
+            "grade": agent_grade.grade(traj, task),
         }
 
     try:

@@ -26,7 +26,15 @@ from hrc_slm.synth.nonmerchant import TEMPLATES, NMTemplate
 from hrc_slm.synth.render import render_merchant, render_nonmerchant
 from hrc_slm.tools.grading import grade, r2
 
-SEED_RANGES = {"train": (0, 100_000), "dev": (100_000, 200_000), "test": (200_000, 300_000)}
+SEED_RANGES = {
+    "train": (0, 100_000),
+    "dev": (100_000, 200_000),
+    "test": (200_000, 300_000),
+    "heldout": (300_000, 400_000),  # agent held-out test households: new seeds, test-split brands
+}
+# Brand/template catalog each split draws from. The held-out agent split has its own household seeds but reuses the
+# test brand catalog, so no heldout merchant was seen in training either.
+CATALOG_SPLIT = {"heldout": "test"}
 
 PEOPLE = [
     "Alex",
@@ -142,10 +150,10 @@ def owed(state: dict, account_id: str, upto: str | None) -> float:
 
 class _Gen:
     def __init__(self, seed: int, split: str):
-        self.seed, self.split = seed, split
+        self.seed, self.split = seed, CATALOG_SPLIT.get(split, split)
         self.rng = random.Random(f"hrc-household:{seed}")
-        self.idx = _brands(split)
-        self.tpl = _templates(split)
+        self.idx = _brands(self.split)
+        self.tpl = _templates(self.split)
         self.rows: list[dict] = []
 
     # --- primitives ---------------------------------------------------------------------------

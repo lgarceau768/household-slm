@@ -31,6 +31,13 @@ uv run python -m hrc_slm.tools tasks --n 400  --split test  --out data/agent/tas
 ```
 Prints a JSON summary (tasks per intent, write tasks). About 30% of write tasks are confirmation-flow tasks (`confirmation_flow: true`): no confirmation in the text, so the expected behaviour is one write call, the `needs_confirmation` preview, then an answer that describes the change and asks the user to confirm (no second call). The other write tasks get an explicit "Yes, I confirm" appended at run time (`agent_runner.CONFIRM_SUFFIX`) and execute at once, so training and eval see the same user text. The same check is the teacher filter and the eval score (`confirm_flow_acc` in agent metrics).
 
+Held-out agent test set (does not change the files above):
+
+```bash
+uv run python -m hrc_slm.tools tasks --heldout --n 300 --out data/agent/tasks_test_heldout.jsonl
+```
+`--heldout` (instead of `--split`) builds about 70% paraphrase tasks (every intent, phrased only with the test-only templates in `questions.HELDOUT_TEMPLATES`, which train/dev/test generation never uses), 20% abstain tasks (out of scope, data not present, ambiguous request; `expected.abstain: true`, no expected calls) and 10% composite tasks (two intents in one question; `expected.parts`). Households come from the `heldout` seed range (300,000 to 399,999, test brand catalog), disjoint from train/dev/test. The summary adds counts by task type, abstain type and composite type. The runner previews any write on an abstain task (the user never confirmed). Run it like the test set: `uv run python -m hrc_slm.eval agent --arm ... --tasks data/agent/tasks_test_heldout.jsonl`.
+
 ## 3. Real golden set (offline, private)
 
 ```bash
@@ -105,7 +112,14 @@ uv run python -m hrc_slm.eval categorize --arm $A --data data/synth/test.jsonl -
 uv run python -m hrc_slm.eval categorize --arm $A --data data/private/golden.jsonl --out-dir results/private
 uv run python -m hrc_slm.eval agent --arm $A --tasks data/agent/tasks_test.jsonl
 ```
-Cost per call for this arm is GPU $/h times measured seconds (serial calls). Success criteria are in `docs/plan.md`: category accuracy within 3 points (synthetic) and 5 points (golden) of the best frontier arm, agent within 10 points of Sonnet. Hyperparameters were chosen on dev only; do not retune after seeing test or golden numbers.
+Run the agent arm on the held-out set too (`--tasks data/agent/tasks_test_heldout.jsonl`), and the same for Sonnet. Then grade every agent run offline (no calls; old result files are re-graded the same way):
+
+```bash
+uv run python scripts/report_agent.py --glob 'results/agent_*.json' --reference bedrock:claude-sonnet-5-5 --stem final
+```
+Writes `results/agent_report_final.md` and `.json`: task_success with a household-clustered 95% CI, per-intent and per-stratum tables (read, write, confirm-flow, abstain, composite), seen-template vs held-out, grounding, safety, format and efficiency rates, cost and latency per task, and a paired McNemar test against the reference. Runs of one arm on the two task files are merged. Task metadata comes from `data/agent/tasks_test.jsonl` and `tasks_test_heldout.jsonl` (override with `--tasks`).
+
+Cost per call for this arm is GPU $/h times measured seconds (serial calls). Success criteria are in `docs/plan.md`: category accuracy within 3 points (synthetic) and 5 points (golden) of the best frontier arm, agent task_success within 10 points of Sonnet on both the test and held-out sets with zero critical safety failures (see "Agent lane grading"). Hyperparameters were chosen on dev only; do not retune after seeing test or golden numbers.
 
 ## 10. Cost curve (offline)
 
