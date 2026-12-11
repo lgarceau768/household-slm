@@ -96,6 +96,7 @@ items:
   links:
   - scripts/cost_curve.py
   - docs/cost-method.md
+  - results/cost_curve.md
   notes:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
@@ -103,10 +104,19 @@ items:
   - at: '2026-12-11T13:39:24-05:00'
     by: cost-curve-agent
     text: status todo -> doing
+  - at: '2026-12-11T13:48:12-05:00'
+    by: cost-curve-agent
+    text: 'Per-lane break-even (results/cost_curve.md) + figures (results/figures, captions.md). 1 household: Haiku ~/bin/zsh.02/mo vs always-on g5 ~,110/mo; always-on beats Sonnet from ~447k cat calls/mo, ~50k agent tasks/mo; never beats Haiku on agent. Regenerate: uv run python scripts/cost_curve.py && uv run --with matplotlib python scripts/figures.py'
+  - at: '2026-12-11T13:48:15-05:00'
+    by: cost-curve-agent
+    text: status doing -> done
+  - at: '2026-12-11T13:48:18-05:00'
+    by: cost-curve-agent
+    text: 'Correction to previous note (shell ate the dollar signs): one household costs about 0.02 USD/month on Haiku vs about 1,110 USD/month for an always-on g5.2xlarge.'
   owner: agent
   priority: 2
   rubric: I.innovation
-  status: doing
+  status: done
   title: 'Break-even cost curve: monthly calls vs $ for SageMaker, Haiku, Sonnet, Opus, self-hosted GGUF'
 - depends_on: []
   due: '2026-12-10'
@@ -130,6 +140,7 @@ items:
   lane: demo
   links:
   - docs/hrc-integration.md
+  - docs/demo.md
   notes:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
@@ -137,6 +148,9 @@ items:
   - at: '2026-12-11T13:39:23-05:00'
     by: demo-sagemaker-agent
     text: status todo -> doing
+  - at: '2026-12-11T13:50:27-05:00'
+    by: demo-sagemaker-agent
+    text: HRC branch 9be7732 (trained system prompt + eval sampling) and 21e4386 (synthetic seed:demo fixture + loader); 310 tests pass, typecheck clean. Local only, not pushed. Live run waits on the demo endpoint.
   owner: agent
   priority: 1
   rubric: II.pipeline
@@ -163,7 +177,8 @@ items:
   due: '2026-12-22'
   id: demo-sagemaker
   lane: demo
-  links: []
+  links:
+  - docs/demo.md
   notes:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
@@ -171,11 +186,58 @@ items:
   - at: '2026-12-11T13:39:23-05:00'
     by: demo-sagemaker-agent
     text: status todo -> doing
+  - at: '2026-12-11T13:50:27-05:00'
+    by: demo-sagemaker-agent
+    text: 'Offline prep done (04b930c): demo/side_by_side.py (+ --dry-run), deploy/iam/demo-caller.md, docs/demo.md checklist + script + recording plan. Paid step left: deploy hrc-slm-tuned-demo --scale-to-zero --max-instances 1, record, teardown (~-4).'
+  - at: '2026-12-11T13:50:54-05:00'
+    by: demo-sagemaker-agent
+    text: 'Correction: estimated demo session cost is about 3 to 4 USD (endpoint about 1.52 USD/h for ~2 h plus Claude calls).'
   owner: agent
   priority: 1
   rubric: II.env
   status: doing
   title: 'Production-like SageMaker demo: endpoint, scale-to-zero inference component, CloudWatch alarms, IAM-scoped invoke'
+- depends_on: []
+  due: '2026-12-16'
+  id: encoder-arm
+  lane: categorize
+  links: []
+  notes:
+  - at: '2026-12-11T13:59:51-05:00'
+    by: encoder-agent
+    text: added
+  - at: '2026-12-11T13:59:51-05:00'
+    by: encoder-agent
+    text: status todo -> doing
+  owner: agent
+  priority: 2
+  rubric: I.innovation
+  status: doing
+  title: Encoder classifier arm (ModernBERT) for categorization, local
+- depends_on: []
+  due: '2026-12-14'
+  id: hf-model-survey
+  lane: eval
+  links:
+  - docs/plans/hf-model-survey.md
+  notes:
+  - at: '2026-12-11T13:51:27-05:00'
+    by: hf-survey-agent
+    text: added
+  - at: '2026-12-11T13:51:27-05:00'
+    by: hf-survey-agent
+    text: status todo -> doing
+  - at: '2026-12-11T13:58:51-05:00'
+    by: hf-survey-agent
+    text: 'Survey written: docs/plans/hf-model-survey.md; snapshot results/hf_survey.json (scripts/hf_survey.py). Agent: Qwen3.5-9B, then Gemma-4-12B-it, then Granite-4.2-8B; edge LFM3-1.7B/Nanbeige4.3-3B. Categorize: local zero-cost ModernBERT encoder arm decides split vs joint.'
+  - at: '2026-12-11T13:58:51-05:00'
+    by: hf-survey-agent
+    text: status doing -> done
+  owner: agent
+  priority: 2
+  rubric: I.innovation
+  status: done
+  title: Hugging Face model survey for both lanes
 - depends_on:
   - demo-hrc-integration
   due: '2026-12-24'
@@ -210,6 +272,12 @@ items:
   - at: '2026-12-11T13:45:16-05:00'
     by: inference-pipeline-agent
     text: status doing -> done
+  - at: '2026-12-11T13:56:30-05:00'
+    by: inference-pipeline-agent
+    text: reasoning=low eval arm option + deploy/smoke --model/--image/--account wired; candidates.md uses CLI
+  - at: '2026-12-11T13:58:55-05:00'
+    by: inference-pipeline-agent
+    text: strict XML tool-call fallback for qwen3.5/qwen4 profiles (candidates item 4)
   owner: agent
   priority: 2
   rubric: II.pipeline
@@ -258,7 +326,8 @@ items:
   due: '2026-12-20'
   id: qwen35-9b-pilot
   lane: eval
-  links: []
+  links:
+  - docs/plans/candidates.md
   notes:
   - at: '2026-12-11T11:22:18-05:00'
     by: main-session
@@ -266,6 +335,9 @@ items:
   - at: '2026-12-11T13:39:10-05:00'
     by: qwen35-9b-pilot-agent
     text: status todo -> doing
+  - at: '2026-12-11T13:53:19-05:00'
+    by: qwen35-9b-pilot-agent
+    text: 'Offline prep done: serving profiles (qwen3.5-9b LMI, qwen4-35b-a3b BYO vLLM image), reasoning kwargs, Qwen3.5 per-query train render + configs/qwen3.5-9b.yaml, docs/plans/candidates.md. Paid steps + wiring (client/arm reasoning option, serve CLI --model, pricing p5/g6e) left for main session.'
   owner: agent
   priority: 2
   rubric: I.innovation
@@ -290,6 +362,9 @@ items:
   - at: '2026-12-11T13:47:14-05:00'
     by: main-session
     text: v2 job stopped at step 389 (no checkpointing; would miss 10 h limit). Relaunched as hrc-slm-qwen3-8b-v2b on ml.g6e.xlarge, checkpoints to S3, MaxRuntime 20 h.
+  - at: '2026-12-11T14:04:46-05:00'
+    by: main-session
+    text: v2b stuck waiting for g6e.xlarge capacity; relaunched as hrc-slm-qwen3-8b-v2c on ml.g6e.2xlarge
   owner: agent
   priority: 2
   rubric: I.model

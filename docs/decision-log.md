@@ -157,3 +157,12 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
     as an extra eval arm only.** It costs nothing (local training), tests the survey's split-architecture idea, and
     if it reaches the bar it moves categorization off the GPU, which changes the cost curve. The graded tuned model
     stays the Qwen3-8B v2 adapter; merchant_group still comes from HRC's normalizer.
+
+## 2026-12-11 (main session, training capacity)
+
+23. **v2b never started** (17 min "waiting for capacity" on ml.g6e.xlarge, no charge); stopped and relaunched as
+    `hrc-slm-qwen3-8b-v2c` on **ml.g6e.2xlarge** (same L40S GPU, 8 vCPU / 64 GB RAM, $2.80/h), where the Qwen3.5
+    smoke job had found capacity within minutes. Same data, config and 20 h limit, checkpoints to S3.
+24. **Qwen3.5-9B smoke failed in about 5 min (about $0.25):** the Unsloth loader returns the vision-language processor,
+    not a tokenizer. Fix delegated to the candidates agent; the smoke rerun waits until v2c releases the single
+    g6e.2xlarge training slot (or uses another instance type with quota).
