@@ -44,6 +44,8 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 
 - "We also will need the HRC app - running in the AWS env alongside the LLM serving inference as this needs to represent a production level project. We don't need to do this now but we will and it should be slated as a task."
 
+- On how many agent questions a household asks per month (Claude had assumed 20): "maybe 40"
+
 ## Open (waiting on me)
 
 See [docs/open-questions.md](open-questions.md).

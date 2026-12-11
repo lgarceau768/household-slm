@@ -37,19 +37,19 @@ Monthly $ at one household (150 calls/month, assumed):
 | Claude sonnet | bedrock:claude-sonnet-5-5 (test1) | 0.02303 | 300 |
 | self-hosted | sagemaker:hrc-slm-tuned (test3) | 7.848 instance-s (latency 7.85 s / concurrency 1) | 300 |
 
-Monthly $ at one household (20 tasks/month, assumed):
+Monthly $ at one household (40 tasks/month, assumed):
 
-- claude_haiku: $0.0236
-- claude_sonnet: $0.4607
+- claude_haiku: $0.0471
+- claude_sonnet: $0.9214
 - sagemaker_always_on: $1,110.36
 - sagemaker_scale_to_zero: $167.20
-- local_gguf_estimate: $0.0009
+- local_gguf_estimate: $0.0018
 
 | break-even (self-hosted <= Claude from here up) | tasks/month | households |
 |---|---|---|
 | sagemaker_always_on_vs_haiku | never (in range) | never (in range) |
 | sagemaker_scale_to_zero_vs_haiku | never (in range) | never (in range) |
-| sagemaker_always_on_vs_sonnet | 50,119 | 2,506 |
-| sagemaker_scale_to_zero_vs_sonnet | 50,119 | 2,506 |
+| sagemaker_always_on_vs_sonnet | 50,119 | 1,253 |
+| sagemaker_scale_to_zero_vs_sonnet | 50,119 | 1,253 |
 
 Caveats: scale-to-zero cold starts (minutes) are not priced and hurt interactive agent use; the local GGUF line is an estimate (electricity only, owned hardware, assumed speed); a lane sharing the endpoint with the other lane would reach break-even sooner.

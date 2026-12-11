@@ -30,9 +30,9 @@ UNIT = {"categorize": "calls", "agent": "tasks"}
 ASSUME = {
     "household_volume": {
         "categorize": 150,
-        "agent": 20,
+        "agent": 40,  # operator's estimate, 2026-12-11
     },  # per month; categorize = every transaction, upper end
-    "household_volume_range": {"categorize": [110, 250], "agent": [5, 60]},
+    "household_volume_range": {"categorize": [110, 250], "agent": [10, 80]},
     "local": {  # ESTIMATE: llama.cpp GGUF on hardware the operator already owns; electricity only
         "power_kw": 0.06,
         "usd_per_kwh": 0.17,

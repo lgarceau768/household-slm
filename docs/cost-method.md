@@ -87,7 +87,7 @@ volume does self-hosting win?" for each LLM job on its own: x = categorize calls
 - **Break-even:** smallest grid volume from which the endpoint is at or below Claude at every larger volume.
 - **Household marker:** categorize 150 calls/month (band 110 to 250): the private real-data set holds 1,237
   labelled transactions over about 11.3 months, about 110 per month, at most about 250 in one month (aggregate
-  counts only). Agent 20 tasks/month (band 5 to 60) is an assumption.
+  counts only). Agent 40 tasks/month (band 10 to 80) is the operator's estimate.
 - Each lane is priced as if it had the endpoint to itself (conservative for self-hosting; sharing one endpoint
   across both lanes reaches break-even sooner). Assumptions are listed in `ASSUME` and copied into the JSON.
 

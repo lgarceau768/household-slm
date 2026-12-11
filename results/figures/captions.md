@@ -81,11 +81,11 @@ At one household (150 calls/month, assumed): Claude Haiku $0.0216, Claude Opus $
 ## cost_curve_agent
 Source: results/cost_curve.json
 
-At one household (20 tasks/month, assumed): Claude Haiku $0.0236, Claude Sonnet $0.4607, SageMaker g5.2xlarge, always on $1,110.36, SageMaker, scale to zero (no cold-start cost) $167.20, Local GGUF (ESTIMATE: electricity only) $0.0009 per month.
+At one household (40 tasks/month, assumed): Claude Haiku $0.0471, Claude Sonnet $0.9214, SageMaker g5.2xlarge, always on $1,110.36, SageMaker, scale to zero (no cold-start cost) $167.20, Local GGUF (ESTIMATE: electricity only) $0.0018 per month.
 - break-even sagemaker_always_on_vs_haiku: never within 100M/month
 - break-even sagemaker_scale_to_zero_vs_haiku: never within 100M/month
-- break-even sagemaker_always_on_vs_sonnet: 50,119 tasks/month (about 2,506 households)
-- break-even sagemaker_scale_to_zero_vs_sonnet: 50,119 tasks/month (about 2,506 households)
+- break-even sagemaker_always_on_vs_sonnet: 50,119 tasks/month (about 1,253 households)
+- break-even sagemaker_scale_to_zero_vs_sonnet: 50,119 tasks/month (about 1,253 households)
 
 ## cost_vs_accuracy
 Sources: results/stats_synth8k.json, results/agent_report_v1.json, results/cost_curve.json
@@ -96,4 +96,4 @@ Sources: results/stats_synth8k.json, results/agent_report_v1.json, results/cost_
 - agent: Claude Sonnet 5.5 95.0% at $23.03/1k (measured tokens x list price)
 - agent: Claude Haiku 5.5 92.0% at $1.18/1k (measured tokens x list price)
 - agent: Tuned Qwen3-8B (v1) 86.3% at $6.63/1k (self-hosted, marginal at full load)
-- agent: Tuned Qwen3-8B (v1) 86.3% at $55,518.00/1k (self-hosted, one household, always on)
+- agent: Tuned Qwen3-8B (v1) 86.3% at $27,759.00/1k (self-hosted, one household, always on)
