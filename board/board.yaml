@@ -323,10 +323,16 @@ items:
   - at: '2026-12-11T13:45:18-05:00'
     by: label-review-agent
     text: 'scripts/label_review.py ready (commit 573d14b). Sheet built at results/private/label_review.html: 32 groups (9 conflicting, 24 disputed by >=2 Claude arms), 142 of 1237 rows. Operator: open sheet, Export JSON to results/private/label_decisions.json, then run: uv run python scripts/label_review.py apply --decisions results/private/label_decisions.json'
+  - at: '2026-12-11T16:32:40-05:00'
+    by: main-session
+    text: 'Operator reviewed 32 groups: 29 keep, 3 change (2 rows). All arms move <=0.2 pts; no verdict changes. Headline stays on original labels.'
+  - at: '2026-12-11T16:32:40-05:00'
+    by: main-session
+    text: status doing -> done
   owner: operator
   priority: 1
   rubric: I.model
-  status: doing
+  status: done
   title: Operator label review of ~25 disputed merchant groups + 9 conflicting groups (private; aggregates only)
 - depends_on:
   - retrain-v2

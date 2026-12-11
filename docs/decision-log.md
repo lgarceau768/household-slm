@@ -198,3 +198,11 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
     34-53% of rows off the GPU. Shown because it is honest evidence about the split architecture.
 29. **No Qwen3-Embedding-0.6B follow-up for now:** the encoder's gap is unseen brands, where world knowledge in the
     7-9B generative models matters more; time goes to v2, the candidates and the demo instead.
+
+## 2026-12-11 (main session, label review)
+
+30. **Operator label review applied** (32 groups reviewed: 29 kept, 3 changed, 2 of 1,237 rows changed category;
+    `data/private/golden_v2.jsonl`). Every arm moves by at most 0.2 points and no paired verdict changes (Sonnet+JSON
+    vs Haiku stays a tie, p 0.185 -> 0.572). Headline golden numbers stay on the original labels, for comparability
+    with every recorded run; the slides note that an operator review of the 142 most disputed rows confirmed the
+    labels (aggregates in `results/private/label_review_rescore.md`, uncommitted).
