@@ -71,6 +71,12 @@ are unchanged since 2026-12-10, so every v1 run and the v2 runs use the same sam
 Reproducibility: categorize is deterministic up to GPU batch numerics; agent runs are not bit-reproducible, which
 is why agent results are reported with household-resampled 95% intervals over 300 tasks rather than as single runs.
 
+Reasoning arms (candidate models only): `sagemaker:<endpoint>?reasoning=low` (or `invoke`/`smoke --reasoning low`)
+sends `chat_template_kwargs {"reasoning_effort": "low"}` instead of `enable_thinking=false` (replaced, not merged: the
+Qwen4 template raises on the combination), raises both lanes' `max_tokens` to 4,096 because thinking tokens count
+against it, keeps the lane temperatures, and names the arm `...+reasoning-low` in result files. The default is
+thinking off, the setting the tuned models were trained with.
+
 Not used: `n > 1`, best-of, self-consistency, retry-until-valid, or constrained (grammar/JSON-schema) decoding. The
 point of the study is what the tuned model does on its own; a malformed answer is scored as a failure.
 

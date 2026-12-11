@@ -168,17 +168,26 @@ class SageMakerChatClient:
         temperature: float = sampling.AGENT.temperature,
         top_p: float | None = sampling.AGENT.top_p,
         max_tokens: int = sampling.AGENT.max_tokens,
+        chat_template_kwargs: dict | None = None,
     ) -> dict:
         """Return the OpenAI-style chat completion (dict) for one request.
 
         Defaults are the agent lane; pass `**sampling.CATEGORIZE.kwargs()` for the categorize lane. Token counts are
         in `usage`; the client adds `latency_s` (wall time including retries) and `attempts`.
+        chat_template_kwargs REPLACES the default {"enable_thinking": False} (never merged: the Qwen4 template raises
+        when enable_thinking=False is combined with a reasoning_effort); see sagemaker.reasoning_kwargs.
         Raises sampling.ContextTooLong before sending, or InferenceError when the endpoint call fails.
         """
         p = sampling.Sampling(temperature=temperature, max_tokens=max_tokens, top_p=top_p)
         fields = p.request_fields()
         lane = sampling.lane_of(p)
-        base = {"lane": lane, "endpoint": self.endpoint, "max_tokens": fields["max_tokens"]}
+        template_kwargs = dict(chat_template_kwargs or CHAT_TEMPLATE_KWARGS)
+        base = {
+            "lane": lane,
+            "endpoint": self.endpoint,
+            "max_tokens": fields["max_tokens"],
+            "reasoning": template_kwargs.get("reasoning_effort", "off"),
+        }
         est = estimated_tokens(messages, tools, fields["max_tokens"])
         if est > sampling.MAX_CONTEXT_TOKENS:
             _log(**base, status="context_too_long", est_tokens=est, attempts=0)
@@ -186,7 +195,7 @@ class SageMakerChatClient:
         body: dict = {
             "messages": messages,
             **fields,
-            "chat_template_kwargs": dict(CHAT_TEMPLATE_KWARGS),
+            "chat_template_kwargs": template_kwargs,
         }
         if tools:
             body["tools"] = tools

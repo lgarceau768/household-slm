@@ -50,8 +50,10 @@ LANES: dict[str, Sampling] = {"categorize": CATEGORIZE, "agent": AGENT}
 
 
 def lane_of(p: Sampling) -> str:
-    """The lane whose config p is (for request logs), else "custom"."""
-    return next((name for name, s in LANES.items() if s == p), "custom")
+    """The lane whose temperature and top_p p uses (for request logs; max_tokens may be raised), else "custom"."""
+    return next(
+        (name for name, s in LANES.items() if (s.temperature, s.top_p) == (p.temperature, p.top_p)), "custom"
+    )
 
 
 # Endpoint context window (vLLM max_model_len). Training used max_seq_length 8192, but agent conversations grow with

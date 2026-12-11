@@ -71,7 +71,8 @@ def test_lane_sampling_is_one_config():
     assert sampling.CATEGORIZE.request_fields() == {"temperature": 0.0, "max_tokens": 128}
     assert sampling.AGENT.request_fields() == {"temperature": 0.2, "max_tokens": 1024, "top_p": 0.9}
     assert sampling.lane_of(sampling.Sampling(0.0, 128)) == "categorize"
-    assert sampling.lane_of(sampling.Sampling(0.0, 16)) == "custom"
+    assert sampling.lane_of(sampling.Sampling(0.0, 4096)) == "categorize"  # a raised bound keeps its lane
+    assert sampling.lane_of(sampling.Sampling(0.7, 1024, 0.8)) == "custom"
 
 
 def test_client_sends_lane_sampling():
@@ -221,10 +222,152 @@ def test_cli_smoke_exit_code(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(sm, "RECORD_DIR", tmp_path)
     rt = Scripted(*_smoke_replies())
 
-    def fake_arm(endpoint, instance, region, profile, ic):
-        assert endpoint == "hrc-slm-x" and region == "us-west-2" and ic is None
+    def fake_arm(endpoint, instance, region, profile, ic, reasoning="off"):
+        assert (
+            endpoint == "hrc-slm-x"
+            and reasoning == "off"
+            and instance == "ml.g5.2xlarge"
+            and region == "us-west-2"
+            and ic is None
+        )
         return SageMakerArm(endpoint, instance, client=client(rt))
 
     monkeypatch.setattr(arm_mod, "SageMakerArm", fake_arm)
     assert cli.main(["smoke", "--endpoint", "hrc-slm-x", "--region", "us-west-2"]) == 0
     assert json.loads(capsys.readouterr().out)["ok"] is True
+
+
+# ---- reasoning arms and model profiles (candidates: Qwen3.5-9B, Qwen4-35B-A3B)
+
+
+def test_reasoning_arm_replaces_thinking_off_and_raises_max_tokens():
+    from hrc_slm.serve.arm import make_sagemaker_arm
+    from hrc_slm.serve.sagemaker import REASONING_MAX_TOKENS
+
+    rt = Scripted(reply("{}"), reply("done"))
+    arm = make_sagemaker_arm("sagemaker:q4?instance=ml.p5.4xlarge&reasoning=low")
+    arm.client = client(rt)
+    assert arm.name == "sagemaker:q4+reasoning-low" and arm.reasoning == "low"
+    arm.complete("s", "u")
+    arm.chat("s", [{"role": "user", "content": "q"}])
+    for body in rt.bodies:
+        assert body["chat_template_kwargs"] == {"reasoning_effort": "low"}  # replaced, never merged
+        assert body["max_tokens"] == REASONING_MAX_TOKENS
+    assert rt.bodies[0]["temperature"] == 0.0 and rt.bodies[1]["top_p"] == 0.9  # lane sampling unchanged
+
+
+def test_default_arm_stays_thinking_off():
+    from hrc_slm.serve.arm import make_sagemaker_arm
+
+    rt = Scripted(reply("{}"))
+    arm = make_sagemaker_arm("sagemaker:ep")
+    arm.client = client(rt)
+    arm.complete("s", "u")
+    assert arm.name == "sagemaker:ep" and rt.bodies[0]["chat_template_kwargs"] == {"enable_thinking": False}
+    assert rt.bodies[0]["max_tokens"] == 128
+    with pytest.raises(ValueError):
+        make_sagemaker_arm("sagemaker:ep?reasoning=medium")
+
+
+def test_reasoning_logged_with_lane(caplog):
+    with caplog.at_level(logging.INFO, logger="hrc_slm.serve.requests"):
+        client(Scripted(reply("x"))).chat(
+            [], max_tokens=4096, chat_template_kwargs={"reasoning_effort": "low"}
+        )
+    line = json.loads(caplog.records[0].getMessage())
+    assert line["reasoning"] == "low" and line["lane"] == "agent" and line["max_tokens"] == 4096
+
+
+class FakeSM:
+    def __init__(self):
+        self.calls = []
+
+    def __getattr__(self, name):
+        def f(**kw):
+            self.calls.append((name, kw))
+            raise AssertionError(f"no AWS call expected: {name}")
+
+        return f
+
+
+def test_cli_deploy_passes_model_image_account(monkeypatch):
+    from hrc_slm.serve import __main__ as cli
+    from hrc_slm.serve import sagemaker as sm
+
+    seen = {}
+
+    def fake_deploy(c, cfg, wait=True):
+        seen["cfg"] = cfg
+        return {"ok": True}
+
+    monkeypatch.setattr(sm, "deploy", fake_deploy)
+    argv = [
+        "deploy",
+        "--endpoint",
+        "hrc-slm-qwen4-ref",
+        "--model",
+        "qwen4-35b-a3b",
+        "--account",
+        "123456789012",
+    ]
+    argv += [
+        "--role-arn",
+        "arn:aws:iam::123456789012:role/r",
+        "--region",
+        "us-east-1",
+        "--max-instances",
+        "1",
+    ]
+    assert cli.main(argv, clients=object()) == 0
+    cfg = seen["cfg"]
+    assert cfg.model == "qwen4-35b-a3b" and cfg.model_s3 is None and cfg.instance_type == "ml.p5.4xlarge"
+    assert cfg.image_uri == "123456789012.dkr.ecr.us-east-1.amazonaws.com/hrc-slm-vllm:qwen4"
+
+    argv = ["deploy", "--model", "qwen3.5-9b", "--model-s3", "s3://b/m/", "--image", "img:1"]
+    argv += ["--role-arn", "r", "--region", "us-east-1"]
+    assert cli.main(argv, clients=object()) == 0
+    assert seen["cfg"].image_uri == "img:1" and seen["cfg"].instance_type == "ml.g5.2xlarge"
+
+
+def test_cli_deploy_validation_errors_exit_2(monkeypatch, capsys):
+    from hrc_slm.serve import __main__ as cli
+    from hrc_slm.serve import sagemaker as sm
+
+    monkeypatch.setattr(sm, "deploy", lambda *a, **k: pytest.fail("must not deploy"))
+    base = ["--role-arn", "r", "--region", "us-east-1"]
+    assert cli.main(["deploy", "--model", "qwen4-35b-a3b", *base], clients=object()) == 2  # no image/account
+    assert cli.main(["deploy", "--model", "qwen3.5-9b", *base], clients=object()) == 2  # no model_s3
+    assert "error:" in capsys.readouterr().err
+
+
+def test_cli_smoke_model_and_reasoning(monkeypatch, tmp_path, capsys):
+    from hrc_slm.serve import __main__ as cli
+    from hrc_slm.serve import arm as arm_mod
+    from hrc_slm.serve import sagemaker as sm
+
+    monkeypatch.setattr(sm, "RECORD_DIR", tmp_path)
+    seen = {}
+
+    def fake_arm(endpoint, instance, region, profile, ic, reasoning="off"):
+        seen.update(instance=instance, reasoning=reasoning)
+        return SageMakerArm(
+            endpoint, instance, client=client(Scripted(*_smoke_replies())), reasoning=reasoning
+        )
+
+    monkeypatch.setattr(arm_mod, "SageMakerArm", fake_arm)
+    argv = [
+        "smoke",
+        "--endpoint",
+        "q4",
+        "--model",
+        "qwen4-35b-a3b",
+        "--reasoning",
+        "low",
+        "--region",
+        "us-east-1",
+    ]
+    assert cli.main(argv) == 0
+    assert seen == {"instance": "ml.p5.4xlarge", "reasoning": "low"}
+    (tmp_path / "q4.json").write_text(json.dumps({"instance": "ml.g6e.xlarge"}))
+    assert cli.main(argv) == 0 and seen["instance"] == "ml.g6e.xlarge"
+    capsys.readouterr()

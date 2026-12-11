@@ -44,12 +44,13 @@ training g6e.xlarge 1, g6e.2xlarge 1, g6e.12xlarge 1, g5.2xlarge 1.
 
 ## Wiring still needed in files owned by other work (small)
 
-1. **Eval arm reasoning option** (`hrc_slm/serve/client.py`, `arm.py`): `SageMakerChatClient.chat(..., chat_template_kwargs=None)`
-   sends `chat_template_kwargs or CHAT_TEMPLATE_KWARGS` (replace, never merge); `make_sagemaker_arm` reads `?reasoning=low`,
-   passes `sagemaker.reasoning_kwargs(effort)`, raises both lanes' `max_tokens` to `REASONING_MAX_TOKENS` when the effort
-   is not `off`, and appends `+reasoning-low` to the arm name so result files do not collide.
-2. **Serve CLI** (`hrc_slm/serve/__main__.py`): `deploy --model {qwen3-8b,qwen3.5-9b,qwen4-35b-a3b} --image URI --account ID`,
-   `--model-s3` optional, `--instance` default `None` (the profile's). Until then use the Python snippet below.
+1. ~~Eval arm reasoning option~~ **done**: `sagemaker:<endpoint>?reasoning=low` sends `reasoning_kwargs(effort)` as
+   `chat_template_kwargs` (replacing `enable_thinking=false`), raises both lanes' `max_tokens` to `REASONING_MAX_TOKENS`
+   (sampling otherwise unchanged) and names the arm `sagemaker:<endpoint>+reasoning-low`, the `arm` field of the result
+   file. Default stays thinking off. `invoke` and `smoke` take `--reasoning` too.
+2. ~~Serve CLI~~ **done**: `deploy --model {qwen3-8b,qwen3.5-9b,qwen4-35b-a3b} [--image URI | --account ID]`, `--model-s3`
+   only for profiles that serve S3 weights, `--instance` defaults to the profile's; `smoke --model` picks the cost
+   instance (deploy record first). Validation errors exit 2 before any AWS call. `teardown` needs only `--endpoint`.
 3. **Prices** (`hrc_slm/pricing.py`): add `ml.p5.4xlarge: 7.912` and `ml.g6e.2xlarge: 2.8026`; `ml.g6e.xlarge` is 2.6054
    (verified, replaces 2.699). `cost_gpu` raises `KeyError` for an unknown instance, so the Qwen4 eval fails without this.
 4. **Client XML fallback** (optional, `client.py`): `normalize_response` only recovers Hermes JSON tool calls. If the
@@ -72,12 +73,10 @@ uv run --group aws python -m hrc_slm.train sagemaker --bucket BUCKET --role-arn 
   --hp config=configs/qwen3.5-9b.yaml --max-runtime 36000
 # A3. PAID deploy + eval (endpoint name contains "tuned" for the cost script), then teardown
 MERGED=s3://BUCKET/hrc-slm/models/hrc-slm-qwen35-9b-v2/output/model/merged/
-uv run --group aws python - <<'EOF'
-from hrc_slm.serve import sagemaker as sm
-cfg = sm.DeployConfig(endpoint="hrc-slm-tuned-qwen35", model_s3="MERGED", role_arn="ROLE", region="us-east-1",
-                      model="qwen3.5-9b", max_instances=1)
-print(sm.deploy(sm.make_clients(region="us-east-1"), cfg))
-EOF
+uv run --group aws python -m hrc_slm.serve deploy --endpoint hrc-slm-tuned-qwen35 --model qwen3.5-9b \
+  --model-s3 $MERGED --role-arn ROLE --profile PROFILE --region us-east-1 --max-instances 1
+uv run --group aws python -m hrc_slm.serve smoke --endpoint hrc-slm-tuned-qwen35 --model qwen3.5-9b \
+  --profile PROFILE --region us-east-1   # exit 0 = template, sampling and tool parsing work
 uv run python -m hrc_slm.serve invoke "What is our grocery budget?" --endpoint hrc-slm-tuned-qwen35
 # then the same eval commands as v2 (retrain-v2.md step 5 and the agent test/held-out runs) with
 #   --arm sagemaker:hrc-slm-tuned-qwen35 ; finally:
@@ -150,13 +149,13 @@ aws ecr get-login-password --region us-east-1 --profile PROFILE | \
 docker buildx build --platform linux/amd64 -t $ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/hrc-slm-vllm:qwen4 \
   --push deploy/byo-vllm-qwen4
 # B2. PAID deploy on ml.p5.4xlarge ($7.912/h; weights pulled from the Hub at startup, revision pinned)
-uv run --group aws python - <<EOF
-from hrc_slm.serve import sagemaker as sm
-cfg = sm.DeployConfig(endpoint="hrc-slm-qwen4-ref", model_s3=None, role_arn="ROLE", region="us-east-1",
-                      model="qwen4-35b-a3b", account="$ACCOUNT", max_instances=1)
-print(sm.deploy(sm.make_clients(region="us-east-1"), cfg))
-EOF
-# B3. PAID evals: same rows as every other arm, two arms on one endpoint (needs wiring item 1):
+uv run --group aws python -m hrc_slm.serve deploy --endpoint hrc-slm-qwen4-ref --model qwen4-35b-a3b \
+  --account $ACCOUNT --role-arn ROLE --profile PROFILE --region us-east-1 --max-instances 1
+uv run --group aws python -m hrc_slm.serve smoke --endpoint hrc-slm-qwen4-ref --model qwen4-35b-a3b \
+  --profile PROFILE --region us-east-1
+uv run --group aws python -m hrc_slm.serve smoke --endpoint hrc-slm-qwen4-ref --model qwen4-35b-a3b \
+  --reasoning low --profile PROFILE --region us-east-1
+# B3. PAID evals: same rows as every other arm, two arms on one endpoint:
 #   sagemaker:hrc-slm-qwen4-ref?instance=ml.p5.4xlarge              (reasoning off)
 #   sagemaker:hrc-slm-qwen4-ref?instance=ml.p5.4xlarge&reasoning=low
 #   synthetic 8k, golden (results/private), agent test, agent held-out. Then, in the same script:

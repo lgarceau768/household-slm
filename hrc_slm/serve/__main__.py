@@ -16,6 +16,22 @@ def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="hrc_slm.serve", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
 
+    def model_flags(sp):
+        sp.add_argument(
+            "--model",
+            choices=sorted(sm.PROFILES),
+            default=sm.DEFAULT_PROFILE,
+            help="serving profile (default %(default)s)",
+        )
+
+    def reasoning_flag(sp):
+        sp.add_argument(
+            "--reasoning",
+            choices=sm.REASONING_EFFORTS,
+            default="off",
+            help="thinking off (default) or a Qwen4 reasoning effort; replaces enable_thinking=false",
+        )
+
     def common(sp):
         sp.add_argument("--endpoint", default="hrc-slm-qwen3-8b")
         sp.add_argument("--profile", help="AWS profile (default: env AWS_PROFILE)")
@@ -27,8 +43,19 @@ def _parser() -> argparse.ArgumentParser:
     common(pk)
 
     d = sub.add_parser("deploy", help="create model, endpoint, autoscaling and alarms")
-    d.add_argument("--model-s3", required=True, help="s3:// prefix of the uncompressed merged model")
-    d.add_argument("--instance", default=sm.DEFAULT_INSTANCE)
+    d.add_argument(
+        "--model-s3",
+        help="s3:// prefix of the uncompressed merged model (not for profiles that pull their own)",
+    )
+    model_flags(d)
+    d.add_argument(
+        "--image",
+        help="full image URI; overrides the profile's (bring-your-own profiles need it or --account)",
+    )
+    d.add_argument(
+        "--account", help="AWS account id whose ECR holds a bring-your-own image (e.g. qwen4-35b-a3b)"
+    )
+    d.add_argument("--instance", help="instance type (default: the profile's)")
     d.add_argument(
         "--role-arn",
         default=os.environ.get("HRC_SLM_SAGEMAKER_ROLE_ARN") or os.environ.get("HRC_SLM_ROLE_ARN"),
@@ -47,20 +74,29 @@ def _parser() -> argparse.ArgumentParser:
     common(sub.add_parser("status", help="show endpoint status"))
     iv = sub.add_parser("invoke", help="send one question to the endpoint")
     iv.add_argument("question")
+    reasoning_flag(iv)
     common(iv)
     sk = sub.add_parser(
         "smoke",
         help="health check: one categorize + one agent task (synthetic household) against a live endpoint",
     )
-    sk.add_argument("--instance", default=sm.DEFAULT_INSTANCE, help="for the per-call GPU cost figure")
+    model_flags(sk)
+    sk.add_argument(
+        "--instance", help="for the per-call GPU cost figure (default: deploy record, then the profile's)"
+    )
+    reasoning_flag(sk)
     common(sk)
     common(sub.add_parser("teardown", help="delete endpoint, config, model, scaling and alarms"))
     return p
 
 
-def _inference_component(endpoint: str) -> str | None:
+def _record(endpoint: str) -> dict:
     rec = sm.RECORD_DIR / f"{endpoint}.json"
-    return json.loads(rec.read_text()).get("inference_component") if rec.exists() else None
+    return json.loads(rec.read_text()) if rec.exists() else {}
+
+
+def _inference_component(endpoint: str) -> str | None:
+    return _record(endpoint).get("inference_component")
 
 
 def _request_logs() -> None:
@@ -155,10 +191,18 @@ def main(argv: list[str] | None = None, clients: sm.Clients | None = None) -> in
             role_arn=a.role_arn,
             region=region,
             instance=a.instance,
+            model=a.model,
+            image=a.image,
+            account=a.account,
             scale_to_zero=a.scale_to_zero,
             alarm_sns=a.alarm_sns,
             max_instances=a.max_instances,
         )
+        try:
+            sm.model_request(cfg)  # profile, image and model_s3 checks, before any client or AWS call
+        except ValueError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
         print(json.dumps(sm.deploy(get_clients(), cfg, wait=not a.no_wait), indent=2))
     elif a.cmd == "status":
         print(json.dumps(sm.status(get_clients(), a.endpoint), indent=2))
@@ -169,7 +213,10 @@ def main(argv: list[str] | None = None, clients: sm.Clients | None = None) -> in
         from hrc_slm.serve.arm import SageMakerArm
 
         _request_logs()
-        arm = SageMakerArm(a.endpoint, a.instance, region, a.profile, _inference_component(a.endpoint))
+        instance = a.instance or _record(a.endpoint).get("instance") or sm.PROFILES[a.model].default_instance
+        arm = SageMakerArm(
+            a.endpoint, instance, region, a.profile, _inference_component(a.endpoint), reasoning=a.reasoning
+        )
         report = run_smoke(arm)
         print(json.dumps(report, indent=2))
         return 0 if report["ok"] else 1
@@ -178,8 +225,10 @@ def main(argv: list[str] | None = None, clients: sm.Clients | None = None) -> in
 
         _request_logs()
         client = SageMakerChatClient(a.endpoint, region, a.profile, _inference_component(a.endpoint))
-        resp = client.chat([{"role": "user", "content": a.question}])
-        if resp.get("thinking_stripped"):
+        resp = client.chat(
+            [{"role": "user", "content": a.question}], chat_template_kwargs=sm.reasoning_kwargs(a.reasoning)
+        )
+        if resp.get("thinking_stripped") and a.reasoning == "off":
             print(
                 "warning: the reply contained a <think> block: the endpoint is not applying "
                 "chat_template_kwargs enable_thinking=false, so serving differs from training",
