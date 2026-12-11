@@ -139,3 +139,14 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 21. **Qwen4-35B-A3B reference scope:** reasoning off on everything (8,000 synthetic, golden, agent test and held-out);
     reasoning low only on golden and the two agent sets. Categorization is a short lookup where thinking should not
     help much, and 8,000 more reasoning calls on a $7.91/h endpoint add little evidence.
+
+## 2026-12-11 (hf-model-survey)
+
+1. **Vendor tool-use scores are ranked only inside one table.** Qwen3.5-9B's BFCL v4 ranges from 53.0 to 66.1
+   depending on whose card reports it, and the official BFCL CSV has no 2026 small models. So the survey ranks
+   candidates by license, pipeline fit and same-table evidence, and our own harness decides.
+2. **The encoder is proposed as an extra local eval arm, not as a change to v2.** v2 stays the graded joint model.
+   The split architecture (CPU encoder for categorization) is reported only if that $0 arm comes within the bar.
+3. **Other-family agent arm: Gemma-4-12B-it over Granite-4.2-8B**, because it has the only published multi-turn
+   agent score (tau2) among the small dense Apache models. Granite is the fallback if Gemma's vLLM `hf` tool parser
+   is missing from the SageMaker images.
