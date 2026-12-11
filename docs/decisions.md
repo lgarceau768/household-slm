@@ -42,6 +42,8 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - On Qwen4-35B-A3B needing bigger GPUs: "If we are using sagemaker ai with all greens on approval / setup why is that a blocker? It seems like its not."
 - "Dispatch subagents for all deliverables. Keep the screen awake. Record decisions as you make them. Stay true to project goals and rubric."
 
+- "We also will need the HRC app - running in the AWS env alongside the LLM serving inference as this needs to represent a production level project. We don't need to do this now but we will and it should be slated as a task."
+
 ## Open (waiting on me)
 
 See [docs/open-questions.md](open-questions.md).
