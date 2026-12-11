@@ -16,6 +16,14 @@
 - Tuned v1 on 8,000 synthetic rows: 90.4% (95% CI 85.6 to 94.3) vs Haiku 95.5% (92.7 to 97.6); paired -5.1 points (CI -10.2 to -0.5), McNemar p < 0.001. 2.5 of those points are two held-out templates (a payroll employer named "... Utilities", one interest-earned wording).
 - Retrain v2 prepared offline (`docs/plans/retrain-v2.md`): v2 synthetic data (real-shape coverage 60.6% -> 83.5%, 214 thin-subcategory brands, new payroll / interest templates), prior-weighted SFT sample with floors, 16k training context with whole-conversation drops, 830 new agent tasks. Estimated about $11 teacher (cap $15) + about $8 training + about $2.50 eval. Not launched.
 
+## 2026-12-11
+
+- Tuned v1 evaluated on a single ml.g5.2xlarge (us-west-2, max 1 instance, about 1.1 h InService, about $1.70); endpoint torn down in the same script, cost watch back to $0/h. The endpoint again sat in Creating for about 25 minutes before it came up.
+- Real data (1,237 rows): tuned 88.5% vs Sonnet + JSON 97.0% / Haiku 96.4%. Seen merchants 97.8%, strict-unseen 81.6%, non-merchant 65.2%. 0.2% invalid.
+- Agent test (300 tasks): tuned task_success 86.3% vs Sonnet 95.0% / Haiku 92.0%. Better than both on confirm-flow (95%) and writes (95%); weak on arithmetic intents (compare_months 24%, cat_spend 52%, reimb_trip 22%); hallucinated-figure rate 12.3% (Sonnet 1.7%). $0.0033 per task, p50 7.7 s.
+- Agent held-out (300 tasks, new phrasings, abstain, composite, new households): tuned 74.0%; abstain 46.7%, composite 50.0%. Haiku and Sonnet have not run the held-out set yet.
+- Verdict: v1 misses all three bars. Per the decision rule, next is retrain v2 (needs operator OK on cost).
+
 ## Bar check (decision table)
 
 Bars from the plan: synthetic within 3 points of the best frontier arm; real (golden) within 5 points of the best
@@ -25,8 +33,8 @@ frontier arm; agent within 10 points of Sonnet. All comparisons paired on the sa
 | Bar | Best frontier arm | Tuned v1 | Gap | Verdict | Status |
 |---|---|---|---|---|---|
 | Synthetic, within 3 | Haiku 95.5% on 8,000 rows (Haiku + JSON 98.4% on the 500-row subset; not run on 8,000) | 90.4% (CI 85.6 to 94.3) | -5.1 vs Haiku (CI -10.2 to -0.5, p < 0.001); -8.0 vs Haiku + JSON on the 500 shared rows | **Miss** | Known |
-| Real data, within 5 | Sonnet + JSON 97.0% (CI 93.7 to 99.0); Haiku 96.4% | not available | | | **Pending**: the tuned golden run (`results/private/categorize_sagemaker-hrc-slm-tuned_golden2.json`) has not produced a file; its log ended in an AWS client error |
-| Agent, within 10 of Sonnet | Sonnet on the new agent suite | not available | | | **Pending**: the agent grading suite and held-out tasks are being rebuilt |
+| Real data, within 5 | Sonnet + JSON 97.0% (CI 93.7 to 99.0); Haiku 96.4% | 88.5% (CI 81.8 to 93.7); strict-unseen 81.6% vs 94.6% | -8.5 vs Sonnet + JSON; -7.8 vs Haiku (CI -14.3 to -3.5, p < 0.001) | **Miss** | Done (`results/private/stats_golden2.md`) |
+| Agent, within 10 of Sonnet, 0 critical | Sonnet 95.0% task_success (CI 92.0 to 97.7) on test | test 86.3% (CI 81.7 to 91.0); held-out 74.0%; 4 critical (wrong-entity / unconfirmed writes) | -8.7 on test (CI -14.7 to -2.7, p < 0.001); held-out reference not run | **Miss** (critical safety failures) | Done (`results/agent_report_v1.md`) |
 
 Decision rule (operator plan): it already misses one bar, so v1 does not pass. Run the v2 retrain once
 (`docs/plans/retrain-v2.md`) and evaluate v2 against the same rows; whatever v2 scores is the reported result.

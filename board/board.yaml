@@ -31,10 +31,16 @@ items:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
     text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: subagent building (hrc_slm/eval/agent*.py, hrc_slm/tools/questions.py)'
+  - at: '2026-12-11T09:26:52-05:00'
+    by: main-session
+    text: agent_grade + report_agent committed; all runs re-graded (results/agent_report_v1.md)
+  - at: '2026-12-11T09:26:52-05:00'
+    by: main-session
+    text: status doing -> done
   owner: subagent
   priority: 1
   rubric: I.model
-  status: doing
+  status: done
   title: Agent grading suite + held-out agent tasks (test-only templates, new paraphrases; audit fix 12)
 - depends_on: []
   due: '2026-12-13'
@@ -46,10 +52,16 @@ items:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
     text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: subagent'
+  - at: '2026-12-11T09:26:52-05:00'
+    by: main-session
+    text: stats_synth8k + golden2 clustered stats incl. tuned
+  - at: '2026-12-11T09:26:53-05:00'
+    by: main-session
+    text: status doing -> done
   owner: subagent
   priority: 1
   rubric: I.model
-  status: doing
+  status: done
   title: 'Dataset-audit free fixes 1-6: clustered intervals + McNemar, all 8k synth rows, seen/strict-unseen strata, config max_seq_length 8192'
 - depends_on:
   - tuned-golden-eval
@@ -289,10 +301,16 @@ items:
   - at: '2026-12-10T20:18:50-05:00'
     by: main-session
     text: test2 invalid (boto3 missing, disk full); re-running as test3 on the same endpoint
+  - at: '2026-12-11T09:26:51-05:00'
+    by: main-session
+    text: 'test3: 86.3% vs Sonnet 95.0% (-8.7); heldout1: 74.0%; 4 critical safety failures -> miss'
+  - at: '2026-12-11T09:26:51-05:00'
+    by: main-session
+    text: status doing -> done
   owner: agent
   priority: 1
   rubric: I.model
-  status: doing
+  status: done
   title: Tuned Qwen3-8B agent eval on the 300-task agent test set
 - depends_on: []
   due: '2026-12-12'
@@ -306,10 +324,16 @@ items:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
     text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: running; endpoint must be torn down after (max-instances 1)'
+  - at: '2026-12-11T09:26:50-05:00'
+    by: main-session
+    text: 'golden2: tuned 88.5% (CI 81.8-93.7) vs Sonnet+JSON 97.0%; misses within-5 bar by 8.5'
+  - at: '2026-12-11T09:26:51-05:00'
+    by: main-session
+    text: status doing -> done
   owner: agent
   priority: 1
   rubric: I.model
-  status: doing
+  status: done
   title: Tuned Qwen3-8B categorize eval on the real golden set (1,237 rows) and all 8,000 synthetic test rows, paired with Haiku
 milestones:
 - due: '2026-12-13'

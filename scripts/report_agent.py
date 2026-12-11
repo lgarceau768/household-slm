@@ -210,7 +210,7 @@ def report(
             cmp = {"overall": stats.paired_binary({g["id"]: g["grade"]["task_success"] for g in gs}, ref_ok, groups, reps, seed)}  # fmt: skip
             for split in ("seen", "heldout"):
                 sub = {g["id"]: g["grade"]["task_success"] for g in gs if g["template_split"] == split}
-                if sub:
+                if any(i in ref_ok for i in sub):  # no paired row when the reference never ran this split
                     cmp[split] = stats.paired_binary(sub, ref_ok, groups, reps, seed)
             splits = [cmp[s] for s in ("seen", "heldout") if s in cmp]
             cmp["meets_bar"] = (

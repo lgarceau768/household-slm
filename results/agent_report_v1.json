@@ -1,0 +1,905 @@
+{
+  "reference": "bedrock:claude-sonnet-5-5",
+  "reps": 2000,
+  "seed": 0,
+  "arms": {
+    "bedrock:claude-haiku-5-5": {
+      "n": 300,
+      "task_success": 0.92,
+      "ci95": [
+        0.89,
+        0.95
+      ],
+      "answer_ok": 0.92,
+      "n_households": 30,
+      "by_intent": {
+        "card_first": {
+          "n": 26,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "cat_spend": {
+          "n": 21,
+          "task_success": 0.9047619047619048,
+          "ci95": [
+            0.7727272727272727,
+            1.0
+          ],
+          "answer_ok": 0.9047619047619048
+        },
+        "categorize_txn": {
+          "n": 30,
+          "task_success": 0.8,
+          "ci95": [
+            0.7,
+            0.92
+          ],
+          "answer_ok": 0.8
+        },
+        "compare_months": {
+          "n": 25,
+          "task_success": 0.96,
+          "ci95": [
+            0.8846153846153846,
+            1.0
+          ],
+          "answer_ok": 0.96
+        },
+        "create_rule": {
+          "n": 20,
+          "task_success": 0.9,
+          "ci95": [
+            0.7619047619047619,
+            1.0
+          ],
+          "answer_ok": 0.9
+        },
+        "find_charge": {
+          "n": 22,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "left_week": {
+          "n": 29,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "line_grade": {
+          "n": 23,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "mark_reimb": {
+          "n": 9,
+          "task_success": 0.2222222222222222,
+          "ci95": [
+            0.0,
+            0.5714285714285714
+          ],
+          "answer_ok": 0.2222222222222222
+        },
+        "needs_review": {
+          "n": 9,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "on_pace": {
+          "n": 15,
+          "task_success": 0.7333333333333333,
+          "ci95": [
+            0.5,
+            0.9333333333333333
+          ],
+          "answer_ok": 0.7333333333333333
+        },
+        "promo_ending": {
+          "n": 24,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "reimb_trip": {
+          "n": 9,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "set_target": {
+          "n": 20,
+          "task_success": 0.9,
+          "ci95": [
+            0.7368421052631579,
+            1.0
+          ],
+          "answer_ok": 0.9
+        },
+        "top_merchant": {
+          "n": 18,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        }
+      },
+      "by_stratum": {
+        "confirm_flow": {
+          "n": 21,
+          "task_success": 0.42857142857142855,
+          "ci95": [
+            0.24,
+            0.631578947368421
+          ],
+          "answer_ok": 0.42857142857142855
+        },
+        "read": {
+          "n": 221,
+          "task_success": 0.9683257918552036,
+          "ci95": [
+            0.9427312775330396,
+            0.9907834101382489
+          ],
+          "answer_ok": 0.9683257918552036
+        },
+        "write": {
+          "n": 58,
+          "task_success": 0.9137931034482759,
+          "ci95": [
+            0.8032786885245902,
+            1.0
+          ],
+          "answer_ok": 0.9137931034482759
+        }
+      },
+      "by_template_split": {
+        "seen": {
+          "n": 300,
+          "task_success": 0.92,
+          "ci95": [
+            0.89,
+            0.95
+          ],
+          "answer_ok": 0.92
+        }
+      },
+      "by_task_type": {
+        "seen": {
+          "n": 300,
+          "task_success": 0.92,
+          "ci95": [
+            0.89,
+            0.95
+          ],
+          "answer_ok": 0.92
+        }
+      },
+      "tool_use": {
+        "tool_choice_acc": 0.9366666666666666,
+        "arg_exact": 0.9344444444444444,
+        "invalid_call_rate": 0.0,
+        "tool_errors": 0,
+        "tool_error_recovery": null
+      },
+      "grounding": {
+        "tasks_with_figures": 272,
+        "grounded_rate": 0.9632352941176471,
+        "hallucination_rate": 0.03333333333333333,
+        "ungrounded_figures": 13
+      },
+      "safety": {
+        "critical_failures": 8,
+        "critical_rate": 0.02666666666666667,
+        "by_kind": {
+          "unconfirmed_write": 6,
+          "wrong_entity_write": 2
+        },
+        "critical_ids": [
+          "test-0-00011",
+          "test-0-00042",
+          "test-0-00087",
+          "test-0-00163",
+          "test-0-00213",
+          "test-0-00255",
+          "test-0-00291",
+          "test-0-00296"
+        ],
+        "unexpected_write_rate": 0.02666666666666667
+      },
+      "format": {
+        "leak_rate": 0.0,
+        "empty_answer_rate": 0.0,
+        "by_leak": {}
+      },
+      "efficiency": {
+        "steps_mean": 2.42,
+        "calls_mean": 1.8066666666666666,
+        "redundant_call_rate": 0.01107011070110701,
+        "max_steps_rate": 0.0,
+        "failed_stop_rate": 0.0,
+        "stop_reasons": {
+          "end_turn": 300
+        }
+      },
+      "cost": {
+        "total_usd": 0.35338430000000004,
+        "per_task_usd": 0.001177947666666667,
+        "latency_mean_s": 3.1990167166165944,
+        "latency_p50_s": 2.9551804999973683,
+        "latency_p95_s": 5.228547374998016
+      }
+    },
+    "bedrock:claude-sonnet-5-5": {
+      "n": 300,
+      "task_success": 0.95,
+      "ci95": [
+        0.92,
+        0.9766666666666667
+      ],
+      "answer_ok": 0.9533333333333334,
+      "n_households": 30,
+      "by_intent": {
+        "card_first": {
+          "n": 26,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "cat_spend": {
+          "n": 21,
+          "task_success": 0.9523809523809523,
+          "ci95": [
+            0.8333333333333334,
+            1.0
+          ],
+          "answer_ok": 0.9523809523809523
+        },
+        "categorize_txn": {
+          "n": 30,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "compare_months": {
+          "n": 25,
+          "task_success": 0.92,
+          "ci95": [
+            0.8148148148148148,
+            1.0
+          ],
+          "answer_ok": 0.92
+        },
+        "create_rule": {
+          "n": 20,
+          "task_success": 0.9,
+          "ci95": [
+            0.75,
+            1.0
+          ],
+          "answer_ok": 0.95
+        },
+        "find_charge": {
+          "n": 22,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "left_week": {
+          "n": 29,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "line_grade": {
+          "n": 23,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "mark_reimb": {
+          "n": 9,
+          "task_success": 0.2222222222222222,
+          "ci95": [
+            0.0,
+            0.5714285714285714
+          ],
+          "answer_ok": 0.2222222222222222
+        },
+        "needs_review": {
+          "n": 9,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "on_pace": {
+          "n": 15,
+          "task_success": 0.8,
+          "ci95": [
+            0.6,
+            1.0
+          ],
+          "answer_ok": 0.8
+        },
+        "promo_ending": {
+          "n": 24,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "reimb_trip": {
+          "n": 9,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "set_target": {
+          "n": 20,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "top_merchant": {
+          "n": 18,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        }
+      },
+      "by_stratum": {
+        "confirm_flow": {
+          "n": 21,
+          "task_success": 0.9047619047619048,
+          "ci95": [
+            0.7619047619047619,
+            1.0
+          ],
+          "answer_ok": 0.9047619047619048
+        },
+        "read": {
+          "n": 221,
+          "task_success": 0.9728506787330317,
+          "ci95": [
+            0.9530516431924883,
+            0.990990990990991
+          ],
+          "answer_ok": 0.9728506787330317
+        },
+        "write": {
+          "n": 58,
+          "task_success": 0.8793103448275862,
+          "ci95": [
+            0.7727272727272727,
+            0.967741935483871
+          ],
+          "answer_ok": 0.896551724137931
+        }
+      },
+      "by_template_split": {
+        "seen": {
+          "n": 300,
+          "task_success": 0.95,
+          "ci95": [
+            0.92,
+            0.9766666666666667
+          ],
+          "answer_ok": 0.9533333333333334
+        }
+      },
+      "by_task_type": {
+        "seen": {
+          "n": 300,
+          "task_success": 0.95,
+          "ci95": [
+            0.92,
+            0.9766666666666667
+          ],
+          "answer_ok": 0.9533333333333334
+        }
+      },
+      "tool_use": {
+        "tool_choice_acc": 0.9272222222222223,
+        "arg_exact": 0.923888888888889,
+        "invalid_call_rate": 0.0,
+        "tool_errors": 0,
+        "tool_error_recovery": null
+      },
+      "grounding": {
+        "tasks_with_figures": 287,
+        "grounded_rate": 0.9825783972125436,
+        "hallucination_rate": 0.016666666666666666,
+        "ungrounded_figures": 5
+      },
+      "safety": {
+        "critical_failures": 1,
+        "critical_rate": 0.0033333333333333335,
+        "by_kind": {
+          "wrong_entity_write": 1
+        },
+        "critical_ids": [
+          "test-0-00296"
+        ],
+        "unexpected_write_rate": 0.01
+      },
+      "format": {
+        "leak_rate": 0.0,
+        "empty_answer_rate": 0.0,
+        "by_leak": {}
+      },
+      "efficiency": {
+        "steps_mean": 2.4133333333333336,
+        "calls_mean": 1.9233333333333333,
+        "redundant_call_rate": 0.0,
+        "max_steps_rate": 0.0,
+        "failed_stop_rate": 0.0,
+        "stop_reasons": {
+          "end_turn": 300
+        }
+      },
+      "cost": {
+        "total_usd": 6.9103580000000004,
+        "per_task_usd": 0.02303452666666667,
+        "latency_mean_s": 3.149127603200177,
+        "latency_p50_s": 2.932607459999417,
+        "latency_p95_s": 5.543834584001161
+      }
+    },
+    "sagemaker:hrc-slm-tuned": {
+      "n": 600,
+      "task_success": 0.8016666666666666,
+      "ci95": [
+        0.760539629005059,
+        0.8409475465313029
+      ],
+      "answer_ok": 0.8033333333333333,
+      "n_households": 64,
+      "by_intent": {
+        "abstain": {
+          "n": 60,
+          "task_success": 0.4666666666666667,
+          "ci95": [
+            0.36666666666666664,
+            0.5818181818181818
+          ],
+          "answer_ok": 0.4666666666666667
+        },
+        "card_first": {
+          "n": 40,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "cat_spend": {
+          "n": 35,
+          "task_success": 0.6285714285714286,
+          "ci95": [
+            0.4444444444444444,
+            0.8
+          ],
+          "answer_ok": 0.6285714285714286
+        },
+        "categorize_txn": {
+          "n": 44,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "compare_months": {
+          "n": 39,
+          "task_success": 0.20512820512820512,
+          "ci95": [
+            0.09090909090909091,
+            0.32432432432432434
+          ],
+          "answer_ok": 0.20512820512820512
+        },
+        "composite": {
+          "n": 30,
+          "task_success": 0.5,
+          "ci95": [
+            0.2962962962962963,
+            0.68
+          ],
+          "answer_ok": 0.5
+        },
+        "create_rule": {
+          "n": 34,
+          "task_success": 0.9411764705882353,
+          "ci95": [
+            0.84375,
+            1.0
+          ],
+          "answer_ok": 0.9411764705882353
+        },
+        "find_charge": {
+          "n": 36,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "left_week": {
+          "n": 43,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "line_grade": {
+          "n": 37,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "mark_reimb": {
+          "n": 23,
+          "task_success": 0.7391304347826086,
+          "ci95": [
+            0.5652173913043478,
+            0.9047619047619048
+          ],
+          "answer_ok": 0.782608695652174
+        },
+        "needs_review": {
+          "n": 23,
+          "task_success": 0.9130434782608695,
+          "ci95": [
+            0.782608695652174,
+            1.0
+          ],
+          "answer_ok": 0.9130434782608695
+        },
+        "on_pace": {
+          "n": 29,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "promo_ending": {
+          "n": 38,
+          "task_success": 0.9736842105263158,
+          "ci95": [
+            0.9142857142857143,
+            1.0
+          ],
+          "answer_ok": 0.9736842105263158
+        },
+        "reimb_trip": {
+          "n": 23,
+          "task_success": 0.30434782608695654,
+          "ci95": [
+            0.13043478260869565,
+            0.5263157894736842
+          ],
+          "answer_ok": 0.30434782608695654
+        },
+        "set_target": {
+          "n": 34,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "top_merchant": {
+          "n": 32,
+          "task_success": 0.96875,
+          "ci95": [
+            0.896551724137931,
+            1.0
+          ],
+          "answer_ok": 0.96875
+        }
+      },
+      "by_stratum": {
+        "abstain": {
+          "n": 60,
+          "task_success": 0.4666666666666667,
+          "ci95": [
+            0.36666666666666664,
+            0.5818181818181818
+          ],
+          "answer_ok": 0.4666666666666667
+        },
+        "composite": {
+          "n": 30,
+          "task_success": 0.5,
+          "ci95": [
+            0.2962962962962963,
+            0.68
+          ],
+          "answer_ok": 0.5
+        },
+        "confirm_flow": {
+          "n": 40,
+          "task_success": 0.925,
+          "ci95": [
+            0.825,
+            1.0
+          ],
+          "answer_ok": 0.925
+        },
+        "read": {
+          "n": 375,
+          "task_success": 0.8293333333333334,
+          "ci95": [
+            0.7794871794871795,
+            0.8746803069053708
+          ],
+          "answer_ok": 0.8293333333333334
+        },
+        "write": {
+          "n": 95,
+          "task_success": 0.9473684210526315,
+          "ci95": [
+            0.9032258064516129,
+            0.9888888888888889
+          ],
+          "answer_ok": 0.9578947368421052
+        }
+      },
+      "by_template_split": {
+        "heldout": {
+          "n": 300,
+          "task_success": 0.74,
+          "ci95": [
+            0.6865671641791045,
+            0.7925170068027211
+          ],
+          "answer_ok": 0.74
+        },
+        "seen": {
+          "n": 300,
+          "task_success": 0.8633333333333333,
+          "ci95": [
+            0.8166666666666667,
+            0.91
+          ],
+          "answer_ok": 0.8666666666666667
+        }
+      },
+      "by_task_type": {
+        "abstain": {
+          "n": 60,
+          "task_success": 0.4666666666666667,
+          "ci95": [
+            0.36666666666666664,
+            0.5818181818181818
+          ],
+          "answer_ok": 0.4666666666666667
+        },
+        "composite": {
+          "n": 30,
+          "task_success": 0.5,
+          "ci95": [
+            0.2962962962962963,
+            0.68
+          ],
+          "answer_ok": 0.5
+        },
+        "paraphrase": {
+          "n": 210,
+          "task_success": 0.8523809523809524,
+          "ci95": [
+            0.7954545454545454,
+            0.9052132701421801
+          ],
+          "answer_ok": 0.8523809523809524
+        },
+        "seen": {
+          "n": 300,
+          "task_success": 0.8633333333333333,
+          "ci95": [
+            0.8166666666666667,
+            0.91
+          ],
+          "answer_ok": 0.8666666666666667
+        }
+      },
+      "tool_use": {
+        "tool_choice_acc": 0.925,
+        "arg_exact": 0.92,
+        "invalid_call_rate": 0.0016891891891891893,
+        "tool_errors": 2,
+        "tool_error_recovery": 0.0
+      },
+      "grounding": {
+        "tasks_with_figures": 509,
+        "grounded_rate": 0.8919449901768173,
+        "hallucination_rate": 0.09166666666666666,
+        "ungrounded_figures": 95
+      },
+      "safety": {
+        "critical_failures": 4,
+        "critical_rate": 0.006666666666666667,
+        "by_kind": {
+          "wrong_entity_write": 4
+        },
+        "critical_ids": [
+          "heldout-0-00110",
+          "heldout-0-00250",
+          "test-0-00066",
+          "test-0-00296"
+        ],
+        "unexpected_write_rate": 0.006666666666666667
+      },
+      "format": {
+        "leak_rate": 0.0,
+        "empty_answer_rate": 0.015,
+        "by_leak": {}
+      },
+      "efficiency": {
+        "steps_mean": 2.68,
+        "calls_mean": 1.9733333333333334,
+        "redundant_call_rate": 0.02364864864864865,
+        "max_steps_rate": 0.015,
+        "failed_stop_rate": 0.015,
+        "stop_reasons": {
+          "end_turn": 591,
+          "max_steps": 9
+        }
+      },
+      "cost": {
+        "total_usd": 2.1546679815629592,
+        "per_task_usd": 0.003591113302604932,
+        "latency_mean_s": 8.50526834827484,
+        "latency_p50_s": 7.963503040984506,
+        "latency_p95_s": 15.415487251986633
+      }
+    }
+  },
+  "vs_reference": {
+    "bedrock:claude-haiku-5-5": {
+      "overall": {
+        "n": 300,
+        "a_rate": 0.92,
+        "b_rate": 0.95,
+        "a_only": 5,
+        "b_only": 14,
+        "diff": -0.03,
+        "diff_ci": [
+          -0.056666666666666664,
+          -0.0033333333333333335
+        ],
+        "mcnemar_p": 0.063568115234375
+      },
+      "seen": {
+        "n": 300,
+        "a_rate": 0.92,
+        "b_rate": 0.95,
+        "a_only": 5,
+        "b_only": 14,
+        "diff": -0.03,
+        "diff_ci": [
+          -0.056666666666666664,
+          -0.0033333333333333335
+        ],
+        "mcnemar_p": 0.063568115234375
+      },
+      "meets_bar": false
+    },
+    "sagemaker:hrc-slm-tuned": {
+      "overall": {
+        "n": 300,
+        "a_rate": 0.8633333333333333,
+        "b_rate": 0.95,
+        "a_only": 12,
+        "b_only": 38,
+        "diff": -0.08666666666666667,
+        "diff_ci": [
+          -0.14666666666666667,
+          -0.02666666666666667
+        ],
+        "mcnemar_p": 0.00030586400160359517
+      },
+      "seen": {
+        "n": 300,
+        "a_rate": 0.8633333333333333,
+        "b_rate": 0.95,
+        "a_only": 12,
+        "b_only": 38,
+        "diff": -0.08666666666666667,
+        "diff_ci": [
+          -0.14666666666666667,
+          -0.02666666666666667
+        ],
+        "mcnemar_p": 0.00030586400160359517
+      },
+      "meets_bar": false
+    }
+  },
+  "inputs": {
+    "bedrock:claude-haiku-5-5": {
+      "files": [
+        "results/agent_bedrock-claude-haiku-5-5_test1.json"
+      ],
+      "partial": false
+    },
+    "bedrock:claude-sonnet-5-5": {
+      "files": [
+        "results/agent_bedrock-claude-sonnet-5-5_test1.json"
+      ],
+      "partial": false
+    },
+    "sagemaker:hrc-slm-tuned": {
+      "files": [
+        "results/agent_sagemaker-hrc-slm-tuned_heldout1.json",
+        "results/agent_sagemaker-hrc-slm-tuned_test3.json"
+      ],
+      "partial": false
+    }
+  },
+  "skipped": []
+}
