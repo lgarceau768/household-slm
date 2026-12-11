@@ -17,11 +17,11 @@ CLAUDE_PRICES: dict[str, tuple[float, float]] = {
 CACHE_READ_MULT = 0.1
 CACHE_WRITE_MULT = 1.25
 
-# SageMaker on-demand us-east-1 USD/hour.
-# ml.g5.2xlarge 1.52: the "LLM hosting" rate in a pricing example on https://aws.amazon.com/sagemaker/ai/pricing/
-# (checked 2026-12-10, confidence medium: not confirmed as the real-time inference list price, and the training
-# rate for this instance is unverified).
-# The other three are UNVERIFIED figures carried over from before 2026-12-10: the official page lists no price
+# SageMaker on-demand USD/hour.
+# Verified 2026-12-11 with the AWS Price List API (us-west-2, where training and serving run): ml.g5.2xlarge
+# 1.515 for both hosting and training (kept at 1.52 so recorded costs stay reproducible; 0.3% high),
+# ml.g6e.xlarge 2.61 training / 2.6054 hosting, ml.p5.4xlarge 7.91 hosting.
+# ml.g5.xlarge and ml.g6.xlarge are UNVERIFIED figures carried over from before 2026-12-10: the official page lists no price
 # for them. EC2 on-demand reference only (instances.vantage.sh, not SageMaker prices; SageMaker ml.* typically
 # carries a markup, about 25% for g5.2xlarge): g5.xlarge 1.006, g5.2xlarge 1.212, g6.xlarge 0.805,
 # g6e.xlarge 1.861. Check the AWS pricing page or the Billing console before quoting them.
@@ -29,9 +29,10 @@ GPU_HOURLY: dict[str, float] = {
     "ml.g5.xlarge": 1.408,
     "ml.g5.2xlarge": 1.52,
     "ml.g6.xlarge": 1.222,
-    "ml.g6e.xlarge": 2.699,
+    "ml.g6e.xlarge": 2.61,
+    "ml.p5.4xlarge": 7.91,
 }
-GPU_HOURLY_UNVERIFIED = frozenset({"ml.g5.xlarge", "ml.g6.xlarge", "ml.g6e.xlarge"})
+GPU_HOURLY_UNVERIFIED = frozenset({"ml.g5.xlarge", "ml.g6.xlarge"})
 
 
 def cost_claude(model: str, usage: dict) -> float:
