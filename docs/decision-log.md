@@ -150,3 +150,10 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 3. **Other-family agent arm: Gemma-4-12B-it over Granite-4.2-8B**, because it has the only published multi-turn
    agent score (tau2) among the small dense Apache models. Granite is the fallback if Gemma's vLLM `hf` tool parser
    is missing from the SageMaker images.
+
+## 2026-12-11 (main session, survey follow-up)
+
+22. **Build the encoder classifier arm (ModernBERT-base fine-tuned on the v2 synthetic categorization data), locally,
+    as an extra eval arm only.** It costs nothing (local training), tests the survey's split-architecture idea, and
+    if it reaches the bar it moves categorization off the GPU, which changes the cost curve. The graded tuned model
+    stays the Qwen3-8B v2 adapter; merchant_group still comes from HRC's normalizer.
