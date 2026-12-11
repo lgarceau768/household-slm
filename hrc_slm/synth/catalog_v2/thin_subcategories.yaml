@@ -1,0 +1,258 @@
+# Retrain-v2 brand additions (docs/plans/retrain-v2.md, audit fix 8): thicken the 22 subcategories that had fewer
+# than 50 SFT rows or at most 3 brands, plus Dining & Bars / Alcohol, which v1 never generated.
+# Loaded only by `python -m hrc_slm.synth build --version v2`. Public national chains and invented local names;
+# nothing here comes from the private household data. Brands are split train/dev/test by name hash like v1.
+category: "Dining & Bars"
+anchors:
+  bar: &bar {capitalone: "Dining", chase: "Food & Drink", truist: "Bars", simplefin: "bars"}
+  liquor: &liquor {capitalone: "Merchandise", chase: "Shopping", truist: "Liquor Stores", simplefin: "alcohol"}
+  delivery: &delivery {capitalone: "Dining", chase: "Food & Drink", truist: "Food Delivery", simplefin: "delivery"}
+  vending: &vending {capitalone: "Merchandise", chase: "Shopping", truist: "Vending Machines", simplefin: "vending"}
+  elec: &elec {capitalone: "Other Services", chase: "Bills & Utilities", truist: "Utilities", simplefin: "utilities"}
+  inet: &inet {capitalone: "Internet", chase: "Bills & Utilities", truist: "Internet Services", simplefin: "internet"}
+  ride: &ride {capitalone: "Other Travel", chase: "Travel", truist: "Taxis & Ride Shares", simplefin: "transportation"}
+  gov: &gov {capitalone: "Other Services", chase: "Automotive", truist: "Government Services", simplefin: "government"}
+  club: &club {capitalone: "Merchandise", chase: "Groceries", truist: "Warehouse Clubs & Supercenters", simplefin: "groceries"}
+  dental: &dental {capitalone: "Health Care", chase: "Health & Wellness", truist: "Dentists", simplefin: "health"}
+  vet: &vet {capitalone: "Health Care", chase: "Health & Wellness", truist: "Veterinary Services", simplefin: "health"}
+  music: &music {capitalone: "Entertainment", chase: "Entertainment", truist: "Digital Entertainment", simplefin: "entertainment"}
+  vpn: &vpn {capitalone: "Other Services", chase: "Professional Services", truist: "Software", simplefin: "software"}
+  home: &home {capitalone: "Merchandise", chase: "Home", truist: "Furniture", simplefin: "home"}
+  personal: &personal {capitalone: "Merchandise", chase: "Shopping", truist: "Clothing Stores", simplefin: "shopping"}
+  airport: &airport {capitalone: "Dining", chase: "Food & Drink", truist: "Restaurants", simplefin: "dining"}
+  petins: &petins {capitalone: "Insurance", chase: "Bills & Utilities", truist: "Insurance", simplefin: "insurance"}
+brands:
+  # --- Dining & Bars / Bar
+  - {brand: "Copper Fox Tavern", merchant_group: "Copper Fox Tavern", subcategory: "Bar", descriptors: ["COPPER FOX TAVERN", "COPPER FOX {city}"], amount: [12, 90], processor: toast, issuer: *bar}
+  - {brand: "Lantern Room Bar", merchant_group: "Lantern Room Bar", subcategory: "Bar", descriptors: ["LANTERN ROOM BAR", "LANTERN ROOM"], amount: [10, 80], processor: square, issuer: *bar}
+  - {brand: "The Velvet Owl Lounge", merchant_group: "The Velvet Owl Lounge", subcategory: "Bar", descriptors: ["VELVET OWL LOUNGE", "THE VELVET OWL"], amount: [15, 120], processor: toast, issuer: *bar}
+  - {brand: "Rusty Anchor Pub", merchant_group: "Rusty Anchor Pub", subcategory: "Bar", descriptors: ["RUSTY ANCHOR PUB", "RUSTY ANCHOR {city}"], amount: [10, 70], processor: square, issuer: *bar}
+  - {brand: "Midnight Social Club", merchant_group: "Midnight Social Club", subcategory: "Bar", descriptors: ["MIDNIGHT SOCIAL", "MIDNIGHT SOCIAL CLUB"], amount: [15, 110], processor: toast, issuer: *bar}
+  - {brand: "The Gilded Fern", merchant_group: "The Gilded Fern", subcategory: "Bar", descriptors: ["GILDED FERN", "THE GILDED FERN BAR"], amount: [14, 95], processor: toast, issuer: *bar}
+  - {brand: "Twin Oaks Tavern", merchant_group: "Twin Oaks Tavern", subcategory: "Bar", descriptors: ["TWIN OAKS TAVERN", "TWIN OAKS TAV {city}"], amount: [10, 75], processor: clover, issuer: *bar}
+  - {brand: "Sidecar Cocktail Bar", merchant_group: "Sidecar Cocktail Bar", subcategory: "Bar", descriptors: ["SIDECAR COCKTAIL", "SIDECAR BAR"], amount: [14, 100], processor: toast, issuer: *bar}
+  - {brand: "Night Heron Bar", merchant_group: "Night Heron Bar", subcategory: "Bar", descriptors: ["NIGHT HERON BAR", "NIGHT HERON"], amount: [10, 85], processor: square, issuer: *bar}
+  - {brand: "Third Ward Saloon", merchant_group: "Third Ward Saloon", subcategory: "Bar", descriptors: ["THIRD WARD SALOON", "3RD WARD SALOON"], amount: [10, 70], processor: toast, issuer: *bar}
+  - {brand: "Dive Bar on Fifth", merchant_group: "Dive Bar on Fifth", subcategory: "Bar", descriptors: ["DIVE BAR ON 5TH", "DIVE BAR FIFTH"], amount: [8, 60], processor: square, issuer: *bar}
+  - {brand: "Brass Monkey Lounge", merchant_group: "Brass Monkey Lounge", subcategory: "Bar", descriptors: ["BRASS MONKEY LOUNGE", "BRASS MONKEY {city}"], amount: [12, 90], processor: toast, issuer: *bar}
+  # --- Dining & Bars / Brewery
+  - {brand: "Granite Falls Brewing", merchant_group: "Granite Falls Brewing", subcategory: "Brewery", descriptors: ["GRANITE FALLS BREWING", "GRANITE FALLS BREW"], amount: [12, 60], processor: square, issuer: *bar}
+  - {brand: "Ironclad Brewing Co", merchant_group: "Ironclad Brewing", subcategory: "Brewery", descriptors: ["IRONCLAD BREWING CO", "IRONCLAD BREW {city}"], amount: [12, 55], processor: toast, issuer: *bar}
+  - {brand: "Tall Pines Brewery", merchant_group: "Tall Pines Brewery", subcategory: "Brewery", descriptors: ["TALL PINES BREWERY", "TALL PINES BREW"], amount: [10, 50], processor: square, issuer: *bar}
+  - {brand: "Lazy Heron Brewing", merchant_group: "Lazy Heron Brewing", subcategory: "Brewery", descriptors: ["LAZY HERON BREWING", "LAZY HERON"], amount: [10, 55], processor: square, issuer: *bar}
+  - {brand: "Copperhead Aleworks", merchant_group: "Copperhead Aleworks", subcategory: "Brewery", descriptors: ["COPPERHEAD ALEWORKS", "COPPERHEAD ALE"], amount: [12, 60], processor: toast, issuer: *bar}
+  - {brand: "Riverbend Beer Co", merchant_group: "Riverbend Beer Co", subcategory: "Brewery", descriptors: ["RIVERBEND BEER CO", "RIVERBEND BEER {city}"], amount: [10, 50], processor: clover, issuer: *bar}
+  - {brand: "Foxtail Brewing", merchant_group: "Foxtail Brewing", subcategory: "Brewery", descriptors: ["FOXTAIL BREWING", "FOXTAIL BREW TAPROOM"], amount: [12, 55], processor: square, issuer: *bar}
+  - {brand: "Six Mile Brewery", merchant_group: "Six Mile Brewery", subcategory: "Brewery", descriptors: ["SIX MILE BREWERY", "6 MILE BREWERY"], amount: [10, 50], processor: toast, issuer: *bar}
+  - {brand: "Hidden Hollow Brewing", merchant_group: "Hidden Hollow Brewing", subcategory: "Brewery", descriptors: ["HIDDEN HOLLOW BREWING", "HIDDEN HOLLOW BRW"], amount: [12, 60], processor: square, issuer: *bar}
+  - {brand: "Red Clay Brewing Co", merchant_group: "Red Clay Brewing", subcategory: "Brewery", descriptors: ["RED CLAY BREWING", "RED CLAY BREW CO"], amount: [10, 55], processor: toast, issuer: *bar}
+  # --- Dining & Bars / Alcohol (online wine and spirits; never generated in v1)
+  - {brand: "Naked Wines", merchant_group: "Naked Wines", subcategory: "Alcohol", descriptors: ["NAKED WINES", "NAKEDWINES.COM"], amount: [40, 200], processor: none, issuer: *liquor}
+  - {brand: "Winc", merchant_group: "Winc", subcategory: "Alcohol", descriptors: ["WINC.COM", "WINC WINE CLUB"], amount: [30, 150], processor: none, issuer: *liquor}
+  - {brand: "Firstleaf", merchant_group: "Firstleaf", subcategory: "Alcohol", descriptors: ["FIRSTLEAF WINE", "FIRSTLEAF CLUB"], amount: [40, 180], processor: none, issuer: *liquor}
+  - {brand: "Drizly", merchant_group: "Drizly", subcategory: "Alcohol", descriptors: ["DRIZLY", "DRIZLY.COM"], amount: [20, 120], processor: none, issuer: *liquor}
+  - {brand: "ReserveBar", merchant_group: "ReserveBar", subcategory: "Alcohol", descriptors: ["RESERVEBAR", "RESERVEBAR.COM"], amount: [40, 250], processor: none, issuer: *liquor}
+  - {brand: "Wine.com", merchant_group: "Wine.com", subcategory: "Alcohol", descriptors: ["WINE.COM", "WINE COM INC"], amount: [25, 220], processor: none, issuer: *liquor}
+  - {brand: "Vivino", merchant_group: "Vivino", subcategory: "Alcohol", descriptors: ["VIVINO", "VIVINO WINE"], amount: [30, 200], processor: none, issuer: *liquor}
+  - {brand: "Saucey", merchant_group: "Saucey", subcategory: "Alcohol", descriptors: ["SAUCEY", "SAUCEY DELIVERY"], amount: [20, 110], processor: stripe, issuer: *liquor}
+  # --- Dining & Bars / Liquor store
+  - {brand: "ABC Fine Wine & Spirits", merchant_group: "ABC Fine Wine & Spirits", subcategory: "Liquor store", descriptors: ["ABC FINE WINE #{store}", "ABC FINE WINE SPIRITS"], amount: [10, 120], processor: none, issuer: *liquor}
+  - {brand: "Spec's Wine Spirits", merchant_group: "Spec's", subcategory: "Liquor store", descriptors: ["SPECS #{store}", "SPEC'S LIQUOR {city}"], amount: [10, 150], processor: none, issuer: *liquor}
+  - {brand: "BevMo", merchant_group: "BevMo", subcategory: "Liquor store", descriptors: ["BEVMO #{store}", "BEVERAGES & MORE"], amount: [10, 140], processor: none, issuer: *liquor}
+  - {brand: "Binny's Beverage Depot", merchant_group: "Binny's", subcategory: "Liquor store", descriptors: ["BINNYS BEVERAGE {store}", "BINNY'S BEV DEPOT"], amount: [10, 150], processor: none, issuer: *liquor}
+  - {brand: "Liquor Barn", merchant_group: "Liquor Barn", subcategory: "Liquor store", descriptors: ["LIQUOR BARN #{store}", "LIQUOR BARN {city}"], amount: [8, 110], processor: none, issuer: *liquor}
+  - {brand: "Wake County ABC", merchant_group: "Wake County ABC", subcategory: "Liquor store", descriptors: ["WAKE CO ABC #{store}", "WAKE COUNTY ABC"], amount: [8, 80], processor: none, issuer: *liquor}
+  - {brand: "Union County ABC", merchant_group: "Union County ABC", subcategory: "Liquor store", descriptors: ["UNION CO ABC #{store}", "UNION COUNTY ABC BD"], amount: [8, 80], processor: none, issuer: *liquor}
+  - {brand: "Cabarrus ABC Board", merchant_group: "Cabarrus ABC", subcategory: "Liquor store", descriptors: ["CABARRUS ABC #{store}", "CABARRUS CO ABC"], amount: [8, 80], processor: none, issuer: *liquor}
+  - {brand: "Bottles & Cans Market", merchant_group: "Bottles & Cans", subcategory: "Liquor store", descriptors: ["BOTTLES AND CANS", "BOTTLES & CANS MKT"], amount: [8, 90], processor: square, issuer: *liquor}
+  - {brand: "Green Valley Wine & Spirits", merchant_group: "Green Valley Wine & Spirits", subcategory: "Liquor store", descriptors: ["GREEN VALLEY WINE", "GRN VALLEY SPIRITS"], amount: [10, 120], processor: clover, issuer: *liquor}
+  - {brand: "Twin Liquors", merchant_group: "Twin Liquors", subcategory: "Liquor store", descriptors: ["TWIN LIQUORS #{store}", "TWIN LIQUORS {city}"], amount: [10, 130], processor: none, issuer: *liquor}
+  - {brand: "Liquor Depot", merchant_group: "Liquor Depot", subcategory: "Liquor store", descriptors: ["LIQUOR DEPOT {store}", "LIQUOR DEPOT"], amount: [8, 100], processor: none, issuer: *liquor}
+  # --- Dining & Bars / Food delivery
+  - {brand: "Gopuff", merchant_group: "Gopuff", subcategory: "Food delivery", descriptors: ["GOPUFF", "GOPUFF*ORDER"], amount: [10, 60], processor: none, issuer: *delivery}
+  - {brand: "Caviar", merchant_group: "Caviar", subcategory: "Food delivery", descriptors: ["CAVIAR*{store}", "TRYCAVIAR.COM"], amount: [15, 90], processor: none, issuer: *delivery}
+  - {brand: "Seamless", merchant_group: "Seamless", subcategory: "Food delivery", descriptors: ["SEAMLESS*{store}", "SEAMLESS ORDER"], amount: [12, 70], processor: none, issuer: *delivery}
+  - {brand: "ezCater", merchant_group: "ezCater", subcategory: "Food delivery", descriptors: ["EZCATER", "EZCATER*ORDER"], amount: [40, 400], processor: none, issuer: *delivery}
+  - {brand: "ChowNow", merchant_group: "ChowNow", subcategory: "Food delivery", descriptors: ["CHOWNOW*{store}", "CHOWNOW ORDER"], amount: [12, 60], processor: none, issuer: *delivery}
+  - {brand: "Slice", merchant_group: "Slice", subcategory: "Food delivery", descriptors: ["SLICE*PIZZA", "SLICELIFE"], amount: [12, 55], processor: none, issuer: *delivery}
+  - {brand: "Favor Delivery", merchant_group: "Favor", subcategory: "Food delivery", descriptors: ["FAVOR DELIVERY", "FAVOR*RUNNER"], amount: [12, 60], processor: none, issuer: *delivery}
+  - {brand: "Waitr", merchant_group: "Waitr", subcategory: "Food delivery", descriptors: ["WAITR", "WAITR*ORDER"], amount: [12, 55], processor: none, issuer: *delivery}
+  - {brand: "Delivery.com", merchant_group: "Delivery.com", subcategory: "Food delivery", descriptors: ["DELIVERY.COM", "DELIVERY COM ORDER"], amount: [12, 70], processor: none, issuer: *delivery}
+  - {brand: "Snackpass", merchant_group: "Snackpass", subcategory: "Food delivery", descriptors: ["SNACKPASS", "SNACKPASS*ORDER"], amount: [6, 35], processor: none, issuer: *delivery}
+  - {brand: "Menufy", merchant_group: "Menufy", subcategory: "Food delivery", descriptors: ["MENUFY*{store}", "MENUFY ORDER"], amount: [12, 60], processor: none, issuer: *delivery}
+  # --- Dining & Bars / Vending
+  - {brand: "Nayax Vending", merchant_group: "Nayax Vending", subcategory: "Vending", descriptors: ["NAYAX VEND {store}", "NAYAX*VENDING"], amount: [1, 6], processor: none, issuer: *vending}
+  - {brand: "USA Technologies", merchant_group: "USA Technologies", subcategory: "Vending", descriptors: ["USA*TECHNOLOGIES", "USA*CANTALOUPE {store}"], amount: [1, 5], processor: none, issuer: *vending}
+  - {brand: "365 Retail Markets", merchant_group: "365 Retail Markets", subcategory: "Vending", descriptors: ["365 MARKET {store}", "365 RETAIL MARKETS"], amount: [1, 12], processor: none, issuer: *vending}
+  - {brand: "Avanti Markets", merchant_group: "Avanti Markets", subcategory: "Vending", descriptors: ["AVANTI MARKETS", "AVANTI MKT {store}"], amount: [1, 12], processor: none, issuer: *vending}
+  - {brand: "Parlevel Vending", merchant_group: "Parlevel Vending", subcategory: "Vending", descriptors: ["PARLEVEL VEND", "PARLEVEL {store}"], amount: [1, 6], processor: none, issuer: *vending}
+  - {brand: "Vend-Rite Snacks", merchant_group: "Vend-Rite", subcategory: "Vending", descriptors: ["VEND RITE SNACKS", "VENDRITE {store}"], amount: [1, 5], processor: none, issuer: *vending}
+  - {brand: "Piedmont Vending Co", merchant_group: "Piedmont Vending", subcategory: "Vending", descriptors: ["PIEDMONT VENDING", "PIEDMONT VEND {store}"], amount: [1, 6], processor: none, issuer: *vending}
+  # --- Housing / Electric utility
+  - {brand: "Dominion Energy", category: "Housing", merchant_group: "Dominion Energy", subcategory: "Electric utility", descriptors: ["DOMINION ENERGY SC", "DOMINION ENRGY BILL"], amount: [50, 280], processor: none, issuer: *elec}
+  - {brand: "Georgia Power", category: "Housing", merchant_group: "Georgia Power", subcategory: "Electric utility", descriptors: ["GEORGIA POWER", "GA POWER PAYMENT"], amount: [50, 300], processor: none, issuer: *elec}
+  - {brand: "Florida Power & Light", category: "Housing", merchant_group: "FPL", subcategory: "Electric utility", descriptors: ["FPL DIRECT DEBIT", "FLORIDA POWER LIGHT"], amount: [60, 320], processor: none, issuer: *elec}
+  - {brand: "Appalachian Power", category: "Housing", merchant_group: "Appalachian Power", subcategory: "Electric utility", descriptors: ["APPALACHIAN POWER", "APCO ONLINE PMT"], amount: [50, 260], processor: none, issuer: *elec}
+  - {brand: "Union Power Cooperative", category: "Housing", merchant_group: "Union Power Cooperative", subcategory: "Electric utility", descriptors: ["UNION POWER COOP", "UNION POWER COOPERAT"], amount: [60, 260], processor: none, issuer: *elec}
+  - {brand: "EnergyUnited", category: "Housing", merchant_group: "EnergyUnited", subcategory: "Electric utility", descriptors: ["ENERGYUNITED EMC", "ENERGY UNITED"], amount: [60, 250], processor: none, issuer: *elec}
+  - {brand: "Blue Ridge Energy", category: "Housing", merchant_group: "Blue Ridge Energy", subcategory: "Electric utility", descriptors: ["BLUE RIDGE ENERGY", "BLUE RIDGE EMC"], amount: [50, 240], processor: none, issuer: *elec}
+  - {brand: "Santee Cooper", category: "Housing", merchant_group: "Santee Cooper", subcategory: "Electric utility", descriptors: ["SANTEE COOPER", "SANTEE COOPER PMT"], amount: [50, 260], processor: none, issuer: *elec}
+  - {brand: "Tampa Electric", category: "Housing", merchant_group: "Tampa Electric", subcategory: "Electric utility", descriptors: ["TECO TAMPA ELECTRIC", "TAMPA ELECTRIC CO"], amount: [60, 300], processor: none, issuer: *elec}
+  - {brand: "Rutherford EMC", category: "Housing", merchant_group: "Rutherford EMC", subcategory: "Electric utility", descriptors: ["RUTHERFORD EMC", "RUTHERFORD ELEC MEMB"], amount: [50, 230], processor: none, issuer: *elec}
+  - {brand: "City of Concord Electric", category: "Housing", merchant_group: "City of Concord", subcategory: "Electric utility", descriptors: ["CITY OF CONCORD ELEC", "CONCORD ELECTRIC UTIL"], amount: [50, 250], processor: none, issuer: *elec}
+  - {brand: "Xcel Energy", category: "Housing", merchant_group: "Xcel Energy", subcategory: "Electric utility", descriptors: ["XCEL ENERGY", "XCEL ENERGY PAYMENT"], amount: [50, 280], processor: none, issuer: *elec}
+  - {brand: "Austin Energy", category: "Housing", merchant_group: "Austin Energy", subcategory: "Electric utility", descriptors: ["AUSTIN ENERGY", "CITY OF AUSTIN UTIL"], amount: [50, 260], processor: none, issuer: *elec}
+  # --- Housing / Water & sewer
+  - {brand: "Aqua North Carolina", category: "Housing", merchant_group: "Aqua", subcategory: "Water & sewer", descriptors: ["AQUA NC WATER", "AQUA AMERICA PMT"], amount: [30, 150], processor: none, issuer: *elec}
+  - {brand: "Carolina Water Service", category: "Housing", merchant_group: "Carolina Water Service", subcategory: "Water & sewer", descriptors: ["CAROLINA WATER SVC", "CWS NC WATER"], amount: [30, 140], processor: none, issuer: *elec}
+  - {brand: "Republic Services", category: "Housing", merchant_group: "Republic Services", subcategory: "Water & sewer", descriptors: ["REPUBLIC SERVICES", "REPUBLIC SVCS TRASH"], amount: [25, 90], processor: none, issuer: *elec}
+  - {brand: "GFL Environmental", category: "Housing", merchant_group: "GFL Environmental", subcategory: "Water & sewer", descriptors: ["GFL ENVIRONMENTAL", "GFL ENV TRASH"], amount: [25, 80], processor: none, issuer: *elec}
+  - {brand: "City of Durham Water", category: "Housing", merchant_group: "City of Durham", subcategory: "Water & sewer", descriptors: ["CITY OF DURHAM WATER", "DURHAM WATER MGMT"], amount: [30, 150], processor: none, issuer: *elec}
+  - {brand: "Town of Cary Utilities", category: "Housing", merchant_group: "Town of Cary", subcategory: "Water & sewer", descriptors: ["TOWN OF CARY UTIL", "CARY UTILITY BILL"], amount: [30, 140], processor: none, issuer: *elec}
+  - {brand: "Union County Water", category: "Housing", merchant_group: "Union County Water", subcategory: "Water & sewer", descriptors: ["UNION CO WATER", "UNION COUNTY WATER"], amount: [30, 140], processor: none, issuer: *elec}
+  - {brand: "Greenville Water", category: "Housing", merchant_group: "Greenville Water", subcategory: "Water & sewer", descriptors: ["GREENVILLE WATER", "GREENVILLE WTR SC"], amount: [25, 120], processor: none, issuer: *elec}
+  - {brand: "American Water", category: "Housing", merchant_group: "American Water", subcategory: "Water & sewer", descriptors: ["AMERICAN WATER PYMT", "AMERICAN WATER"], amount: [30, 150], processor: none, issuer: *elec}
+  - {brand: "City of Concord Water", category: "Housing", merchant_group: "City of Concord Water", subcategory: "Water & sewer", descriptors: ["CITY OF CONCORD WTR", "CONCORD WATER RES"], amount: [30, 130], processor: none, issuer: *elec}
+  - {brand: "Raleigh Water", category: "Housing", merchant_group: "Raleigh Water", subcategory: "Water & sewer", descriptors: ["RALEIGH WATER", "CITY OF RALEIGH WTR"], amount: [30, 150], processor: none, issuer: *elec}
+  - {brand: "Rock Hill Utilities", category: "Housing", merchant_group: "Rock Hill Utilities", subcategory: "Water & sewer", descriptors: ["ROCK HILL UTIL", "CITY OF ROCK HILL WTR"], amount: [30, 160], processor: none, issuer: *elec}
+  # --- Housing / Internet
+  - {brand: "Google Fiber", category: "Housing", merchant_group: "Google Fiber", subcategory: "Internet", descriptors: ["GOOGLE *FIBER", "GOOGLE FIBER"], amount: [70, 125], processor: none, issuer: *inet}
+  - {brand: "Verizon Fios", category: "Housing", merchant_group: "Verizon Fios", subcategory: "Internet", descriptors: ["VERIZON FIOS", "VZ FIOS INTERNET"], amount: [50, 120], processor: none, issuer: *inet}
+  - {brand: "Frontier Internet", category: "Housing", merchant_group: "Frontier", subcategory: "Internet", descriptors: ["FRONTIER COMM", "FRONTIER INTERNET"], amount: [45, 110], processor: none, issuer: *inet}
+  - {brand: "Metronet", category: "Housing", merchant_group: "Metronet", subcategory: "Internet", descriptors: ["METRONET", "METRONET FIBER"], amount: [50, 100], processor: none, issuer: *inet}
+  - {brand: "Brightspeed", category: "Housing", merchant_group: "Brightspeed", subcategory: "Internet", descriptors: ["BRIGHTSPEED", "BRIGHTSPEED INTERNET"], amount: [50, 100], processor: none, issuer: *inet}
+  - {brand: "Windstream Kinetic", category: "Housing", merchant_group: "Windstream", subcategory: "Internet", descriptors: ["WINDSTREAM KINETIC", "WINDSTREAM COMM"], amount: [45, 100], processor: none, issuer: *inet}
+  - {brand: "HughesNet", category: "Housing", merchant_group: "HughesNet", subcategory: "Internet", descriptors: ["HUGHESNET", "HUGHES NETWORK SYS"], amount: [50, 150], processor: none, issuer: *inet}
+  - {brand: "Viasat Internet", category: "Housing", merchant_group: "Viasat", subcategory: "Internet", descriptors: ["VIASAT INTERNET", "VIASAT INC"], amount: [60, 170], processor: none, issuer: *inet}
+  - {brand: "Ting Internet", category: "Housing", merchant_group: "Ting Internet", subcategory: "Internet", descriptors: ["TING INTERNET", "TING FIBER"], amount: [60, 110], processor: none, issuer: *inet}
+  - {brand: "Lumos Fiber", category: "Housing", merchant_group: "Lumos", subcategory: "Internet", descriptors: ["LUMOS FIBER", "LUMOS NETWORKS"], amount: [50, 110], processor: none, issuer: *inet}
+  - {brand: "Optimum", category: "Housing", merchant_group: "Optimum", subcategory: "Internet", descriptors: ["OPTIMUM", "OPTIMUM CABLE"], amount: [50, 140], processor: none, issuer: *inet}
+  - {brand: "Cox Communications", category: "Housing", merchant_group: "Cox", subcategory: "Internet", descriptors: ["COX COMM", "COX COMMUNICATIONS"], amount: [50, 150], processor: none, issuer: *inet}
+  # --- Transportation / Rideshare
+  - {brand: "Curb Mobility", category: "Transportation", merchant_group: "Curb", subcategory: "Rideshare", descriptors: ["CURB MOBILITY", "CURB*TAXI RIDE"], amount: [8, 60], processor: none, issuer: *ride}
+  - {brand: "Alto Rideshare", category: "Transportation", merchant_group: "Alto", subcategory: "Rideshare", descriptors: ["ALTO RIDESHARE", "ALTO*RIDE"], amount: [10, 70], processor: none, issuer: *ride}
+  - {brand: "Veo", category: "Transportation", merchant_group: "Veo", subcategory: "Rideshare", descriptors: ["VEO RIDE", "VEO*SCOOTER"], amount: [1, 15], processor: none, issuer: *ride}
+  - {brand: "Spin Scooters", category: "Transportation", merchant_group: "Spin", subcategory: "Rideshare", descriptors: ["SPIN SCOOTER", "SPIN*RIDE {city}"], amount: [1, 15], processor: none, issuer: *ride}
+  - {brand: "Yellow Cab Charlotte", category: "Transportation", merchant_group: "Yellow Cab", subcategory: "Rideshare", descriptors: ["YELLOW CAB CLT", "YELLOW CAB {city}"], amount: [10, 60], processor: none, issuer: *ride}
+  - {brand: "Queen City Cab", category: "Transportation", merchant_group: "Queen City Cab", subcategory: "Rideshare", descriptors: ["QUEEN CITY CAB", "QC CAB CO"], amount: [10, 55], processor: square, issuer: *ride}
+  - {brand: "Wingz", category: "Transportation", merchant_group: "Wingz", subcategory: "Rideshare", descriptors: ["WINGZ INC", "WINGZ*RIDE"], amount: [20, 90], processor: none, issuer: *ride}
+  - {brand: "Blacklane", category: "Transportation", merchant_group: "Blacklane", subcategory: "Rideshare", descriptors: ["BLACKLANE GMBH", "BLACKLANE RIDE"], amount: [40, 180], processor: none, issuer: *ride}
+  - {brand: "Via Transportation", category: "Transportation", merchant_group: "Via", subcategory: "Rideshare", descriptors: ["VIA RIDE", "RIDEWITHVIA"], amount: [3, 25], processor: none, issuer: *ride}
+  - {brand: "Gotcha Ride", category: "Transportation", merchant_group: "Gotcha", subcategory: "Rideshare", descriptors: ["GOTCHA RIDE", "GOTCHA*BIKE"], amount: [1, 12], processor: none, issuer: *ride}
+  # --- Transportation / Registration & taxes
+  - {brand: "Georgia DRIVES", category: "Transportation", merchant_group: "Georgia DRIVES", subcategory: "Registration & taxes", descriptors: ["GA DRIVES TAG RENEW", "GEORGIA DRIVES"], amount: [20, 300], processor: none, issuer: *gov}
+  - {brand: "Florida DHSMV", category: "Transportation", merchant_group: "Florida DHSMV", subcategory: "Registration & taxes", descriptors: ["FL DHSMV", "FLHSMV RENEWAL"], amount: [25, 250], processor: none, issuer: *gov}
+  - {brand: "Union County Tax", category: "Transportation", merchant_group: "Union County Tax", subcategory: "Registration & taxes", descriptors: ["UNION CO TAX COLL", "UNION COUNTY VEH TAX"], amount: [40, 500], processor: none, issuer: *gov}
+  - {brand: "Wake County Tax", category: "Transportation", merchant_group: "Wake County Tax", subcategory: "Registration & taxes", descriptors: ["WAKE CO TAX", "WAKE COUNTY TAX ADMIN"], amount: [40, 600], processor: none, issuer: *gov}
+  - {brand: "York County Auditor", category: "Transportation", merchant_group: "York County", subcategory: "Registration & taxes", descriptors: ["YORK CO VEH TAX", "YORK COUNTY SC TAX"], amount: [40, 500], processor: none, issuer: *gov}
+  - {brand: "Cabarrus County Tax", category: "Transportation", merchant_group: "Cabarrus County Tax", subcategory: "Registration & taxes", descriptors: ["CABARRUS CO TAX", "CABARRUS TAX COLL"], amount: [40, 500], processor: none, issuer: *gov}
+  - {brand: "Texas DMV", category: "Transportation", merchant_group: "Texas DMV", subcategory: "Registration & taxes", descriptors: ["TXDMV ONLINE", "TEXAS DMV REG"], amount: [30, 250], processor: none, issuer: *gov}
+  - {brand: "NCDOT Tag Renewal", category: "Transportation", merchant_group: "NCDOT", subcategory: "Registration & taxes", descriptors: ["NCDOT TAG RENEWAL", "NCDOT ONLINE"], amount: [30, 200], processor: none, issuer: *gov}
+  - {brand: "Gaston County Tax", category: "Transportation", merchant_group: "Gaston County Tax", subcategory: "Registration & taxes", descriptors: ["GASTON CO TAX", "GASTON COUNTY TAX"], amount: [40, 450], processor: none, issuer: *gov}
+  - {brand: "Tennessee County Clerk", category: "Transportation", merchant_group: "Tennessee County Clerk", subcategory: "Registration & taxes", descriptors: ["TN COUNTY CLERK", "TN CO CLERK TAG"], amount: [25, 200], processor: none, issuer: *gov}
+  # --- Groceries / Warehouse club
+  - {brand: "Restaurant Depot", category: "Groceries", merchant_group: "Restaurant Depot", subcategory: "Warehouse club", descriptors: ["RESTAURANT DEPOT #{store}", "RESTAURANT DEPOT"], amount: [40, 400], processor: none, issuer: *club}
+  - {brand: "PriceSmart", category: "Groceries", merchant_group: "PriceSmart", subcategory: "Warehouse club", descriptors: ["PRICESMART #{store}", "PRICESMART"], amount: [40, 350], processor: none, issuer: *club}
+  - {brand: "Gordon Food Service Store", category: "Groceries", merchant_group: "Gordon Food Service", subcategory: "Warehouse club", descriptors: ["GFS STORE #{store}", "GORDON FOOD SVC"], amount: [30, 300], processor: none, issuer: *club}
+  - {brand: "Chef'Store", category: "Groceries", merchant_group: "Chef'Store", subcategory: "Warehouse club", descriptors: ["CHEFSTORE #{store}", "US FOODS CHEFSTORE"], amount: [30, 300], processor: none, issuer: *club}
+  - {brand: "Carolina Wholesale Club", category: "Groceries", merchant_group: "Carolina Wholesale Club", subcategory: "Warehouse club", descriptors: ["CAROLINA WHOLESALE", "CAROLINA WHSL CLUB"], amount: [30, 320], processor: none, issuer: *club}
+  - {brand: "Piedmont Bulk Club", category: "Groceries", merchant_group: "Piedmont Bulk Club", subcategory: "Warehouse club", descriptors: ["PIEDMONT BULK CLUB", "PIEDMONT BULK #{store}"], amount: [30, 300], processor: none, issuer: *club}
+  - {brand: "WebstaurantStore", category: "Groceries", merchant_group: "WebstaurantStore", subcategory: "Warehouse club", descriptors: ["WEBSTAURANTSTORE", "WEBSTAURANT STORE"], amount: [25, 300], processor: none, issuer: *club}
+  - {brand: "Boxed", category: "Groceries", merchant_group: "Boxed", subcategory: "Warehouse club", descriptors: ["BOXED.COM", "BOXED WHOLESALE"], amount: [30, 250], processor: none, issuer: *club}
+  - {brand: "Southeast Bulk Foods", category: "Groceries", merchant_group: "Southeast Bulk Foods", subcategory: "Warehouse club", descriptors: ["SOUTHEAST BULK FOODS", "SE BULK FOODS #{store}"], amount: [30, 300], processor: none, issuer: *club}
+  - {brand: "Queen City Wholesale Market", category: "Groceries", merchant_group: "Queen City Wholesale", subcategory: "Warehouse club", descriptors: ["QC WHOLESALE MKT", "QUEEN CITY WHOLESALE"], amount: [30, 320], processor: none, issuer: *club}
+  - {brand: "Mountain Bulk Club", category: "Groceries", merchant_group: "Mountain Bulk Club", subcategory: "Warehouse club", descriptors: ["MOUNTAIN BULK CLUB", "MTN BULK CLUB #{store}"], amount: [30, 300], processor: none, issuer: *club}
+  - {brand: "Lakeside Wholesale Grocers", category: "Groceries", merchant_group: "Lakeside Wholesale Grocers", subcategory: "Warehouse club", descriptors: ["LAKESIDE WHOLESALE", "LAKESIDE WHSL GROC"], amount: [30, 300], processor: none, issuer: *club}
+  # --- Health & Fitness / Dental
+  - {brand: "Bright Now! Dental", category: "Health & Fitness", merchant_group: "Bright Now! Dental", subcategory: "Dental", descriptors: ["BRIGHT NOW DENTAL", "BRIGHT NOW DNTL #{store}"], amount: [60, 800], processor: none, issuer: *dental}
+  - {brand: "Western Dental", category: "Health & Fitness", merchant_group: "Western Dental", subcategory: "Dental", descriptors: ["WESTERN DENTAL #{store}", "WESTERN DENTAL"], amount: [60, 700], processor: none, issuer: *dental}
+  - {brand: "Pacific Dental Services", category: "Health & Fitness", merchant_group: "Pacific Dental Services", subcategory: "Dental", descriptors: ["PACIFIC DENTAL SVCS", "PDS DENTAL #{store}"], amount: [60, 800], processor: none, issuer: *dental}
+  - {brand: "Coast Dental", category: "Health & Fitness", merchant_group: "Coast Dental", subcategory: "Dental", descriptors: ["COAST DENTAL #{store}", "COAST DENTAL"], amount: [60, 700], processor: none, issuer: *dental}
+  - {brand: "Dental Care Alliance", category: "Health & Fitness", merchant_group: "Dental Care Alliance", subcategory: "Dental", descriptors: ["DENTAL CARE ALLIANCE", "DCA DENTAL {city}"], amount: [60, 650], processor: none, issuer: *dental}
+  - {brand: "Affordable Dentures", category: "Health & Fitness", merchant_group: "Affordable Dentures", subcategory: "Dental", descriptors: ["AFFORDABLE DENTURES", "AFFORDABLE DENT IMPL"], amount: [100, 1500], processor: none, issuer: *dental}
+  - {brand: "Monarch Dental", category: "Health & Fitness", merchant_group: "Monarch Dental", subcategory: "Dental", descriptors: ["MONARCH DENTAL #{store}", "MONARCH DENTAL"], amount: [60, 700], processor: none, issuer: *dental}
+  - {brand: "ClearChoice Dental", category: "Health & Fitness", merchant_group: "ClearChoice", subcategory: "Dental", descriptors: ["CLEARCHOICE DENTAL", "CLEARCHOICE MGMT"], amount: [200, 2500], processor: none, issuer: *dental}
+  - {brand: "Sunrise Family Dentistry", category: "Health & Fitness", merchant_group: "Sunrise Family Dentistry", subcategory: "Dental", descriptors: ["SUNRISE FAMILY DENT", "SUNRISE FAM DENTISTRY"], amount: [60, 600], processor: square, issuer: *dental}
+  - {brand: "Lakeview Orthodontics", category: "Health & Fitness", merchant_group: "Lakeview Orthodontics", subcategory: "Dental", descriptors: ["LAKEVIEW ORTHO", "LAKEVIEW ORTHODONTIC"], amount: [150, 900], processor: none, issuer: *dental}
+  - {brand: "Main Street Smiles", category: "Health & Fitness", merchant_group: "Main Street Smiles", subcategory: "Dental", descriptors: ["MAIN ST SMILES DDS", "MAIN STREET SMILES"], amount: [60, 550], processor: clover, issuer: *dental}
+  # --- Pets / Vet (v2 uses Pets / Vet only; v1 had vet brands under both Pets and Health & Fitness)
+  - {brand: "Thrive Pet Healthcare", category: "Pets", merchant_group: "Thrive Pet Healthcare", subcategory: "Vet", descriptors: ["THRIVE PET HEALTHCARE", "THRIVE PET {city}"], amount: [50, 600], processor: none, issuer: *vet}
+  - {brand: "Vetco Clinic", category: "Pets", merchant_group: "Vetco", subcategory: "Vet", descriptors: ["VETCO CLINIC #{store}", "VETCO TOTAL CARE"], amount: [30, 300], processor: none, issuer: *vet}
+  - {brand: "Bond Vet", category: "Pets", merchant_group: "Bond Vet", subcategory: "Vet", descriptors: ["BOND VET", "BOND VET {city}"], amount: [60, 500], processor: none, issuer: *vet}
+  - {brand: "Small Door Veterinary", category: "Pets", merchant_group: "Small Door", subcategory: "Vet", descriptors: ["SMALL DOOR VET", "SMALLDOOR.COM"], amount: [60, 500], processor: none, issuer: *vet}
+  - {brand: "Southern Paws Animal Hospital", category: "Pets", merchant_group: "Southern Paws Animal Hospital", subcategory: "Vet", descriptors: ["SOUTHERN PAWS ANIMAL", "SOUTHERN PAWS AH"], amount: [50, 450], processor: square, issuer: *vet}
+  - {brand: "Willow Creek Vet Clinic", category: "Pets", merchant_group: "Willow Creek Vet Clinic", subcategory: "Vet", descriptors: ["WILLOW CREEK VET", "WILLOW CREEK VET CL"], amount: [45, 400], processor: square, issuer: *vet}
+  - {brand: "Cedar Ridge Animal Hospital", category: "Pets", merchant_group: "Cedar Ridge Animal Hospital", subcategory: "Vet", descriptors: ["CEDAR RIDGE ANIMAL", "CEDAR RIDGE AH"], amount: [50, 450], processor: clover, issuer: *vet}
+  - {brand: "Harbor Animal Emergency", category: "Pets", merchant_group: "Harbor Animal Emergency", subcategory: "Vet", descriptors: ["HARBOR ANIMAL ER", "HARBOR ANIMAL EMERG"], amount: [200, 2500], processor: none, issuer: *vet}
+  - {brand: "Lakeside Veterinary Clinic", category: "Pets", merchant_group: "Lakeside Veterinary Clinic", subcategory: "Vet", descriptors: ["LAKESIDE VET CLINIC", "LAKESIDE VETERINARY"], amount: [45, 400], processor: square, issuer: *vet}
+  - {brand: "Greenway Pet Clinic", category: "Pets", merchant_group: "Greenway Pet Clinic", subcategory: "Vet", descriptors: ["GREENWAY PET CLINIC", "GREENWAY PET"], amount: [40, 350], processor: square, issuer: *vet}
+  # --- Subscriptions & Software / Music streaming
+  - {brand: "YouTube Music", category: "Subscriptions & Software", merchant_group: "YouTube Music", subcategory: "Music streaming", descriptors: ["GOOGLE *YOUTUBE MUSIC", "YOUTUBE MUSIC"], amount: [10.99, 16.99], processor: none, issuer: *music}
+  - {brand: "Deezer", category: "Subscriptions & Software", merchant_group: "Deezer", subcategory: "Music streaming", descriptors: ["DEEZER", "DEEZER PREMIUM"], amount: [10.99, 17.99], processor: none, issuer: *music}
+  - {brand: "Qobuz", category: "Subscriptions & Software", merchant_group: "Qobuz", subcategory: "Music streaming", descriptors: ["QOBUZ", "QOBUZ STUDIO"], amount: [10.83, 17.99], processor: none, issuer: *music}
+  - {brand: "SoundCloud", category: "Subscriptions & Software", merchant_group: "SoundCloud", subcategory: "Music streaming", descriptors: ["SOUNDCLOUD", "SOUNDCLOUD GO+"], amount: [4.99, 10.99], processor: none, issuer: *music}
+  - {brand: "iHeartRadio", category: "Subscriptions & Software", merchant_group: "iHeartRadio", subcategory: "Music streaming", descriptors: ["IHEARTRADIO", "IHEART ALL ACCESS"], amount: [5.99, 12.99], processor: none, issuer: *music}
+  - {brand: "Audiomack", category: "Subscriptions & Software", merchant_group: "Audiomack", subcategory: "Music streaming", descriptors: ["AUDIOMACK", "AUDIOMACK PREMIUM"], amount: [4.99, 9.99], processor: none, issuer: *music}
+  - {brand: "Napster", category: "Subscriptions & Software", merchant_group: "Napster", subcategory: "Music streaming", descriptors: ["NAPSTER", "NAPSTER MUSIC"], amount: [10.99, 14.99], processor: none, issuer: *music}
+  - {brand: "LiveOne", category: "Subscriptions & Software", merchant_group: "LiveOne", subcategory: "Music streaming", descriptors: ["LIVEONE", "LIVEXLIVE"], amount: [3.99, 9.99], processor: none, issuer: *music}
+  - {brand: "Idagio", category: "Subscriptions & Software", merchant_group: "Idagio", subcategory: "Music streaming", descriptors: ["IDAGIO", "IDAGIO GMBH"], amount: [9.99, 12.99], processor: none, issuer: *music}
+  # --- Subscriptions & Software / Email & VPN
+  - {brand: "CyberGhost", category: "Subscriptions & Software", merchant_group: "CyberGhost", subcategory: "Email & VPN", descriptors: ["CYBERGHOST VPN", "CYBERGHOST SRL"], amount: [2.19, 12.99], processor: none, issuer: *vpn}
+  - {brand: "IPVanish", category: "Subscriptions & Software", merchant_group: "IPVanish", subcategory: "Email & VPN", descriptors: ["IPVANISH", "IPVANISH VPN"], amount: [3.0, 12.99], processor: none, issuer: *vpn}
+  - {brand: "TunnelBear", category: "Subscriptions & Software", merchant_group: "TunnelBear", subcategory: "Email & VPN", descriptors: ["TUNNELBEAR", "TUNNELBEAR LLC"], amount: [3.33, 9.99], processor: none, issuer: *vpn}
+  - {brand: "Windscribe", category: "Subscriptions & Software", merchant_group: "Windscribe", subcategory: "Email & VPN", descriptors: ["WINDSCRIBE", "WINDSCRIBE LTD"], amount: [5.75, 9.0], processor: none, issuer: *vpn}
+  - {brand: "Tuta Mail", category: "Subscriptions & Software", merchant_group: "Tuta", subcategory: "Email & VPN", descriptors: ["TUTA GMBH", "TUTANOTA"], amount: [3.0, 8.0], processor: none, issuer: *vpn}
+  - {brand: "Zoho Mail", category: "Subscriptions & Software", merchant_group: "Zoho", subcategory: "Email & VPN", descriptors: ["ZOHO CORP", "ZOHO MAIL"], amount: [1.0, 7.0], processor: none, issuer: *vpn}
+  - {brand: "HEY Email", category: "Subscriptions & Software", merchant_group: "HEY", subcategory: "Email & VPN", descriptors: ["HEY.COM", "HEY EMAIL 37SIGNALS"], amount: [8.25, 12.0], processor: none, issuer: *vpn}
+  - {brand: "Mailbox.org", category: "Subscriptions & Software", merchant_group: "Mailbox.org", subcategory: "Email & VPN", descriptors: ["MAILBOX.ORG", "MAILBOX ORG"], amount: [3.0, 9.0], processor: none, issuer: *vpn}
+  - {brand: "StartMail", category: "Subscriptions & Software", merchant_group: "StartMail", subcategory: "Email & VPN", descriptors: ["STARTMAIL", "STARTMAIL BV"], amount: [5.0, 7.0], processor: none, issuer: *vpn}
+  - {brand: "Hide.me VPN", category: "Subscriptions & Software", merchant_group: "Hide.me", subcategory: "Email & VPN", descriptors: ["HIDE.ME VPN", "EVENTURE HIDE ME"], amount: [3.0, 9.95], processor: none, issuer: *vpn}
+  # --- Shopping / Home goods
+  - {brand: "Ballard Designs", category: "Shopping", merchant_group: "Ballard Designs", subcategory: "Home goods", descriptors: ["BALLARD DESIGNS", "BALLARDDESIGNS.COM"], amount: [30, 900], processor: none, issuer: *home}
+  - {brand: "Article", category: "Shopping", merchant_group: "Article", subcategory: "Home goods", descriptors: ["ARTICLE.COM", "ARTICLE FURNITURE"], amount: [80, 2000], processor: none, issuer: *home}
+  - {brand: "Burrow", category: "Shopping", merchant_group: "Burrow", subcategory: "Home goods", descriptors: ["BURROW INC", "BURROW.COM"], amount: [100, 2000], processor: none, issuer: *home}
+  - {brand: "Serena & Lily", category: "Shopping", merchant_group: "Serena & Lily", subcategory: "Home goods", descriptors: ["SERENA AND LILY", "SERENA & LILY"], amount: [40, 1500], processor: none, issuer: *home}
+  - {brand: "Joss & Main", category: "Shopping", merchant_group: "Joss & Main", subcategory: "Home goods", descriptors: ["JOSS AND MAIN", "JOSSANDMAIN.COM"], amount: [30, 900], processor: none, issuer: *home}
+  - {brand: "Havenly", category: "Shopping", merchant_group: "Havenly", subcategory: "Home goods", descriptors: ["HAVENLY", "HAVENLY INC"], amount: [50, 1200], processor: none, issuer: *home}
+  - {brand: "Rejuvenation", category: "Shopping", merchant_group: "Rejuvenation", subcategory: "Home goods", descriptors: ["REJUVENATION", "REJUVENATION.COM"], amount: [30, 800], processor: none, issuer: *home}
+  - {brand: "Pier 1", category: "Shopping", merchant_group: "Pier 1", subcategory: "Home goods", descriptors: ["PIER 1 IMPORTS", "PIER1.COM"], amount: [15, 400], processor: none, issuer: *home}
+  - {brand: "Z Gallerie", category: "Shopping", merchant_group: "Z Gallerie", subcategory: "Home goods", descriptors: ["Z GALLERIE #{store}", "ZGALLERIE.COM"], amount: [30, 900], processor: none, issuer: *home}
+  - {brand: "Interior Define", category: "Shopping", merchant_group: "Interior Define", subcategory: "Home goods", descriptors: ["INTERIOR DEFINE", "INTERIORDEFINE.COM"], amount: [100, 2500], processor: none, issuer: *home}
+  - {brand: "Floyd Home", category: "Shopping", merchant_group: "Floyd", subcategory: "Home goods", descriptors: ["FLOYDHOME.COM", "FLOYD INC"], amount: [80, 1800], processor: none, issuer: *home}
+  - {brand: "Grandin Road", category: "Shopping", merchant_group: "Grandin Road", subcategory: "Home goods", descriptors: ["GRANDIN ROAD", "GRANDINROAD.COM"], amount: [25, 700], processor: none, issuer: *home}
+  - {brand: "Frontgate", category: "Shopping", merchant_group: "Frontgate", subcategory: "Home goods", descriptors: ["FRONTGATE", "FRONTGATE.COM"], amount: [40, 1500], processor: none, issuer: *home}
+  - {brand: "Lulu and Georgia", category: "Shopping", merchant_group: "Lulu and Georgia", subcategory: "Home goods", descriptors: ["LULU AND GEORGIA", "LULUANDGEORGIA.COM"], amount: [40, 1200], processor: none, issuer: *home}
+  - {brand: "Schoolhouse", category: "Shopping", merchant_group: "Schoolhouse", subcategory: "Home goods", descriptors: ["SCHOOLHOUSE ELECTRIC", "SCHOOLHOUSE.COM"], amount: [30, 900], processor: none, issuer: *home}
+  # --- Shopping / Personal goods
+  - {brand: "Fossil", category: "Shopping", merchant_group: "Fossil", subcategory: "Personal goods", descriptors: ["FOSSIL #{store}", "FOSSIL.COM"], amount: [30, 250], processor: none, issuer: *personal}
+  - {brand: "Swatch", category: "Shopping", merchant_group: "Swatch", subcategory: "Personal goods", descriptors: ["SWATCH #{store}", "SWATCH US"], amount: [40, 300], processor: none, issuer: *personal}
+  - {brand: "Ray-Ban", category: "Shopping", merchant_group: "Ray-Ban", subcategory: "Personal goods", descriptors: ["RAY-BAN.COM", "RAY BAN STORE"], amount: [90, 350], processor: none, issuer: *personal}
+  - {brand: "Coach", category: "Shopping", merchant_group: "Coach", subcategory: "Personal goods", descriptors: ["COACH #{store}", "COACH.COM"], amount: [60, 600], processor: none, issuer: *personal}
+  - {brand: "Michael Kors", category: "Shopping", merchant_group: "Michael Kors", subcategory: "Personal goods", descriptors: ["MICHAEL KORS #{store}", "MICHAELKORS.COM"], amount: [50, 500], processor: none, issuer: *personal}
+  - {brand: "Brighton Collectibles", category: "Shopping", merchant_group: "Brighton", subcategory: "Personal goods", descriptors: ["BRIGHTON COLLECT", "BRIGHTON #{store}"], amount: [30, 300], processor: none, issuer: *personal}
+  - {brand: "Alex and Ani", category: "Shopping", merchant_group: "Alex and Ani", subcategory: "Personal goods", descriptors: ["ALEX AND ANI", "ALEXANDANI.COM"], amount: [25, 150], processor: none, issuer: *personal}
+  - {brand: "Kendra Scott", category: "Shopping", merchant_group: "Kendra Scott", subcategory: "Personal goods", descriptors: ["KENDRA SCOTT #{store}", "KENDRASCOTT.COM"], amount: [40, 250], processor: none, issuer: *personal}
+  - {brand: "Vera Bradley", category: "Shopping", merchant_group: "Vera Bradley", subcategory: "Personal goods", descriptors: ["VERA BRADLEY #{store}", "VERABRADLEY.COM"], amount: [25, 200], processor: none, issuer: *personal}
+  - {brand: "Tumi", category: "Shopping", merchant_group: "Tumi", subcategory: "Personal goods", descriptors: ["TUMI #{store}", "TUMI.COM"], amount: [100, 900], processor: none, issuer: *personal}
+  - {brand: "Lucky Penny Gifts", category: "Shopping", merchant_group: "Lucky Penny Gifts", subcategory: "Personal goods", descriptors: ["LUCKY PENNY GIFTS", "LUCKY PENNY {city}"], amount: [10, 120], processor: square, issuer: *personal}
+  # --- Travel / Airport dining
+  - {brand: "HMSHost", category: "Travel", merchant_group: "HMSHost", subcategory: "Airport dining", descriptors: ["HMSHOST CLT AIRPORT", "HMSHOST {store}"], amount: [6, 60], processor: none, issuer: *airport}
+  - {brand: "SSP America", category: "Travel", merchant_group: "SSP America", subcategory: "Airport dining", descriptors: ["SSP AMERICA CLT", "SSP AMERICA {store}"], amount: [6, 55], processor: none, issuer: *airport}
+  - {brand: "OTG Management", category: "Travel", merchant_group: "OTG", subcategory: "Airport dining", descriptors: ["OTG EWR {store}", "OTG MANAGEMENT LGA"], amount: [8, 70], processor: none, issuer: *airport}
+  - {brand: "Areas USA", category: "Travel", merchant_group: "Areas USA", subcategory: "Airport dining", descriptors: ["AREAS USA MIA", "AREAS USA {store}"], amount: [6, 50], processor: none, issuer: *airport}
+  - {brand: "Delaware North Travel", category: "Travel", merchant_group: "Delaware North", subcategory: "Airport dining", descriptors: ["DELAWARE NORTH ATL", "DNC TRAVEL HOSP {store}"], amount: [6, 55], processor: none, issuer: *airport}
+  - {brand: "Vino Volo", category: "Travel", merchant_group: "Vino Volo", subcategory: "Airport dining", descriptors: ["VINO VOLO CLT", "VINO VOLO {store}"], amount: [12, 80], processor: none, issuer: *airport}
+  - {brand: "Jet Rock Bar & Grill", category: "Travel", merchant_group: "Jet Rock Bar & Grill", subcategory: "Airport dining", descriptors: ["JET ROCK BAR GRILL", "JET ROCK CLT"], amount: [10, 70], processor: none, issuer: *airport}
+  - {brand: "Terminal Taproom", category: "Travel", merchant_group: "Terminal Taproom", subcategory: "Airport dining", descriptors: ["TERMINAL TAPROOM", "TERMINAL TAP {store}"], amount: [10, 60], processor: none, issuer: *airport}
+  - {brand: "Gate Gourmet Express", category: "Travel", merchant_group: "Gate Gourmet Express", subcategory: "Airport dining", descriptors: ["GATE GOURMET EXP", "GATE GOURMET {store}"], amount: [6, 40], processor: none, issuer: *airport}
+  # --- Pets / Pet insurance
+  - {brand: "Figo Pet Insurance", category: "Pets", merchant_group: "Figo Pet Insurance", subcategory: "Pet insurance", descriptors: ["FIGO PET INS", "FIGO PET INSURANCE"], amount: [25, 110], processor: none, issuer: *petins}
+  - {brand: "Pets Best", category: "Pets", merchant_group: "Pets Best", subcategory: "Pet insurance", descriptors: ["PETS BEST INS", "PETSBEST.COM"], amount: [20, 100], processor: none, issuer: *petins}
+  - {brand: "Spot Pet Insurance", category: "Pets", merchant_group: "Spot Pet Insurance", subcategory: "Pet insurance", descriptors: ["SPOT PET INS", "SPOTPETINS.COM"], amount: [20, 100], processor: none, issuer: *petins}
+  - {brand: "Pumpkin Pet Insurance", category: "Pets", merchant_group: "Pumpkin", subcategory: "Pet insurance", descriptors: ["PUMPKIN PET INS", "PUMPKIN INSURANCE"], amount: [20, 110], processor: none, issuer: *petins}
+  - {brand: "Fetch Pet Insurance", category: "Pets", merchant_group: "Fetch Pet Insurance", subcategory: "Pet insurance", descriptors: ["FETCH PET INS", "FETCHPET.COM"], amount: [25, 120], processor: none, issuer: *petins}
+  - {brand: "MetLife Pet Insurance", category: "Pets", merchant_group: "MetLife Pet Insurance", subcategory: "Pet insurance", descriptors: ["METLIFE PET INS", "METLIFE PET PREM"], amount: [20, 100], processor: none, issuer: *petins}
+  - {brand: "Prudent Pet", category: "Pets", merchant_group: "Prudent Pet", subcategory: "Pet insurance", descriptors: ["PRUDENT PET INS", "PRUDENTPET.COM"], amount: [20, 90], processor: none, issuer: *petins}
+  - {brand: "ManyPets", category: "Pets", merchant_group: "ManyPets", subcategory: "Pet insurance", descriptors: ["MANYPETS", "MANYPETS INS"], amount: [20, 100], processor: none, issuer: *petins}
+  - {brand: "Hartville Pet Insurance", category: "Pets", merchant_group: "Hartville", subcategory: "Pet insurance", descriptors: ["HARTVILLE PET INS", "HARTVILLE GROUP"], amount: [20, 90], processor: none, issuer: *petins}
+  - {brand: "AKC Pet Insurance", category: "Pets", merchant_group: "AKC Pet Insurance", subcategory: "Pet insurance", descriptors: ["AKC PET INS", "AKCPETINSURANCE"], amount: [20, 90], processor: none, issuer: *petins}

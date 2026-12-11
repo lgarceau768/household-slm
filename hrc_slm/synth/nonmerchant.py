@@ -198,3 +198,89 @@ def _build() -> list[NMTemplate]:
 TEMPLATES: list[NMTemplate] = _build()
 if len({t.id for t in TEMPLATES}) != len(TEMPLATES):
     raise RuntimeError("duplicate non-merchant template ids")
+
+
+def _build_v2_extra() -> list[NMTemplate]:
+    """Retrain-v2 additions (docs/plans/retrain-v2.md). Train-only: build.template_splits_v2 pins them to train.
+
+    - Employers whose names contain category words (utilities, insurance, grocery, ...): the v1 tuned model
+      called every row of the one test employer named "... Utilities Co" Housing. The payroll cue (PAYROLL /
+      DIRECT DEP on a depository credit) must beat the category word in the name.
+    - More interest-earned wordings (v1 had four, one of them only in test): the sign and account kind, not the
+      word "interest", decide Income vs Fees. No v2 wording contains the v1 test wording.
+    - More card-side interest and late-fee wordings, the contrast class for the above.
+    Labels follow the HRC oracle's built-in rules exactly (asserted at build time, as for v1).
+    """
+    out: list[NMTemplate] = []
+    employers = [
+        "Lakeside Electric Utilities", "Harborview Water Authority", "Northgate Utility Services",
+        "Pinnacle Grocery Holdings", "Crescent Auto Group", "Evergreen Pharmacy Services", "Ridgeline Fitness Clubs",
+        "Magnolia Restaurant Group", "Tidewater Insurance Partners", "Bluebird Airline Services",
+        "Meadowbrook Pet Hospital", "Granite Telecom Systems", "Coastal Hotel Management", "Old Mill Brewing Co",
+        "Peak Coffee Roasters", "Union Gas and Power", "Silver Lake Cable Internet", "Mapleton Rent Management",
+        "Keystone Parking Systems", "Starlight Cinemas Inc", "Sunbelt Dental Partners", "Hilltop Grocery Co",
+    ]  # fmt: skip
+    forms = [
+        "{e} DIRECT DEP",
+        "{e} PAYROLL",
+        "{e} PAYROLL PPD ID: {{n10}}",
+        "DIRECT DEPOSIT {e}",
+        "ACH CREDIT {e} PAYROLL",
+        "{e} DIR DEP {{n}}",
+    ]
+    for i, e in enumerate(employers):
+        d = forms[i % len(forms)].format(e=e.upper())
+        out.append(
+            NMTemplate(
+                f"payroll_v2:{_slug(e)}", "depository", d, (800, 5200), 1, e, "Income & Credits", "Paycheck",
+                "income", group_builtin=False, issuer={"truist": "Paychecks/Salary", "sofi": "Direct Deposit"},
+                payee=e,
+            )
+        )  # fmt: skip
+    for d in [
+        "INTEREST CREDIT",
+        "INTEREST CREDITED",
+        "MONTHLY INTEREST",
+        "INTEREST DEPOSIT",
+        "SAVINGS INTEREST",
+        "HIGH YIELD SAVINGS INTEREST",
+        "INT EARNED",
+        "DIVIDEND/INTEREST",
+        "CREDIT INTEREST",
+        "INTEREST ON DEPOSIT",
+        "Interest Earned",
+        "Monthly Interest Paid",
+    ]:
+        out.append(
+            NMTemplate(
+                f"interest_earned_v2:{_slug(d)}", "depository", d, (0.05, 120), 1, "Interest earned",
+                "Income & Credits", "Interest earned", "income", group_builtin=False,
+                issuer={"truist": "Interest Income", "sofi": "Interest"}, savings_ok=True,
+            )
+        )  # fmt: skip
+    for d in [
+        "INTEREST CHARGE ON CASH ADVANCES",
+        "INTEREST CHARGED - PURCHASES",
+        "PURCHASE INTEREST",
+        "Interest Charge on Purchases",
+    ]:
+        out.append(
+            NMTemplate(
+                f"interest_v2:{_slug(d)}", "credit", d, (2, 120), -1, "Interest", "Fees & Interest", "Interest", "spend",
+                issuer={"capitalone": "Fee/Interest Charge", "chase": "Fees & Adjustments|Fee"},
+            )
+        )  # fmt: skip
+    for d in ["LATE FEE - PAST DUE", "LATE FEE ASSESSED", "Late Fee"]:
+        out.append(
+            NMTemplate(
+                f"fee_v2:{_slug(d)}", "credit", d, (25, 41), -1, "Card fee", "Fees & Interest", "Late fee", "spend",
+                issuer={"capitalone": "Fee/Interest Charge", "chase": "Fees & Adjustments|Fee"},
+            )
+        )  # fmt: skip
+    return out
+
+
+V2_EXTRA: list[NMTemplate] = _build_v2_extra()
+TEMPLATES_V2: list[NMTemplate] = TEMPLATES + V2_EXTRA
+if len({t.id for t in TEMPLATES_V2}) != len(TEMPLATES_V2):
+    raise RuntimeError("duplicate v2 non-merchant template ids")

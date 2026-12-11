@@ -12,3 +12,21 @@
 - Enforced-JSON baselines (structured outputs): Haiku 98.4% / Sonnet 98.2% on synthetic, 96.6% / 97.4% on real data, 0% invalid. Opus real data 92.2% (6% invalid, not enforced).
 - HRC lives on the .152 Windows box as a native process; the operator will copy a `VACUUM INTO` export to this Mac for `scripts/build_golden.py --hrc-db`.
 - Real-data set rebuilt from the live HRC DB (pulled via the new HRC export route, branch `feature/db-export`): 1,237 rows (708 unseen brands), up from 116 CSV rows. Baselines re-running as runid `golden2`.
+- Dataset audit reporting fixes done: merchant-clustered CIs, McNemar and corrected strata (`scripts/report_stats.py`), all 8,000 synthetic test rows for the tuned model and Haiku (`results/stats_synth8k.md`), slide wording reworked (`docs/presentation-notes.md`), `configs/qwen3-8b.yaml` aligned with the 16k serving context.
+- Tuned v1 on 8,000 synthetic rows: 90.4% (95% CI 85.6 to 94.3) vs Haiku 95.5% (92.7 to 97.6); paired -5.1 points (CI -10.2 to -0.5), McNemar p < 0.001. 2.5 of those points are two held-out templates (a payroll employer named "... Utilities", one interest-earned wording).
+- Retrain v2 prepared offline (`docs/plans/retrain-v2.md`): v2 synthetic data (real-shape coverage 60.6% -> 83.5%, 214 thin-subcategory brands, new payroll / interest templates), prior-weighted SFT sample with floors, 16k training context with whole-conversation drops, 830 new agent tasks. Estimated about $11 teacher (cap $15) + about $8 training + about $2.50 eval. Not launched.
+
+## Bar check (decision table)
+
+Bars from the plan: synthetic within 3 points of the best frontier arm; real (golden) within 5 points of the best
+frontier arm; agent within 10 points of Sonnet. All comparisons paired on the same items, with merchant-clustered
+(or household-clustered) 95% intervals.
+
+| Bar | Best frontier arm | Tuned v1 | Gap | Verdict | Status |
+|---|---|---|---|---|---|
+| Synthetic, within 3 | Haiku 95.5% on 8,000 rows (Haiku + JSON 98.4% on the 500-row subset; not run on 8,000) | 90.4% (CI 85.6 to 94.3) | -5.1 vs Haiku (CI -10.2 to -0.5, p < 0.001); -8.0 vs Haiku + JSON on the 500 shared rows | **Miss** | Known |
+| Real data, within 5 | Sonnet + JSON 97.0% (CI 93.7 to 99.0); Haiku 96.4% | not available | | | **Pending**: the tuned golden run (`results/private/categorize_sagemaker-hrc-slm-tuned_golden2.json`) has not produced a file; its log ended in an AWS client error |
+| Agent, within 10 of Sonnet | Sonnet on the new agent suite | not available | | | **Pending**: the agent grading suite and held-out tasks are being rebuilt |
+
+Decision rule (operator plan): it already misses one bar, so v1 does not pass. Run the v2 retrain once
+(`docs/plans/retrain-v2.md`) and evaluate v2 against the same rows; whatever v2 scores is the reported result.

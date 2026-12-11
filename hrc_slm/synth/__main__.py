@@ -1,12 +1,11 @@
-"""uv run python -m hrc_slm.synth build --n 80000 --seed 7 --out data/synth/"""
+"""uv run python -m hrc_slm.synth build --n 80000 --seed 7 --out data/synth/ [--version v2]"""
 
 from __future__ import annotations
 
 import argparse
 import json
 
-from hrc_slm.synth.build import build
-from hrc_slm.synth.catalog import load_catalog
+from hrc_slm.synth.build import build, load_catalog_for
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -17,16 +16,20 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--seed", type=int, default=7)
     b.add_argument("--out", default="data/synth/")
     b.add_argument(
+        "--version", choices=["v1", "v2"], default="v1", help="v2: retrain-v2 catalog, templates, shapes"
+    )
+    b.add_argument(
         "--sample",
         default=None,
         help="also write a 50-row sample JSONL (e.g. tests/fixtures/synth_sample.jsonl)",
     )
-    sub.add_parser("catalog", help="validate the brand catalog and print counts")
+    c = sub.add_parser("catalog", help="validate the brand catalog and print counts")
+    c.add_argument("--version", choices=["v1", "v2"], default="v1")
     args = p.parse_args(argv)
     if args.cmd == "catalog":
-        print(json.dumps(load_catalog().summary(), indent=2, ensure_ascii=False))
+        print(json.dumps(load_catalog_for(args.version).summary(), indent=2, ensure_ascii=False))
         return 0
-    st = build(args.n, args.seed, args.out, args.sample)
+    st = build(args.n, args.seed, args.out, args.sample, args.version)
     brief = {
         k: st[k]
         for k in ("total", "by_split", "by_issuer_format", "by_kind", "nonmerchant_rows", "brands_by_split")

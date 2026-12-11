@@ -1,6 +1,11 @@
 # Unsloth QLoRA on Qwen3-8B (hybrid thinking model, trained and served with enable_thinking=False). Keys match hrc_slm/train/train.py argument names.
 model_name: unsloth/Qwen3-8B   # bf16 repo; load_in_4bit below quantizes on load (QLoRA)
-max_seq_length: 4096
+# 16384 = the serving context (hrc_slm/serve, LMI max model len). The longest v1 SFT conversation is 40,587
+# tokens (a needs_review outlier), which no serving request could carry either; 16384 covers every turn of 99.5%
+# of the v1 agent conversations (11 of about 2,000 train and 2 of 186 dev have a longer turn) and every
+# top_merchant one (max 10,197). The recorded v1 job (hrc-slm-qwen3-8b-v1-od) ran with 8192 and batch 1 x accum 16
+# via --hp overrides, which dropped 135 training texts, mostly top_merchant final answers (docs/dataset-audit.md).
+max_seq_length: 16384
 load_in_4bit: true
 r: 16
 lora_alpha: 16

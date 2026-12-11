@@ -21,6 +21,7 @@ import yaml
 from hrc_slm.taxonomy import CATEGORIES
 
 CATALOG_DIR = Path(__file__).parent / "catalog"
+CATALOG_V2_DIR = Path(__file__).parent / "catalog_v2"  # retrain-v2 additions, loaded only for version v2
 PLACEHOLDERS = frozenset({"city", "state", "store"})
 PROCESSORS = frozenset({"none", "square", "toast", "paypal", "clover", "stripe", "google", "apple"})
 GENERIC_SUBCATEGORIES = frozenset({"General merchandise", "Online retail"})
@@ -129,12 +130,20 @@ def _parse_brand(raw: Any, file_category: str, source: str) -> Brand:
     )
 
 
-def load_catalog(directory: str | Path | None = None) -> Catalog:
-    """Load every catalog/*.yaml (files starting with "_" are ignored), validate, and dedupe."""
+def load_catalog(directory: str | Path | None = None, extra_dirs: list[str | Path] | None = None) -> Catalog:
+    """Load every catalog/*.yaml (files starting with "_" are ignored), validate, and dedupe.
+
+    extra_dirs are loaded after the main directory and deduped together with it (same conflict rules).
+    """
     root = Path(directory) if directory else CATALOG_DIR
     files = sorted(p for p in root.glob("*.yaml") if not p.name.startswith("_"))
     if not files:
         raise CatalogError(f"no catalog files in {root}")
+    for extra in extra_dirs or []:
+        more = sorted(p for p in Path(extra).glob("*.yaml") if not p.name.startswith("_"))
+        if not more:
+            raise CatalogError(f"no catalog files in {extra}")
+        files += more
     groups: dict[str, list[Brand]] = {}
     for path in files:
         try:

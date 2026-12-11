@@ -49,6 +49,9 @@ ARGS: dict[str, tuple[type | None, object]] = {
     "bf16": (_bool, True),
     "packing": (_bool, False),
     "max_steps": (int, -1),
+    # v2: if any turn of a conversation is over max_seq_length, drop the whole conversation instead of training
+    # its early tool-call turns without the final answer (the v1 top_merchant damage, docs/dataset-audit.md).
+    "drop_overlong_conversations": (_bool, False),
 }
 
 
@@ -126,15 +129,22 @@ def render_turns(tokenizer, rec: dict) -> list[str]:
     return texts
 
 
-def build_texts(tokenizer, records: list[dict], max_len: int) -> tuple[list[dict], int]:
-    """Render to {"text"} rows (one per assistant turn); drop rows over max_len tokens (truncation would cut the answer)."""
+def build_texts(
+    tokenizer, records: list[dict], max_len: int, whole_conversation: bool = False
+) -> tuple[list[dict], int]:
+    """Render to {"text"} rows (one per assistant turn); drop rows over max_len tokens (truncation would cut the answer).
+
+    whole_conversation=True drops every turn of a conversation that has any over-long turn (counted as dropped).
+    """
     rows, dropped = [], 0
     for rec in records:
-        for text in render_turns(tokenizer, rec):
-            if len(tokenizer(text, add_special_tokens=False)["input_ids"]) > max_len:
-                dropped += 1
-                continue
-            rows.append({"text": text})
+        texts = render_turns(tokenizer, rec)
+        fits = [len(tokenizer(t, add_special_tokens=False)["input_ids"]) <= max_len for t in texts]
+        if whole_conversation and not all(fits):
+            dropped += len(texts)
+            continue
+        dropped += fits.count(False)
+        rows += [{"text": t} for t, ok in zip(texts, fits, strict=True) if ok]
     return rows, dropped
 
 
@@ -165,8 +175,9 @@ def main(argv: list[str] | None = None) -> None:
         random_state=a.seed,
     )
 
-    train_rows, d1 = build_texts(tokenizer, load_records(a.train_file), a.max_seq_length)
-    dev_rows, d2 = build_texts(tokenizer, load_records(a.dev_file), a.max_seq_length)
+    whole = a.drop_overlong_conversations
+    train_rows, d1 = build_texts(tokenizer, load_records(a.train_file), a.max_seq_length, whole)
+    dev_rows, d2 = build_texts(tokenizer, load_records(a.dev_file), a.max_seq_length, whole)
     print(f"train={len(train_rows)} dev={len(dev_rows)} dropped_too_long={d1 + d2}")
 
     use_bf16 = a.bf16 and is_bfloat16_supported()

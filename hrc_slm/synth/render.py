@@ -36,6 +36,17 @@ FORMAT_WEIGHTS: dict[str, float] = {
     "simplefin-depository": 15,
     "simplefin-credit": 15,
 }
+# v2 (retrain-v2): the real household is ~97% credit-card rows with an issuer category on ~89% of them and a
+# counterparty on ~11% (aggregate shape statistics only; no real strings). simplefin-credit is the counterparty
+# carrier, so its weight sets that share.
+FORMAT_WEIGHTS_V2: dict[str, float] = {
+    "capitalone-card": 42,
+    "chase-card": 35,
+    "truist-checking": 3,
+    "sofi": 3,
+    "simplefin-depository": 2,
+    "simplefin-credit": 15,
+}
 MAX_DESCRIPTION_LEN = 90
 DATE_START = date(2025, 1, 1)
 DATE_SPAN_DAYS = 699  # through 2026-11-30
@@ -84,9 +95,9 @@ def _w(rng: random.Random, weights: dict[str, float], keys: list[str]) -> str:
     return rng.choices(keys, [weights[k] for k in keys])[0]
 
 
-def pick_format(rng: random.Random, account_kind: str | None = None) -> str:
+def pick_format(rng: random.Random, account_kind: str | None = None, style: str = "v1") -> str:
     keys = [k for k, v in FORMATS.items() if account_kind in (None, v)]
-    return _w(rng, FORMAT_WEIGHTS, keys)
+    return _w(rng, FORMAT_WEIGHTS_V2 if style == "v2" else FORMAT_WEIGHTS, keys)
 
 
 def _date(rng: random.Random) -> date:
@@ -128,8 +139,51 @@ def _noise(rng: random.Random, s: str) -> str:
     return s
 
 
-def merchant_core(brand: Brand, category: str, rng: random.Random) -> str:
+# v2 processor-prefix rates: real dining rows carry TST* far more often than v1 rendered it.
+PREFIX_PROB_V2 = {"square": 0.6, "toast": 0.85, "paypal": 0.6, "clover": 0.5, "stripe": 0.3}
+_PREFIX_TIGHT = {"SQ *": "SQ*", "TST* ": "TST*", "PAYPAL *": "PAYPAL*", "PY *": "PY*"}
+_TRAILING_STORE = re.compile(r"\s*#?\s*\d{3,5}$")
+
+
+def _v2_shape(core: str, rng: random.Random) -> str:
+    """Card-network descriptor shapes seen in real exports but missing from v1 (from character-class masks only).
+
+    Fixed-width padding before a store number or a starred suffix, '#' glued to the name, dash-joined store ids,
+    title/camel case, a trailing period, a colon after the first word, and ' - ' separators.
+    """
+    r = rng.random()
+    words = core.split()
+    if r < 0.09:  # NAME<pad>1234  /  NAME<pad>*SUFFIX
+        name = _TRAILING_STORE.sub("", core)[:16]
+        tail = (
+            _store(rng)
+            if rng.random() < 0.6
+            else "*" + rng.choice(["ONLINE", "STORE", "WEB", "APP", "POS", "CLT"])
+        )
+        return name.ljust(rng.randint(len(name) + 2, 23)) + tail
+    if r < 0.13:
+        return _TRAILING_STORE.sub("", core) + f"#{_store(rng)}"
+    if r < 0.16:
+        return f"{_TRAILING_STORE.sub('', core)} {rng.randrange(1, 99):02d}-{rng.choice(NC_CITIES)[:9]} {rng.randrange(1, 99)}"
+    if r < 0.18:
+        return f"{rng.randrange(1, 9999):04d}-{_TRAILING_STORE.sub('', core)} {rng.randrange(1, 99)}"
+    if r < 0.26:
+        return core.title()
+    if r < 0.28 and len(words) > 1:
+        return "".join(w.capitalize() for w in words[:2]) + (f" {_store(rng)}" if rng.random() < 0.5 else "")
+    if r < 0.30:
+        return core.title() + "."
+    if r < 0.32 and len(words) > 1:
+        return f"{words[0]}: {' '.join(words[1:])}"
+    if r < 0.35 and len(words) > 1:
+        return f"{' '.join(words[:-1])} - {words[-1]}"
+    return core
+
+
+def merchant_core(brand: Brand, category: str, rng: random.Random, style: str = "v1") -> str:
     """The network descriptor: template + processor prefix + store/location, maybe truncated to 22-25 chars."""
+    if style == "v2":
+        return _merchant_core_v2(brand, category, rng)
     template = rng.choice(brand.descriptors)
     city, st = _place(rng, category)
     core = template.format(city=city, state=st, store=_store(rng)).strip()
@@ -142,6 +196,26 @@ def merchant_core(brand: Brand, category: str, rng: random.Random) -> str:
     if len(core) > 25 and rng.random() < 0.4:
         core = core[: rng.randint(22, 25)].rstrip()
     return core
+
+
+def _merchant_core_v2(brand: Brand, category: str, rng: random.Random) -> str:
+    """v2 descriptor: rarely a state suffix, short (real descriptors are mostly 10-25 characters), real shapes."""
+    template = rng.choice(brand.descriptors)
+    if "{state}" in template and rng.random() < 0.85:
+        template = template.replace(" {state}", "").replace("{state}", "")
+    city, st = _place(rng, category)
+    core = template.format(city=city, state=st, store=_store(rng)).strip()
+    prefix = PREFIXES.get(brand.processor)
+    if prefix and not _HAS_PREFIX.match(core) and rng.random() < PREFIX_PROB_V2[brand.processor]:
+        if rng.random() < 0.5:
+            prefix = _PREFIX_TIGHT.get(prefix, prefix)
+        core = prefix + core
+    if "{store}" not in template and rng.random() < 0.08:
+        core += f" #{_store(rng)}"
+    core = _noise(rng, core)
+    if len(core) > 25 and rng.random() < 0.85:
+        core = core[: rng.randint(20, 25)].rstrip()
+    return _v2_shape(core, rng)
 
 
 def _wrapper(rng: random.Random, d: date) -> str:
@@ -166,14 +240,16 @@ def _finish(
     }
 
 
-def render_merchant(brand: Brand, fmt: str, rng: random.Random, refund: bool = False) -> dict[str, Any]:
+def render_merchant(
+    brand: Brand, fmt: str, rng: random.Random, refund: bool = False, style: str = "v1"
+) -> dict[str, Any]:
     """Render one purchase (or, for credit formats only, a refund) of `brand` in issuer format `fmt`."""
     kind = FORMATS[fmt]
     if refund and kind != "credit":
         raise ValueError("refunds are only rendered on credit cards (depository positives are income)")
     d = _date(rng)
     amt = _amount(rng, *brand.amount) * (1 if refund else -1)
-    core = merchant_core(brand, brand.category, rng)
+    core = merchant_core(brand, brand.category, rng, style)
     if fmt == "capitalone-card":
         return _finish(core, None, brand.issuer["capitalone"], amt, "credit", d)
     if fmt == "chase-card":

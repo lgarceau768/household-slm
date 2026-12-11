@@ -101,7 +101,7 @@ def test_build_sft_roundtrip(tmp_path):
     ag.write_text(json.dumps(good_traj()) + "\n" + json.dumps(bad) + "\n")
     out = tmp_path / "sub" / "train.jsonl"
     res = fmt.build_sft(out, cat, 5, ag)
-    assert res == {"out": str(out), "cat": 5, "agent": 1, "agent_skipped": 1}
+    assert res == {"out": str(out), "cat": 5, "agent": 1, "agent_skipped": 1, "agent_too_long": 0}
     recs = fmt.read_jsonl(out)
     assert sorted(r["source"] for r in recs) == ["agent"] + ["cat"] * 5
     assert fmt.read_jsonl(out) == recs

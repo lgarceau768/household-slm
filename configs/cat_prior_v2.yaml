@@ -1,0 +1,24 @@
+# Category weights for the v2 categorization SFT sample (hrc_slm.train build-sft --cat-prior, audit fix 9).
+# weight = (real share + flat share) / 2, where "real share" is the rounded category share of the private household
+# database (1,519 transactions, aggregate only) and "flat share" is 1/18. The blend moves the mix toward what the
+# model will see (Dining & Bars was 5.8% of the v1 sample against about a third of real rows) without starving rare
+# categories; --cat-floor then guarantees a minimum per subcategory.
+weights:
+  "Dining & Bars": 19.0
+  "Transportation": 9.0
+  "Shopping": 8.1
+  "Groceries": 7.6
+  "Income & Credits": 5.2
+  "Entertainment & Recreation": 5.0
+  "Fees & Interest": 4.8
+  "Transfers & Payments": 4.7
+  "Subscriptions & Software": 4.6
+  "Personal Care": 4.5
+  "Travel": 4.4
+  "Health & Fitness": 4.3
+  "Housing": 3.4
+  "Pets": 3.2
+  "Gifts": 3.2
+  "Insurance": 3.1
+  "Loans": 2.9
+  "Medicinal plants": 2.8

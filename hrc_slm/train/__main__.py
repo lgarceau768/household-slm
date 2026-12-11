@@ -13,10 +13,15 @@ def main(argv: list[str] | None = None) -> None:
     b = sub.add_parser("build-sft", help="build the mixed SFT jsonl")
     b.add_argument("--cat", help="categorization rows (data/synth/*.jsonl)")
     b.add_argument("--cat-n", type=int)
-    b.add_argument("--agent", help="teacher trajectories jsonl")
+    b.add_argument("--agent", action="append", help="teacher trajectories jsonl (repeatable)")
     b.add_argument("--agent-n", type=int)
     b.add_argument("--out", required=True)
     b.add_argument("--seed", type=int, default=0)
+    b.add_argument("--cat-prior", help="category weights YAML (e.g. configs/cat_prior_v2.yaml)")
+    b.add_argument("--cat-floor", type=int, default=0, help="min rows per subcategory with --cat-prior")
+    b.add_argument(
+        "--agent-max-chars", type=int, help="drop whole trajectories longer than this (JSON chars)"
+    )
 
     sub.add_parser("train", help="local CUDA training; extra args go to hrc_slm.train.train")
 
@@ -48,7 +53,10 @@ def main(argv: list[str] | None = None) -> None:
     if rest:
         ap.error(f"unrecognized arguments: {' '.join(rest)}")
     if a.cmd == "build-sft":
-        print(json.dumps(fmt.build_sft(a.out, a.cat, a.cat_n, a.agent, a.agent_n, a.seed)))
+        res = fmt.build_sft(
+            a.out, a.cat, a.cat_n, a.agent, a.agent_n, a.seed, a.cat_prior, a.cat_floor, a.agent_max_chars
+        )
+        print(json.dumps(res))
     elif a.cmd == "sagemaker":
         from hrc_slm.train import sagemaker_job as sj
 

@@ -1,0 +1,70 @@
+{
+  "ref": "bedrock:claude-haiku-5-5",
+  "reps": 2000,
+  "seed": 0,
+  "arms": {
+    "bedrock:claude-haiku-5-5": {
+      "n": 8000,
+      "accuracy": 0.955125,
+      "ci95": [
+        0.9270543615676359,
+        0.9761125257669455
+      ],
+      "merchant_macro_accuracy": 0.9458478029217313,
+      "n_clusters": 145,
+      "strata": {
+        "seen": {
+          "n": 351,
+          "accuracy": 0.9145299145299145
+        },
+        "strict_unseen": {
+          "n": 6315,
+          "accuracy": 0.9575613618368963
+        },
+        "non_merchant": {
+          "n": 1334,
+          "accuracy": 0.954272863568216
+        }
+      },
+      "invalid_rate": 0.01525
+    },
+    "sagemaker:hrc-slm-tuned": {
+      "n": 8000,
+      "accuracy": 0.90425,
+      "ci95": [
+        0.8559884211795923,
+        0.9432000989976488
+      ],
+      "merchant_macro_accuracy": 0.907557489268834,
+      "n_clusters": 145,
+      "strata": {
+        "seen": {
+          "n": 351,
+          "accuracy": 0.886039886039886
+        },
+        "strict_unseen": {
+          "n": 6315,
+          "accuracy": 0.9186064924782265
+        },
+        "non_merchant": {
+          "n": 1334,
+          "accuracy": 0.841079460269865
+        }
+      },
+      "invalid_rate": 0.0
+    }
+  },
+  "vs_ref": {
+    "sagemaker:hrc-slm-tuned": {
+      "n": 8000,
+      "a_only_correct": 252,
+      "b_only_correct": 659,
+      "diff": -0.050875,
+      "diff_ci": [
+        -0.10228426395939086,
+        -0.004455760661998727
+      ],
+      "mcnemar_p": 1.1584499147365112e-42
+    }
+  }
+}
