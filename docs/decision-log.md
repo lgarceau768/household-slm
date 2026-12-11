@@ -190,3 +190,11 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    so it costs nothing and reruns against v2's results file without new model calls.
 5. **Inference latency measured with 2 CPU threads** to approximate a 2-vCPU instance (ml.c7i.large) for the
    SageMaker estimate, which stays marked as an estimate.
+
+## 2026-12-11 (main session, encoder follow-up)
+
+28. **Encoder results reported as a side arm, cascade included in figures.** Alone it misses badly (69.0% synthetic,
+    85.0% golden); as a confident-first stage in front of tuned v1 it adds about 1 point (91.4% / 89.2%) and takes
+    34-53% of rows off the GPU. Shown because it is honest evidence about the split architecture.
+29. **No Qwen3-Embedding-0.6B follow-up for now:** the encoder's gap is unseen brands, where world knowledge in the
+    7-9B generative models matters more; time goes to v2, the candidates and the demo instead.

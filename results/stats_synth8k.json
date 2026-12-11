@@ -28,6 +28,56 @@
       },
       "invalid_rate": 0.01525
     },
+    "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned": {
+      "n": 8000,
+      "accuracy": 0.914,
+      "ci95": [
+        0.8806321013451743,
+        0.9448992852501624
+      ],
+      "merchant_macro_accuracy": 0.9013440741628588,
+      "n_clusters": 145,
+      "strata": {
+        "seen": {
+          "n": 351,
+          "accuracy": 0.8774928774928775
+        },
+        "strict_unseen": {
+          "n": 6315,
+          "accuracy": 0.9010292953285828
+        },
+        "non_merchant": {
+          "n": 1334,
+          "accuracy": 0.9850074962518741
+        }
+      },
+      "invalid_rate": 0.0
+    },
+    "encoder:modernbert-base-v2": {
+      "n": 8000,
+      "accuracy": 0.690125,
+      "ci95": [
+        0.6305592786645546,
+        0.7451072307512012
+      ],
+      "merchant_macro_accuracy": 0.6594370199114785,
+      "n_clusters": 145,
+      "strata": {
+        "seen": {
+          "n": 351,
+          "accuracy": 0.7692307692307693
+        },
+        "strict_unseen": {
+          "n": 6315,
+          "accuracy": 0.6294536817102138
+        },
+        "non_merchant": {
+          "n": 1334,
+          "accuracy": 0.9565217391304348
+        }
+      },
+      "invalid_rate": 0.0
+    },
     "sagemaker:hrc-slm-tuned": {
       "n": 8000,
       "accuracy": 0.90425,
@@ -55,6 +105,28 @@
     }
   },
   "vs_ref": {
+    "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned": {
+      "n": 8000,
+      "a_only_correct": 196,
+      "b_only_correct": 525,
+      "diff": -0.041125,
+      "diff_ci": [
+        -0.07379222875590914,
+        -0.011253395421032208
+      ],
+      "mcnemar_p": 1.5445061082293642e-35
+    },
+    "encoder:modernbert-base-v2": {
+      "n": 8000,
+      "a_only_correct": 88,
+      "b_only_correct": 2208,
+      "diff": -0.265,
+      "diff_ci": [
+        -0.32162264627827625,
+        -0.21444967983568927
+      ],
+      "mcnemar_p": 0.0
+    },
     "sagemaker:hrc-slm-tuned": {
       "n": 8000,
       "a_only_correct": 252,
