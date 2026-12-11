@@ -1,0 +1,331 @@
+deadline: '2026-12-30'
+goal: 'LoRA-tuned Qwen3-8B vs Claude (Haiku/Sonnet/Opus 5.5) on household-report-card jobs (transaction categorization + tool-using agent), served on SageMaker (LMI/vLLM, us-west-2), with a break-even cost curve, an HRC demo, technical docs and a presentation. Rubric: Final Project Rubric.md (I model 40, II production 30, III docs+demo 30).'
+items:
+- depends_on: []
+  due: '2026-12-12'
+  id: agent-baselines
+  lane: agent
+  links:
+  - results/agent_bedrock-claude-haiku-5-5_test1.json
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: running'
+  owner: agent
+  priority: 1
+  rubric: I.model
+  status: doing
+  title: Haiku 5.5 + Sonnet 5.5 agent baselines on the same agent test set
+- depends_on: []
+  due: '2026-12-13'
+  id: agent-grading-suite
+  lane: agent
+  links: []
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: subagent building (hrc_slm/eval/agent*.py, hrc_slm/tools/questions.py)'
+  owner: subagent
+  priority: 1
+  rubric: I.model
+  status: doing
+  title: Agent grading suite + held-out agent tasks (test-only templates, new paraphrases; audit fix 12)
+- depends_on: []
+  due: '2026-12-13'
+  id: audit-free-fixes
+  lane: eval
+  links:
+  - docs/dataset-audit.md
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: subagent'
+  owner: subagent
+  priority: 1
+  rubric: I.model
+  status: doing
+  title: 'Dataset-audit free fixes 1-6: clustered intervals + McNemar, all 8k synth rows, seen/strict-unseen strata, config max_seq_length 8192'
+- depends_on:
+  - tuned-golden-eval
+  - tuned-agent-eval
+  - agent-baselines
+  - audit-free-fixes
+  - label-review
+  due: '2026-12-15'
+  id: bar-decision
+  lane: eval
+  links: []
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: operator decision, record in docs/decisions.md'
+  owner: operator
+  priority: 1
+  rubric: I.innovation
+  status: todo
+  title: 'Bar decision: does tuned clear the pass rules (within 5 pts real, 3 pts unseen, 10 pts agent)? Retrain or not'
+- depends_on:
+  - tuned-golden-eval
+  due: '2026-12-20'
+  id: cost-curve
+  lane: eval
+  links:
+  - scripts/cost_curve.py
+  - docs/cost-method.md
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: seeded from docs/plan.md, progress.md, dataset-audit.md
+  owner: agent
+  priority: 2
+  rubric: I.innovation
+  status: todo
+  title: 'Break-even cost curve: monthly calls vs $ for SageMaker, Haiku, Sonnet, Opus, self-hosted GGUF'
+- depends_on: []
+  due: '2026-12-10'
+  id: cost-watch
+  lane: infra
+  links:
+  - scripts/aws_cost_watch.py
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: commit 7f7b0a6'
+  owner: agent
+  priority: 2
+  rubric: II.env
+  status: done
+  title: Read-only AWS cost watch (live billable resources, hourly burn, idle warnings)
+- depends_on:
+  - demo-sagemaker
+  due: '2026-12-23'
+  id: demo-hrc-integration
+  lane: demo
+  links:
+  - docs/hrc-integration.md
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: HRC repo is read-only from here; provider branch stays local until the operator approves'
+  owner: agent
+  priority: 1
+  rubric: II.pipeline
+  status: todo
+  title: HRC integration via LLM_PROVIDER=sagemaker on branch feature/llm-provider-sagemaker (never push without the operator)
+- depends_on:
+  - slides
+  - demo-hrc-integration
+  due: '2026-12-28'
+  id: demo-rehearsal
+  lane: presentation
+  links: []
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: seeded from docs/plan.md, progress.md, dataset-audit.md
+  owner: operator
+  priority: 2
+  rubric: III.demo
+  status: todo
+  title: Rehearse and record the demo (synthetic household only)
+- depends_on:
+  - infra-iac
+  due: '2026-12-22'
+  id: demo-sagemaker
+  lane: demo
+  links: []
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: seeded from docs/plan.md, progress.md, dataset-audit.md
+  owner: agent
+  priority: 1
+  rubric: II.env
+  status: todo
+  title: 'Production-like SageMaker demo: endpoint, scale-to-zero inference component, CloudWatch alarms, IAM-scoped invoke'
+- depends_on:
+  - infra-iac
+  due: '2026-12-18'
+  id: inference-pipeline
+  lane: infra
+  links: []
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: seeded from docs/plan.md, progress.md, dataset-audit.md
+  owner: agent
+  priority: 2
+  rubric: II.pipeline
+  status: todo
+  title: 'Inference pipeline polish: sampling (greedy categorize, low-temp top-p agent), p50/p95 latency, health check, request logs without txn text'
+- depends_on: []
+  due: '2026-12-16'
+  id: infra-iac
+  lane: infra
+  links: []
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: subagent building'
+  owner: subagent
+  priority: 1
+  rubric: II.env
+  status: doing
+  title: IaC infra/ (idempotent, tagged, refuses to clobber) + HRC reference clone
+- depends_on: []
+  due: '2026-12-14'
+  id: label-review
+  lane: eval
+  links:
+  - docs/dataset-audit.md
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: results stay in data/private / results/private; confirm or rule out Claude-drafted seed labels'
+  owner: operator
+  priority: 1
+  rubric: I.model
+  status: todo
+  title: Operator label review of ~25 disputed merchant groups + 9 conflicting groups (private; aggregates only)
+- depends_on:
+  - bar-decision
+  due: '2026-12-19'
+  id: retrain-v2
+  lane: categorize
+  links: []
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: only if bar-decision says so; ~4.3 h on ml.g5.2xlarge us-west-2'
+  owner: agent
+  priority: 2
+  rubric: I.model
+  status: todo
+  title: 'Retrain v2 (conditional, about $22): realistic descriptors, more brands, real-like resample, top_merchant truncation, all trajectories + mark_reimb'
+- depends_on:
+  - bar-decision
+  - cost-curve
+  due: '2026-12-27'
+  id: slides
+  lane: presentation
+  links:
+  - docs/presentation-notes.md
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: seeded from docs/plan.md, progress.md, dataset-audit.md
+  owner: operator
+  priority: 1
+  rubric: III.demo
+  status: todo
+  title: 'Slides + presentation (incl. the Haiku easter egg: the cheap model beat the expensive one), reworded per the audit claims table'
+- depends_on:
+  - tech-docs
+  - slides
+  - teardown
+  due: '2026-12-30'
+  id: submission
+  lane: docs
+  links: []
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: seeded from docs/plan.md, progress.md, dataset-audit.md
+  owner: operator
+  priority: 1
+  rubric: III.docs
+  status: todo
+  title: PR / submission (Homework-style PR, final docs pass)
+- depends_on:
+  - demo-rehearsal
+  due: '2026-12-29'
+  id: teardown
+  lane: infra
+  links: []
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: verify with final-llm status / aws_cost_watch: 0 endpoints, $0/h'
+  owner: operator
+  priority: 1
+  rubric: II.env
+  status: todo
+  title: 'Final teardown/cleanup: delete endpoints, configs, models, inference components; S3 cost check under hrc-slm/'
+- depends_on:
+  - inference-pipeline
+  due: '2026-12-26'
+  id: tech-docs
+  lane: docs
+  links:
+  - docs/RUNBOOK.md
+  - README.md
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: seeded from docs/plan.md, progress.md, dataset-audit.md
+  owner: agent
+  priority: 1
+  rubric: III.docs
+  status: todo
+  title: 'Technical docs (rubric III): model, inference pipeline, API, deployment process, sampling method'
+- depends_on: []
+  due: '2026-12-12'
+  id: tuned-agent-eval
+  lane: agent
+  links: []
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: running'
+  owner: agent
+  priority: 1
+  rubric: I.model
+  status: doing
+  title: Tuned Qwen3-8B agent eval on the 300-task agent test set
+- depends_on: []
+  due: '2026-12-12'
+  id: tuned-golden-eval
+  lane: categorize
+  links:
+  - results/categorize_sagemaker-hrc-slm-tuned_full8k.json
+  - results/categorize_bedrock-claude-haiku-5-5_full8k.json
+  - results/private/
+  notes:
+  - at: '2026-12-10T19:00:00-05:00'
+    by: board-seed
+    text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: running; endpoint must be torn down after (max-instances 1)'
+  owner: agent
+  priority: 1
+  rubric: I.model
+  status: doing
+  title: Tuned Qwen3-8B categorize eval on the real golden set (1,237 rows) and all 8,000 synthetic test rows, paired with Haiku
+milestones:
+- due: '2026-12-13'
+  id: m1-evals
+  title: Tuned + baseline evals complete
+- due: '2026-12-15'
+  id: m2-bar
+  title: Bar decision (retrain or not)
+- due: '2026-12-19'
+  id: m3-retrain
+  title: Retrain v2 evaluated (if chosen)
+- due: '2026-12-23'
+  id: m4-demo
+  title: Demo works end to end (SageMaker + HRC)
+- due: '2026-12-27'
+  id: m5-docs-slides
+  title: Docs and slides done
+- due: '2026-12-29'
+  id: m6-teardown
+  title: Rehearsed, recorded, torn down
+- due: '2026-12-30'
+  id: deadline
+  title: Final submission
+risks:
+- 'Live SageMaker endpoints burn about $1.5-2/h: check final-llm status and tear down after every eval.'
+- Real-data uncertainty is about +/-3 points (merchant-clustered); do not over-claim ties or wins.
+- Agent test reuses training templates (296/300); claims must say 'new households, same templates' until held-out tasks land.
+- Synthetic descriptors do not look like real ones (only 60.6% shape overlap); the real-data number is the main risk.
+- Private household data must never reach the repo, slides, demo or weights.
+- HRC provider branch feature/llm-provider-sagemaker must not be pushed without the operator.
+title: household-slm final project

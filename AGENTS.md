@@ -7,3 +7,12 @@
 - Heavy deps (unsloth, trl, torch, boto3, sagemaker) are imported inside functions, never at module level.
 - docs/decisions.md is only for the HITL operator's own words.
 - Keep it simple: no speculative abstractions.
+
+## Working with the board
+
+The roadmap to the 2026-12-30 deadline lives in `board/board.yaml`, driven by the `final-llm` CLI (`uv run final-llm ...`; the operator also has a `final-llm` shell alias). Every agent and session:
+
+- At the start, run `final-llm status` (add `--offline` without AWS creds) to see the countdown, what is in progress or blocked, recent notes, live endpoints/burn and the newest results.
+- While working, claim an item with `final-llm start ID --by <session>`, log progress and result files with `final-llm note ID "..." --link results/...`, and close it with `final-llm done ID` (or `final-llm block ID --reason "..."`). Add missing work with `final-llm add`. Pick work with `final-llm next`.
+- At the end, run `final-llm handoff` and leave its markdown for the next session.
+- Every verb takes `--json`. Edit the board only through the CLI (atomic, locked writes); never put private household data in notes.

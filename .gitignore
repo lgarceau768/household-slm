@@ -19,3 +19,4 @@ reference/
 crash.log
 infra/backend.tf
 infra/terraform.tfvars
+board/*.lock
