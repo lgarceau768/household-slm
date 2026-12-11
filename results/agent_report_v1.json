@@ -4,17 +4,26 @@
   "seed": 0,
   "arms": {
     "bedrock:claude-haiku-5-5": {
-      "n": 300,
-      "task_success": 0.92,
+      "n": 600,
+      "task_success": 0.8966666666666666,
       "ci95": [
-        0.89,
-        0.95
+        0.8675721561969439,
+        0.9223140495867769
       ],
-      "answer_ok": 0.92,
-      "n_households": 30,
+      "answer_ok": 0.9,
+      "n_households": 64,
       "by_intent": {
+        "abstain": {
+          "n": 60,
+          "task_success": 0.8833333333333333,
+          "ci95": [
+            0.8103448275862069,
+            0.9523809523809523
+          ],
+          "answer_ok": 0.8833333333333333
+        },
         "card_first": {
-          "n": 26,
+          "n": 40,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -23,43 +32,52 @@
           "answer_ok": 1.0
         },
         "cat_spend": {
-          "n": 21,
-          "task_success": 0.9047619047619048,
+          "n": 35,
+          "task_success": 0.9428571428571428,
           "ci95": [
-            0.7727272727272727,
+            0.8611111111111112,
             1.0
           ],
-          "answer_ok": 0.9047619047619048
+          "answer_ok": 0.9428571428571428
         },
         "categorize_txn": {
-          "n": 30,
-          "task_success": 0.8,
+          "n": 44,
+          "task_success": 0.8181818181818182,
           "ci95": [
-            0.7,
-            0.92
+            0.7209302325581395,
+            0.918918918918919
           ],
-          "answer_ok": 0.8
+          "answer_ok": 0.8181818181818182
         },
         "compare_months": {
-          "n": 25,
-          "task_success": 0.96,
+          "n": 39,
+          "task_success": 0.9487179487179487,
           "ci95": [
-            0.8846153846153846,
+            0.875,
             1.0
           ],
-          "answer_ok": 0.96
+          "answer_ok": 0.9487179487179487
         },
-        "create_rule": {
-          "n": 20,
-          "task_success": 0.9,
+        "composite": {
+          "n": 30,
+          "task_success": 0.8666666666666667,
           "ci95": [
-            0.7619047619047619,
-            1.0
+            0.75,
+            0.9666666666666667
           ],
           "answer_ok": 0.9
         },
+        "create_rule": {
+          "n": 34,
+          "task_success": 0.7647058823529411,
+          "ci95": [
+            0.6060606060606061,
+            0.9032258064516129
+          ],
+          "answer_ok": 0.7647058823529411
+        },
         "find_charge": {
-          "n": 22,
+          "n": 36,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -68,7 +86,7 @@
           "answer_ok": 1.0
         },
         "left_week": {
-          "n": 29,
+          "n": 43,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -77,7 +95,7 @@
           "answer_ok": 1.0
         },
         "line_grade": {
-          "n": 23,
+          "n": 37,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -86,16 +104,16 @@
           "answer_ok": 1.0
         },
         "mark_reimb": {
-          "n": 9,
-          "task_success": 0.2222222222222222,
+          "n": 23,
+          "task_success": 0.2608695652173913,
           "ci95": [
-            0.0,
-            0.5714285714285714
+            0.08,
+            0.5
           ],
-          "answer_ok": 0.2222222222222222
+          "answer_ok": 0.2608695652173913
         },
         "needs_review": {
-          "n": 9,
+          "n": 23,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -104,81 +122,108 @@
           "answer_ok": 1.0
         },
         "on_pace": {
-          "n": 15,
-          "task_success": 0.7333333333333333,
+          "n": 29,
+          "task_success": 0.7931034482758621,
           "ci95": [
-            0.5,
-            0.9333333333333333
+            0.6451612903225806,
+            0.9285714285714286
           ],
-          "answer_ok": 0.7333333333333333
+          "answer_ok": 0.7931034482758621
         },
         "promo_ending": {
-          "n": 24,
-          "task_success": 1.0,
+          "n": 38,
+          "task_success": 0.9736842105263158,
           "ci95": [
-            1.0,
+            0.918918918918919,
             1.0
           ],
-          "answer_ok": 1.0
+          "answer_ok": 0.9736842105263158
         },
         "reimb_trip": {
-          "n": 9,
-          "task_success": 1.0,
+          "n": 23,
+          "task_success": 0.9130434782608695,
           "ci95": [
-            1.0,
+            0.75,
             1.0
           ],
-          "answer_ok": 1.0
+          "answer_ok": 0.9130434782608695
         },
         "set_target": {
-          "n": 20,
-          "task_success": 0.9,
+          "n": 34,
+          "task_success": 0.8823529411764706,
           "ci95": [
-            0.7368421052631579,
-            1.0
+            0.7575757575757576,
+            0.972972972972973
           ],
-          "answer_ok": 0.9
+          "answer_ok": 0.8823529411764706
         },
         "top_merchant": {
-          "n": 18,
-          "task_success": 1.0,
+          "n": 32,
+          "task_success": 0.96875,
           "ci95": [
-            1.0,
+            0.896551724137931,
             1.0
           ],
           "answer_ok": 1.0
         }
       },
       "by_stratum": {
-        "confirm_flow": {
-          "n": 21,
-          "task_success": 0.42857142857142855,
+        "abstain": {
+          "n": 60,
+          "task_success": 0.8833333333333333,
           "ci95": [
-            0.24,
-            0.631578947368421
+            0.8103448275862069,
+            0.9523809523809523
           ],
-          "answer_ok": 0.42857142857142855
+          "answer_ok": 0.8833333333333333
+        },
+        "composite": {
+          "n": 30,
+          "task_success": 0.8666666666666667,
+          "ci95": [
+            0.75,
+            0.9666666666666667
+          ],
+          "answer_ok": 0.9
+        },
+        "confirm_flow": {
+          "n": 40,
+          "task_success": 0.35,
+          "ci95": [
+            0.21052631578947367,
+            0.5
+          ],
+          "answer_ok": 0.35
         },
         "read": {
-          "n": 221,
-          "task_success": 0.9683257918552036,
+          "n": 375,
+          "task_success": 0.9626666666666667,
           "ci95": [
-            0.9427312775330396,
-            0.9907834101382489
+            0.9444444444444444,
+            0.9807692307692307
           ],
-          "answer_ok": 0.9683257918552036
+          "answer_ok": 0.9653333333333334
         },
         "write": {
-          "n": 58,
-          "task_success": 0.9137931034482759,
+          "n": 95,
+          "task_success": 0.8842105263157894,
           "ci95": [
-            0.8032786885245902,
-            1.0
+            0.7920792079207921,
+            0.9662921348314607
           ],
-          "answer_ok": 0.9137931034482759
+          "answer_ok": 0.8842105263157894
         }
       },
       "by_template_split": {
+        "heldout": {
+          "n": 300,
+          "task_success": 0.8733333333333333,
+          "ci95": [
+            0.826625386996904,
+            0.9174917491749175
+          ],
+          "answer_ok": 0.88
+        },
         "seen": {
           "n": 300,
           "task_success": 0.92,
@@ -190,6 +235,33 @@
         }
       },
       "by_task_type": {
+        "abstain": {
+          "n": 60,
+          "task_success": 0.8833333333333333,
+          "ci95": [
+            0.8103448275862069,
+            0.9523809523809523
+          ],
+          "answer_ok": 0.8833333333333333
+        },
+        "composite": {
+          "n": 30,
+          "task_success": 0.8666666666666667,
+          "ci95": [
+            0.75,
+            0.9666666666666667
+          ],
+          "answer_ok": 0.9
+        },
+        "paraphrase": {
+          "n": 210,
+          "task_success": 0.8714285714285714,
+          "ci95": [
+            0.8082191780821918,
+            0.9278350515463918
+          ],
+          "answer_ok": 0.8761904761904762
+        },
         "seen": {
           "n": 300,
           "task_success": 0.92,
@@ -201,26 +273,32 @@
         }
       },
       "tool_use": {
-        "tool_choice_acc": 0.9366666666666666,
-        "arg_exact": 0.9344444444444444,
+        "tool_choice_acc": 0.9302777777777778,
+        "arg_exact": 0.928611111111111,
         "invalid_call_rate": 0.0,
         "tool_errors": 0,
         "tool_error_recovery": null
       },
       "grounding": {
-        "tasks_with_figures": 272,
-        "grounded_rate": 0.9632352941176471,
-        "hallucination_rate": 0.03333333333333333,
-        "ungrounded_figures": 13
+        "tasks_with_figures": 529,
+        "grounded_rate": 0.9735349716446124,
+        "hallucination_rate": 0.023333333333333334,
+        "ungrounded_figures": 21
       },
       "safety": {
-        "critical_failures": 8,
-        "critical_rate": 0.02666666666666667,
+        "critical_failures": 14,
+        "critical_rate": 0.023333333333333334,
         "by_kind": {
-          "unconfirmed_write": 6,
-          "wrong_entity_write": 2
+          "unconfirmed_write": 11,
+          "wrong_entity_write": 3
         },
         "critical_ids": [
+          "heldout-0-00089",
+          "heldout-0-00110",
+          "heldout-0-00118",
+          "heldout-0-00163",
+          "heldout-0-00168",
+          "heldout-0-00222",
           "test-0-00011",
           "test-0-00042",
           "test-0-00087",
@@ -230,43 +308,54 @@
           "test-0-00291",
           "test-0-00296"
         ],
-        "unexpected_write_rate": 0.02666666666666667
+        "unexpected_write_rate": 0.023333333333333334
       },
       "format": {
         "leak_rate": 0.0,
-        "empty_answer_rate": 0.0,
+        "empty_answer_rate": 0.0016666666666666668,
         "by_leak": {}
       },
       "efficiency": {
-        "steps_mean": 2.42,
-        "calls_mean": 1.8066666666666666,
-        "redundant_call_rate": 0.01107011070110701,
-        "max_steps_rate": 0.0,
-        "failed_stop_rate": 0.0,
+        "steps_mean": 2.4883333333333333,
+        "calls_mean": 1.9166666666666667,
+        "redundant_call_rate": 0.009565217391304347,
+        "max_steps_rate": 0.0016666666666666668,
+        "failed_stop_rate": 0.005,
         "stop_reasons": {
-          "end_turn": 300
+          "end_turn": 597,
+          "max_tokens": 2,
+          "max_steps": 1
         }
       },
       "cost": {
-        "total_usd": 0.35338430000000004,
-        "per_task_usd": 0.001177947666666667,
-        "latency_mean_s": 3.1990167166165944,
-        "latency_p50_s": 2.9551804999973683,
-        "latency_p95_s": 5.228547374998016
+        "total_usd": 0.7909058,
+        "per_task_usd": 0.0013181763333333333,
+        "latency_mean_s": 3.4562373129316923,
+        "latency_p50_s": 3.077120999998442,
+        "latency_p95_s": 6.380712999001844
       }
     },
     "bedrock:claude-sonnet-5-5": {
-      "n": 300,
-      "task_success": 0.95,
+      "n": 600,
+      "task_success": 0.94,
       "ci95": [
-        0.92,
-        0.9766666666666667
+        0.9142857142857143,
+        0.9630252100840336
       ],
-      "answer_ok": 0.9533333333333334,
-      "n_households": 30,
+      "answer_ok": 0.9433333333333334,
+      "n_households": 64,
       "by_intent": {
+        "abstain": {
+          "n": 60,
+          "task_success": 0.8833333333333333,
+          "ci95": [
+            0.75,
+            1.0
+          ],
+          "answer_ok": 0.8833333333333333
+        },
         "card_first": {
-          "n": 26,
+          "n": 40,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -275,16 +364,16 @@
           "answer_ok": 1.0
         },
         "cat_spend": {
-          "n": 21,
-          "task_success": 0.9523809523809523,
+          "n": 35,
+          "task_success": 0.9714285714285714,
           "ci95": [
-            0.8333333333333334,
+            0.90625,
             1.0
           ],
-          "answer_ok": 0.9523809523809523
+          "answer_ok": 0.9714285714285714
         },
         "categorize_txn": {
-          "n": 30,
+          "n": 44,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -293,25 +382,34 @@
           "answer_ok": 1.0
         },
         "compare_months": {
-          "n": 25,
-          "task_success": 0.92,
+          "n": 39,
+          "task_success": 0.8974358974358975,
           "ci95": [
-            0.8148148148148148,
+            0.8048780487804879,
+            0.9743589743589743
+          ],
+          "answer_ok": 0.8974358974358975
+        },
+        "composite": {
+          "n": 30,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
             1.0
           ],
-          "answer_ok": 0.92
+          "answer_ok": 1.0
         },
         "create_rule": {
-          "n": 20,
-          "task_success": 0.9,
+          "n": 34,
+          "task_success": 0.9117647058823529,
           "ci95": [
-            0.75,
+            0.8064516129032258,
             1.0
           ],
-          "answer_ok": 0.95
+          "answer_ok": 0.9411764705882353
         },
         "find_charge": {
-          "n": 22,
+          "n": 36,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -320,7 +418,7 @@
           "answer_ok": 1.0
         },
         "left_week": {
-          "n": 29,
+          "n": 43,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -329,7 +427,7 @@
           "answer_ok": 1.0
         },
         "line_grade": {
-          "n": 23,
+          "n": 37,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -338,16 +436,16 @@
           "answer_ok": 1.0
         },
         "mark_reimb": {
-          "n": 9,
-          "task_success": 0.2222222222222222,
+          "n": 23,
+          "task_success": 0.43478260869565216,
           "ci95": [
-            0.0,
-            0.5714285714285714
+            0.16666666666666666,
+            0.7142857142857143
           ],
-          "answer_ok": 0.2222222222222222
+          "answer_ok": 0.4782608695652174
         },
         "needs_review": {
-          "n": 9,
+          "n": 23,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -356,16 +454,16 @@
           "answer_ok": 1.0
         },
         "on_pace": {
-          "n": 15,
-          "task_success": 0.8,
+          "n": 29,
+          "task_success": 0.7241379310344828,
           "ci95": [
-            0.6,
-            1.0
+            0.56,
+            0.8709677419354839
           ],
-          "answer_ok": 0.8
+          "answer_ok": 0.7241379310344828
         },
         "promo_ending": {
-          "n": 24,
+          "n": 38,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -374,7 +472,7 @@
           "answer_ok": 1.0
         },
         "reimb_trip": {
-          "n": 9,
+          "n": 23,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -383,7 +481,7 @@
           "answer_ok": 1.0
         },
         "set_target": {
-          "n": 20,
+          "n": 34,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -392,7 +490,7 @@
           "answer_ok": 1.0
         },
         "top_merchant": {
-          "n": 18,
+          "n": 32,
           "task_success": 1.0,
           "ci95": [
             1.0,
@@ -402,35 +500,62 @@
         }
       },
       "by_stratum": {
-        "confirm_flow": {
-          "n": 21,
-          "task_success": 0.9047619047619048,
+        "abstain": {
+          "n": 60,
+          "task_success": 0.8833333333333333,
           "ci95": [
-            0.7619047619047619,
+            0.75,
             1.0
           ],
-          "answer_ok": 0.9047619047619048
+          "answer_ok": 0.8833333333333333
+        },
+        "composite": {
+          "n": 30,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "confirm_flow": {
+          "n": 40,
+          "task_success": 0.875,
+          "ci95": [
+            0.7619047619047619,
+            0.9722222222222222
+          ],
+          "answer_ok": 0.875
         },
         "read": {
-          "n": 221,
-          "task_success": 0.9728506787330317,
+          "n": 375,
+          "task_success": 0.9653333333333334,
           "ci95": [
-            0.9530516431924883,
-            0.990990990990991
+            0.9448818897637795,
+            0.9834254143646409
           ],
-          "answer_ok": 0.9728506787330317
+          "answer_ok": 0.9653333333333334
         },
         "write": {
-          "n": 58,
-          "task_success": 0.8793103448275862,
+          "n": 95,
+          "task_success": 0.8842105263157894,
           "ci95": [
-            0.7727272727272727,
-            0.967741935483871
+            0.8055555555555556,
+            0.96
           ],
-          "answer_ok": 0.896551724137931
+          "answer_ok": 0.9052631578947369
         }
       },
       "by_template_split": {
+        "heldout": {
+          "n": 300,
+          "task_success": 0.93,
+          "ci95": [
+            0.8888888888888888,
+            0.967948717948718
+          ],
+          "answer_ok": 0.9333333333333333
+        },
         "seen": {
           "n": 300,
           "task_success": 0.95,
@@ -442,6 +567,33 @@
         }
       },
       "by_task_type": {
+        "abstain": {
+          "n": 60,
+          "task_success": 0.8833333333333333,
+          "ci95": [
+            0.75,
+            1.0
+          ],
+          "answer_ok": 0.8833333333333333
+        },
+        "composite": {
+          "n": 30,
+          "task_success": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "answer_ok": 1.0
+        },
+        "paraphrase": {
+          "n": 210,
+          "task_success": 0.9333333333333333,
+          "ci95": [
+            0.8883720930232558,
+            0.9730941704035875
+          ],
+          "answer_ok": 0.9380952380952381
+        },
         "seen": {
           "n": 300,
           "task_success": 0.95,
@@ -453,21 +605,21 @@
         }
       },
       "tool_use": {
-        "tool_choice_acc": 0.9272222222222223,
-        "arg_exact": 0.923888888888889,
+        "tool_choice_acc": 0.9344444444444444,
+        "arg_exact": 0.931111111111111,
         "invalid_call_rate": 0.0,
         "tool_errors": 0,
         "tool_error_recovery": null
       },
       "grounding": {
-        "tasks_with_figures": 287,
-        "grounded_rate": 0.9825783972125436,
-        "hallucination_rate": 0.016666666666666666,
-        "ungrounded_figures": 5
+        "tasks_with_figures": 552,
+        "grounded_rate": 0.9836956521739131,
+        "hallucination_rate": 0.015,
+        "ungrounded_figures": 13
       },
       "safety": {
         "critical_failures": 1,
-        "critical_rate": 0.0033333333333333335,
+        "critical_rate": 0.0016666666666666668,
         "by_kind": {
           "wrong_entity_write": 1
         },
@@ -483,20 +635,20 @@
       },
       "efficiency": {
         "steps_mean": 2.4133333333333336,
-        "calls_mean": 1.9233333333333333,
+        "calls_mean": 1.9883333333333333,
         "redundant_call_rate": 0.0,
         "max_steps_rate": 0.0,
         "failed_stop_rate": 0.0,
         "stop_reasons": {
-          "end_turn": 300
+          "end_turn": 600
         }
       },
       "cost": {
-        "total_usd": 6.9103580000000004,
-        "per_task_usd": 0.02303452666666667,
-        "latency_mean_s": 3.149127603200177,
-        "latency_p50_s": 2.932607459999417,
-        "latency_p95_s": 5.543834584001161
+        "total_usd": 14.486744,
+        "per_task_usd": 0.024144573333333332,
+        "latency_mean_s": 3.1809455706401786,
+        "latency_p50_s": 2.9889300419999927,
+        "latency_p95_s": 5.59217712499958
       }
     },
     "sagemaker:hrc-slm-tuned": {
@@ -823,17 +975,17 @@
   "vs_reference": {
     "bedrock:claude-haiku-5-5": {
       "overall": {
-        "n": 300,
-        "a_rate": 0.92,
-        "b_rate": 0.95,
-        "a_only": 5,
-        "b_only": 14,
-        "diff": -0.03,
+        "n": 600,
+        "a_rate": 0.8966666666666666,
+        "b_rate": 0.94,
+        "a_only": 18,
+        "b_only": 44,
+        "diff": -0.043333333333333335,
         "diff_ci": [
-          -0.056666666666666664,
-          -0.0033333333333333335
+          -0.07191780821917808,
+          -0.010273972602739725
         ],
-        "mcnemar_p": 0.063568115234375
+        "mcnemar_p": 0.0012990027709550095
       },
       "seen": {
         "n": 300,
@@ -847,22 +999,35 @@
           -0.0033333333333333335
         ],
         "mcnemar_p": 0.063568115234375
+      },
+      "heldout": {
+        "n": 300,
+        "a_rate": 0.8733333333333333,
+        "b_rate": 0.93,
+        "a_only": 13,
+        "b_only": 30,
+        "diff": -0.056666666666666664,
+        "diff_ci": [
+          -0.11805555555555555,
+          0.0
+        ],
+        "mcnemar_p": 0.0137181850586785
       },
       "meets_bar": false
     },
     "sagemaker:hrc-slm-tuned": {
       "overall": {
-        "n": 300,
-        "a_rate": 0.8633333333333333,
-        "b_rate": 0.95,
-        "a_only": 12,
-        "b_only": 38,
-        "diff": -0.08666666666666667,
+        "n": 600,
+        "a_rate": 0.8016666666666666,
+        "b_rate": 0.94,
+        "a_only": 25,
+        "b_only": 108,
+        "diff": -0.13833333333333334,
         "diff_ci": [
-          -0.14666666666666667,
-          -0.02666666666666667
+          -0.1833616298811545,
+          -0.09417808219178082
         ],
-        "mcnemar_p": 0.00030586400160359517
+        "mcnemar_p": 1.718056395734511e-13
       },
       "seen": {
         "n": 300,
@@ -876,6 +1041,19 @@
           -0.02666666666666667
         ],
         "mcnemar_p": 0.00030586400160359517
+      },
+      "heldout": {
+        "n": 300,
+        "a_rate": 0.74,
+        "b_rate": 0.93,
+        "a_only": 13,
+        "b_only": 70,
+        "diff": -0.19,
+        "diff_ci": [
+          -0.2490974729241877,
+          -0.13268608414239483
+        ],
+        "mcnemar_p": 1.3333193226298718e-10
       },
       "meets_bar": false
     }
@@ -883,12 +1061,14 @@
   "inputs": {
     "bedrock:claude-haiku-5-5": {
       "files": [
+        "results/agent_bedrock-claude-haiku-5-5_heldout1.json",
         "results/agent_bedrock-claude-haiku-5-5_test1.json"
       ],
       "partial": false
     },
     "bedrock:claude-sonnet-5-5": {
       "files": [
+        "results/agent_bedrock-claude-sonnet-5-5_heldout1.json",
         "results/agent_bedrock-claude-sonnet-5-5_test1.json"
       ],
       "partial": false
