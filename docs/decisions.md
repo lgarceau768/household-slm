@@ -33,6 +33,15 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 
 - In reply to the Qwen3-8B recommendation and the host question: "do everything you can its the .170 host"
 
+## 2026-12-11: after the v1 evaluation
+
+- On the check-in questions: "Retrain v2 + agent fixes (~$27, cap $33); held-out baselines Haiku + Sonnet now; one joint adapter"
+- On the projected overrun: "no spending cap"
+- "if we need to rethink the model we are training from the start we can - dispatch a web search agent for this"
+- "Lets slate the qwen3.5-9b as another model to eval against, I like your plan."
+- On Qwen4-35B-A3B needing bigger GPUs: "If we are using sagemaker ai with all greens on approval / setup why is that a blocker? It seems like its not."
+- "Dispatch subagents for all deliverables. Keep the screen awake. Record decisions as you make them. Stay true to project goals and rubric."
+
 ## Open (waiting on me)
 
 See [docs/open-questions.md](open-questions.md).
