@@ -11,10 +11,16 @@ items:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
     text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: running'
+  - at: '2026-12-10T20:18:49-05:00'
+    by: main-session
+    text: status doing -> done
+  - at: '2026-12-10T20:18:50-05:00'
+    by: main-session
+    text: 'test1: answer_acc Haiku 92.0% / Sonnet 95.3%; confirm-flow Haiku 43% / Sonnet 90%; $ per 1k tasks Haiku 1.18 / Sonnet 23.03'
   owner: agent
   priority: 1
   rubric: I.model
-  status: doing
+  status: done
   title: Haiku 5.5 + Sonnet 5.5 agent baselines on the same agent test set
 - depends_on: []
   due: '2026-12-13'
@@ -167,10 +173,13 @@ items:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
     text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: subagent building'
+  - at: '2026-12-10T20:18:49-05:00'
+    by: main-session
+    text: status doing -> done
   owner: subagent
   priority: 1
   rubric: II.env
-  status: doing
+  status: done
   title: IaC infra/ (idempotent, tagged, refuses to clobber) + HRC reference clone
 - depends_on: []
   due: '2026-12-14'
@@ -277,6 +286,9 @@ items:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
     text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: running'
+  - at: '2026-12-10T20:18:50-05:00'
+    by: main-session
+    text: test2 invalid (boto3 missing, disk full); re-running as test3 on the same endpoint
   owner: agent
   priority: 1
   rubric: I.model
