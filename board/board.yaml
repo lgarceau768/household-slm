@@ -201,7 +201,8 @@ items:
   due: '2026-12-16'
   id: encoder-arm
   lane: categorize
-  links: []
+  links:
+  - results/stats_synth8k.md
   notes:
   - at: '2026-12-11T13:59:51-05:00'
     by: encoder-agent
@@ -209,10 +210,16 @@ items:
   - at: '2026-12-11T13:59:51-05:00'
     by: encoder-agent
     text: status todo -> doing
+  - at: '2026-12-11T15:29:16-05:00'
+    by: encoder-agent
+    text: 'Encoder alone: synth8k 69.0%, golden 85.0% (unseen brands weak, non-merchant strong). Cascade conf>=0.98 (dev-chosen) + tuned v1: synth 91.4% (34.5% rows off GPU), golden 89.2% (53.0%). CPU p50 31 ms, $0 local. docs/plans/encoder-arm.md'
+  - at: '2026-12-11T15:29:16-05:00'
+    by: encoder-agent
+    text: status doing -> done
   owner: agent
   priority: 2
   rubric: I.innovation
-  status: doing
+  status: done
   title: Encoder classifier arm (ModernBERT) for categorization, local
 - depends_on: []
   due: '2026-12-14'
