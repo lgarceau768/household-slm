@@ -13,7 +13,7 @@ SLM on SageMaker instead of Claude, behind one switch.
 | `AWS_REGION` | default `us-east-1` |
 
 Credentials: the default AWS chain (`AWS_PROFILE`, env keys, role). Only `@aws-sdk/client-sagemaker-runtime` is used,
-imported lazily. Request: `InvokeEndpoint`, `application/json`, an OpenAI chat-completions body (`temperature: 0`, `chat_template_kwargs: {"enable_thinking": false}`). The model is Qwen3-8B with thinking off; any `<think>...</think>` in a reply is stripped before use.
+imported lazily. Request: `InvokeEndpoint`, `application/json`, an OpenAI chat-completions body with the evaluated sampling from `hrc_slm/serve/sampling.py` (categorize greedy, `max_tokens` 128; agent `temperature` 0.2, `top_p` 0.9, `max_tokens` 1024) and thinking off (the served chat template defaults it off; `scripts/patch_chat_template.py`). The model is Qwen3-8B with thinking off; any `<think>...</think>` in a reply is stripped before use.
 
 ## What changed
 
@@ -24,7 +24,7 @@ imported lazily. Request: `InvokeEndpoint`, `application/json`, an OpenAI chat-c
   `hrc_slm/prompts.py` (`llm/hrc-prompts.ts`: system text with Python-style `json.dumps` of the taxonomy, user rendering with
   float amounts like `-80.0`, strict parser, no repair, no retry). Valid spend/refund answers go to `category_map` with
   source `llm`, flagged for review. Payments/transfers/Uncategorized answers are not mapped.
-- Ask (`intel/sagemaker-ask.ts`): tool-calling loop (max 8 model calls) with `AGENT_SYSTEM` as the system prompt and
+- Ask (`intel/sagemaker-ask.ts`): tool-calling loop (max 8 model calls) with `AGENT_SYSTEM` (the system prompt the model was trained with, built from the household state the same way as `hrc_slm/tools` does; HRC commit 9be7732) and
   `tool_choice: auto`. The 10 tools (`llm/hrc-tool-schemas.ts`, generated from `hrc_slm/tools/schema.py`) run in
   `llm/hrc-tools.ts` against the app's DB (read tools output mirrors `hrc_slm/tools/sim.py`). Write tools execute nothing:
   they return `{needs_confirmation, preview, action}` and the answer carries `pendingActions`; the Home Ask box shows a
