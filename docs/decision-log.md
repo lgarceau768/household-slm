@@ -99,3 +99,17 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    tests that draw skip without it.
 5. **Headline report per lane = most rows, then most arms, then newest**, so a combined v2 report with all arms
    replaces v1 on the cost-vs-accuracy chart automatically.
+
+## 2026-12-11 (demo-sagemaker, demo-hrc-integration)
+
+1. **Demo endpoint `hrc-slm-tuned-demo` in scale-to-zero mode with max 1 instance**, warmed before presenting;
+   scale-to-zero is shown as a recorded clip, never a live cold start. Variant mode is the documented fallback.
+2. **Demo household: synthetic test seed 200006**, held-out question phrasings, graded live by `agent_grade`; live
+   results are shown as they come (no re-runs to cherry-pick). Slide numbers come only from the full evals.
+3. **HRC serves the model as trained and evaluated**: the agent system prompt now carries the trained household
+   header (`Household: A and B. Today is ...`, previously "Today is" was prefixed to the user message) and sampling
+   matches `hrc_slm/serve/sampling.py` (agent 0.2 / top_p 0.9 / 1024; categorize greedy / 128).
+4. **HRC demo data is a synthetic fixture loaded only into an empty database** (`pnpm seed:demo` refuses a DB with
+   accounts or transactions); five demo merchants are left uncategorized so Refresh calls the model live.
+5. **Invoke-only demo caller is a role** (`hrc-slm-demo-caller`, assumed via a CLI profile) whose policy is
+   identity-agnostic, so the same policy can attach to an app role when HRC moves to AWS.

@@ -1,0 +1,16 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeDemoEndpointOnly",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:InvokeEndpoint"
+      ],
+      "Resource": [
+        "arn:aws:sagemaker:us-west-2:ACCOUNT_ID:endpoint/hrc-slm-tuned-demo",
+        "arn:aws:sagemaker:us-west-2:ACCOUNT_ID:inference-component/hrc-slm-tuned-demo-ic"
+      ]
+    }
+  ]
+}
