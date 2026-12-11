@@ -85,3 +85,17 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
     and every training job now syncs checkpoints to S3 (`sagemaker_job.py`). Reason: the L40S has about 2.9x the
     A10G's fp16 tensor throughput and twice the memory (fewer recomputed layers), so v2 should finish in roughly
     half the time at a similar total cost (about $2.70/h list, unverified). Serving stays on g5.2xlarge.
+
+## 2026-12-11 (cost-curve)
+
+1. **Per-lane break-even prices each lane on its own endpoint** (conservative for self-hosting); the existing
+   households model in `hrc_slm.cost` stays for the combined view.
+2. **Self-hosted instance-seconds per call = mean latency / run concurrency.** The harness's own sagemaker
+   $/1k ($0.51 on 8k synthetic) charges full latency per call at concurrency 8, about 8x the instance time.
+   Agent runs record no concurrency, so they are treated as serial.
+3. **Household volume from aggregate counts only** (1,237 real rows over about 11.3 months, so about 110 to 250
+   per month); 150 categorize calls/month is used as the marker. Agent volume stays an assumption.
+4. **Figures need matplotlib via `uv run --with matplotlib`** instead of adding it to the project dependencies;
+   tests that draw skip without it.
+5. **Headline report per lane = most rows, then most arms, then newest**, so a combined v2 report with all arms
+   replaces v1 on the cost-vs-accuracy chart automatically.

@@ -1,0 +1,86 @@
+[
+  {
+    "lane": "categorize",
+    "arm": "bedrock:claude-haiku-5-5",
+    "label": "Claude Haiku 5.5",
+    "acc": 0.955125,
+    "ci": [
+      0.9270543615676359,
+      0.9761125257669455
+    ],
+    "usd_per_1k": 0.1438013125,
+    "basis": "measured tokens x list price"
+  },
+  {
+    "lane": "categorize",
+    "arm": "sagemaker:hrc-slm-tuned",
+    "label": "Tuned Qwen3-8B (v1)",
+    "acc": 0.90425,
+    "ci": [
+      0.8559884211795923,
+      0.9432000989976488
+    ],
+    "usd_per_1k": 0.12814738981362675,
+    "basis": "self-hosted, marginal at full load"
+  },
+  {
+    "lane": "categorize",
+    "arm": "sagemaker:hrc-slm-tuned",
+    "label": "Tuned Qwen3-8B (v1)",
+    "acc": 0.90425,
+    "ci": [
+      0.8559884211795923,
+      0.9432000989976488
+    ],
+    "usd_per_1k": 7402.4,
+    "basis": "self-hosted, one household, always on"
+  },
+  {
+    "lane": "agent",
+    "arm": "bedrock:claude-sonnet-5-5",
+    "label": "Claude Sonnet 5.5",
+    "acc": 0.95,
+    "ci": [
+      0.92,
+      0.9766666666666667
+    ],
+    "usd_per_1k": 23.034526666666668,
+    "basis": "measured tokens x list price"
+  },
+  {
+    "lane": "agent",
+    "arm": "bedrock:claude-haiku-5-5",
+    "label": "Claude Haiku 5.5",
+    "acc": 0.92,
+    "ci": [
+      0.89,
+      0.95
+    ],
+    "usd_per_1k": 1.1779476666666666,
+    "basis": "measured tokens x list price"
+  },
+  {
+    "lane": "agent",
+    "arm": "sagemaker:hrc-slm-tuned",
+    "label": "Tuned Qwen3-8B (v1)",
+    "acc": 0.8633333333333333,
+    "ci": [
+      0.8166666666666667,
+      0.91
+    ],
+    "usd_per_1k": 6.626896144262082,
+    "basis": "self-hosted, marginal at full load"
+  },
+  {
+    "lane": "agent",
+    "arm": "sagemaker:hrc-slm-tuned",
+    "label": "Tuned Qwen3-8B (v1)",
+    "acc": 0.8633333333333333,
+    "ci": [
+      0.8166666666666667,
+      0.91
+    ],
+    "usd_per_1k": 55517.99999999999,
+    "basis": "self-hosted, one household, always on"
+  }
+]

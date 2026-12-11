@@ -59,3 +59,55 @@ Scale-to-zero reasoning: one household keeps the endpoint up for fraction `f1` o
 ## Limits
 
 Assumed, not measured, unless noted: calls per household, training GPU-hours, active-hours fraction, target utilization. Prices are list prices dated in `pricing.py`. No data transfer, storage, CloudWatch, or operator time. A llama.cpp host (marginal cost about $0) is not modelled here.
+
+
+## Per-lane break-even curve (`scripts/cost_curve.py`)
+
+```bash
+uv run python scripts/cost_curve.py                       # results/cost_curve.{json,csv,md}
+uv run --with matplotlib python scripts/figures.py        # results/figures/* (see below)
+```
+
+The households model above mixes both lanes. The per-lane curve answers the slide question "at what monthly
+volume does self-hosting win?" for each LLM job on its own: x = categorize calls or agent tasks per month
+(10 to 100M, log), y = USD per month. It reuses `hrc_slm.cost` for loading, prices and the endpoint formula.
+
+- **Claude (Haiku, Sonnet, Opus):** `volume x usd_per_call`, with `usd_per_call` = mean measured tokens of the
+  plain arm (latest run per arm; `+json` arms are not on the curve) at list price. A family with no run for a
+  lane is left out (Opus has no agent run).
+- **Self-hosted service time:** `s = mean latency / concurrency` of the run (`wall_seconds / n` when present).
+  The 8k synthetic run used 8 concurrent requests, so 1.21 s latency is about 0.15 instance-seconds per call.
+  Agent runs record no concurrency and are treated as serial (an upper bound on cost).
+- **SageMaker always on:** `max(1, ceil(V x s / (730 h x 3600 x rho))) x 730 x rate + training_monthly`.
+- **SageMaker scale to zero:** as above with up-hours `730 x (1 - (1 - f1)^(V / v_household))` (the households
+  formula with N = V / per-household volume). Cold starts (minutes) are not priced; they make it unsuitable for
+  the interactive agent.
+- **Local GGUF (ESTIMATE):** electricity only on hardware the operator already owns:
+  `V x latency x 2.0 (assumed slowdown vs g5) x 0.06 kW / 3600 x $0.17/kWh`. No hardware, no operator time.
+- **Break-even:** smallest grid volume from which the endpoint is at or below Claude at every larger volume.
+- **Household marker:** categorize 150 calls/month (band 110 to 250): the private real-data set holds 1,237
+  labelled transactions over about 11.3 months, about 110 per month, at most about 250 in one month (aggregate
+  counts only). Agent 20 tasks/month (band 5 to 60) is an assumption.
+- Each lane is priced as if it had the endpoint to itself (conservative for self-hosting; sharing one endpoint
+  across both lanes reaches break-even sooner). Assumptions are listed in `ASSUME` and copied into the JSON.
+
+Result with v1 inputs (2026-12-11, `results/cost_curve.md`): one household costs about $0.02/month on Haiku in
+each lane versus about $1,110/month for an always-on g5.2xlarge (about $167 scale-to-zero). Always-on beats
+Opus from about 224k categorize calls/month (about 1,500 households), Sonnet from about 447k (about 3,000),
+Haiku only from about 50M. For the agent it beats Sonnet from about 50k tasks/month (about 2,500 households) and
+never beats Haiku in range, because the serially measured agent service time (7.8 s) makes the marginal GPU cost
+per task (about $0.0066) higher than Haiku's ($0.0012). Self-hosting wins for one household only on owned
+hardware (local GGUF), and only if its accuracy holds. These numbers change when v2 or candidate runs land; rerun
+both commands.
+
+## Figures (`scripts/figures.py`)
+
+16:9 (about 1600 x 900 PNG plus SVG), each with `<name>.json` holding exactly the numbers drawn, and
+`results/figures/captions.md` with generated captions. Inputs by glob, so v2 and candidate arms appear once their
+reports exist: `results/stats_synth*.json` and `results/private/stats_golden*.json` (`scripts/report_stats.py`;
+golden figures show arm-level accuracy and CI only), `results/agent_report_*.json` (`scripts/report_agent.py`)
+and `results/cost_curve.json`. One figure per report (`acc_*`, `agent_*`, `strata_*`), `cost_curve_<lane>`, and
+`cost_vs_accuracy` from the headline report per lane (most rows, then most arms, then newest). Verdict labels
+follow `docs/presentation-notes.md`: "tie" only when McNemar p >= 0.05 and the clustered CI of the difference
+contains 0; "ahead"/"behind" when both reject; otherwise "tests disagree". A new arm name without a friendly
+label in `figures.label` is shown as its endpoint name.

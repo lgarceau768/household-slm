@@ -1,0 +1,35 @@
+{
+  "ref": "bedrock:claude-haiku-5-5",
+  "ref_label": "Claude Haiku 5.5",
+  "points": [
+    {
+      "arm": "bedrock:claude-haiku-5-5",
+      "label": "Claude Haiku 5.5",
+      "n": 8000,
+      "acc": 0.955125,
+      "ci": [
+        0.9270543615676359,
+        0.9761125257669455
+      ]
+    },
+    {
+      "arm": "sagemaker:hrc-slm-tuned",
+      "label": "Tuned Qwen3-8B (v1)",
+      "n": 8000,
+      "acc": 0.90425,
+      "ci": [
+        0.8559884211795923,
+        0.9432000989976488
+      ],
+      "vs_ref": {
+        "diff": -0.050875,
+        "diff_ci": [
+          -0.10228426395939086,
+          -0.004455760661998727
+        ],
+        "p": 1.1584499147365112e-42,
+        "verdict": "behind"
+      }
+    }
+  ]
+}
