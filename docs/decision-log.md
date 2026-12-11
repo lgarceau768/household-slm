@@ -175,3 +175,18 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 27. **g6e capacity dried up again (v2d pending), so v2 raced on ml.g5.2xlarge as `hrc-slm-qwen3-8b-v2e`**, which got
     capacity within a minute; v2d was stopped before it started. v2e is the v1 instance type: about 25 s/step, about
     10.5 h with merge, about $16, finishing around 06:00 UTC 2026-12-12; 20 h limit and S3 checkpoints, so no cutoff.
+
+## 2026-12-11 (encoder-arm)
+
+1. **One joint 152-class head over (category, subcategory, kind)** instead of separate heads: every output is a label
+   that occurs in train, the same subcategory name under two categories (Vet, Home goods) stays distinct, and it is one
+   softmax for the cascade's confidence.
+2. **merchant_group is the counterparty, else HRC's merchant cleaner**; the date is dropped from the input. The encoder
+   predicts closed sets only.
+3. **Learning rate and epoch picked on synth_v2 dev only** (lr 5e-5, epoch 3, dev category 76.4%); the cascade
+   threshold 0.98 is the lowest whose covered dev rows reach 97% category accuracy. Test and golden were not used for
+   any choice.
+4. **The cascade arm is merged offline from saved results** (encoder + tuned v1 on the same rows) rather than run live,
+   so it costs nothing and reruns against v2's results file without new model calls.
+5. **Inference latency measured with 2 CPU threads** to approximate a 2-vCPU instance (ml.c7i.large) for the
+   SageMaker estimate, which stays marked as an estimate.

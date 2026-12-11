@@ -376,7 +376,7 @@ class FakeArm:
 
 def make_arm(spec: str, *, profile: str | None = None, region: str | None = None, guard=None, **kw) -> Arm:
     """Specs: bedrock:<model> | claude:<model> (alias of bedrock) | anthropic:<model> | openai-compat:<url>
-    | sagemaker:<endpoint>[?...]. <model> is bare ('claude-sonnet-5-5'); 'anthropic.claude-...' also works.
+    | sagemaker:<endpoint>[?...] | encoder:<model dir>[?device=cpu]. <model> is bare ('claude-sonnet-5-5'); 'anthropic.claude-...' also works.
     A Claude spec ending in '?json' enforces the categorize reply schema with structured outputs (name gets '+json')."""
     kind, _, rest = spec.partition(":")
     if kind in ("claude", "bedrock", "anthropic"):
@@ -395,4 +395,8 @@ def make_arm(spec: str, *, profile: str | None = None, region: str | None = None
         from hrc_slm.serve.arm import make_sagemaker_arm
 
         return make_sagemaker_arm(spec, region=region, profile=profile)
+    if kind == "encoder":
+        from hrc_slm.encoder.arm import make_encoder_arm
+
+        return make_encoder_arm(spec)
     raise ValueError(f"unknown arm spec {spec!r}")

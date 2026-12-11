@@ -10,6 +10,7 @@ final-llm = "hrc_slm.board.cli:main"
 
 [dependency-groups]
 aws = ["boto3>=1.35"]
+encoder = ["torch>=2.5", "transformers>=4.48"]
 dev = [
     "pytest>=8",
     "pytest-socket>=0.7",
