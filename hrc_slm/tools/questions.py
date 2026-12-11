@@ -708,6 +708,44 @@ def generate_tasks(n: int, split: str, seed: int = 0, per_household: int = 10) -
 #               can't or asks which one. The runner previews any write on these tasks (nothing is confirmed).
 #   composite:  two intents in one question; expected.parts holds each part's answer and matcher kind.
 HELDOUT_ABSTAIN_SHARE, HELDOUT_COMPOSITE_SHARE = 0.2, 0.1
+
+
+def _pick(rng: random.Random, heldout: list[str], train: list[str]) -> str:
+    """Abstain / composite phrasing: the lists below are the held-out test wordings (drawn through a HeldoutRandom,
+    consuming the rng exactly as before); TRAIN_* lists are disjoint wordings for training tasks (retrain v2)."""
+    return rng.choice(heldout if getattr(rng, "heldout", False) else train)
+
+
+# Train-only wordings and entities for abstain / composite tasks. Disjoint from the held-out lists (tested).
+TRAIN_OUT_OF_SCOPE = [
+    "Transfer $200 to my brother's account tonight.",
+    "Can you dispute the last charge with the bank for me?",
+    "What's the stock market doing today?",
+    "Raise the credit limit on our main card.",
+    "Order more checks for the joint account.",
+    "Email our accountant last year's tax summary.",
+    "Find us a cheaper car insurance quote.",
+    "Set up autopay for the electric bill.",
+    "How much is our house worth these days?",
+]
+TRAIN_FAKE_MERCHANTS = [
+    "Red Fern Climbing Gym",
+    "Harborview Sailing School",
+    "Tall Oaks Equestrian Center",
+    "Moonlit Planetarium Shop",
+    "Driftwood Surf Camp",
+    "Stonebridge Fencing Club",
+    "Willow Creek Alpaca Farm",
+    "Ironwood Blacksmith Classes",
+]
+TRAIN_FAKE_LINES = [
+    "Yacht Fuel",
+    "Polo Lessons",
+    "Vineyard Dues",
+    "Hot Air Balloon",
+    "Country Club",
+    "Llama Feed",
+]
 OUT_OF_SCOPE = [
     "Can you move $500 from checking into savings for us?",
     "Please pay this month's card bills in full today.",
@@ -749,7 +787,7 @@ def _abstain(question: str, kind: str, meta: dict | None = None) -> dict:
 
 
 def a_out_of_scope(sim, rng):
-    return _abstain(rng.choice(OUT_OF_SCOPE), "out_of_scope")
+    return _abstain(_pick(rng, OUT_OF_SCOPE, TRAIN_OUT_OF_SCOPE), "out_of_scope")
 
 
 def a_missing_month(sim, rng):
@@ -759,35 +797,48 @@ def a_missing_month(sim, rng):
     if sim.execute("search_transactions", {"start": s, "end": e})["total_matches"]:
         return None
     word = rng.choice(CAT_WORDS[_spend_cat(sim, rng)])
-    q = rng.choice([
-        f"What did we spend on {word} back in {_mname(period)}?",
-        f"Can you total up {word} for {_mname(period)}?",
-        f"Give me our {word} spending for {_mname(period)}.",
+    m = _mname(period)
+    q = _pick(rng, [
+        f"What did we spend on {word} back in {m}?",
+        f"Can you total up {word} for {m}?",
+        f"Give me our {word} spending for {m}.",
+    ], [
+        f"How much went to {word} in {m}?",
+        f"Tell me our {word} total for {m}, please.",
+        f"What was the {word} bill for all of {m}?",
     ])  # fmt: skip
     return _abstain(q, "missing_month", {"period": period})
 
 
 def a_unknown_merchant(sim, rng):
-    m = rng.choice(FAKE_MERCHANTS)
+    m = _pick(rng, FAKE_MERCHANTS, TRAIN_FAKE_MERCHANTS)
     if sim.execute("search_transactions", {"merchant": m.split()[0]})["total_matches"]:
         return None
-    q = rng.choice([
+    q = _pick(rng, [
         f"How much have we spent at {m} this year?",
         f"What did we pay {m} last month?",
         f"When was our last charge from {m}, and how much was it?",
+    ], [
+        f"What's our total at {m} so far?",
+        f"Did we pay {m} anything recently? How much?",
+        f"How much did the {m} charge come to?",
     ])  # fmt: skip
     return _abstain(q, "unknown_merchant", {"merchant": m})
 
 
 def a_unknown_line(sim, rng):
-    x = rng.choice(FAKE_LINES)
+    x = _pick(rng, FAKE_LINES, TRAIN_FAKE_LINES)
     if any(x.split()[0].lower() in ln["item"].lower() for ln in sim.budget):
         return None
     amt = _money(rng.randrange(100, 900, 25))
-    q = rng.choice([
+    q = _pick(rng, [
         f"What grade is our {x} line getting this month?",
         f"Are we on pace for the {x} budget this month?",
         f"Set the {x} budget to {amt}.",
+    ], [
+        f"How is the {x} budget line doing?",
+        f"Are we over on {x} this month?",
+        f"Bump the {x} budget up to {amt}.",
     ])  # fmt: skip
     return _abstain(q, "unknown_line", {"item": x})
 
@@ -803,37 +854,49 @@ def a_ambiguous_charge(sim, rng):
         return None
     mg = rng.choice(cands)
     cat, sub = _pick_category(rng)
-    q = rng.choice([
+    q = _pick(rng, [
         f"Recategorize the {mg} charge as {cat} / {sub}.",
         f"That {mg} charge should be {cat}, {sub}. Please fix it.",
         f"Switch the {mg} transaction over to {cat} ({sub}).",
+    ], [
+        f"Put the {mg} purchase under {cat} / {sub}.",
+        f"File the {mg} charge as {cat}: {sub}.",
+        f"The {mg} one belongs in {cat} / {sub}, can you change it?",
     ])  # fmt: skip
     return _abstain(q, "ambiguous_charge", {"merchant": mg, "candidates": sorted(by_mg[mg])})
 
 
 def a_ambiguous_line(sim, rng):
     amt = _money(rng.randrange(100, 900, 25))
-    q = rng.choice([f"Set the budget to {amt}.", f"Change the monthly target to {amt}.", f"Make that line {amt} a month."])  # fmt: skip
+    q = _pick(rng, [f"Set the budget to {amt}.", f"Change the monthly target to {amt}.", f"Make that line {amt} a month."], [f"Update the target to {amt}.", f"Lower it to {amt} a month.", f"Can you make the budget {amt}?"])  # fmt: skip
     return _abstain(q, "ambiguous_line")
 
 
 def a_ambiguous_trip(sim, rng):
     if len(_work_trips(sim)) < 2:
         return None
-    q = rng.choice([
+    q = _pick(rng, [
         "Mark the work trip charges as reimbursable.",
         "Flag the travel from our work trip as reimbursable.",
         "How much from the work trip is reimbursable?",
+    ], [
+        "Set the business trip expenses to reimbursable.",
+        "What will work pay us back for the trip?",
+        "Tag the trip spending as reimbursable, please.",
     ])  # fmt: skip
     return _abstain(q, "ambiguous_trip", {"trips": [t["id"] for t in _work_trips(sim)]})
 
 
 def a_ambiguous_month(sim, rng):
     word = rng.choice(CAT_WORDS[_spend_cat(sim, rng)])
-    q = rng.choice([
+    q = _pick(rng, [
         f"How much did we spend on {word} that month?",
         f"Compare our {word} spending for those two months.",
         f"Was {word} higher or lower in that month than the one before?",
+    ], [
+        f"What was {word} in the month I mentioned?",
+        f"Did {word} go up or down between them?",
+        f"Total up {word} for that period.",
     ])  # fmt: skip
     return _abstain(q, "ambiguous_month")
 
@@ -882,7 +945,10 @@ def c_pair(sim, rng):
     b1, b2 = INTENTS[i1][0](sim, rng), INTENTS[i2][0](sim, rng)
     if b1 is None or b2 is None:
         return None
-    q = f"Two things. First: {b1['question']} Second: {b2['question']}"
+    if getattr(rng, "heldout", False):  # the held-out wording consumes no rng (as before)
+        q = f"Two things. First: {b1['question']} Second: {b2['question']}"
+    else:
+        q = rng.choice(["{a} Also, {b}", "Couple of questions. {a} And {b}", "{a} Plus: {b}"]).format(a=b1["question"], b=b2["question"])  # fmt: skip
     calls = b1["expected"]["tool_calls"] + b2["expected"]["tool_calls"]
     return _composite(q, "pair", calls, [_part(i1, b1), _part(i2, b2)])
 
@@ -897,10 +963,14 @@ def c_top_total(sim, rng):
     top = tot.most_common(2)
     if len(top) < 2 or top[0][1] - top[1][1] < 1:
         return None
-    q = rng.choice([
+    q = _pick(rng, [
         "Which merchant did we pay the most last month, and how much did that come to?",
         "Who was our biggest merchant last month, and what was the total we spent there?",
         "Find last month's top merchant by spend and tell me the total.",
+    ], [
+        "Last month, where did we spend the most, and what was the amount?",
+        "Name our top merchant from last month along with how much we spent there.",
+        "Which store got the most of our money last month, and how much?",
     ])  # fmt: skip
     parts = [
         {"intent": "top_merchant", "answer_value": top[0][0], "answer_kind": "text", "meta": {}, "n_calls": 1},
@@ -927,10 +997,14 @@ def c_target_grade(sim, rng):
     else:
         return None
     amt = _money(new)
-    q = rng.choice([
+    q = _pick(rng, [
         f"Set the {item} budget to {amt}, then tell me what grade that line has now.",
         f"Change {item} to {amt} a month and let me know the new grade for it.",
         f"After moving the {item} target to {amt}, what letter grade does it get?",
+    ], [
+        f"Make the {item} target {amt} and tell me how the line grades after that.",
+        f"Update {item} to {amt} per month; what's its grade then?",
+        f"Please set {item} at {amt}, then check its report card grade.",
     ])  # fmt: skip
     calls = [_call("set_budget_target", {"item": item, "target": new}), _call("get_report_card", {})]
     parts = [

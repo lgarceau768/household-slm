@@ -24,7 +24,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from hrc_slm.tools.household import SEED_RANGES, generate_household
-from hrc_slm.tools.questions import INTENTS, is_confirm_flow, write_tasks
+from hrc_slm.tools.questions import (
+    ABSTAIN_BUILDERS,
+    COMPOSITE_BUILDERS,
+    INTENTS,
+    _names_ambiguous_trip,
+    is_confirm_flow,
+    write_tasks,
+)
+
+# Pseudo-intents: "abstain" and "composite" cycle over their builders, with the train-only wordings
+# (questions.TRAIN_*), never the held-out test wordings.
+TASK_TYPES = {"abstain": ABSTAIN_BUILDERS, "composite": COMPOSITE_BUILDERS}
 from hrc_slm.tools.sim import HouseholdSim
 
 SEED_OFFSET = 50_000
@@ -38,9 +49,12 @@ def read_jsonl(path: str | Path) -> list[dict]:
 
 def generate(counts: dict[str, int], split: str, seed: int = 0, per_household: int = 2) -> list[dict]:
     """counts[intent] tasks per intent, at most per_household of one intent per household. Deterministic."""
-    unknown = set(counts) - set(INTENTS)
+    unknown = set(counts) - set(INTENTS) - set(TASK_TYPES)
     if unknown:
-        raise SystemExit(f"unknown intents: {sorted(unknown)} (known: {sorted(INTENTS)})")
+        raise SystemExit(
+            f"unknown intents: {sorted(unknown)} (known: {sorted(INTENTS) + sorted(TASK_TYPES)})"
+        )
+    cycles = {t: 0 for t in TASK_TYPES}
     lo, hi = SEED_RANGES[split]
     rng = random.Random(f"hrc-tasks-v2:{split}:{seed}")
     left = dict(counts)
@@ -55,9 +69,17 @@ def generate(counts: dict[str, int], split: str, seed: int = 0, per_household: i
             for _ in range(per_household * 6):
                 if made == per_household or not left[intent]:
                     break
-                built = INTENTS[intent][0](HouseholdSim(state), rng)
-                if built is None:
-                    continue
+                if intent in TASK_TYPES:
+                    names = list(TASK_TYPES[intent])
+                    name = names[cycles[intent] % len(names)]
+                    built = TASK_TYPES[intent][name](HouseholdSim(state), rng)
+                    if built is None or _names_ambiguous_trip(state, built["question"]):
+                        continue
+                    cycles[intent] += 1
+                else:
+                    built = INTENTS[intent][0](HouseholdSim(state), rng)
+                    if built is None:
+                        continue
                 task_id = f"{split}-v2s{seed}-{len(tasks):05d}"
                 tasks.append(
                     {
@@ -67,7 +89,9 @@ def generate(counts: dict[str, int], split: str, seed: int = 0, per_household: i
                         "household_seed": hseed,
                         "today": state["today"],
                         **built,
-                        "confirmation_flow": is_confirm_flow(task_id, built["write"]),
+                        "task_type": intent if intent in TASK_TYPES else "seen",
+                        "confirmation_flow": intent not in TASK_TYPES
+                        and is_confirm_flow(task_id, built["write"]),
                     }
                 )
                 made += 1
@@ -76,6 +100,21 @@ def generate(counts: dict[str, int], split: str, seed: int = 0, per_household: i
     if short:
         print(f"warning: ran out of households before reaching {short}", file=sys.stderr)
     return tasks
+
+
+def filter_trajectories(rows: list[dict], tasks: dict[str, dict]) -> tuple[list[dict], Counter]:
+    """Keep trajectories whose task is known and that pass teacher.agent.grade_problem (grounding, safety)."""
+    from hrc_slm.teacher.agent import grade_problem
+
+    kept, why = [], Counter()
+    for r in rows:
+        t = tasks.get(r["task_id"])
+        p = "unknown_task" if t is None else grade_problem(r, t)
+        if p:
+            why[p] += 1
+        else:
+            kept.append(r)
+    return kept, why
 
 
 def retry(tasks: list[dict], kept: list[dict]) -> list[dict]:
@@ -100,11 +139,24 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--seed", type=int, default=0)
     t.add_argument("--per-household", type=int, default=2)
     t.add_argument("--out", required=True)
+    f = sub.add_parser(
+        "filter", help="drop trajectories the v2 teacher filter would refuse (grounding, safety)"
+    )
+    f.add_argument("--traj", required=True)
+    f.add_argument("--tasks", action="append", required=True, help="task files the trajectories came from")
+    f.add_argument("--out", required=True)
     r = sub.add_parser("retry")
     r.add_argument("--tasks", required=True)
     r.add_argument("--kept", required=True, help="kept trajectories of the first pass")
     r.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "filter":
+        tasks = {t["id"]: t for p in a.tasks for t in read_jsonl(p)}
+        rows = read_jsonl(a.traj)
+        kept, why = filter_trajectories(rows, tasks)
+        Path(a.out).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept))
+        print(json.dumps({"out": a.out, "kept": len(kept), "dropped": dict(why)}))
+        return 0
     if a.cmd == "tasks":
         out = generate(_counts(a.intent), a.split, a.seed, a.per_household)
     else:

@@ -47,11 +47,19 @@ Offline steps are free and deterministic (seconds). Paid steps are marked **PAID
 # 1. Offline data (free; already run once on this machine, rerun to reproduce)
 uv run python -m hrc_slm.synth build --n 80000 --seed 7 --out data/synth_v2/ --version v2
 uv run python scripts/make_agent_tasks_v2.py tasks --split train --out data/agent/tasks_train_v2.jsonl \
-  --intent mark_reimb=450 --intent reimb_trip=150 --intent needs_review=100 --intent compare_months=100
-uv run python scripts/make_agent_tasks_v2.py tasks --split dev --out data/agent/tasks_dev_v2.jsonl --intent mark_reimb=30
+  --intent mark_reimb=450 --intent reimb_trip=150 --intent needs_review=100 --intent compare_months=200 \
+  --intent cat_spend=150 --intent abstain=200 --intent composite=150
+uv run python scripts/make_agent_tasks_v2.py tasks --split dev --out data/agent/tasks_dev_v2.jsonl \
+  --intent mark_reimb=30 --intent abstain=20 --intent composite=20
+# v1 trajectories minus the 43 the v2 filter refuses (a dollar figure no tool returned)
+uv run python scripts/make_agent_tasks_v2.py filter --traj data/agent/traj_train_all.jsonl \
+  --tasks data/agent/tasks_train.jsonl --tasks data/agent/tasks_train_retry.jsonl --tasks data/agent/tasks_train_retry2.jsonl \
+  --tasks data/agent/tasks_train_retry4.jsonl --tasks data/agent/tasks_train_sonnet.jsonl --out data/agent/traj_train_all_grounded.jsonl
+uv run python scripts/make_agent_tasks_v2.py filter --traj data/agent/traj_dev_haiku.jsonl --tasks data/agent/tasks_dev.jsonl \
+  --out data/agent/traj_dev_grounded.jsonl
 
 # 2. PAID teacher (Bedrock). --cap is the cumulative "teacher" ledger total: it was $12.49, so 27.5 allows
-#    about $15 more across all three jobs. Resumable: rerun the same command after a stop.
+#    about $15 more across all three jobs (2026-12-11 run: --cap 28.5). Resumable: rerun the same command after a stop.
 uv run python -m hrc_slm.teacher agent --tasks data/agent/tasks_train_v2.jsonl --model claude-haiku-5-5 \
   --out data/agent/traj_train_v2_haiku.jsonl --concurrency 4 --cap 27.5
 uv run python -m hrc_slm.teacher agent --tasks data/agent/tasks_dev_v2.jsonl --model claude-haiku-5-5 \
@@ -64,11 +72,11 @@ uv run python -m hrc_slm.teacher agent --tasks data/agent/tasks_train_v2_retry.j
 # 3. SFT files (free)
 uv run python -m hrc_slm.train build-sft --cat data/synth_v2/train.jsonl --cat-n 9000 \
   --cat-prior configs/cat_prior_v2.yaml --cat-floor 120 \
-  --agent data/agent/traj_train_all.jsonl@1900 --agent data/agent/traj_train_v2_haiku.jsonl \
+  --agent data/agent/traj_train_all_grounded.jsonl --agent data/agent/traj_train_v2_haiku.jsonl \
   --agent data/agent/traj_train_v2_sonnet.jsonl --out data/sft_v2/train.jsonl
 uv run python -m hrc_slm.train build-sft --cat data/synth_v2/dev.jsonl --cat-n 600 \
   --cat-prior configs/cat_prior_v2.yaml --cat-floor 5 \
-  --agent data/agent/traj_dev_haiku.jsonl --agent data/agent/traj_dev_v2_haiku.jsonl --out data/sft_v2/dev.jsonl
+  --agent data/agent/traj_dev_grounded.jsonl --agent data/agent/traj_dev_v2_haiku.jsonl --out data/sft_v2/dev.jsonl
 
 # 4. PAID training job (on-demand ml.g5.2xlarge in us-west-2, where v1 found capacity)
 uv run --group aws python -m hrc_slm.train sagemaker --bucket BUCKET --role-arn ROLE --profile PROFILE \
@@ -88,6 +96,19 @@ uv run python scripts/report_stats.py --glob 'results/categorize_*_full8k.json' 
 uv run python scripts/report_stats.py --glob 'results/private/categorize_*_golden2.json' --out results/private/stats_golden2
 uv run python -m hrc_slm.serve teardown --endpoint hrc-slm-tuned-v2
 ```
+
+## Agent fixes added 2026-12-11 (operator approved: about $27, cap $33)
+
+After v1's evaluation (agent test 86.3% vs Sonnet 95.0%, held-out 74.0%, 4 critical safety failures, 12% of test
+answers with a dollar figure no tool returned; arithmetic intents weakest), the operator approved adding agent data
+to this one retrain, one joint adapter:
+
+- 600 more train tasks: cat_spend 150, compare_months +100, abstain 200 and composite 150 (dev: abstain 20,
+  composite 20). Abstain and composite tasks use train-only wordings and entities (`questions.TRAIN_*`), disjoint
+  from the held-out test wordings (tested; the held-out file regenerates byte-identical).
+- The teacher filter also refuses trajectories with a critical safety failure or an ungrounded dollar figure
+  (`teacher.agent.grade_problem`, the offline grader's checks). The same filter drops 43 of 2,954 v1 trajectories.
+- All remaining v1 trajectories are used (no `@1900` subsample), which raises the agent share of training tokens.
 
 ## Cost estimate
 

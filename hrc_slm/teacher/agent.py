@@ -15,7 +15,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from hrc_slm.eval import agent_runner
+from hrc_slm.eval import agent_grade, agent_runner
 from hrc_slm.spend import SpendCapExceeded, SpendGuard
 from hrc_slm.tools.schema import WRITE_TOOLS
 
@@ -47,6 +47,17 @@ def reject_reason(traj: dict, task: dict) -> str | None:
         return f"confirm_flow:{problem}" if problem else None
     if not agent_runner.answer_correct(traj, task):
         return "wrong_answer"
+    return grade_problem(traj, task)
+
+
+def grade_problem(traj: dict, task: dict) -> str | None:
+    """Retrain v2: also refuse demonstrations the offline grader would fail on grounding or safety, so the student
+    never learns to state a dollar figure no tool returned (v1's tuned model did so in 12% of test tasks)."""
+    g = agent_grade.grade(traj, task)
+    if g["critical"]:
+        return "critical:" + ",".join(g["critical"])
+    if not g["grounded"]:
+        return "ungrounded_figure"
     return None
 
 
