@@ -99,6 +99,7 @@ def test_launch(env):
     assert hp["sagemaker_submit_directory"] == "s3://bk/hrc-slm/code/job1/sourcedir.tar.gz"
     assert req["OutputDataConfig"] == {"S3OutputPath": "s3://bk/hrc-slm/models", "CompressionType": "NONE"}
     assert hp["config"] == "configs/qwen3-8b.yaml"
+    assert req["CheckpointConfig"]["S3Uri"].endswith("/checkpoints/job1/")  # on-demand jobs checkpoint too
     assert [c["ChannelName"] for c in req["InputDataConfig"]] == ["train", "dev"]
     keys = [u[2] for u in s3.uploads]
     assert "hrc-slm/data/job1/train/train.jsonl" in keys and "hrc-slm/code/job1/sourcedir.tar.gz" in keys

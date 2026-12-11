@@ -60,3 +60,28 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 2. **One decision per group** (keep, or change every row to one label); "keep" on a conflicting group keeps each row's
    own label. Rows touched get `meta.label_review` and changed rows keep `meta.original_target`; the original
    golden.jsonl is never rewritten, the reviewed copy is data/private/golden_v2.jsonl. Reports show both label versions.
+
+## 2026-12-11 (cost-curve)
+
+1. **Per-lane break-even prices each lane on its own endpoint** (conservative for self-hosting); the existing
+   households model in `hrc_slm.cost` stays for the combined view.
+2. **Self-hosted instance-seconds per call = mean latency / run concurrency.** The harness's own sagemaker
+   $/1k ($0.51 on 8k synthetic) charges full latency per call at concurrency 8, about 8x the instance time.
+   Agent runs record no concurrency, so they are treated as serial.
+3. **Household volume from aggregate counts only** (1,237 real rows over about 11.3 months, so about 110 to 250
+   per month); 150 categorize calls/month is used as the marker. Agent volume stays an assumption.
+4. **Figures need matplotlib via `uv run --with matplotlib`** instead of adding it to the project dependencies;
+   tests that draw skip without it.
+5. **Headline report per lane = most rows, then most arms, then newest**, so a combined v2 report with all arms
+   replaces v1 on the cost-vs-accuracy chart automatically.
+
+## 2026-12-11 (main session, training)
+
+13. **Correction to entry 6:** the v2 job had no S3 checkpointing (only `--spot` jobs set CheckpointConfig), so it
+    was not resumable. At the measured 25.1 s/step it would have finished training about 8 minutes before its 10 h
+    MaxRuntime, with the merge and upload still to run, and lost everything. Stopped `hrc-slm-qwen3-8b-v2` at step
+    389/1397 (about 2.9 h, about $4.40 lost).
+14. **Relaunched as `hrc-slm-qwen3-8b-v2b` on ml.g6e.xlarge (1x L40S 48 GB)**, same data and config, MaxRuntime 20 h,
+    and every training job now syncs checkpoints to S3 (`sagemaker_job.py`). Reason: the L40S has about 2.9x the
+    A10G's fp16 tensor throughput and twice the memory (fewer recomputed layers), so v2 should finish in roughly
+    half the time at a similar total cost (about $2.70/h list, unverified). Serving stays on g5.2xlarge.

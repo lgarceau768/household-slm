@@ -204,10 +204,16 @@ items:
   - at: '2026-12-11T13:39:11-05:00'
     by: inference-pipeline-agent
     text: status todo -> doing
+  - at: '2026-12-11T13:45:16-05:00'
+    by: inference-pipeline-agent
+    text: sampling.LANES config, bounded retries, JSON request logs, serve smoke subcommand, docs/tech/inference-pipeline.md; smoke needs a live endpoint (main session)
+  - at: '2026-12-11T13:45:16-05:00'
+    by: inference-pipeline-agent
+    text: status doing -> done
   owner: agent
   priority: 2
   rubric: II.pipeline
-  status: doing
+  status: done
   title: 'Inference pipeline polish: sampling (greedy categorize, low-temp top-p agent), p50/p95 latency, health check, request logs without txn text'
 - depends_on: []
   due: '2026-12-16'
@@ -239,6 +245,9 @@ items:
   - at: '2026-12-11T13:42:50-05:00'
     by: label-review-agent
     text: status todo -> doing
+  - at: '2026-12-11T13:45:18-05:00'
+    by: label-review-agent
+    text: 'scripts/label_review.py ready (commit 573d14b). Sheet built at results/private/label_review.html: 32 groups (9 conflicting, 24 disputed by >=2 Claude arms), 142 of 1237 rows. Operator: open sheet, Export JSON to results/private/label_decisions.json, then run: uv run python scripts/label_review.py apply --decisions results/private/label_decisions.json'
   owner: operator
   priority: 1
   rubric: I.model
@@ -278,6 +287,9 @@ items:
   - at: '2026-12-11T10:55:33-05:00'
     by: main-session
     text: status todo -> doing
+  - at: '2026-12-11T13:47:14-05:00'
+    by: main-session
+    text: v2 job stopped at step 389 (no checkpointing; would miss 10 h limit). Relaunched as hrc-slm-qwen3-8b-v2b on ml.g6e.xlarge, checkpoints to S3, MaxRuntime 20 h.
   owner: agent
   priority: 2
   rubric: I.model
@@ -346,6 +358,7 @@ items:
   links:
   - docs/RUNBOOK.md
   - README.md
+  - docs/tech/README.md
   notes:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
@@ -353,6 +366,9 @@ items:
   - at: '2026-12-11T13:39:00-05:00'
     by: tech-docs-agent
     text: status todo -> doing
+  - at: '2026-12-11T13:45:29-05:00'
+    by: tech-docs-agent
+    text: 'docs/tech/ written (882da8c): index+mermaid, overview, data, model, evaluation, api, deployment, sampling, costs; README entry point. Left: fill {{V2_*}} placeholders after the v2 eval.'
   owner: agent
   priority: 1
   rubric: III.docs

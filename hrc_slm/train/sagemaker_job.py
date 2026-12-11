@@ -145,13 +145,12 @@ def build_request(
         "Environment": {"TOKENIZERS_PARALLELISM": "false"},
         "Tags": [{"Key": "project", "Value": "hrc-slm"}],
     }
+    # Checkpoints sync to S3 on every job (not only spot): a job stopped at MaxRuntime can be relaunched with the
+    # same S3 prefix and resumes from the last checkpoint (train.py resumes when checkpoint-* exists locally).
+    req["CheckpointConfig"] = {"S3Uri": f"{prefix}/checkpoints/{job_name}/", "LocalPath": CHECKPOINT_LOCAL}
     if spot:
         stopping["MaxWaitTimeInSeconds"] = max_runtime * 2
         req["EnableManagedSpotTraining"] = True
-        req["CheckpointConfig"] = {
-            "S3Uri": f"{prefix}/checkpoints/{job_name}/",
-            "LocalPath": CHECKPOINT_LOCAL,
-        }
     return req
 
 
