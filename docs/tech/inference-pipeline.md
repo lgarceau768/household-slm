@@ -1,0 +1,151 @@
+# Inference pipeline
+
+How a request reaches the tuned Qwen3-8B model and comes back, for both lanes (categorize, agent), and why it is
+set up this way. Code: `hrc_slm/serve/` (`client.py`, `sampling.py`, `arm.py`, `sagemaker.py`, `__main__.py`).
+
+## Request path
+
+```
+caller (eval harness / demo / HRC server)
+  -> SageMakerArm            hrc_slm/serve/arm.py       lane -> sampling, wall-clock latency, GPU cost per call
+  -> SageMakerChatClient     hrc_slm/serve/client.py    length guard, request body, retries, request log
+  -> boto3 sagemaker-runtime InvokeEndpoint             SigV4-signed HTTPS, application/json
+  -> SageMaker real-time endpoint                       variant, or inference component (scale-to-zero mode)
+  -> LMI container (DJL Serving 0.40, LMI 31, vLLM)     OpenAI chat-completions schema, rolling batch
+  -> vLLM: chat template (thinking off) -> generate -> hermes tool-call parser
+  <- OpenAI-style completion {choices[0].message{content, tool_calls}, finish_reason, usage}
+  <- client normalize: strip any <think> block, Hermes text fallback -> tool_calls
+  <- arm: Completion (categorize) or ChatTurn (agent); eval parses/grades, HRC acts
+```
+
+HRC (TypeScript, branch `feature/llm-provider-sagemaker`) calls the same endpoint with the same body shape through
+`@aws-sdk/client-sagemaker-runtime` (see [hrc-integration.md](../hrc-integration.md)). The eval harness and the
+serve CLI use the Python client above.
+
+## Container and model
+
+- Image `djl-inference:0.40.0-lmi31.0.0-cu130` (`LMI_IMAGE_TAG`), one `ml.g5.2xlarge` (1x A10G 24 GB, $1.52/h).
+- Merged fp16 weights (LoRA folded into the base), `OPTION_DTYPE=fp16`, tensor parallel 1.
+- `OPTION_ROLLING_BATCH=vllm`: continuous batching, so concurrent requests share the GPU instead of queueing.
+- `OPTION_MAX_MODEL_LEN=16384` (`sampling.MAX_CONTEXT_TOKENS`). Agent conversations grow with tool results; at the
+  old 8,192 limit one 8,293-token prompt broke the rolling batch for every later request.
+- Tool calling: `OPTION_ENABLE_AUTO_TOOL_CHOICE=true`, `OPTION_TOOL_CALL_PARSER=hermes`. The reasoning parser
+  variables are deliberately unset (they made hermes tool calls land in `content`; test-pinned).
+- Data capture is never configured: request and response bodies carry household data.
+
+## Chat template, thinking off
+
+Qwen3 is a hybrid thinking model; this project uses it with thinking off everywhere. Training renders every
+example with `enable_thinking=False` (`hrc_slm.prompts.CHAT_TEMPLATE_KWARGS`), so the generation prompt ends with an
+empty `<think></think>` block and the model answers directly. Serving must render the same prompt:
+
+1. Every request body carries `chat_template_kwargs: {"enable_thinking": false}`.
+2. LMI did not forward that field, so the served model started reasoning and ran out of tokens. The fix is in the
+   weights folder: `scripts/patch_chat_template.py` flips the template default to thinking off, so serving matches
+   training whatever the request carries.
+3. Defence in depth: the client strips any `<think>...</think>` from a reply and flags it
+   (`thinking_stripped`); `invoke` warns on stderr, and the smoke check fails if markup leaks into an answer.
+
+## Tool calls
+
+The agent lane sends the 10 HRC tools (`hrc_slm.tools.schema.to_openai_tools()`, the same schemas HRC uses) with
+`tool_choice: "auto"`. The model emits Hermes blocks (`<tool_call>{"name": ..., "arguments": {...}}</tool_call>`);
+vLLM's hermes parser turns them into OpenAI `tool_calls`. If the server returns the raw text instead, the client
+parses the blocks itself (`parse_hermes_tool_calls`); a malformed block is left in the text, and the eval arm records
+it as an invalid call (the agent loop answers it with an error result, never a silent drop). Parallel calls are
+answered in order. Write tools never execute unconfirmed in HRC: they return a preview and the UI asks the user.
+
+## Sampling per lane
+
+One config, `hrc_slm/serve/sampling.py` (`LANES`), used by the eval arm, the serve CLI (`invoke`, `smoke`) and
+the demo through `SageMakerArm`.
+
+| Lane | temperature | top_p | max_tokens | Why |
+|---|---|---|---|---|
+| categorize | 0 (greedy) | - | 128 | One small JSON object. Determinism matters (same descriptor, same category; reproducible evals, stable ledger) and diversity has no value. The 128-token bound fits the JSON with room to spare and makes greedy safe: a repetition loop is cut off and counted as a parse failure. v1 measured 0.0% invalid on 8,000 synthetic rows. |
+| agent | 0.2 | 0.9 | 1024 | Tool names and arguments (dates, item names, amounts) must be exact, which argues for greedy; but multi-step tool loops are where greedy decoding degenerates into repetition (the Qwen3 model card: "DO NOT use greedy decoding, as it can lead to performance degradation and endless repetitions"). A low temperature keeps argument tokens effectively deterministic while a 0.9 nucleus breaks ties that would loop. 1024 tokens holds a tool call plus a short answer. |
+
+Qwen's card suggests temperature 0.7, top_p 0.8, top_k 20 for non-thinking mode. That targets open-ended chat; this
+model was fine-tuned on short structured outputs and exact tool arguments, so both lanes stay lower. These values
+are unchanged since 2026-12-10, so every v1 run and the v2 runs use the same sampling and compare like for like.
+Reproducibility: categorize is deterministic up to GPU batch numerics; agent runs are not bit-reproducible, which
+is why agent results are reported with household-resampled 95% intervals over 300 tasks rather than as single runs.
+
+Not used: `n > 1`, best-of, self-consistency, retry-until-valid, or constrained (grammar/JSON-schema) decoding. The
+point of the study is what the tuned model does on its own; a malformed answer is scored as a failure.
+
+## Limits
+
+- Context: 16,384 tokens per request. The client estimates the size before sending (JSON characters / 2.8 plus
+  `max_tokens`, deliberately pessimistic) and raises `sampling.ContextTooLong` instead of sending a request that
+  could break the rolling batch. The agent loop scores that as `context_overflow` (a failed task).
+- Output: 128 tokens (categorize), 1024 per turn (agent); `finish_reason: length` becomes `stop_reason: max_tokens`,
+  a failed task.
+- Agent loop: at most 8 model calls per task (eval and HRC).
+- SageMaker real-time invocations must answer within 60 s.
+
+## Error handling
+
+| Failure | Behaviour |
+|---|---|
+| Throttling, HTTP 429/5xx from SageMaker, connection refused or connect timeout, `ModelError` with container status 429/503 | Retried at most 2 times (3 attempts) with full-jitter exponential backoff (up to 1 s, then 2 s). botocore's own retries are off so the bound is exact. |
+| `ModelError` with any other container status, validation errors, other 4xx | Not retried: `InferenceError` with the AWS code, HTTP status, container status and attempt count. |
+| Read timeout (70 s, above SageMaker's 60 s) | Not retried: the request may still be running on the GPU, and resending would double the load. |
+| Over-long prompt | `ContextTooLong`, never sent. |
+| Malformed model output (bad JSON, unknown category, unparseable tool call) | Returned as is, never retried; the caller scores it (strict parser, no repair). |
+| Scale-to-zero endpoint with no copy | Fails fast with the AWS error; a copy comes back in minutes, so callers wait and retry at that scale, not in the client. |
+
+The eval agent runner catches errors per task, so one endpoint failure fails that task (`error:*`) without losing
+a paid run.
+
+## Request logs
+
+Each request writes one JSON line to the `hrc_slm.serve.requests` logger (stderr in the CLI):
+
+```json
+{"event": "invoke", "lane": "agent", "endpoint": "hrc-slm-tuned", "status": "ok", "attempts": 1,
+ "latency_s": 2.41, "prompt_tokens": 3120, "completion_tokens": 58, "max_tokens": 1024,
+ "finish_reason": "tool_calls", "n_tool_calls": 1, "thinking_stripped": false}
+```
+
+`status` is `ok`, `error` (with `error_code`, `http_status`) or `context_too_long` (with `est_tokens`). Logs never
+contain message text, tool arguments, tool results or answers, because they carry household data (tested).
+SageMaker's CloudWatch metrics (`ModelLatency`, `OverheadLatency`, `Invocation5XXErrors`) and the deploy alarms
+cover the server side.
+
+## Latency and cost fields
+
+- Client: every response dict gets `latency_s` (wall time including retries) and `attempts`.
+- Arm: `Completion.latency_s` / `ChatTurn.latency_s`, `usage` (input/output tokens) and `cost_usd` =
+  `GPU_HOURLY[instance] * latency_s / 3600` (the GPU time of a saturated endpoint; idle time is in the cost curve).
+- Eval results: `metrics.overall.latency_p50/latency_p95` per run (per call for categorize, per task for agent).
+
+## Measured performance (tuned v1, one ml.g5.2xlarge)
+
+| Lane | Rows | p50 | p95 | Cost | Reference |
+|---|---|---|---|---|---|
+| categorize (8 concurrent) | 8,000 synthetic | 1.20 s | 1.34 s | $0.51 / 1k calls | `results/categorize_sagemaker-hrc-slm-tuned_full8k.json` |
+| agent task, test | 300 | 7.7 s | 13.1 s | $3.31 / 1k tasks | `results/agent_sagemaker-hrc-slm-tuned_test3.json` |
+| agent task, held-out | 300 | 8.5 s | 17.0 s | $3.87 / 1k tasks | `results/agent_sagemaker-hrc-slm-tuned_heldout1.json` |
+| agent task, Sonnet 5.5 (Bedrock), test | 300 | 2.9 s | 5.5 s | $23.03 / 1k tasks | `results/agent_bedrock-claude-sonnet-5-5_test1.json` |
+
+The categorize run used 8 concurrent calls, so its per-call GPU cost is an upper bound (`hrc_slm/eval/categorize.py`).
+An agent task is several model calls (one per tool step plus the answer), so the per-task latency is the sum.
+v2: categorize p50 {{V2_CAT_P50}}, agent test p50 {{V2_AGENT_P50}} (filled in after the v2 eval).
+
+Where the time goes and what is already done for it: merged fp16 weights (no adapter overhead at inference),
+continuous batching, short bounded outputs (128 / 1024 tokens), thinking off (no hidden reasoning tokens), and
+identical system prompts per lane (vLLM's prefix caching can reuse them; not verified on this container).
+
+## Health check
+
+```bash
+AWS_PROFILE=llm_class uv run python -m hrc_slm.serve smoke --endpoint <name> --region <region>
+```
+
+Sends one categorize call (an invented merchant) and one agent task (a synthetic dev household, one read-only
+question) through the same arm and sampling as the eval. Prints a JSON report (category parsed, tools called,
+stop reason, answer length, latency, tokens; never the answer text) and exits 0 only if the categorize reply parses
+strictly and the agent stopped normally after a valid tool call with a non-empty answer free of markup. It checks
+the pipeline, not accuracy. Cost: two to four model calls on an endpoint that is already up (under a cent of GPU
+time); the endpoint's hourly cost is the real cost, so tear it down in the same session.

@@ -42,12 +42,7 @@ class SageMakerArm:
     def complete(self, system: str, user: str) -> Completion:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         t0 = time.perf_counter()
-        data = self.client.chat(
-            messages,
-            temperature=self.params.temperature,
-            top_p=self.params.top_p,
-            max_tokens=self.params.max_tokens,
-        )
+        data = self.client.chat(messages, **self.params.kwargs())
         dt = time.perf_counter() - t0
         text = data["choices"][0]["message"].get("content") or ""
         u = data.get("usage") or {}
@@ -56,14 +51,11 @@ class SageMakerArm:
 
     def chat(self, system: str, messages: list[dict]) -> ChatTurn:
         """One agent turn: neutral messages + the HRC tool schemas, AGENT sampling, Hermes text normalized."""
-        p = self.agent_params
         t0 = time.perf_counter()
         data = self.client.chat(
             to_openai_messages(system, messages),
             tools=to_openai_tools(),
-            temperature=p.temperature,
-            top_p=p.top_p,
-            max_tokens=p.max_tokens,
+            **self.agent_params.kwargs(),
         )
         dt = time.perf_counter() - t0
         turn = parse_openai_chat_response(data, dt)

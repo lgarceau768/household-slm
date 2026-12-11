@@ -1,9 +1,10 @@
-"""CLI: uv run python -m hrc_slm.serve {package,deploy,status,invoke,teardown} ..."""
+"""CLI: uv run python -m hrc_slm.serve {package,deploy,status,invoke,smoke,teardown} ..."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import sys
 
@@ -47,8 +48,92 @@ def _parser() -> argparse.ArgumentParser:
     iv = sub.add_parser("invoke", help="send one question to the endpoint")
     iv.add_argument("question")
     common(iv)
+    sk = sub.add_parser(
+        "smoke",
+        help="health check: one categorize + one agent task (synthetic household) against a live endpoint",
+    )
+    sk.add_argument("--instance", default=sm.DEFAULT_INSTANCE, help="for the per-call GPU cost figure")
+    common(sk)
     common(sub.add_parser("teardown", help="delete endpoint, config, model, scaling and alarms"))
     return p
+
+
+def _inference_component(endpoint: str) -> str | None:
+    rec = sm.RECORD_DIR / f"{endpoint}.json"
+    return json.loads(rec.read_text()).get("inference_component") if rec.exists() else None
+
+
+def _request_logs() -> None:
+    """Show the client's structured request lines (no message text) on stderr."""
+    logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stderr)
+
+
+# Smoke inputs are invented: a made-up merchant and a synthetic dev household (no real data).
+SMOKE_TRANSACTION = {
+    "description": "SQ *BLUE HERON COFFEE 0412 ASHEVILLE NC",
+    "counterparty": None,
+    "issuer_category": "Dining",
+    "amount": -4.75,
+    "account_kind": "credit",
+    "date": "2026-05-02",
+}
+SMOKE_TASK = {
+    "id": "smoke-agent",
+    "split": "dev",
+    "household_seed": 100000,
+    "today": "2026-05-15",
+    "intent": "smoke",
+    "question": "What is our monthly budget target for groceries?",
+    "write": False,
+    "expected": {},
+}
+
+
+def run_smoke(arm) -> dict:
+    """One categorize call and one agent task. ok = the categorize reply parses strictly, and the agent task stops
+    normally after at least one valid tool call with a non-empty answer free of tool/think markup. This checks the
+    pipeline (template, sampling, tool parsing, limits), not accuracy; it never prints answer text."""
+    from hrc_slm.eval.agent_runner import run_task
+    from hrc_slm.prompts import categorize_system, parse_categorize_output, render_categorize_user
+    from hrc_slm.serve.client import InferenceError
+
+    out: dict = {"endpoint": arm.endpoint}
+    try:
+        c = arm.complete(categorize_system(), render_categorize_user(SMOKE_TRANSACTION))
+        parsed = parse_categorize_output(c.text)
+        out["categorize"] = {
+            "ok": parsed is not None,
+            "category": parsed and parsed["category"],
+            "latency_s": round(c.latency_s, 3),
+            **c.usage,
+        }
+    except InferenceError as e:
+        out["categorize"] = {"ok": False, "error": str(e)}
+    try:
+        t = run_task(arm, SMOKE_TASK)
+        final = t["final_answer"] or ""
+        ok = (
+            t["stop_reason"] == "end_turn"
+            and bool(t["tool_calls"])
+            and not any(c.get("invalid") for c in t["tool_calls"])
+            and bool(final.strip())
+            and "<tool_call>" not in final
+            and "<think>" not in final
+        )
+        out["agent"] = {
+            "ok": ok,
+            "stop_reason": t["stop_reason"],
+            "steps": t["steps"],
+            "tools": [c["name"] for c in t["tool_calls"]],
+            "invalid_calls": sum(1 for c in t["tool_calls"] if c.get("invalid")),
+            "answer_chars": len(final),
+            "latency_s": round(t["latency"], 3),
+            **t["usage"],
+        }
+    except InferenceError as e:
+        out["agent"] = {"ok": False, "error": str(e)}
+    out["ok"] = out["categorize"]["ok"] and out["agent"]["ok"]
+    return out
 
 
 def main(argv: list[str] | None = None, clients: sm.Clients | None = None) -> int:
@@ -80,12 +165,19 @@ def main(argv: list[str] | None = None, clients: sm.Clients | None = None) -> in
     elif a.cmd == "teardown":
         for item in sm.teardown(get_clients(), a.endpoint):
             print("deleted", item)
+    elif a.cmd == "smoke":
+        from hrc_slm.serve.arm import SageMakerArm
+
+        _request_logs()
+        arm = SageMakerArm(a.endpoint, a.instance, region, a.profile, _inference_component(a.endpoint))
+        report = run_smoke(arm)
+        print(json.dumps(report, indent=2))
+        return 0 if report["ok"] else 1
     elif a.cmd == "invoke":
         from hrc_slm.serve.client import SageMakerChatClient
 
-        rec = sm.RECORD_DIR / f"{a.endpoint}.json"
-        ic = json.loads(rec.read_text()).get("inference_component") if rec.exists() else None
-        client = SageMakerChatClient(a.endpoint, region, a.profile, ic)
+        _request_logs()
+        client = SageMakerChatClient(a.endpoint, region, a.profile, _inference_component(a.endpoint))
         resp = client.chat([{"role": "user", "content": a.question}])
         if resp.get("thinking_stripped"):
             print(

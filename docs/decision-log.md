@@ -50,3 +50,13 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    batch does not recover, and a timed-out request may still be running on the GPU). Model output is never retried.
 3. **Request logs carry counts and timings only** (lane, status, attempts, latency, token counts, finish reason,
    tool-call count), never text, arguments or answers.
+
+## 2026-12-11 (label-review)
+
+1. **Which groups go to the operator.** A merchant group (stats.cluster_key) is reviewed if its rows carry more than one
+   category ("conflicting", 9 groups) or if at least 2 Claude arms each get at least half of its rows wrong at category
+   level ("disputed", 24 groups); 32 groups and 142 of 1,237 rows in all. The tuned arm never counts toward a dispute,
+   so the review cannot be steered by the model under test.
+2. **One decision per group** (keep, or change every row to one label); "keep" on a conflicting group keeps each row's
+   own label. Rows touched get `meta.label_review` and changed rows keep `meta.original_target`; the original
+   golden.jsonl is never rewritten, the reviewed copy is data/private/golden_v2.jsonl. Reports show both label versions.

@@ -1,14 +1,71 @@
-"""OpenAI chat-completions client for a SageMaker endpoint (SigV4 via boto3 invoke_endpoint)."""
+"""OpenAI chat-completions client for a SageMaker endpoint (SigV4 via boto3 invoke_endpoint).
+
+Robustness (docs/tech/inference-pipeline.md):
+- Timeouts: connect 5 s, read 70 s (SageMaker's own 60 s invoke limit fires first with a clear error).
+- botocore's own retries are off; this client retries at most MAX_RETRIES times, with jittered exponential backoff,
+  and only on throttling, 5xx and connection failures. It never retries because of what the model said (a
+  malformed answer is the model's answer and is scored as such) and never after a read timeout (the request may
+  still be running on the GPU).
+- Over-long prompts are refused before sending (sampling.ContextTooLong).
+- One structured log line per request on the "hrc_slm.serve.requests" logger: lane, endpoint, status, attempts,
+  latency and token counts. Never message text, tool arguments or answers (they carry household data).
+"""
 
 from __future__ import annotations
 
 import json
+import logging
+import random
 import re
+import time
 import uuid
 
 from hrc_slm.prompts import CHAT_TEMPLATE_KWARGS
 from hrc_slm.serve import sampling
 from hrc_slm.serve.aws import make_session, resolve_region
+
+log = logging.getLogger("hrc_slm.serve.requests")
+
+RETRY_CODES = frozenset(
+    {
+        "ThrottlingException",
+        "ServiceUnavailable",
+        "ServiceUnavailableException",
+        "InternalFailure",
+        "InternalServerError",
+    }
+)
+RETRY_HTTP = frozenset({429, 500, 502, 503, 504})
+# ModelError (HTTP 424) wraps the container's own status: retry only "busy" answers, not a 4xx/500 from the model.
+RETRY_MODEL_STATUS = frozenset({429, 503})
+RETRY_EXC_NAMES = frozenset({"EndpointConnectionError", "ConnectTimeoutError", "ConnectionClosedError"})
+
+
+class InferenceError(RuntimeError):
+    """An endpoint call failed after the allowed retries. code/status come from the AWS error when there is one."""
+
+    def __init__(self, message: str, *, code: str = "", status: int | None = None, attempts: int = 1):
+        super().__init__(message)
+        self.code, self.status, self.attempts = code, status, attempts
+
+
+def _error_info(exc: Exception) -> tuple[str, int | None, int | None]:
+    """(error code, HTTP status, container status for ModelError) of a botocore ClientError, else (class name, ...)."""
+    resp = getattr(exc, "response", None)
+    if not isinstance(resp, dict):
+        return type(exc).__name__, None, None
+    code = (resp.get("Error") or {}).get("Code", "") or type(exc).__name__
+    status = (resp.get("ResponseMetadata") or {}).get("HTTPStatusCode")
+    return code, status, resp.get("OriginalStatusCode")
+
+
+def is_retryable(exc: Exception) -> bool:
+    if type(exc).__name__ in RETRY_EXC_NAMES:
+        return True
+    code, status, model_status = _error_info(exc)
+    if code == "ModelError":
+        return model_status in RETRY_MODEL_STATUS
+    return code in RETRY_CODES or status in RETRY_HTTP
 
 
 def estimated_tokens(messages: list[dict], tools: list[dict] | None, max_tokens: int) -> int:
@@ -65,7 +122,18 @@ def normalize_response(data: dict) -> dict:
     return data
 
 
+def _log(**fields) -> None:
+    log.info(json.dumps({"event": "invoke", **fields}, sort_keys=True))
+
+
 class SageMakerChatClient:
+    # Class-level defaults so tests (and callers) can override per instance.
+    connect_timeout_s: float = 5.0
+    read_timeout_s: float = 70.0
+    max_retries: int = 2
+    backoff_s: float = 1.0
+    _sleep = staticmethod(time.sleep)
+
     def __init__(
         self,
         endpoint: str,
@@ -82,9 +150,15 @@ class SageMakerChatClient:
 
     def _get_runtime(self):
         if self._runtime is None:
-            self._runtime = make_session(self.profile, resolve_region(self.region)).client(
-                "sagemaker-runtime"
+            from botocore.config import Config
+
+            cfg = Config(
+                connect_timeout=self.connect_timeout_s,
+                read_timeout=self.read_timeout_s,
+                retries={"mode": "standard", "total_max_attempts": 1},  # retries are ours (see module doc)
             )
+            session = make_session(self.profile, resolve_region(self.region))
+            self._runtime = session.client("sagemaker-runtime", config=cfg)
         return self._runtime
 
     def chat(
@@ -95,18 +169,25 @@ class SageMakerChatClient:
         top_p: float | None = sampling.AGENT.top_p,
         max_tokens: int = sampling.AGENT.max_tokens,
     ) -> dict:
-        """Return the OpenAI-style chat completion (dict). Token counts are in `usage`."""
-        est = estimated_tokens(messages, tools, max_tokens)
+        """Return the OpenAI-style chat completion (dict) for one request.
+
+        Defaults are the agent lane; pass `**sampling.CATEGORIZE.kwargs()` for the categorize lane. Token counts are
+        in `usage`; the client adds `latency_s` (wall time including retries) and `attempts`.
+        Raises sampling.ContextTooLong before sending, or InferenceError when the endpoint call fails.
+        """
+        p = sampling.Sampling(temperature=temperature, max_tokens=max_tokens, top_p=top_p)
+        fields = p.request_fields()
+        lane = sampling.lane_of(p)
+        base = {"lane": lane, "endpoint": self.endpoint, "max_tokens": fields["max_tokens"]}
+        est = estimated_tokens(messages, tools, fields["max_tokens"])
         if est > sampling.MAX_CONTEXT_TOKENS:
+            _log(**base, status="context_too_long", est_tokens=est, attempts=0)
             raise sampling.ContextTooLong(f"about {est} tokens > {sampling.MAX_CONTEXT_TOKENS}")
         body: dict = {
             "messages": messages,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
+            **fields,
             "chat_template_kwargs": dict(CHAT_TEMPLATE_KWARGS),
         }
-        if top_p is not None:
-            body["top_p"] = top_p
         if tools:
             body["tools"] = tools
             body["tool_choice"] = "auto"
@@ -118,5 +199,50 @@ class SageMakerChatClient:
         }
         if self.inference_component:
             kw["InferenceComponentName"] = self.inference_component
-        resp = self._get_runtime().invoke_endpoint(**kw)
-        return normalize_response(json.loads(resp["Body"].read()))
+
+        t0 = time.perf_counter()
+        attempt = 0
+        while True:
+            attempt += 1
+            try:
+                resp = self._get_runtime().invoke_endpoint(**kw)
+                data = json.loads(resp["Body"].read())
+                break
+            except Exception as e:  # classified below, re-raised as InferenceError
+                code, status, model_status = _error_info(e)
+                if is_retryable(e) and attempt <= self.max_retries:
+                    self._sleep(random.uniform(0, self.backoff_s * 2 ** (attempt - 1)))
+                    continue
+                dt = time.perf_counter() - t0
+                _log(
+                    **base,
+                    status="error",
+                    error_code=code,
+                    http_status=status,
+                    attempts=attempt,
+                    latency_s=dt,
+                )
+                detail = f" (container status {model_status})" if model_status else ""
+                raise InferenceError(
+                    f"{self.endpoint} [{lane}]: {code}{detail} after {attempt} attempt(s): {e}",
+                    code=code,
+                    status=status,
+                    attempts=attempt,
+                ) from e
+        dt = time.perf_counter() - t0
+        data = normalize_response(data)
+        data["latency_s"], data["attempts"] = dt, attempt
+        choice = (data.get("choices") or [{}])[0]
+        u = data.get("usage") or {}
+        _log(
+            **base,
+            status="ok",
+            attempts=attempt,
+            latency_s=dt,
+            prompt_tokens=u.get("prompt_tokens"),
+            completion_tokens=u.get("completion_tokens"),
+            finish_reason=choice.get("finish_reason"),
+            n_tool_calls=len((choice.get("message") or {}).get("tool_calls") or []),
+            thinking_stripped=bool(data.get("thinking_stripped")),
+        )
+        return data
