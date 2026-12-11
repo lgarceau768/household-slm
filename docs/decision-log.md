@@ -130,3 +130,12 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 19. **Reasoning arms keep the lanes' sampling** (greedy categorize, 0.2/0.9 agent) for a like-for-like comparison, with
    max_tokens raised to 4096 when thinking is on (thinking tokens count against it). The effort replaces the default
    `enable_thinking=false` kwarg rather than being merged with it, because the Qwen4 template raises on that combination.
+
+## 2026-12-11 (main session, candidates)
+
+20. **Qwen3.5-9B smoke training run launched now, in parallel with v2b** (ml.g6e.2xlarge, 30 steps, about $1, us-west-2
+    where the quotas are; candidates.md said us-east-1), because its quota is separate and it de-risks the new
+    architecture (transformers/Unsloth support, memory at 16k) before v2b's results are in.
+21. **Qwen4-35B-A3B reference scope:** reasoning off on everything (8,000 synthetic, golden, agent test and held-out);
+    reasoning low only on golden and the two agent sets. Categorization is a short lookup where thinking should not
+    help much, and 8,000 more reasoning calls on a $7.91/h endpoint add little evidence.
