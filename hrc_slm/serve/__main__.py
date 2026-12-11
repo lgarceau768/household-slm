@@ -34,6 +34,12 @@ def _parser() -> argparse.ArgumentParser:
     )
     d.add_argument("--scale-to-zero", action="store_true", help="inference-component mode, 0..2 copies")
     d.add_argument("--alarm-sns", help="SNS topic ARN notified by the alarms")
+    d.add_argument(
+        "--max-instances",
+        type=int,
+        default=2,
+        help="autoscaling ceiling; use 1 for evals (load scales out to a second GPU that bills until scale-in)",
+    )
     d.add_argument("--no-wait", action="store_true")
     common(d)
 
@@ -66,6 +72,7 @@ def main(argv: list[str] | None = None, clients: sm.Clients | None = None) -> in
             instance=a.instance,
             scale_to_zero=a.scale_to_zero,
             alarm_sns=a.alarm_sns,
+            max_instances=a.max_instances,
         )
         print(json.dumps(sm.deploy(get_clients(), cfg, wait=not a.no_wait), indent=2))
     elif a.cmd == "status":
