@@ -142,6 +142,37 @@ def _text_tokenizer(tokenizer):
     return getattr(tokenizer, "tokenizer", tokenizer)
 
 
+def text_tokenizer_for_training(loaded):
+    """The text tokenizer every trainer API needs, from what the loader returned (tokenizer or VL processor).
+
+    Qwen3.5 loads as a VLM, so Unsloth returns a Qwen3VLProcessor, which lacks tokenizer methods such as
+    convert_tokens_to_ids (used by train_on_responses_only and SFTTrainer). Training is text-only, so the trainer gets
+    processor.tokenizer; the chat template is copied over if only the processor carries it, and a missing pad token
+    falls back to EOS. The processor itself is still saved next to the weights (save_artifacts).
+    """
+    tok = _text_tokenizer(loaded)
+    if (
+        tok is not loaded
+        and not getattr(tok, "chat_template", None)
+        and getattr(loaded, "chat_template", None)
+    ):
+        tok.chat_template = loaded.chat_template
+    if getattr(tok, "pad_token", "") is None:
+        tok.pad_token = tok.eos_token
+    return tok
+
+
+def save_artifacts(model, loaded, tok, model_dir: Path) -> None:
+    """Adapter and merged 16-bit model, each with the tokenizer files; for a VLM also the processor files (vLLM loads
+    the checkpoint's processor config even when it serves the language model only)."""
+    model.save_pretrained(str(model_dir / "adapter"))
+    tok.save_pretrained(str(model_dir / "adapter"))
+    model.save_pretrained_merged(str(model_dir / "merged"), tok, save_method="merged_16bit")
+    if loaded is not tok:
+        loaded.save_pretrained(str(model_dir / "adapter"))
+        loaded.save_pretrained(str(model_dir / "merged"))
+
+
 def render_turns(tokenizer, rec: dict, spec: TemplateSpec = TEMPLATES["qwen3"]) -> list[str]:
     """Training texts for one conversation, every trained turn rendered exactly as inference will see it.
 
@@ -241,13 +272,14 @@ def main(argv: list[str] | None = None) -> None:
 
     spec = TEMPLATES[a.template]
     load_kw = {"load_in_16bit": True} if a.load_in_16bit else {}
-    model, tokenizer = FastLanguageModel.from_pretrained(
+    model, loaded = FastLanguageModel.from_pretrained(
         model_name=a.model_name,
         max_seq_length=a.max_seq_length,
         load_in_4bit=a.load_in_4bit,
         dtype=None,
         **load_kw,
     )
+    tokenizer = text_tokenizer_for_training(loaded)
     model = FastLanguageModel.get_peft_model(
         model,
         r=a.r,
@@ -306,10 +338,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     trainer.train(resume_from_checkpoint=True if latest_checkpoint(a.output_dir) else None)
 
-    model_dir = Path(a.model_dir)
-    model.save_pretrained(str(model_dir / "adapter"))
-    tokenizer.save_pretrained(str(model_dir / "adapter"))
-    model.save_pretrained_merged(str(model_dir / "merged"), tokenizer, save_method="merged_16bit")
+    save_artifacts(model, loaded, tokenizer, Path(a.model_dir))
 
     metrics_dir = Path(a.metrics_dir)
     metrics_dir.mkdir(parents=True, exist_ok=True)

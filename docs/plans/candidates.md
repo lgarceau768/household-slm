@@ -6,6 +6,9 @@ placeholders (`{{...}}`). Everything below was checked on 2026-12-11 from the mo
 AWS Deep Learning Containers list, read-only `aws ecr describe-images` on the DLC registry, the AWS Price List API
 and `service-quotas` (read-only). No weights were downloaded and nothing paid was run.
 
+**Region: training and serving run in us-west-2** (where v1/v2 found capacity; the commands below use it). The
+quotas listed below are the same in us-east-1 and us-west-2; prices were read for us-east-1.
+
 ## What is implemented (offline, tested)
 
 | Piece | Where | Test |
@@ -65,19 +68,19 @@ Same data (`data/sft_v2`), same recipe as v2 except bf16 LoRA (no QLoRA) and the
 ```bash
 # A1. PAID smoke (about 30 steps; measure s/step, peak memory, label mask). ~15 min incl. startup, ~$1.
 uv run --group aws python -m hrc_slm.train sagemaker --bucket BUCKET --role-arn ROLE --profile PROFILE \
-  --region us-east-1 --instance ml.g6e.2xlarge --job-name hrc-slm-qwen35-9b-smoke --data-dir data/sft_v2 \
+  --region us-west-2 --instance ml.g6e.2xlarge --job-name hrc-slm-qwen35-9b-smoke --data-dir data/sft_v2 \
   --hp config=configs/qwen3.5-9b.yaml --hp max_steps=30 --max-runtime 3600
-uv run --group aws python -m hrc_slm.train logs hrc-slm-qwen35-9b-smoke --profile PROFILE --region us-east-1
+uv run --group aws python -m hrc_slm.train logs hrc-slm-qwen35-9b-smoke --profile PROFILE --region us-west-2
 # A2. PAID full run (only after A1 passes the checklist)
 uv run --group aws python -m hrc_slm.train sagemaker --bucket BUCKET --role-arn ROLE --profile PROFILE \
-  --region us-east-1 --instance ml.g6e.2xlarge --job-name hrc-slm-qwen35-9b-v2 --data-dir data/sft_v2 \
+  --region us-west-2 --instance ml.g6e.2xlarge --job-name hrc-slm-qwen35-9b-v2 --data-dir data/sft_v2 \
   --hp config=configs/qwen3.5-9b.yaml --max-runtime 36000
 # A3. PAID deploy + eval (endpoint name contains "tuned" for the cost script), then teardown
 MERGED=s3://BUCKET/hrc-slm/models/hrc-slm-qwen35-9b-v2/output/model/merged/
 uv run --group aws python -m hrc_slm.serve deploy --endpoint hrc-slm-tuned-qwen35 --model qwen3.5-9b \
-  --model-s3 $MERGED --role-arn ROLE --profile PROFILE --region us-east-1 --max-instances 1
+  --model-s3 $MERGED --role-arn ROLE --profile PROFILE --region us-west-2 --max-instances 1
 uv run --group aws python -m hrc_slm.serve smoke --endpoint hrc-slm-tuned-qwen35 --model qwen3.5-9b \
-  --profile PROFILE --region us-east-1   # exit 0 = template, sampling and tool parsing work
+  --profile PROFILE --region us-west-2   # exit 0 = template, sampling and tool parsing work
 uv run python -m hrc_slm.serve invoke "What is our grocery budget?" --endpoint hrc-slm-tuned-qwen35
 # then the same eval commands as v2 (retrain-v2.md step 5 and the agent test/held-out runs) with
 #   --arm sagemaker:hrc-slm-tuned-qwen35 ; finally:
@@ -107,8 +110,11 @@ about 8 s/task serial). Total **about $20 to $30**; suggested cap $35.
 `tool_calls` (not XML in content). If the container rejects `OPTION_LANGUAGE_MODEL_ONLY`, remove it from
 `QWEN35_ENV`; if it runs out of memory on the A10G, redeploy on ml.g6e.xlarge (`instance="ml.g6e.xlarge"`, $2.61/h).
 
-**Risks.** Unsloth/transformers v5 on the DLC image; VLM checkpoint saved through `FastLanguageModel` (Unsloth may hand
-back a processor: `train._text_tokenizer` uses its text tokenizer); Gated DeltaNet Triton kernels compile slowly on
+**Risks.** Unsloth/transformers v5 on the DLC image; VLM checkpoint loaded through `FastLanguageModel` returns a
+`Qwen3VLProcessor`, not a tokenizer (first smoke run, us-west-2, failed on `convert_tokens_to_ids`): `train.text_tokenizer_for_training`
+now hands `processor.tokenizer` to rendering, label masking and the trainer, copies the chat template if only the
+processor has it, sets a missing pad token to EOS, and `save_artifacts` also writes the processor files next to the
+adapter and merged weights; Unsloth may still pick a vision data collator for a VLM model (watch the first steps); Gated DeltaNet Triton kernels compile slowly on
 first use; only the 7 standard projections get LoRA (the linear-attention projections are frozen, as in Unsloth's
 recipe); LMI has no first-party note for Qwen3.5 (vLLM 0.33 is far above the required 0.17).
 
@@ -143,19 +149,19 @@ exec vllm serve "${SM_VLLM_MODEL:-/opt/ml/model}" --host 0.0.0.0 --port 8080 "${
 ```bash
 # B1. ECR repo + push (creates an AWS resource; ECR storage about $1/month for 10 GB). No RUN step, so no emulation.
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text --profile PROFILE)
-aws ecr create-repository --repository-name hrc-slm-vllm --region us-east-1 --profile PROFILE \
+aws ecr create-repository --repository-name hrc-slm-vllm --region us-west-2 --profile PROFILE \
   --tags Key=project,Value=hrc-slm
-aws ecr get-login-password --region us-east-1 --profile PROFILE | \
-  docker login --username AWS --password-stdin $ACCOUNT.dkr.ecr.us-east-1.amazonaws.com
-docker buildx build --platform linux/amd64 -t $ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/hrc-slm-vllm:qwen4 \
+aws ecr get-login-password --region us-west-2 --profile PROFILE | \
+  docker login --username AWS --password-stdin $ACCOUNT.dkr.ecr.us-west-2.amazonaws.com
+docker buildx build --platform linux/amd64 -t $ACCOUNT.dkr.ecr.us-west-2.amazonaws.com/hrc-slm-vllm:qwen4 \
   --push deploy/byo-vllm-qwen4
 # B2. PAID deploy on ml.p5.4xlarge ($7.912/h; weights pulled from the Hub at startup, revision pinned)
 uv run --group aws python -m hrc_slm.serve deploy --endpoint hrc-slm-qwen4-ref --model qwen4-35b-a3b \
-  --account $ACCOUNT --role-arn ROLE --profile PROFILE --region us-east-1 --max-instances 1
+  --account $ACCOUNT --role-arn ROLE --profile PROFILE --region us-west-2 --max-instances 1
 uv run --group aws python -m hrc_slm.serve smoke --endpoint hrc-slm-qwen4-ref --model qwen4-35b-a3b \
-  --profile PROFILE --region us-east-1
+  --profile PROFILE --region us-west-2
 uv run --group aws python -m hrc_slm.serve smoke --endpoint hrc-slm-qwen4-ref --model qwen4-35b-a3b \
-  --reasoning low --profile PROFILE --region us-east-1
+  --reasoning low --profile PROFILE --region us-west-2
 # B3. PAID evals: same rows as every other arm, two arms on one endpoint:
 #   sagemaker:hrc-slm-qwen4-ref?instance=ml.p5.4xlarge              (reasoning off)
 #   sagemaker:hrc-slm-qwen4-ref?instance=ml.p5.4xlarge&reasoning=low

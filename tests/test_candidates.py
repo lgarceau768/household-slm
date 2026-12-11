@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 from typing import ClassVar
 
@@ -296,3 +297,82 @@ def test_deploy_qwen4_without_model_s3_records_profile(tmp_path):
 def test_unknown_profile(tmp_path):
     with pytest.raises(ValueError, match="unknown model profile"):
         sm.model_request(_cfg(tmp_path, model="llama"))
+
+
+# ---------------------------------------------------------------- Qwen3.5 loads as a VL processor
+
+
+class FakeProcessor:
+    """Like Qwen3VLProcessor: wraps the text tokenizer, carries the chat template, lacks tokenizer methods."""
+
+    def __init__(self, tok):
+        self.tokenizer = tok
+        self.chat_template = "TEMPLATE"
+        self.saved = []
+
+    def save_pretrained(self, path):
+        self.saved.append(path)
+
+
+class BareTok:
+    chat_template = None
+    pad_token = None
+    eos_token = "<|im_end|>"
+
+    def __init__(self):
+        self.saved = []
+
+    def convert_tokens_to_ids(self, t):
+        return 1
+
+    def save_pretrained(self, path):
+        self.saved.append(path)
+
+
+def test_text_tokenizer_for_training_unwraps_processor():
+    tok = BareTok()
+    proc = FakeProcessor(tok)
+    out = T.text_tokenizer_for_training(proc)
+    assert out is tok and not hasattr(proc, "convert_tokens_to_ids")
+    assert out.chat_template == "TEMPLATE" and out.pad_token == "<|im_end|>"
+    plain = BareTok()
+    plain.chat_template, plain.pad_token = "own", "<pad>"
+    assert (
+        T.text_tokenizer_for_training(plain) is plain
+        and plain.chat_template == "own"
+        and plain.pad_token == "<pad>"
+    )
+
+
+def test_main_with_processor_gives_trainer_the_text_tokenizer(tmp_path, monkeypatch):
+    from tests.test_train_train import FakeTok, install_fakes
+
+    calls = []
+    install_fakes(monkeypatch, calls)
+    unsloth = sys.modules["unsloth"]
+    proc = FakeProcessor(FakeTok())
+    real_load = unsloth.FastLanguageModel.from_pretrained
+
+    def load(**kw):
+        model, _ = real_load(**kw)
+        return model, proc
+
+    monkeypatch.setattr(unsloth.FastLanguageModel, "from_pretrained", staticmethod(load))
+    r = {"messages": [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "yo"}]}
+    for n in ("train", "dev"):
+        (tmp_path / f"{n}.jsonl").write_text(json.dumps(r) + "\n")
+    args = [
+        "--config",
+        "configs/qwen3.5-9b.yaml",
+        "--model-dir",
+        str(tmp_path / "m"),
+        "--output-dir",
+        str(tmp_path),
+    ]
+    args += ["--train-file", str(tmp_path / "train.jsonl"), "--dev-file", str(tmp_path / "dev.jsonl")]
+    T.main(args)
+    d = {c[0]: c for c in calls}
+    assert d["trainer"][1]["tokenizer"] is proc.tokenizer  # never the processor
+    assert proc.tokenizer.saved == str(tmp_path / "m" / "adapter")
+    assert proc.saved == [str(tmp_path / "m" / "adapter"), str(tmp_path / "m" / "merged")]
+    assert d["save_merged"][1] == str(tmp_path / "m" / "merged")
