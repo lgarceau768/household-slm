@@ -42,6 +42,9 @@ def main(argv: list[str] | None = None) -> None:
     c = sub.add_parser("categorize")
     c.add_argument("--data", required=True)
     c.add_argument("--split")
+    c.add_argument(
+        "--concurrency", type=int, default=1, help="parallel calls (latency/cost then measured under load)"
+    )
     _common(c)
     g = sub.add_parser("agent", help="live tool loop over agent tasks (data/agent/tasks_*.jsonl)")
     g.add_argument("--tasks", required=True)
@@ -51,7 +54,7 @@ def main(argv: list[str] | None = None) -> None:
     a = ap.parse_args(argv)
     if a.cmd == "categorize":
         rows = categorize.load_rows(a.data, a.split, a.limit)
-        path = categorize.run(_arm(a), rows, a.out_dir, a.runid)
+        path = categorize.run(_arm(a), rows, a.out_dir, a.runid, concurrency=a.concurrency)
     else:
         with open(a.tasks) as f:
             tasks = [json.loads(line) for line in f if line.strip()]

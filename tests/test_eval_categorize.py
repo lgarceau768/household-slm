@@ -42,6 +42,22 @@ def test_run_metrics_and_no_overwrite(tmp_path):
         categorize.run(arm, rows[:1], tmp_path, "r1", categories=CATS)
 
 
+def test_run_concurrency_keeps_row_order(tmp_path):
+    import time
+
+    rows = [make_row(i) for i in range(12)]
+
+    def reply(s, u):
+        time.sleep(0.01 * (hash(u) % 3))  # finish out of order
+        return GOOD
+
+    arm = FakeArm(reply, name="fake:c", cost_per_call=0.0)
+    p = categorize.run(arm, rows, tmp_path, "c1", categories=CATS, concurrency=4)
+    body = json.loads(p.read_text())
+    assert [x["id"] for x in body["predictions"]] == [r["id"] for r in rows]
+    assert body["concurrency"] == 4 and body["metrics"]["overall"]["n"] == 12
+
+
 def test_load_rows_filters(tmp_path):
     f = tmp_path / "d.jsonl"
     f.write_text("\n".join(json.dumps(make_row(i, split="test" if i % 2 else "dev")) for i in range(6)))

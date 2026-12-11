@@ -73,7 +73,16 @@ def summarize(preds: list[dict]) -> dict:
     return out
 
 
-def run(arm, rows: list[dict], out_dir: str | Path, runid: str | None = None, categories=None) -> Path:
+def run(
+    arm,
+    rows: list[dict],
+    out_dir: str | Path,
+    runid: str | None = None,
+    categories=None,
+    concurrency: int = 1,
+) -> Path:
+    """concurrency > 1 sends calls in parallel (order kept). Latency and per-call cost are then measured under load,
+    which overstates a self-hosted arm's GPU-seconds per call; use concurrency 1 for the latency/cost numbers."""
     runid = runid or time.strftime("%Y%m%dT%H%M%S")
     safe_arm = re.sub(r"[^A-Za-z0-9._-]+", "-", arm.name).strip("-")
     path = Path(out_dir) / f"{TASK}_{safe_arm}_{runid}.json"
@@ -81,23 +90,36 @@ def run(arm, rows: list[dict], out_dir: str | Path, runid: str | None = None, ca
         raise FileExistsError(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     system = prompts.categorize_system(categories)
-    preds = []
-    for r in rows:
+
+    def one(r: dict) -> dict:
         c = arm.complete(system, prompts.render_categorize_user(r["input"]))
-        preds.append(
-            {
-                "id": r["id"],
-                "split": r.get("split"),
-                "meta": r.get("meta"),
-                "target": r["target"],
-                "raw": c.text,
-                "pred": prompts.parse_categorize_output(c.text, categories),
-                "latency_s": c.latency_s,
-                "cost_usd": c.cost_usd,
-                "usage": c.usage,
-            }
-        )
-    body = {"task": TASK, "arm": arm.name, "runid": runid, "metrics": summarize(preds), "predictions": preds}
+        return {
+            "id": r["id"],
+            "split": r.get("split"),
+            "meta": r.get("meta"),
+            "target": r["target"],
+            "raw": c.text,
+            "pred": prompts.parse_categorize_output(c.text, categories),
+            "latency_s": c.latency_s,
+            "cost_usd": c.cost_usd,
+            "usage": c.usage,
+        }
+
+    if concurrency > 1:
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=concurrency) as ex:
+            preds = list(ex.map(one, rows))
+    else:
+        preds = [one(r) for r in rows]
+    body = {
+        "task": TASK,
+        "arm": arm.name,
+        "runid": runid,
+        "concurrency": concurrency,
+        "metrics": summarize(preds),
+        "predictions": preds,
+    }
     with path.open("x") as f:  # 'x': never overwrite
         json.dump(body, f, indent=2)
     return path
