@@ -46,6 +46,8 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 
 - On how many agent questions a household asks per month (Claude had assumed 20): "maybe 40"
 
+- "also really we need to consider public models best suited for our problem from hugging face - send to subagent"
+
 ## Open (waiting on me)
 
 See [docs/open-questions.md](open-questions.md).
