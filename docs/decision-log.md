@@ -113,3 +113,20 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    accounts or transactions); five demo merchants are left uncategorized so Refresh calls the model live.
 5. **Invoke-only demo caller is a role** (`hrc-slm-demo-caller`, assumed via a CLI profile) whose policy is
    identity-agnostic, so the same policy can attach to an app role when HRC moves to AWS.
+
+## 2026-12-11 (qwen35-9b-pilot: candidate prep)
+
+15. **Qwen3.5 trains one text per user query, not one per assistant turn.** Its template keeps the empty think block on
+   every assistant turn after the last user query (as vLLM renders that history), so the Qwen3 per-turn render would
+   train early tool calls again in every later text. Per query, each turn is trained once and still sits right after
+   its own inference prompt (checked in code and in tests with the real template). Qwen3-8B keeps the per-turn render.
+16. **Qwen3.5 uses bf16 LoRA on ml.g6e.2xlarge**, per Unsloth's advice against QLoRA for Qwen3.5; that training quota is
+   separate from the g6e.xlarge one v2b uses. Same data, hyperparameters and 16k length as v2 otherwise.
+17. **Qwen4 runs on a bring-your-own vLLM image** (`vllm/vllm-openai:qwen4`, digest-pinned): it needs vLLM >= 0.36 and
+   the newest AWS images carry 0.33 (LMI) and 0.35 (vLLM DLC). Weights come from the Hub at startup, pinned to the
+   FP8 repo revision for model, code and tokenizer, instead of copying 60 GB to S3.
+18. **Qwen4 gets the qwen4 reasoning parser** although Qwen3/3.5 deliberately have none: `<think>` is a control token in
+   Qwen4, so without the parser low-effort reasoning would land untagged in `content`.
+19. **Reasoning arms keep the lanes' sampling** (greedy categorize, 0.2/0.9 agent) for a like-for-like comparison, with
+   max_tokens raised to 4096 when thinking is on (thinking tokens count against it). The effort replaces the default
+   `enable_thinking=false` kwarg rather than being merged with it, because the Qwen4 template raises on that combination.

@@ -30,5 +30,6 @@ Stop the space when finished.
 
 ## Notes
 - Chat template: the model's own Qwen3 template, always rendered with `enable_thinking=False` (`prompts.CHAT_TEMPLATE_KWARGS`, also sent by every serving client). Each assistant turn of a trajectory becomes its own training text, rendered as the full conversation up to that turn, which must start with the prompt vLLM renders at inference (generation prompt ending in the empty `<think>\n\n</think>\n\n` block). `train_on_responses_only` uses response marker `<|im_start|>assistant\n<think>\n\n</think>\n\n`, so only that turn is trained; earlier assistant turns (plain history, no think block) are masked. The marker is inferred from the template, not from Unsloth docs: before the full run, render one sample and check the label mask (only the answer or tool call, plus `<|im_end|>`, should have labels).
+- Other models: config key `template` picks the render (`train.TEMPLATES`). `qwen3_5` (configs/qwen3.5-9b.yaml, bf16 LoRA) renders one text per user query, because the Qwen3.5 template keeps the empty think block on every assistant turn after the last user query; each of those turns is trained once. Plan, commands and checks: docs/plans/candidates.md.
 - Best checkpoint by dev `eval_loss` (`load_best_model_at_end`); never selected on test or golden data.
 - Examples longer than `max_seq_length` are dropped, not truncated.

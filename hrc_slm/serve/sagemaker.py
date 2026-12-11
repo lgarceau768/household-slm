@@ -59,11 +59,115 @@ CONTAINER_ENV = {
     "TENSOR_PARALLEL_DEGREE": "1",
 }
 
+# Qwen3.5-9B (tuned, thinking off) on the same LMI image: vLLM 0.33 is above the 0.17 the vLLM Qwen3.5 recipe
+# requires (https://recipes.vllm.ai/Qwen/Qwen3.5-9B). Qwen3.5 emits XML tool calls, parsed by qwen3_coder (model
+# card). bf16 because the checkpoint and the LoRA are bf16. OPTION_LANGUAGE_MODEL_ONLY maps to vLLM's
+# --language-model-only (skip the vision encoder, more KV cache); UNVERIFIED that LMI passes it through: drop it if
+# the container rejects it. No reasoning parser, as for Qwen3 (thinking is off).
+QWEN35_ENV = {
+    "HF_MODEL_ID": "/opt/ml/model",
+    "OPTION_ROLLING_BATCH": "vllm",
+    "OPTION_MAX_MODEL_LEN": str(sampling.MAX_CONTEXT_TOKENS),
+    "OPTION_ENABLE_AUTO_TOOL_CHOICE": "true",
+    "OPTION_TOOL_CALL_PARSER": "qwen3_coder",
+    "OPTION_DTYPE": "bf16",
+    "TENSOR_PARALLEL_DEGREE": "1",
+    "OPTION_LANGUAGE_MODEL_ONLY": "true",
+}
+
+# Qwen4-35B-A3B (untuned reference arm) needs vLLM >= 0.36 (https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B, checked
+# 2026-12-11); the newest AWS images are LMI 31 (vLLM 0.33) and the vLLM DLC 0.35.0, so it runs on a bring-your-own
+# image: vllm/vllm-openai:qwen4 plus an entrypoint that serves on 8080 and turns SM_VLLM_<NAME>=value into
+# --<name> value ("true" = bare flag), the AWS vLLM DLC convention. Build steps: docs/plans/candidates.md.
+# Weights come from the Hugging Face Hub at startup, pinned to a revision (trust_remote_code runs the repo's code).
+# Flags follow the recipe's H100 text-only command; the qwen4 reasoning parser is needed because <think> is a
+# control token: without it, low-effort reasoning text would land in content with no tags to strip.
+QWEN4_FP8_REVISION = "96ea0a8503cae69ab63ba4710bce595e50d2998e"  # Qwen/Qwen4-35B-A3B-FP8, 2026-12-08
+QWEN4_ENV = {
+    "SM_VLLM_MODEL": "Qwen/Qwen4-35B-A3B-FP8",
+    "SM_VLLM_REVISION": QWEN4_FP8_REVISION,
+    "SM_VLLM_CODE_REVISION": QWEN4_FP8_REVISION,
+    "SM_VLLM_TOKENIZER_REVISION": QWEN4_FP8_REVISION,
+    "SM_VLLM_TRUST_REMOTE_CODE": "true",
+    "SM_VLLM_MAX_MODEL_LEN": str(sampling.MAX_CONTEXT_TOKENS),
+    "SM_VLLM_ENABLE_AUTO_TOOL_CHOICE": "true",
+    "SM_VLLM_TOOL_CALL_PARSER": "qwen4",
+    "SM_VLLM_REASONING_PARSER": "qwen4",
+    "SM_VLLM_LANGUAGE_MODEL_ONLY": "true",
+    "SM_VLLM_KV_CACHE_DTYPE": "nvfp4",
+    "SM_VLLM_ATTENTION_CONFIG": '{"indexer_kv_dtype": "fp8"}',
+    "SM_VLLM_ENABLE_PREFIX_CACHING": "true",
+    "SM_VLLM_DISABLE_FLASHINFER_AUTOTUNE": "true",
+    "VLLM_ENGINE_READY_TIMEOUT_S": "3600",  # first start JIT-compiles FlashInfer kernels (recipe known issue)
+}
+BYO_VLLM_REPO_TAG = "hrc-slm-vllm:qwen4"  # in the operator's own ECR (account resolved by the caller)
+
+# Reasoning effort for an eval arm, sent as chat_template_kwargs. "off" is {"enable_thinking": False}, which every
+# Qwen template here accepts (Qwen4: same as reasoning_effort="off"). The other levels are Qwen4-only and must not be
+# combined with enable_thinking=False: the Qwen4 template raises on that conflict. Thinking tokens count against
+# max_tokens, so a thinking arm needs REASONING_MAX_TOKENS instead of the lane's 128 / 1024.
+REASONING_EFFORTS = ("off", "low", "high", "xhigh")
+REASONING_MAX_TOKENS = 4096
+
+
+def reasoning_kwargs(effort: str | None) -> dict:
+    if effort in (None, "off"):
+        return {"enable_thinking": False}
+    if effort not in REASONING_EFFORTS:
+        raise ValueError(f"unknown reasoning effort {effort!r}; expected one of {REASONING_EFFORTS}")
+    return {"reasoning_effort": effort}
+
+
+@dataclass(frozen=True)
+class ServeProfile:
+    """What differs per served model: container image, container env, default instance, startup budget."""
+
+    name: str
+    environment: dict[str, str]
+    default_instance: str
+    image_repo_tag: str = f"djl-inference:{LMI_IMAGE_TAG}"
+    dlc_image: bool = True  # False: image_repo_tag lives in the caller's own ECR (bring-your-own container)
+    needs_model_s3: bool = True  # False: the container pulls the weights itself (environment names them)
+    startup_timeout_s: int = 1800
+    ic_min_memory_mb: int = 16384  # inference-component host memory reservation (scale-to-zero mode)
+
+
+PROFILES: dict[str, ServeProfile] = {
+    "qwen3-8b": ServeProfile("qwen3-8b", CONTAINER_ENV, "ml.g5.2xlarge"),
+    # 9.65B bf16 = 19.3 GB: fits the 24 GB A10G per the vLLM recipe, but tight; ml.g6e.xlarge (L40S 48 GB) is the
+    # fallback (docs/plans/candidates.md).
+    "qwen3.5-9b": ServeProfile("qwen3.5-9b", QWEN35_ENV, "ml.g5.2xlarge"),
+    # 39.7 GB GPU-resident FP8 weights plus a 20.5 GB n-gram table in host RAM (recipe): one H100 80 GB, 256 GiB RAM.
+    "qwen4-35b-a3b": ServeProfile(
+        "qwen4-35b-a3b",
+        QWEN4_ENV,
+        "ml.p5.4xlarge",
+        image_repo_tag=BYO_VLLM_REPO_TAG,
+        dlc_image=False,
+        needs_model_s3=False,
+        startup_timeout_s=3600,  # image pull + about 60 GB of weights from the Hub + kernel compile
+        ic_min_memory_mb=65536,
+    ),
+}
+DEFAULT_PROFILE = "qwen3-8b"
+
 RECORD_DIR = Path(__file__).resolve().parents[2] / "deploy" / "records"
 
 
 def lmi_image_uri(region: str) -> str:
     return f"{DLC_ACCOUNT}.dkr.ecr.{region}.amazonaws.com/djl-inference:{LMI_IMAGE_TAG}"
+
+
+def image_uri(profile: ServeProfile, region: str, account: str | None = None) -> str:
+    """The profile's image: an AWS DLC, or (bring-your-own) the same repo:tag in `account`'s ECR."""
+    if profile.dlc_image:
+        return f"{DLC_ACCOUNT}.dkr.ecr.{region}.amazonaws.com/{profile.image_repo_tag}"
+    if not account:
+        raise ValueError(
+            f"{profile.name} runs on a bring-your-own image ({profile.image_repo_tag}): pass the full image URI "
+            "or the AWS account id that holds it"
+        )
+    return f"{account}.dkr.ecr.{region}.amazonaws.com/{profile.image_repo_tag}"
 
 
 def names(endpoint: str) -> dict[str, str]:
@@ -110,16 +214,39 @@ def make_clients(profile: str | None = None, region: str | None = None) -> Clien
 @dataclass
 class DeployConfig:
     endpoint: str
-    model_s3: str
+    model_s3: str | None  # None only for profiles that pull their own weights (needs_model_s3=False)
     role_arn: str
     region: str
-    instance: str = DEFAULT_INSTANCE
+    instance: str | None = None  # None: the profile's default instance
     scale_to_zero: bool = False
     alarm_sns: str | None = None
     max_instances: int = 2
-    startup_timeout_s: int = 1800
+    startup_timeout_s: int | None = None  # None: the profile's budget
     wait_timeout_s: int = 3600
     record_dir: Path = field(default_factory=lambda: RECORD_DIR)
+    model: str = DEFAULT_PROFILE  # key of PROFILES
+    image: str | None = (
+        None  # full image URI override (required for a bring-your-own profile without account)
+    )
+    account: str | None = None  # AWS account holding a bring-your-own image
+
+    @property
+    def profile(self) -> ServeProfile:
+        if self.model not in PROFILES:
+            raise ValueError(f"unknown model profile {self.model!r}; expected one of {sorted(PROFILES)}")
+        return PROFILES[self.model]
+
+    @property
+    def instance_type(self) -> str:
+        return self.instance or self.profile.default_instance
+
+    @property
+    def startup_timeout(self) -> int:
+        return self.startup_timeout_s or self.profile.startup_timeout_s
+
+    @property
+    def image_uri(self) -> str:
+        return self.image or image_uri(self.profile, self.region, self.account)
 
 
 # ---------------------------------------------------------------- package
@@ -170,20 +297,21 @@ def endpoint_exists(c: Clients, endpoint: str) -> bool:
 
 def model_request(cfg: DeployConfig) -> dict:
     n = names(cfg.endpoint)
+    container: dict = {"Image": cfg.image_uri, "Environment": dict(cfg.profile.environment)}
+    if cfg.profile.needs_model_s3:
+        if not cfg.model_s3:
+            raise ValueError(f"{cfg.model} serves a merged model from S3: model_s3 is required")
+        container["ModelDataSource"] = {
+            "S3DataSource": {
+                "S3Uri": as_prefix(cfg.model_s3),
+                "S3DataType": "S3Prefix",
+                "CompressionType": "None",
+            }
+        }
     return {
         "ModelName": n["model"],
         "ExecutionRoleArn": cfg.role_arn,
-        "PrimaryContainer": {
-            "Image": lmi_image_uri(cfg.region),
-            "ModelDataSource": {
-                "S3DataSource": {
-                    "S3Uri": as_prefix(cfg.model_s3),
-                    "S3DataType": "S3Prefix",
-                    "CompressionType": "None",
-                }
-            },
-            "Environment": dict(CONTAINER_ENV),
-        },
+        "PrimaryContainer": container,
         "Tags": [PROJECT_TAG],
     }
 
@@ -192,10 +320,10 @@ def endpoint_config_request(cfg: DeployConfig) -> dict:
     n = names(cfg.endpoint)
     variant: dict = {
         "VariantName": VARIANT,
-        "InstanceType": cfg.instance,
+        "InstanceType": cfg.instance_type,
         "InitialInstanceCount": 1,
-        "ModelDataDownloadTimeoutInSeconds": cfg.startup_timeout_s,
-        "ContainerStartupHealthCheckTimeoutInSeconds": cfg.startup_timeout_s,
+        "ModelDataDownloadTimeoutInSeconds": cfg.startup_timeout,
+        "ContainerStartupHealthCheckTimeoutInSeconds": cfg.startup_timeout,
     }
     req: dict = {"EndpointConfigName": n["config"], "ProductionVariants": [variant], "Tags": [PROJECT_TAG]}
     # No DataCaptureConfig on purpose: bodies contain household data.
@@ -222,7 +350,7 @@ def inference_component_request(cfg: DeployConfig) -> dict:
             "ModelName": n["model"],
             "ComputeResourceRequirements": {
                 "NumberOfAcceleratorDevicesRequired": 1,
-                "MinMemoryRequiredInMb": 16384,
+                "MinMemoryRequiredInMb": cfg.profile.ic_min_memory_mb,
             },
         },
         "RuntimeConfig": {"CopyCount": 1},
@@ -248,7 +376,9 @@ def deploy(c: Clients, cfg: DeployConfig, wait: bool = True) -> dict:
     """Create everything and return the deploy record. Refuses to touch an existing endpoint."""
     if endpoint_exists(c, cfg.endpoint):
         raise RuntimeError(f"endpoint {cfg.endpoint!r} already exists; run teardown first")
-    check_model_prefix(c, as_prefix(cfg.model_s3))
+    model_request(cfg)  # validates profile, image and model_s3 before anything is created
+    if cfg.profile.needs_model_s3:
+        check_model_prefix(c, as_prefix(cfg.model_s3))
     n = names(cfg.endpoint)
     sm = c.sagemaker
 
@@ -421,11 +551,12 @@ def write_record(cfg: DeployConfig, scaling: dict, alarms: list[str]) -> dict:
         "endpoint": cfg.endpoint,
         "region": cfg.region,
         "created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "instance": cfg.instance,
+        "instance": cfg.instance_type,
         "mode": "inference-component-scale-to-zero" if cfg.scale_to_zero else "variant",
-        "model_s3": as_prefix(cfg.model_s3),
-        "image": lmi_image_uri(cfg.region),
-        "environment": dict(CONTAINER_ENV),
+        "model_profile": cfg.model,
+        "model_s3": as_prefix(cfg.model_s3) if cfg.model_s3 else None,
+        "image": cfg.image_uri,
+        "environment": dict(cfg.profile.environment),
         "names": names(cfg.endpoint),
         "inference_component": names(cfg.endpoint)["component"] if cfg.scale_to_zero else None,
         "scaling": scaling,

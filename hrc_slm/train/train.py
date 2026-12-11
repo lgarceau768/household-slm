@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -26,6 +27,32 @@ QWEN_RESPONSE_PART = "<|im_start|>assistant\n" + THINK_OFF
 CHECKPOINT_DIR = "/opt/ml/checkpoints"  # SageMaker spot checkpoint sync dir
 
 
+@dataclass(frozen=True)
+class TemplateSpec:
+    """How one model family's chat template is rendered into training texts (config key `template`).
+
+    per_query=False (Qwen3): one text per assistant turn. The Qwen3 template drops the think block from earlier
+    assistant turns, so only the last turn of a text carries the response marker.
+    per_query=True (Qwen3.5): one text per user query, covering every assistant turn that answers it. The Qwen3.5
+    template renders every assistant turn after the last user query with the (empty) think block, exactly as vLLM
+    renders that history at inference, so each of those turns carries the marker and is trained once; turns
+    answering earlier queries render as plain history and stay masked.
+    """
+
+    response_part: str
+    instruction_part: str
+    per_query: bool
+
+
+TEMPLATES: dict[str, TemplateSpec] = {
+    "qwen3": TemplateSpec(QWEN_RESPONSE_PART, QWEN_INSTRUCTION_PART, per_query=False),
+    # Same markers: the Qwen3.5 generation prompt with enable_thinking=False also ends with the empty think block,
+    # and tool results are also wrapped in a user turn (<tool_response>). Tool calls are XML in the template
+    # (<function=..><parameter=..>), rendered from the same OpenAI-style tool_calls in the SFT files.
+    "qwen3_5": TemplateSpec(QWEN_RESPONSE_PART, QWEN_INSTRUCTION_PART, per_query=True),
+}
+
+
 def _bool(v: str | bool) -> bool:
     return v if isinstance(v, bool) else str(v).lower() in ("1", "true", "yes")
 
@@ -33,8 +60,13 @@ def _bool(v: str | bool) -> bool:
 # name -> (type, default); config yaml overrides defaults, argv overrides yaml.
 ARGS: dict[str, tuple[type | None, object]] = {
     "model_name": (str, "unsloth/Qwen3-8B"),
+    "template": (str, "qwen3"),  # key of TEMPLATES
     "max_seq_length": (int, 4096),
     "load_in_4bit": (_bool, True),
+    "load_in_16bit": (
+        _bool,
+        False,
+    ),  # bf16 LoRA (Qwen3.5: Unsloth advises against QLoRA); passed only when true
     "r": (int, 16),
     "lora_alpha": (int, 16),
     "lora_dropout": (float, 0.0),
@@ -82,6 +114,8 @@ def parse_args(argv: list[str] | None = None, env: dict | None = None) -> argpar
     if not a.output_dir:
         a.output_dir = CHECKPOINT_DIR if Path(CHECKPOINT_DIR).is_dir() else "outputs/checkpoints"
     a.metrics_dir = env.get("SM_OUTPUT_DATA_DIR") or a.output_dir
+    if a.template not in TEMPLATES:
+        raise SystemExit(f"unknown template {a.template!r}; expected one of {sorted(TEMPLATES)}")
     a.train_file = resolve_data_file(a.train_file)
     a.dev_file = resolve_data_file(a.dev_file)
     return a
@@ -103,43 +137,87 @@ def load_records(path: str) -> list[dict]:
         return [json.loads(line) for line in f if line.strip()]
 
 
-def render_turns(tokenizer, rec: dict) -> list[str]:
-    """One training text per assistant turn, rendered exactly as inference will see that turn.
+def _text_tokenizer(tokenizer):
+    """Unsloth can return a multimodal processor for Qwen3.5 (a VLM checkpoint); its text tokenizer renders and counts."""
+    return getattr(tokenizer, "tokenizer", tokenizer)
+
+
+def render_turns(tokenizer, rec: dict, spec: TemplateSpec = TEMPLATES["qwen3"]) -> list[str]:
+    """Training texts for one conversation, every trained turn rendered exactly as inference will see it.
 
     At inference vLLM renders messages[:i] with add_generation_prompt=True and enable_thinking=False, and the model
     continues from the end of that prompt. The Qwen3 template renders earlier assistant turns as plain history (no
     think block), so a whole conversation rendered once would train tool-call turns without the block they get at
-    serving time. Each text is therefore the full render up to and including assistant turn i, which must start with
-    that inference prompt; only turn i carries the response marker, so only it is trained.
+    serving time. For Qwen3 each text is therefore the full render up to and including assistant turn i, which must
+    start with that inference prompt; only turn i carries the response marker, so only it is trained. For per_query
+    templates see TemplateSpec: each text ends at the last assistant turn answering one user query, and every
+    assistant turn in it must sit right after its own inference prompt.
     """
+    tok = _text_tokenizer(tokenizer)
     msgs = rec["messages"]
     tools = rec.get("tools") or None
     kw = {"tools": tools, "tokenize": False, **CHAT_TEMPLATE_KWARGS}
-    texts = []
+
+    def prompt_for(i: int) -> str:
+        return tok.apply_chat_template(msgs[:i], add_generation_prompt=True, **kw)
+
+    def render_upto(i: int) -> str:
+        return tok.apply_chat_template(msgs[: i + 1], add_generation_prompt=False, **kw)
+
+    def mismatch() -> ValueError:
+        return ValueError(
+            "chat template does not render as the response marker expects "
+            f"({spec.response_part!r} with enable_thinking=False)"
+        )
+
+    if not spec.per_query:
+        texts = []
+        for i, m in enumerate(msgs):
+            if m["role"] != "assistant":
+                continue
+            prompt, full = prompt_for(i), render_upto(i)
+            if not prompt.endswith(spec.response_part) or not full.startswith(prompt):
+                raise mismatch()
+            texts.append(full)
+        return texts
+
+    groups: list[list[int]] = []  # assistant turn indices answering each user query
     for i, m in enumerate(msgs):
-        if m["role"] != "assistant":
+        if m["role"] == "user":
+            groups.append([])
+        elif m["role"] == "assistant" and groups:
+            groups[-1].append(i)
+    texts = []
+    for turns in groups:
+        if not turns:
             continue
-        prompt = tokenizer.apply_chat_template(msgs[:i], add_generation_prompt=True, **kw)
-        full = tokenizer.apply_chat_template(msgs[: i + 1], add_generation_prompt=False, **kw)
-        if not prompt.endswith(QWEN_RESPONSE_PART) or not full.startswith(prompt):
-            raise ValueError(
-                "chat template does not render as the response marker expects (Qwen3 with enable_thinking=False)"
-            )
+        full = render_upto(turns[-1])
+        for i in turns:
+            prompt = prompt_for(i)
+            if not prompt.endswith(spec.response_part) or not full.startswith(prompt):
+                raise mismatch()
+        if full.count(spec.response_part) != len(turns):  # an earlier query's turn would be trained twice
+            raise mismatch()
         texts.append(full)
     return texts
 
 
 def build_texts(
-    tokenizer, records: list[dict], max_len: int, whole_conversation: bool = False
+    tokenizer,
+    records: list[dict],
+    max_len: int,
+    whole_conversation: bool = False,
+    spec: TemplateSpec = TEMPLATES["qwen3"],
 ) -> tuple[list[dict], int]:
     """Render to {"text"} rows (one per assistant turn); drop rows over max_len tokens (truncation would cut the answer).
 
     whole_conversation=True drops every turn of a conversation that has any over-long turn (counted as dropped).
     """
+    tok = _text_tokenizer(tokenizer)
     rows, dropped = [], 0
     for rec in records:
-        texts = render_turns(tokenizer, rec)
-        fits = [len(tokenizer(t, add_special_tokens=False)["input_ids"]) <= max_len for t in texts]
+        texts = render_turns(tokenizer, rec, spec)
+        fits = [len(tok(t, add_special_tokens=False)["input_ids"]) <= max_len for t in texts]
         if whole_conversation and not all(fits):
             dropped += len(texts)
             continue
@@ -161,8 +239,14 @@ def main(argv: list[str] | None = None) -> None:
     from unsloth import FastLanguageModel, is_bfloat16_supported
     from unsloth.chat_templates import train_on_responses_only
 
+    spec = TEMPLATES[a.template]
+    load_kw = {"load_in_16bit": True} if a.load_in_16bit else {}
     model, tokenizer = FastLanguageModel.from_pretrained(
-        model_name=a.model_name, max_seq_length=a.max_seq_length, load_in_4bit=a.load_in_4bit, dtype=None
+        model_name=a.model_name,
+        max_seq_length=a.max_seq_length,
+        load_in_4bit=a.load_in_4bit,
+        dtype=None,
+        **load_kw,
     )
     model = FastLanguageModel.get_peft_model(
         model,
@@ -176,8 +260,8 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     whole = a.drop_overlong_conversations
-    train_rows, d1 = build_texts(tokenizer, load_records(a.train_file), a.max_seq_length, whole)
-    dev_rows, d2 = build_texts(tokenizer, load_records(a.dev_file), a.max_seq_length, whole)
+    train_rows, d1 = build_texts(tokenizer, load_records(a.train_file), a.max_seq_length, whole, spec)
+    dev_rows, d2 = build_texts(tokenizer, load_records(a.dev_file), a.max_seq_length, whole, spec)
     print(f"train={len(train_rows)} dev={len(dev_rows)} dropped_too_long={d1 + d2}")
 
     use_bf16 = a.bf16 and is_bfloat16_supported()
@@ -218,7 +302,7 @@ def main(argv: list[str] | None = None) -> None:
         args=cfg,
     )
     trainer = train_on_responses_only(
-        trainer, instruction_part=QWEN_INSTRUCTION_PART, response_part=QWEN_RESPONSE_PART
+        trainer, instruction_part=spec.instruction_part, response_part=spec.response_part
     )
     trainer.train(resume_from_checkpoint=True if latest_checkpoint(a.output_dir) else None)
 
