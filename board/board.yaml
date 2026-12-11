@@ -77,10 +77,16 @@ items:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
     text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: operator decision, record in docs/decisions.md'
+  - at: '2026-12-11T10:55:32-05:00'
+    by: main-session
+    text: v1 misses all bars (synth -5.1, golden -8.5, agent 4 critical; held-out -19.0 vs Sonnet). Operator approved retrain v2 + agent fixes (~$27, cap $33), joint adapter, held-out baselines (~$8 spent).
+  - at: '2026-12-11T10:55:32-05:00'
+    by: main-session
+    text: status todo -> done
   owner: operator
   priority: 1
   rubric: I.innovation
-  status: todo
+  status: done
   title: 'Bar decision: does tuned clear the pass rules (within 5 pts real, 3 pts unseen, 10 pts agent)? Retrain or not'
 - depends_on:
   - tuned-golden-eval
@@ -218,10 +224,16 @@ items:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
     text: 'seeded from docs/plan.md, progress.md, dataset-audit.md: only if bar-decision says so; ~4.3 h on ml.g5.2xlarge us-west-2'
+  - at: '2026-12-11T10:55:32-05:00'
+    by: main-session
+    text: 'Teacher done ($16.1: Haiku kept 1054/1400, Sonnet kept 162, hit cap). SFT v2: 11,671 cat + 4,127 agent. Job hrc-slm-qwen3-8b-v2 launched 15:55 UTC, est ~6.3 h / ~$10.'
+  - at: '2026-12-11T10:55:33-05:00'
+    by: main-session
+    text: status todo -> doing
   owner: agent
   priority: 2
   rubric: I.model
-  status: todo
+  status: doing
   title: 'Retrain v2 (conditional, about $22): realistic descriptors, more brands, real-like resample, top_merchant truncation, all trajectories + mark_reimb'
 - depends_on:
   - bar-decision
