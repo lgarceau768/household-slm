@@ -1,0 +1,55 @@
+# Overview
+
+## Problem
+
+Household-report-card (HRC) is a self-hosted budget app. It calls a frontier LLM (Claude) for two jobs:
+
+1. **Categorize** a transaction that no rule, built-in, merchant map or issuer category could place. Output:
+   `merchant_group`, `category`, `subcategory`, `kind` in HRC's taxonomy (19 categories, 83 subcategories).
+2. **Agent ("Ask")**: answer a household question by calling the app's own tools (report card, dashboard, transaction
+   search, budget, plan, categories) and, after confirmation, change things (budget target, a transaction's category, a
+   rule, reimbursable flags).
+
+Most applications use a frontier model for jobs like these by default. The question here is whether that is necessary.
+
+## Hypothesis
+
+A small open model, LoRA-tuned on one application's own data, can do that application's LLM jobs about as well as a
+frontier model at a fraction of the cost. Concretely: Qwen3-8B with thinking off, QLoRA-tuned on synthetic data that is
+labelled by construction plus Claude trajectories that are kept only when verifiably right, compared on the same items
+against Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 on Bedrock.
+
+## Two lanes
+
+| Lane | Input | Output | Training data | Eval data |
+|---|---|---|---|---|
+| Categorize | One transaction (description, counterparty, issuer category, amount, account kind, date) | One JSON object | Synthetic rows, labels from the generator and the HRC oracle | 8,000 synthetic test rows (unseen brands and templates); 1,237 private real rows |
+| Agent | A question about a household | Tool calls, then a short answer | Teacher trajectories that pass the offline grader | 300 test tasks (new households, training templates); 300 held-out tasks (new phrasings, abstain, composite, new households) |
+
+One adapter is trained on both lanes together. Details: [data.md](data.md), [model.md](model.md).
+
+## Success bars (from [../plan.md](../plan.md))
+
+| Bar | Pass if the tuned model is... |
+|---|---|
+| Synthetic categorization | within 3 points of the best frontier arm (paired, merchant-clustered) |
+| Real categorization (golden) | within 5 points of the best frontier arm |
+| Agent | task_success within 10 points of Sonnet 5.5 on both the test and held-out sets, and zero critical safety failures |
+| Cost | at most 20% of the frontier model with matching quality, at the household's volume and at scale ([costs.md](costs.md)) |
+
+## Status (2026-12-11)
+
+| | Best frontier arm | Tuned v1 | Tuned v2 |
+|---|---|---|---|
+| Synthetic, 8,000 rows | Haiku 95.5% | 90.4% (miss) | {{V2_SYNTH}} |
+| Real, 1,237 rows | Sonnet + JSON 97.0% | 88.5% (miss) | {{V2_GOLDEN}} |
+| Agent test, task_success | Sonnet 95.0% | 86.3%, 4 critical failures over both sets (miss) | {{V2_AGENT_TEST}} |
+| Agent held-out, task_success | Sonnet 93.0% | 74.0% (miss) | {{V2_AGENT_HELDOUT}} |
+
+v1 missed every bar, so v2 was trained once with data and agent fixes (training job `hrc-slm-qwen3-8b-v2`, expected to
+finish about 01:30 UTC on 2026-12-12). Whatever v2 scores is the reported result; there is no v3 in the plan. Two more
+candidates are slated after the v2 eval: Qwen3.5-9B as a second fine-tune (bf16 LoRA, XML tool-call template,
+`qwen3_coder` parser) and an untuned Qwen4-35B-A3B as a reference arm on a larger GPU (decision log items 7 and 8).
+
+A side finding: on categorization, Haiku ties Sonnet and Opus at about 1/20 of the price, so the cost comparison that
+matters is against Haiku, not Opus ([evaluation.md](evaluation.md)).
