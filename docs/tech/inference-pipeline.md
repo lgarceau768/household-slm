@@ -53,7 +53,13 @@ The agent lane sends the 10 HRC tools (`hrc_slm.tools.schema.to_openai_tools()`,
 vLLM's hermes parser turns them into OpenAI `tool_calls`. If the server returns the raw text instead, the client
 parses the blocks itself (`parse_hermes_tool_calls`); a malformed block is left in the text, and the eval arm records
 it as an invalid call (the agent loop answers it with an error result, never a silent drop). Parallel calls are
-answered in order. Write tools never execute unconfirmed in HRC: they return a preview and the UI asks the user.
+answered in order.
+
+Qwen3.5-9B and Qwen4 (candidate profiles) emit XML instead (`<tool_call><function=NAME><parameter=KEY>VALUE</parameter>
+</function></tool_call>`), parsed by vLLM's `qwen3_coder` / `qwen4` parsers. For those profiles only, the client's
+fallback parses leftover XML strictly and all-or-nothing: every block complete, only tools and parameters the request
+offered, values typed by their schema, no prose after the calls. Otherwise the content is left as is and graded as a
+leak (tested by round-tripping calls through the vendored chat templates). Write tools never execute unconfirmed in HRC: they return a preview and the UI asks the user.
 
 ## Sampling per lane
 

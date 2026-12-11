@@ -222,7 +222,7 @@ def test_cli_smoke_exit_code(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(sm, "RECORD_DIR", tmp_path)
     rt = Scripted(*_smoke_replies())
 
-    def fake_arm(endpoint, instance, region, profile, ic, reasoning="off"):
+    def fake_arm(endpoint, instance, region, profile, ic, reasoning="off", model=None):
         assert (
             endpoint == "hrc-slm-x"
             and reasoning == "off"
@@ -348,7 +348,7 @@ def test_cli_smoke_model_and_reasoning(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(sm, "RECORD_DIR", tmp_path)
     seen = {}
 
-    def fake_arm(endpoint, instance, region, profile, ic, reasoning="off"):
+    def fake_arm(endpoint, instance, region, profile, ic, reasoning="off", model=None):
         seen.update(instance=instance, reasoning=reasoning)
         return SageMakerArm(
             endpoint, instance, client=client(Scripted(*_smoke_replies())), reasoning=reasoning
@@ -371,3 +371,113 @@ def test_cli_smoke_model_and_reasoning(monkeypatch, tmp_path, capsys):
     (tmp_path / "q4.json").write_text(json.dumps({"instance": "ml.g6e.xlarge"}))
     assert cli.main(argv) == 0 and seen["instance"] == "ml.g6e.xlarge"
     capsys.readouterr()
+
+
+# ---- XML tool-call text fallback (Qwen3.5 / Qwen4 profiles only)
+
+
+def _xml_tools():
+    from hrc_slm.tools.schema import to_openai_tools
+
+    return to_openai_tools()
+
+
+SEARCH_ARGS = {"start": "2026-04-01", "end": "2026-04-30", "category": "Groceries", "min_amount": 20.5}
+
+
+def _rendered_call_text(template: str) -> str:
+    """An assistant tool-call turn rendered by the model's own (vendored) chat template, as the model would emit it."""
+    import re
+
+    from tests.test_candidates import JinjaTok
+
+    call = {"type": "function", "function": {"name": "search_transactions", "arguments": SEARCH_ARGS}}
+    budget = {"type": "function", "function": {"name": "get_budget", "arguments": {}}}
+    msgs = [
+        {"role": "user", "content": "q"},
+        {"role": "assistant", "content": "Checking.", "tool_calls": [call, budget]},
+        {"role": "tool", "tool_call_id": "c1", "content": "{}"},
+        {"role": "tool", "tool_call_id": "c2", "content": "{}"},
+    ]
+    text = JinjaTok(template).apply_chat_template(msgs, tools=_xml_tools(), enable_thinking=False)
+    turn = text.split("<|im_start|>assistant\n")[-1].split("<|im_end|>")[0]
+    return re.sub(r"^<think>\s*</think>\s*", "", turn)
+
+
+@pytest.mark.parametrize("template", ["qwen3_5.jinja", "qwen4_compat.jinja"])
+def test_xml_fallback_round_trips_the_templates_format(template):
+    from hrc_slm.serve.client import normalize_response, parse_xml_tool_calls
+
+    text = _rendered_call_text(template)
+    assert "<function=search_transactions>" in text
+    content, calls = parse_xml_tool_calls(text, _xml_tools())
+    assert content == "Checking."
+    assert [(c["function"]["name"], json.loads(c["function"]["arguments"])) for c in calls] == [
+        ("search_transactions", SEARCH_ARGS),
+        ("get_budget", {}),
+    ]
+    data = normalize_response(reply(text), "xml", _xml_tools())
+    msg = data["choices"][0]
+    assert msg["finish_reason"] == "tool_calls" and len(msg["message"]["tool_calls"]) == 2
+    assert msg["message"]["content"] == "Checking."
+
+
+GOOD = "<tool_call>\n<function=get_budget>\n</function>\n</tool_call>"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "<tool_call>\n<function=get_budget>\n",  # truncated
+        "<tool_call>\n<function=no_such_tool>\n</function>\n</tool_call>",
+        "<tool_call>\n<function=search_transactions>\n<parameter=bogus>\nx\n</parameter>\n</function>\n</tool_call>",
+        (
+            "<tool_call>\n<function=search_transactions>\n<parameter=min_amount>\nabout 20\n</parameter>\n"
+            "</function>\n</tool_call>"
+        ),  # value does not fit the number type
+        "<tool_call>\n<function=get_budget>\nstray text\n</function>\n</tool_call>",
+        GOOD + "\nAnd then I will answer.",  # text after the calls
+        GOOD + "\n<tool_call>\n<function=get_budget>",  # one good, one broken: nothing is taken
+        '<tool_call>\n{"name": "get_budget", "arguments": {}}\n</tool_call>',  # hermes JSON is not this format
+    ],
+)
+def test_xml_fallback_never_repairs(text):
+    from hrc_slm.serve.client import normalize_response, parse_xml_tool_calls
+
+    assert parse_xml_tool_calls(text, _xml_tools()) is None
+    data = normalize_response(reply(text), "xml", _xml_tools())
+    msg = data["choices"][0]["message"]
+    assert msg["content"] == text and "tool_calls" not in msg  # left as a format leak for the grader
+
+
+def test_xml_fallback_only_for_xml_profiles():
+    from hrc_slm.serve.client import normalize_response, tool_format_for
+
+    assert tool_format_for(None) == tool_format_for("qwen3-8b") == "hermes"
+    assert tool_format_for("qwen3.5-9b") == tool_format_for("qwen4-35b-a3b") == "xml"
+    xml = _rendered_call_text("qwen3_5.jinja")
+    hermes_out = normalize_response(reply(xml), "hermes", _xml_tools())["choices"][0]["message"]
+    assert hermes_out["content"] == xml and "tool_calls" not in hermes_out  # Qwen3-8B behaviour unchanged
+    hermes = '<tool_call>\n{"name": "get_budget", "arguments": {}}\n</tool_call>'
+    out = normalize_response(reply(hermes), "hermes")["choices"][0]["message"]
+    assert out["tool_calls"][0]["function"]["name"] == "get_budget"
+
+
+def test_arm_picks_tool_format_from_spec_or_deploy_record(monkeypatch, tmp_path):
+    from hrc_slm.serve import sagemaker as sm
+    from hrc_slm.serve.arm import make_sagemaker_arm
+
+    monkeypatch.setattr(sm, "RECORD_DIR", tmp_path)
+    assert make_sagemaker_arm("sagemaker:ep").client.tool_format == "hermes"
+    assert make_sagemaker_arm("sagemaker:ep?model=qwen4-35b-a3b").client.tool_format == "xml"
+    (tmp_path / "q35.json").write_text(json.dumps({"model_profile": "qwen3.5-9b"}))
+    arm = make_sagemaker_arm("sagemaker:q35")
+    assert arm.model == "qwen3.5-9b" and arm.client.tool_format == "xml"
+
+
+def test_arm_chat_recovers_xml_calls_end_to_end():
+    text = _rendered_call_text("qwen4_compat.jinja")
+    c = SageMakerChatClient("ep", "us-east-1", runtime=Scripted(reply(text)), tool_format="xml")
+    turn = SageMakerArm("ep", client=c, model="qwen4-35b-a3b").chat("s", [{"role": "user", "content": "q"}])
+    assert [tc["name"] for tc in turn.tool_calls] == ["search_transactions", "get_budget"]
+    assert turn.tool_calls[0]["arguments"] == SEARCH_ARGS and turn.stop_reason == "tool_use"

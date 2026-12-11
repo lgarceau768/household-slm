@@ -53,9 +53,10 @@ training g6e.xlarge 1, g6e.2xlarge 1, g6e.12xlarge 1, g5.2xlarge 1.
    instance (deploy record first). Validation errors exit 2 before any AWS call. `teardown` needs only `--endpoint`.
 3. **Prices** (`hrc_slm/pricing.py`): add `ml.p5.4xlarge: 7.912` and `ml.g6e.2xlarge: 2.8026`; `ml.g6e.xlarge` is 2.6054
    (verified, replaces 2.699). `cost_gpu` raises `KeyError` for an unknown instance, so the Qwen4 eval fails without this.
-4. **Client XML fallback** (optional, `client.py`): `normalize_response` only recovers Hermes JSON tool calls. If the
-   `qwen3_coder`/`qwen4` parser misses one, the XML stays in `content` and is graded as leaked markup. The parser in
-   `tests/test_candidates.py::parse_xml_tool_calls` can be promoted.
+4. ~~Client XML fallback~~ **done**: for profiles whose vLLM tool parser is `qwen3_coder` or `qwen4` (the arm takes
+   the profile from `?model=` or the deploy record), the client parses leftover XML tool calls in `content` strictly
+   and all-or-nothing, typing values by the request's tool schemas. Any malformed block leaves the content as is, so it
+   is graded as leaked markup / an invalid call. Qwen3-8B keeps the Hermes JSON fallback unchanged.
 
 ## A. Qwen3.5-9B (thinking off), LoRA on v2 data
 

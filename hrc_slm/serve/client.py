@@ -105,16 +105,105 @@ def parse_hermes_tool_calls(text: str) -> tuple[str, list[dict]]:
     return _TOOL_CALL.sub(take, text or "").strip(), calls
 
 
-def normalize_response(data: dict) -> dict:
+# Qwen3.5 / Qwen4 XML tool calls (vLLM parsers qwen3_coder / qwen4), as their chat templates render them:
+# <tool_call>\n<function=NAME>\n<parameter=KEY>\nVALUE\n</parameter>\n...</function>\n</tool_call>
+XML_TOOL_PARSERS = frozenset({"qwen3_coder", "qwen4"})
+_XML_CALL = re.compile(r"<tool_call>\s*<function=([^>\n]+)>\n(.*?)</function>\s*</tool_call>", re.DOTALL)
+_XML_PARAM = re.compile(r"<parameter=([^>\n]+)>\n(.*?)\n</parameter>\n?", re.DOTALL)
+_SCALAR = {"number": float, "integer": int}
+
+
+def tool_format_for(model: str | None) -> str:
+    """ "xml" when the serving profile's vLLM tool parser is an XML one (qwen3_coder, qwen4), else "hermes"."""
+    from hrc_slm.serve.sagemaker import DEFAULT_PROFILE, PROFILES
+
+    env = PROFILES[model or DEFAULT_PROFILE].environment
+    parser = env.get("OPTION_TOOL_CALL_PARSER") or env.get("SM_VLLM_TOOL_CALL_PARSER")
+    return "xml" if parser in XML_TOOL_PARSERS else "hermes"
+
+
+def _xml_value(raw: str, schema: dict):
+    """Type a parameter value by its JSON schema type, as vLLM's XML parsers do. Raises ValueError if it does not fit."""
+    typ = schema.get("type")
+    if typ == "string" or typ is None or not isinstance(typ, str):
+        return raw
+    if typ in _SCALAR:
+        return _SCALAR[typ](raw.strip())
+    if typ == "boolean":
+        low = raw.strip().lower()
+        if low not in ("true", "false"):
+            raise ValueError(f"not a boolean: {raw!r}")
+        return low == "true"
+    if typ in ("array", "object"):
+        v = json.loads(raw)
+        if not isinstance(v, list if typ == "array" else dict):
+            raise ValueError(f"not an {typ}")
+        return v
+    return raw
+
+
+def parse_xml_tool_calls(text: str, tools: list[dict] | None) -> tuple[str, list[dict]] | None:
+    """Strict, all-or-nothing parse of leftover Qwen3.5/Qwen4 XML tool calls in message content.
+
+    Returns (text before the first call, OpenAI-style tool_calls), or None (content left as is, so it is graded as a
+    format leak / invalid call) when any block is malformed: a <tool_call> that is not a complete block, text after
+    the calls, a tool or parameter the request did not offer, a duplicate parameter, or a value that does not fit
+    its schema type. Nothing is repaired.
+    """
+    if not text or "<tool_call>" not in text:
+        return None
+    props_by_name = {
+        t["function"]["name"]: (t["function"].get("parameters") or {}).get("properties") or {}
+        for t in tools or []
+        if t.get("function", {}).get("name")
+    }
+    matches = list(_XML_CALL.finditer(text))
+    if not matches or len(matches) != text.count("<tool_call>"):
+        return None
+    prefix, pos, calls = text[: matches[0].start()], matches[0].start(), []
+    for m in matches:
+        if text[pos : m.start()].strip():  # prose between calls: not what the templates render
+            return None
+        pos = m.end()
+        name, body = m.group(1).strip(), m.group(2)
+        if name not in props_by_name or _XML_PARAM.sub("", body).strip():
+            return None
+        props, args = props_by_name[name], {}
+        for key, raw in _XML_PARAM.findall(body):
+            key = key.strip()
+            if key not in props or key in args:
+                return None
+            try:
+                args[key] = _xml_value(raw, props[key])
+            except ValueError:
+                return None
+        calls.append(
+            {
+                "id": f"call_{uuid.uuid4().hex[:12]}",
+                "type": "function",
+                "function": {"name": name, "arguments": json.dumps(args)},
+            }
+        )
+    if text[pos:].strip():
+        return None
+    return prefix.strip(), calls
+
+
+def normalize_response(data: dict, tool_format: str = "hermes", tools: list[dict] | None = None) -> dict:
     """Strip any <think>...</think> block (data["thinking_stripped"] is set when one was found) and ensure
-    choices[0].message.tool_calls is populated when the server returned Hermes text instead."""
+    choices[0].message.tool_calls is populated when the server returned tool-call text instead: Hermes JSON blocks
+    for tool_format "hermes" (Qwen3-8B), or strictly parsed XML blocks for "xml" (Qwen3.5 / Qwen4 profiles)."""
     for choice in data.get("choices", []):
         msg = choice.get("message") or {}
         if msg.get("content") and "</think>" in msg["content"]:
             msg["content"] = _THINK.sub("", msg["content"]).strip()
             data["thinking_stripped"] = True
         if not msg.get("tool_calls") and "<tool_call>" in (msg.get("content") or ""):
-            content, calls = parse_hermes_tool_calls(msg["content"])
+            if tool_format == "xml":
+                parsed = parse_xml_tool_calls(msg["content"], tools)
+                content, calls = parsed if parsed else ("", [])
+            else:
+                content, calls = parse_hermes_tool_calls(msg["content"])
             if calls:
                 msg["content"] = content or None
                 msg["tool_calls"] = calls
@@ -141,7 +230,12 @@ class SageMakerChatClient:
         profile: str | None = None,
         inference_component: str | None = None,
         runtime=None,
+        tool_format: str = "hermes",
     ):
+        """tool_format: "hermes" (Qwen3-8B) or "xml" (Qwen3.5 / Qwen4); see tool_format_for(model)."""
+        if tool_format not in ("hermes", "xml"):
+            raise ValueError(f"unknown tool_format {tool_format!r}")
+        self.tool_format = tool_format
         self.endpoint = endpoint
         self.inference_component = inference_component
         self.region = region  # resolved lazily (explicit, env, boto3 session, us-east-1)
@@ -239,7 +333,7 @@ class SageMakerChatClient:
                     attempts=attempt,
                 ) from e
         dt = time.perf_counter() - t0
-        data = normalize_response(data)
+        data = normalize_response(data, self.tool_format, tools)
         data["latency_s"], data["attempts"] = dt, attempt
         choice = (data.get("choices") or [{}])[0]
         u = data.get("usage") or {}

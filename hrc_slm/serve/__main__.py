@@ -215,7 +215,13 @@ def main(argv: list[str] | None = None, clients: sm.Clients | None = None) -> in
         _request_logs()
         instance = a.instance or _record(a.endpoint).get("instance") or sm.PROFILES[a.model].default_instance
         arm = SageMakerArm(
-            a.endpoint, instance, region, a.profile, _inference_component(a.endpoint), reasoning=a.reasoning
+            a.endpoint,
+            instance,
+            region,
+            a.profile,
+            _inference_component(a.endpoint),
+            reasoning=a.reasoning,
+            model=a.model,
         )
         report = run_smoke(arm)
         print(json.dumps(report, indent=2))
