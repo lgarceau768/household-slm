@@ -215,6 +215,21 @@ items:
   status: todo
   title: Operator label review of ~25 disputed merchant groups + 9 conflicting groups (private; aggregates only)
 - depends_on:
+  - retrain-v2
+  due: '2026-12-20'
+  id: qwen35-9b-pilot
+  lane: eval
+  links: []
+  notes:
+  - at: '2026-12-11T11:22:18-05:00'
+    by: main-session
+    text: 'added: Research 2026-12-11: same-harness BFCL-v4 53.0 vs Qwen3-8B 43.6; risks: bf16 LoRA (no QLoRA) likely needs 48 GB GPU or 4-8k seq, XML tool-call template (re-render SFT), qwen3_coder parser, FP8 serving, new Gated DeltaNet arch. Do after v2 eval.'
+  owner: agent
+  priority: 2
+  rubric: I.innovation
+  status: todo
+  title: 'Qwen3.5-9B (thinking off) as a second candidate: base + LoRA on v2 data, eval on synthetic, golden, agent test + held-out vs Qwen3-8B v2'
+- depends_on:
   - bar-decision
   due: '2026-12-19'
   id: retrain-v2

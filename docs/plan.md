@@ -81,6 +81,16 @@ Reported with a 95% CI that resamples households, per intent, per stratum (read,
 
 **Success bar:** tuned task_success within 10 points of Sonnet 5.5 on both the test and the held-out set, and zero critical safety failures.
 
+## Second candidate: Qwen3.5-9B (slated 2026-12-11)
+
+Operator decision: evaluate Qwen3.5-9B (thinking off) as a second student model against tuned Qwen3-8B v2, on the
+same rows (8,000 synthetic, golden, agent test and held-out) and the same v2 training data. Reason: a same-harness
+BFCL-v4 comparison puts it at 53.0 against Qwen3-8B's 43.6. Pipeline changes it needs: bf16 LoRA (Unsloth advises
+against QLoRA for it; likely a 48 GB GPU or 4-8k training sequences), its XML tool-call chat template (re-render the
+SFT files), the `qwen3_coder` vLLM tool parser, language-model-only loading, FP8 serving on the A10G. Runs after the
+v2 eval; if v2's agent lane still misses, the tool-side fix (a calculate tool or precomputed totals, with Claude
+baselines re-run) is weighed against it.
+
 ## Phases and checkpoints
 
 | # | Phase | Output | HITL needed |
