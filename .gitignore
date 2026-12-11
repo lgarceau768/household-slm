@@ -11,3 +11,11 @@ __pycache__/
 .env
 .coverage
 results/smoke/
+reference/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+infra/backend.tf
+infra/terraform.tfvars

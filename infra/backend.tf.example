@@ -1,0 +1,12 @@
+# Optional remote state. Copy to backend.tf (gitignored), fill in, then: terraform init -migrate-state
+# The state bucket must already exist; do not reuse the model artifact bucket for state.
+terraform {
+  backend "s3" {
+    bucket       = "REPLACE-ME-terraform-state"
+    key          = "hrc-slm/infra.tfstate"
+    region       = "us-west-2"
+    profile      = "llm_class"
+    use_lockfile = true
+    encrypt      = true
+  }
+}

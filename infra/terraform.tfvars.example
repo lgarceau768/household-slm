@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (gitignored: it may hold emails) and edit.
+# region          = "us-west-2"
+# endpoint_name   = "hrc-slm-qwen3-8b"
+# model_s3_key    = "hrc-slm/models/JOB/output/model/merged/"
+# create_endpoint = false   # true = billable ml.g5.2xlarge; destroy in the same session
+# max_instances   = 1
+# budget_enabled  = true
+# budget_limit_usd = 100
+# budget_emails   = ["you@example.com"]
