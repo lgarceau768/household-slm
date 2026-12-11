@@ -172,3 +172,6 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 26. **Qwen3.5-9B smoke rerun passed** (`hrc-slm-qwen35-9b-smoke2`, ml.g6e.4xlarge, about $1): 30 steps in about 7 min,
     dev eval loss 0.199 at step 30, merged fp16 weights saved. The full Qwen3.5 run waits for the v2 eval (single
     training slot per instance type; avoids racing v2 for capacity).
+27. **g6e capacity dried up again (v2d pending), so v2 raced on ml.g5.2xlarge as `hrc-slm-qwen3-8b-v2e`**, which got
+    capacity within a minute; v2d was stopped before it started. v2e is the v1 instance type: about 25 s/step, about
+    10.5 h with merge, about $16, finishing around 06:00 UTC 2026-12-12; 20 h limit and S3 checkpoints, so no cutoff.

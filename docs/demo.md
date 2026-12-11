@@ -57,7 +57,7 @@ Creating for about 25 minutes), and how long after the last request target track
 cd /Users/lgarceau/Code/personal/llm-class-final
 export AWS_PROFILE=llm_class AWS_REGION=us-west-2
 EP=hrc-slm-tuned-demo
-MERGED=s3://sagemaker-us-west-2-175921209830/hrc-slm/models/hrc-slm-qwen3-8b-v2b/output/model/merged/   # check with: train status
+MERGED=s3://sagemaker-us-west-2-175921209830/hrc-slm/models/hrc-slm-qwen3-8b-v2e/output/model/merged/   # check with: train status
 ROLE=$(cd infra && terraform output -raw execution_role_arn)
 
 # once: invoke-only caller (free), see deploy/iam/demo-caller.md
