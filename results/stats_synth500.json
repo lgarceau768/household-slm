@@ -1,0 +1,178 @@
+{
+  "ref": "bedrock:claude-haiku-5-5",
+  "reps": 2000,
+  "seed": 0,
+  "arms": {
+    "bedrock:claude-haiku-5-5+json": {
+      "n": 500,
+      "accuracy": 0.984,
+      "ci95": [
+        0.9705263157894737,
+        0.994328922495274
+      ],
+      "merchant_macro_accuracy": 0.9659779614325069,
+      "n_clusters": 132,
+      "strata": {
+        "seen": {
+          "n": 26,
+          "accuracy": 0.9615384615384616
+        },
+        "strict_unseen": {
+          "n": 389,
+          "accuracy": 0.9820051413881749
+        },
+        "non_merchant": {
+          "n": 85,
+          "accuracy": 1.0
+        }
+      },
+      "invalid_rate": 0.0
+    },
+    "bedrock:claude-haiku-5-5": {
+      "n": 500,
+      "accuracy": 0.972,
+      "ci95": [
+        0.9473684210526315,
+        0.9902534113060428
+      ],
+      "merchant_macro_accuracy": 0.9553030303030302,
+      "n_clusters": 132,
+      "strata": {
+        "seen": {
+          "n": 26,
+          "accuracy": 0.9615384615384616
+        },
+        "strict_unseen": {
+          "n": 389,
+          "accuracy": 0.9768637532133676
+        },
+        "non_merchant": {
+          "n": 85,
+          "accuracy": 0.9529411764705882
+        }
+      },
+      "invalid_rate": 0.01
+    },
+    "bedrock:claude-opus-5-5": {
+      "n": 500,
+      "accuracy": 0.966,
+      "ci95": [
+        0.9313131313131313,
+        0.991869918699187
+      ],
+      "merchant_macro_accuracy": 0.9522497704315886,
+      "n_clusters": 132,
+      "strata": {
+        "seen": {
+          "n": 26,
+          "accuracy": 0.9615384615384616
+        },
+        "strict_unseen": {
+          "n": 389,
+          "accuracy": 0.9588688946015425
+        },
+        "non_merchant": {
+          "n": 85,
+          "accuracy": 1.0
+        }
+      },
+      "invalid_rate": 0.022
+    },
+    "bedrock:claude-sonnet-5-5+json": {
+      "n": 500,
+      "accuracy": 0.982,
+      "ci95": [
+        0.9686847599164927,
+        0.9924098671726755
+      ],
+      "merchant_macro_accuracy": 0.9505050505050505,
+      "n_clusters": 132,
+      "strata": {
+        "seen": {
+          "n": 26,
+          "accuracy": 0.9615384615384616
+        },
+        "strict_unseen": {
+          "n": 389,
+          "accuracy": 0.9794344473007712
+        },
+        "non_merchant": {
+          "n": 85,
+          "accuracy": 1.0
+        }
+      },
+      "invalid_rate": 0.0
+    },
+    "bedrock:claude-sonnet-5-5": {
+      "n": 500,
+      "accuracy": 0.942,
+      "ci95": [
+        0.9153225806451613,
+        0.9642184557438794
+      ],
+      "merchant_macro_accuracy": 0.9029671717171717,
+      "n_clusters": 132,
+      "strata": {
+        "seen": {
+          "n": 26,
+          "accuracy": 0.8846153846153846
+        },
+        "strict_unseen": {
+          "n": 389,
+          "accuracy": 0.9511568123393316
+        },
+        "non_merchant": {
+          "n": 85,
+          "accuracy": 0.9176470588235294
+        }
+      },
+      "invalid_rate": 0.044
+    }
+  },
+  "vs_ref": {
+    "bedrock:claude-haiku-5-5+json": {
+      "n": 500,
+      "a_only_correct": 9,
+      "b_only_correct": 3,
+      "diff": 0.012,
+      "diff_ci": [
+        -0.005988023952095809,
+        0.03648068669527897
+      ],
+      "mcnemar_p": 0.14599609375
+    },
+    "bedrock:claude-opus-5-5": {
+      "n": 500,
+      "a_only_correct": 11,
+      "b_only_correct": 14,
+      "diff": -0.006,
+      "diff_ci": [
+        -0.04790419161676647,
+        0.030501089324618737
+      ],
+      "mcnemar_p": 0.6900379657745361
+    },
+    "bedrock:claude-sonnet-5-5+json": {
+      "n": 500,
+      "a_only_correct": 10,
+      "b_only_correct": 5,
+      "diff": 0.01,
+      "diff_ci": [
+        -0.0087527352297593,
+        0.03368421052631579
+      ],
+      "mcnemar_p": 0.3017578125
+    },
+    "bedrock:claude-sonnet-5-5": {
+      "n": 500,
+      "a_only_correct": 4,
+      "b_only_correct": 19,
+      "diff": -0.03,
+      "diff_ci": [
+        -0.05555555555555555,
+        -0.0039447731755424065
+      ],
+      "mcnemar_p": 0.002599477767944336
+    }
+  }
+}
