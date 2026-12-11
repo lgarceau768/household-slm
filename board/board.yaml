@@ -338,6 +338,9 @@ items:
   - at: '2026-12-11T13:53:19-05:00'
     by: qwen35-9b-pilot-agent
     text: 'Offline prep done: serving profiles (qwen3.5-9b LMI, qwen4-35b-a3b BYO vLLM image), reasoning kwargs, Qwen3.5 per-query train render + configs/qwen3.5-9b.yaml, docs/plans/candidates.md. Paid steps + wiring (client/arm reasoning option, serve CLI --model, pricing p5/g6e) left for main session.'
+  - at: '2026-12-11T14:27:21-05:00'
+    by: main-session
+    text: 'smoke2 passed: 30 steps ~7 min on g6e.4xlarge, dev eval_loss 0.199, merge OK'
   owner: agent
   priority: 2
   rubric: I.innovation
@@ -365,6 +368,9 @@ items:
   - at: '2026-12-11T14:04:46-05:00'
     by: main-session
     text: v2b stuck waiting for g6e.xlarge capacity; relaunched as hrc-slm-qwen3-8b-v2c on ml.g6e.2xlarge
+  - at: '2026-12-11T14:27:21-05:00'
+    by: main-session
+    text: v2c stalled on capacity; now hrc-slm-qwen3-8b-v2d on ml.g6e.4xlarge
   owner: agent
   priority: 2
   rubric: I.model

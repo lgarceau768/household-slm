@@ -166,3 +166,9 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 24. **Qwen3.5-9B smoke failed in about 5 min (about $0.25):** the Unsloth loader returns the vision-language processor,
     not a tokenizer. Fix delegated to the candidates agent; the smoke rerun waits until v2c releases the single
     g6e.2xlarge training slot (or uses another instance type with quota).
+25. **v2c also waited 20 min for g6e.2xlarge capacity (no charge) and was stopped; v2 now trains as
+    `hrc-slm-qwen3-8b-v2d` on ml.g6e.4xlarge** (same L40S GPU, $3.76/h), the type where the Qwen3.5 smoke rerun got
+    capacity at once. Fallback if it also stalls: ml.g5.2xlarge (always had capacity, about 10 h).
+26. **Qwen3.5-9B smoke rerun passed** (`hrc-slm-qwen35-9b-smoke2`, ml.g6e.4xlarge, about $1): 30 steps in about 7 min,
+    dev eval loss 0.199 at step 30, merged fp16 weights saved. The full Qwen3.5 run waits for the v2 eval (single
+    training slot per instance type; avoids racing v2 for capacity).
