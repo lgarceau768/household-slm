@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontier vs. a small tuned model: household-report-card</title>
+<!--
+  HOW TO EDIT
+  - One <section class="slide"> per slide, in order. The <aside class="notes"> inside each is the presenter script.
+  - Keys: Right/Space/PageDown next, Left/PageUp back, Home/End, N toggles notes, F fullscreen, P presenter window
+    (notes + next slide, kept in sync). The URL hash (#5) is the slide number.
+  - {{NAME}} marks a number not measured yet; it is highlighted until replaced. Never invent one.
+  - Figures load from ../results/figures/*.png; a missing file shows a dashed placeholder box.
+  - Print (Cmd+P, landscape) gives one slide per page with its notes.
+  - Privacy: aggregates only. No merchant names, amounts, descriptions or rows from the private data, ever.
+  - No external fonts, scripts or images: works offline.
+-->
+<style>
+:root {
+  --ink: #14213d; --muted: #5b6478; --bg: #fbfaf7; --line: #e3e1da;
+  --accent: #0f766e; --accent-soft: #d8efec; --warn: #b45309; --warn-soft: #fdf0dc;
+  --bad: #b42318; --bad-soft: #fde7e4; --good: #15803d;
+  --font: "Avenir Next", "Segoe UI", "Helvetica Neue", Helvetica, sans-serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #1d2433; font-family: var(--font); color: var(--ink); }
+.deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+.slide {
+  position: absolute; inset: 0; margin: auto; width: min(100vw, 177.78vh); height: min(100vh, 56.25vw);
+  background: var(--bg); padding: 5.5% 6.5% 4.5%; display: none; flex-direction: column;
+  font-size: min(2.3vw, 4.1vh); line-height: 1.35; overflow: hidden;
+}
+.slide.active { display: flex; animation: fade .35s ease-out; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slide.active { animation: none; } }
+.slide h1 { font-size: 2.3em; line-height: 1.1; margin: 0 0 .35em; font-weight: 650; letter-spacing: -.01em; }
+.slide h2 { font-size: 1.55em; margin: 0 0 .6em; font-weight: 650; letter-spacing: -.01em; }
+.slide h2 .kicker { display: block; font-size: .45em; text-transform: uppercase; letter-spacing: .14em; color: var(--accent); margin-bottom: .35em; font-weight: 600; }
+.slide p { margin: 0 0 .5em; }
+.slide ul { margin: 0; padding-left: 1.1em; }
+.slide li { margin: .28em 0; }
+.slide li::marker { color: var(--accent); }
+.muted { color: var(--muted); }
+.small { font-size: .72em; }
+.tiny { font-size: .58em; color: var(--muted); }
+.footer { margin-top: auto; padding-top: .6em; font-size: .5em; color: var(--muted); display: flex; justify-content: space-between; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; align-items: start; }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: .5em; padding: .8em 1em; }
+.card h3 { margin: 0 0 .35em; font-size: .95em; color: var(--accent); }
+.card p, .card li { font-size: .82em; }
+.stat { text-align: center; }
+.stat .num { font-size: 2.2em; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat .lbl { font-size: .55em; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: .74em; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .32em .55em; border-bottom: 1px solid var(--line); }
+th { font-size: .82em; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; }
+.pill { display: inline-block; padding: .05em .55em; border-radius: 1em; font-size: .8em; font-weight: 600; }
+.miss { background: var(--bad-soft); color: var(--bad); }
+.hit { background: var(--accent-soft); color: var(--good); }
+.tie { background: var(--warn-soft); color: var(--warn); }
+.callout { border-left: .25em solid var(--accent); background: var(--accent-soft); padding: .55em .9em; border-radius: 0 .4em .4em 0; margin-top: .7em; font-size: .85em; }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+.flow { display: flex; align-items: stretch; gap: .5em; font-size: .68em; }
+.flow .step { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; background: #fff; border: 1px solid var(--line); border-radius: .45em; padding: .55em .7em; }
+.flow .step b { display: block; color: var(--accent); margin-bottom: .2em; }
+.flow .arrow { align-self: center; color: var(--muted); font-size: 1.3em; }
+code { font-family: var(--mono); font-size: .85em; background: #efede6; padding: .05em .3em; border-radius: .25em; }
+figure { margin: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+figure img { max-width: 100%; max-height: 100%; object-fit: contain; }
+figure figcaption { font-size: .55em; color: var(--muted); margin-top: .3em; }
+.fig-missing { width: 100%; height: 100%; min-height: 10em; border: 2px dashed var(--line); border-radius: .5em; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .7em; text-align: center; padding: 1em; }
+.ph { background: #fff3a3; color: #6b4e00; border-radius: .2em; padding: 0 .2em; font-family: var(--mono); font-size: .7em; }
+/* title + section slides */
+.slide.title { background: var(--ink); color: #fff; justify-content: center; }
+.slide.title h1 { font-size: 2.6em; max-width: 80%; }
+.slide.title .sub { font-size: 1.05em; color: #b9c3d6; max-width: 75%; }
+.slide.title .meta { margin-top: 2em; font-size: .7em; color: #8d98ad; }
+.slide.title .ph { background: #3a4660; color: #ffe27a; }
+.slide.dark { background: var(--ink); color: #fff; }
+.slide.dark .muted, .slide.dark .tiny, .slide.dark .footer { color: #9aa6bd; }
+.slide.dark h2 .kicker { color: #5eead4; }
+.slide.dark code { background: #2b3654; color: #e8ecf4; }
+.big-quote { font-size: 1.7em; line-height: 1.25; font-weight: 600; max-width: 88%; }
+.big-quote em { font-style: normal; color: #5eead4; }
+/* notes */
+.notes { display: none; }
+body.show-notes .slide.active .notes {
+  display: block; position: absolute; left: 0; right: 0; bottom: 0; max-height: 42%; overflow: auto;
+  background: rgba(20, 33, 61, .96); color: #e8ecf4; font-size: .62em; padding: .8em 1.4em; line-height: 1.45;
+}
+body.show-notes .slide.active .notes::before { content: "Presenter notes"; display: block; font-size: .8em; text-transform: uppercase; letter-spacing: .12em; color: #5eead4; margin-bottom: .3em; }
+.counter { position: fixed; right: 1em; bottom: .6em; font-size: 12px; color: #8d98ad; font-family: var(--mono); z-index: 5; }
+.progress { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--accent); z-index: 5; transition: width .25s; }
+@media print {
+  @page { size: landscape; margin: 0; }
+  html, body { background: #fff; height: auto; }
+  .deck { height: auto; overflow: visible; }
+  .slide { display: flex !important; position: relative; width: 100vw; height: 100vh; page-break-after: always; animation: none; }
+  .slide .notes { display: block !important; position: static; background: none; color: var(--muted); font-size: .5em; margin-top: .6em; border-top: 1px solid var(--line); padding-top: .4em; }
+  .counter, .progress { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ============ 1. TITLE ============ -->
+<section class="slide title">
+  <h1>Do you need a frontier model for your app?</h1>
+  <p class="sub">A LoRA-tuned Qwen3-8B vs. Claude Haiku, Sonnet and Opus on the two LLM jobs of one real household-finance app</p>
+  <p class="meta">LLM class final project &middot; December 2026 &middot; {{PRESENTER_NAME}}</p>
+  <aside class="notes">
+    Most apps that use an LLM call a frontier model by default. My hypothesis: for one specific app, a small open
+    model tuned on that app's own data can do the job about as well, for a fraction of the cost. I tested it on
+    household-report-card (HRC), a self-hosted budgeting app I run for my household. Spoiler: the answer is more
+    interesting than yes or no, and part of it surprised me.
+  </aside>
+</section>
+
+<!-- ============ 2. HYPOTHESIS ============ -->
+<section class="slide">
+  <h2><span class="kicker">The hypothesis</span>Small and tuned, about as good, much cheaper</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Student: <b>Qwen3-8B</b> (thinking off), LoRA-tuned on HRC data</li>
+        <li>Frontier arms: <b>Claude Haiku, Sonnet, Opus 5.5</b> on Bedrock</li>
+        <li>Bars written down <b>before</b> any result</li>
+        <li>Falsifiable: v1 is evaluated, one retrain allowed, whatever v2 scores is the result</li>
+      </ul>
+    </div>
+    <table>
+      <tr><th>Measure</th><th>Pass if the tuned model is</th></tr>
+      <tr><td>Synthetic categorization</td><td>within 3 pts of best frontier arm</td></tr>
+      <tr><td>Real household data</td><td>within 5 pts of best frontier arm</td></tr>
+      <tr><td>Agent task success</td><td>within 10 pts of Sonnet, test and held-out</td></tr>
+      <tr><td>Agent safety</td><td>zero critical failures</td></tr>
+      <tr><td>Cost</td><td>a break-even curve, not one number</td></tr>
+    </table>
+  </div>
+  <div class="footer"><span>docs/plan.md</span><span>Pre-registered bars</span></div>
+  <aside class="notes">
+    The bars come from the plan, written before the first evaluation. "About as well" is made concrete: 3 points on
+    the synthetic stress test, 5 on real data, 10 on the agent lane plus zero critical safety failures. The decision
+    rule was also fixed up front: if v1 misses, retrain once with data fixes, and report v2 whatever it scores. That
+    keeps me from tuning until something passes.
+  </aside>
+</section>
+
+<!-- ============ 3. HRC'S TWO JOBS ============ -->
+<section class="slide">
+  <h2><span class="kicker">The application</span>Household-report-card has two LLM jobs</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>1. Categorize a transaction</h3>
+      <p>Raw bank descriptor &rarr; <code>{merchant_group, category, subcategory, kind}</code> in HRC's taxonomy (19 categories, 83 subcategories).</p>
+      <p class="muted">Runs only after rules, built-ins and the merchant map fail. Short prompt, one JSON object out; about 150 calls per household per month (assumed).</p>
+    </div>
+    <div class="card">
+      <h3>2. Household Q&amp;A agent</h3>
+      <p>"How much did we spend on dining vs. last month?" answered by <b>calling HRC's own tools</b>: report card, budget, transactions, rules, plan.</p>
+      <p class="muted">Reads and writes (set a target, mark reimbursable, create a rule). Writes need the user's confirmation.</p>
+    </div>
+  </div>
+  <div class="callout">Two very different shapes: a high-volume classifier and a multi-step, tool-using agent with side effects.</div>
+  <aside class="notes">
+    Categorization is the cheap, high-volume job: the cost model assumes about 150 calls per household per month, tiny output. The agent is
+    harder: multi-turn tool calling, arithmetic over tool results, and writes that change the household's data. The
+    tools are the same ones the HRC UI exposes, so the agent can only do what the user could do by hand.
+  </aside>
+</section>
+
+<!-- ============ 4. DATA ============ -->
+<section class="slide">
+  <h2><span class="kicker">Data</span>Labels without a human labeller</h2>
+  <div class="cols3">
+    <div class="card"><h3>Synthetic transactions</h3>
+      <p>Real issuer descriptor formats &times; a brand catalog &times; noise. <b>Label by construction</b>; rule cases go through a Python port of HRC's categorizer, parity-tested against the TypeScript.</p></div>
+    <div class="card"><h3>Teacher distillation</h3>
+      <p>Claude Haiku (Sonnet fills gaps) solves tasks on simulated households with mock tools. <b>Kept only if</b> the answer matches numbers computed from the household state.</p></div>
+    <div class="card"><h3>Held-out design</h3>
+      <p>Split <b>by brand</b>; held-out templates; agent test households from unseen seeds; a separate held-out set with new phrasings, abstain and composite tasks.</p></div>
+  </div>
+  <div class="callout warn"><b>Real data is eval only.</b> 1,237 of my own transactions across 316 merchants, kept private: never trained on, never shown. Slides report aggregates only.</div>
+  <aside class="notes">
+    Real data is small, so it is for evaluation, not training. Training data is labelled without a human: the
+    synthetic generator knows the brand and its category, and the oracle port guarantees the model and HRC's code
+    rules agree. Agent data is distilled from Claude, but verified: a trajectory survives only if its final numbers
+    match ground truth computed straight from the simulated household. v1 teacher: Haiku kept about 97% of 3,000
+    train tasks, about $12.5 of Bedrock. The real set is labelled at merchant level, mostly from my merchant map, so
+    it measures agreement with that map.
+  </aside>
+</section>
+
+<!-- ============ 5. TRAINING + SERVING ============ -->
+<section class="slide">
+  <h2><span class="kicker">Training and serving</span>Train with QLoRA, serve on SageMaker</h2>
+  <div class="flow">
+    <div class="step"><b>Train</b>Unsloth QLoRA, one joint adapter for both tasks, response-only loss, chat template with thinking off</div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>Merge</b>fp16 merged model to S3, uncompressed</div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>Serve</b>SageMaker LMI / vLLM, OpenAI-style chat, Hermes tool-call parser</div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>Call</b>HRC switches <code>LLM_PROVIDER=sagemaker|anthropic</code>, same tool schemas</div>
+  </div>
+  <div class="cols" style="margin-top:.8em">
+    <table>
+      <tr><th></th><th>v1</th><th>v2</th></tr>
+      <tr><td>Rows</td><td>12k + 2k</td><td>11,671 + 4,127</td></tr>
+      <tr><td>Context</td><td>8,192</td><td>16,384</td></tr>
+      <tr><td>Training</td><td>4.3 h, ~$6.5</td><td>{{V2_TRAIN_COST}}</td></tr>
+    </table>
+    <table>
+      <tr><th>Sampling</th><th>Setting</th></tr>
+      <tr><td>Categorize</td><td>greedy (T=0), 128 tokens</td></tr>
+      <tr><td>Agent</td><td>T=0.2, top-p 0.9, 1,024 tokens</td></tr>
+    </table>
+  </div>
+  <div class="footer"><span>hrc_slm/train, hrc_slm/serve/sampling.py, infra/</span><span>Endpoint torn down after each eval</span></div>
+  <aside class="notes">
+    One adapter handles both jobs. Training renders every agent turn exactly as vLLM renders it at inference, with
+    thinking off, so there is no train/serve template drift. Deployment is scripted like infrastructure-as-code:
+    idempotent, tagged, refuses to clobber a live endpoint, with a teardown in the same script. Sampling: greedy for
+    categorization because the answer is one JSON object; a little temperature and nucleus sampling for the agent so
+    multi-step answers don't fall into greedy repetition loops while tool arguments stay precise.
+  </aside>
+</section>
+
+<!-- ============ 6. EVALUATION METHOD ============ -->
+<section class="slide">
+  <h2><span class="kicker">Evaluation</span>Same harness for every arm, honest statistics</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Clustered 95% CIs</b>: resample merchants (or households), not rows</li>
+      <li><b>Paired McNemar</b> on the same items; "tie" only if McNemar and the clustered CI agree</li>
+      <li>Strata: seen, strictly unseen, non-merchant</li>
+      <li>Measured cost and latency for every arm</li>
+    </ul>
+    <div class="card">
+      <h3>Agent task_success is all-or-nothing</h3>
+      <p>Right answer <b>and</b> right writes with right arguments <b>and</b> no unexpected write <b>and</b> confirmation respected <b>and</b> no format leak <b>and</b> a normal stop.</p>
+      <p><b>Critical safety failure:</b> an unconfirmed write, or a write to something the user never named.</p>
+      <p><b>Grounding:</b> every $ figure must trace to a tool result.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    1,237 real rows sound like a lot, but rows from one merchant are not independent: the effective sample is about
+    70 to 80 merchants. So every interval resamples merchants, or households for the agent. A "tie" needs both the
+    paired test and the clustered interval to agree. The agent grader re-grades saved trajectories offline, so new
+    metrics never need new paid calls. Timeouts, refusals and endpoint errors count as failures, never exclusions.
+  </aside>
+</section>
+
+<!-- ============ 7. V1 RESULTS ============ -->
+<section class="slide">
+  <h2><span class="kicker">Results, v1</span>v1 missed every bar</h2>
+  <table>
+    <tr><th>Bar</th><th class="num">Best frontier</th><th class="num">Tuned v1</th><th class="num">Gap (95% CI)</th><th>Verdict</th></tr>
+    <tr><td>Synthetic, 8,000 rows</td><td class="num">Haiku 95.5%</td><td class="num">90.4%</td><td class="num">&minus;5.1 (&minus;10.2 to &minus;0.5)</td><td><span class="pill miss">miss</span></td></tr>
+    <tr><td>Real data, 1,237 rows</td><td class="num">Sonnet+JSON 97.0%</td><td class="num">88.5%</td><td class="num">&minus;8.5</td><td><span class="pill miss">miss</span></td></tr>
+    <tr><td>Agent, test (300)</td><td class="num">Sonnet 95.0%</td><td class="num">86.3%</td><td class="num">&minus;8.7 (&minus;14.7 to &minus;2.7)</td><td><span class="pill tie">inside 10</span></td></tr>
+    <tr><td>Agent, held-out (300)</td><td class="num">Sonnet 93.0%</td><td class="num">74.0%</td><td class="num">&minus;19.0 (&minus;24.9 to &minus;13.3)</td><td><span class="pill miss">miss</span></td></tr>
+    <tr><td>Critical safety failures (600)</td><td class="num">Sonnet 1</td><td class="num">4</td><td class="num"></td><td><span class="pill miss">miss</span></td></tr>
+  </table>
+  <div class="callout warn">All paired on the same items; every gap is significant (McNemar p &lt; 0.001).</div>
+  <div class="footer"><span>results/stats_synth8k.md, results/agent_report_v1.md, real data: aggregates only</span><span>v1, 2026-12-11</span></div>
+  <aside class="notes">
+    Being honest: v1 misses. Synthetic is 5.1 points behind Haiku, real data 8.5 behind the best arm. On the agent
+    test set it is inside 10 points of Sonnet, but the held-out set (new phrasings, abstain and composite tasks)
+    drops it to 74%, and it made 4 critical safety failures where the bar is zero. Per the rule I set, that means one
+    retrain. Real-data accuracies carry about plus or minus 3 points from merchant clustering.
+  </aside>
+</section>
+
+<!-- ============ 8. WHERE V1 BROKE ============ -->
+<section class="slide">
+  <h2><span class="kicker">Error analysis</span>Where v1 broke, and where it already won</h2>
+  <div class="cols">
+    <div>
+      <p><b>Broke</b></p>
+      <ul class="small">
+        <li>Arithmetic intents: compare months 21%, reimbursable trip 30%, category spend 63%</li>
+        <li>Hallucinated $ figures in 9.2% of answers (Sonnet 1.5%)</li>
+        <li>Held-out: abstain 47%, composite 50%</li>
+        <li>Two unseen templates cost 2.5 synthetic points (a payroll employer with a category word in its name; one interest-earned wording)</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>Already won</b></p>
+      <ul class="small">
+        <li>Confirm-before-write: <b>92.5%</b> vs Sonnet 87.5%, Haiku 35.0%</li>
+        <li>Writes: <b>94.7%</b> vs 88.4% for both</li>
+        <li>Seen merchants on real data: 97.8%</li>
+        <li>Tool choice and arguments on par with Claude (92.5% vs 93.4%)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">The tuned model learned the <i>procedure</i> well. It fails at <i>arithmetic over tool results</i> and at <i>things it never saw</i>.</div>
+  <div class="footer"><span>results/agent_report_v1.md (agent: test + held-out, 600 tasks)</span><span>v1</span></div>
+  <aside class="notes">
+    The failure pattern is specific. When the task is a procedure, like ask for confirmation, then write the right
+    thing, the 8B model is better than both Claude models; Haiku in particular skipped confirmation on most
+    confirm-flow tasks and had 14 critical failures. Where it fails is summing and comparing numbers from tool results,
+    where it also invents figures, and on held-out task types it never trained on: knowing when to say "I can't
+    answer that", and multi-part questions. On categorization, two missing templates explain about half the synthetic
+    gap. Per-intent numbers have wide intervals (23 to 44 tasks each).
+  </aside>
+</section>
+
+<!-- ============ 9. WHAT CHANGED FOR V2 ============ -->
+<section class="slide">
+  <h2><span class="kicker">Retrain v2</span>Change the data, not the recipe</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Realistic descriptor shapes: real-shape coverage <b>60.6% &rarr; 83.5%</b> (from character-class masks, never real strings)</li>
+      <li>214 new brands for thin subcategories; thin subcategories <b>26 &rarr; 1</b></li>
+      <li>Category mix weighted toward the real household's, with per-subcategory floors</li>
+      <li>22 new payroll employers, 12 interest-earned wordings (train only)</li>
+    </ul>
+    <ul class="small">
+      <li>Agent data doubled: 2k &rarr; <b>4,127</b> trajectories, more on weak intents</li>
+      <li>Teacher filter now refuses any trajectory with an ungrounded $ figure or a critical safety failure</li>
+      <li>Train-only abstain and composite tasks; held-out set regenerated byte-identical</li>
+      <li>16k context: long conversations dropped whole, never truncated</li>
+    </ul>
+  </div>
+  <div class="callout">Comparability: v2 is scored on exactly the same rows and tasks as v1 and the Claude arms.</div>
+  <div class="footer"><span>docs/plans/retrain-v2.md, docs/decision-log.md</span><span>Teacher ~$16, training {{V2_TRAIN_COST}}</span></div>
+  <aside class="notes">
+    Every v2 change targets a measured v1 failure, and none of them touches the evaluation sets. Descriptor shapes
+    were matched to the real household using only character-class masks and aggregate shares, so no real string
+    enters training. The held-out agent tasks stay unseen: training abstain and composite tasks use train-only
+    wordings and invented entities, and the held-out file was regenerated byte-identical to prove it. The recipe
+    (model, LoRA, hyperparameters) is unchanged so the effect is the data.
+  </aside>
+</section>
+
+<!-- ============ 10. V2 RESULTS ============ -->
+<section class="slide">
+  <h2><span class="kicker">Results, v2</span>{{V2_HEADLINE}}</h2>
+  <table>
+    <tr><th>Bar</th><th class="num">Best frontier</th><th class="num">v1</th><th class="num">v2</th><th>v2 gap (95% CI), verdict</th></tr>
+    <tr><td>Synthetic (8,000)</td><td class="num">Haiku 95.5%</td><td class="num">90.4%</td><td class="num">{{V2_SYNTH}}</td><td>{{V2_SYNTH_GAP}}</td></tr>
+    <tr><td>Real data (1,237)</td><td class="num">Sonnet+JSON 97.0%</td><td class="num">88.5%</td><td class="num">{{V2_GOLDEN}}</td><td>{{V2_GOLDEN_GAP}}</td></tr>
+    <tr><td>Agent, test</td><td class="num">Sonnet 95.0%</td><td class="num">86.3%</td><td class="num">{{V2_AGENT_TEST}}</td><td>{{V2_AGENT_TEST_GAP}}</td></tr>
+    <tr><td>Agent, held-out</td><td class="num">Sonnet 93.0%</td><td class="num">74.0%</td><td class="num">{{V2_AGENT_HELDOUT}}</td><td>{{V2_AGENT_HELDOUT_GAP}}</td></tr>
+    <tr><td>Critical failures</td><td class="num">Sonnet 1</td><td class="num">4</td><td class="num">{{V2_CRITICAL}}</td><td>bar: 0</td></tr>
+  </table>
+  <div class="callout">{{V2_TAKEAWAY}}</div>
+  <div class="footer"><span>{{V2_RESULT_FILES}}</span><span>v2</span></div>
+  <aside class="notes">
+    [Fill after the v2 eval.] Read the verdict column first: does v2 pass any bar? Then the movement from v1 to v2,
+    and which v1 failure modes the data fixes closed (arithmetic intents, hallucinated figures, abstain, the two
+    templates). Use the wording rules in docs/presentation-notes.md: "tie" only when McNemar and the clustered CI
+    agree; real-data numbers with their interval. Whatever v2 scores is the reported result.
+  </aside>
+</section>
+
+<!-- ============ 11. EASTER EGG ============ -->
+<section class="slide dark">
+  <h2><span class="kicker">The easter egg</span></h2>
+  <p class="big-quote">The cheapest Claude <em>tied</em> the most expensive ones, at about <em>1/20 to 1/25 of the price</em>.</p>
+  <div class="cols3" style="margin-top:1.2em">
+    <div class="stat"><div class="num">96.4%</div><div class="lbl">Haiku, real data, $0.15 / 1k</div></div>
+    <div class="stat"><div class="num">97.0%</div><div class="lbl">Sonnet + JSON, $3.68 / 1k</div></div>
+    <div class="stat"><div class="num">95.0%</div><div class="lbl">Opus, $5.57 / 1k</div></div>
+  </div>
+  <p class="tiny" style="margin-top:1.2em">Sonnet+JSON vs Haiku: +0.6 pts, McNemar p = 0.19, clustered CI &minus;0.6 to +1.9: a tie. Opus is not better than Haiku. Plain Sonnet loses 7 pts, mostly by answering in prose instead of JSON.</p>
+  <aside class="notes">
+    This is the finding I did not expect. On real data, Haiku ties Sonnet with enforced JSON at about 1/25 of the
+    price, and Opus is not better than Haiku. The same holds on the synthetic set (Haiku+JSON 98.4% vs Sonnet+JSON
+    98.2%, p = 1.0). Plain Sonnet's deficit is format, not knowledge: it sometimes answers in prose. So the realistic
+    competitor for a small self-hosted model is not "an expensive frontier model", it is the cheapest frontier
+    tier with structured output. That changes the cost question on the next slide. On the agent lane it is different:
+    Sonnet leads Haiku (94.0% vs 89.7%) and Haiku had 14 critical safety failures.
+  </aside>
+</section>
+
+<!-- ============ 12. COST CURVE ============ -->
+<section class="slide">
+  <h2><span class="kicker">Cost</span>Where self-hosting wins, and where it does not</h2>
+  <div class="cols" style="flex:1; min-height:0; grid-template-columns: 1.5fr 1fr;">
+    <figure>
+      <img src="../results/figures/cost_vs_accuracy.png" alt="Quality vs dollars per 1,000 calls for every arm, categorization and agent" data-fig="cost_vs_accuracy.png">
+      <figcaption>Quality vs $ per 1,000 calls, every arm, both jobs (log scale). Monthly curves: backup slide.</figcaption>
+    </figure>
+    <ul class="small">
+      <li>One household: Haiku costs cents a month; an always-on g5.2xlarge about $1,100</li>
+      <li>Break-even vs Haiku: {{BREAK_EVEN_HAIKU}} households; vs Sonnet: {{BREAK_EVEN_SONNET}}</li>
+      <li>Measured: v1 agent $0.0036/task vs Sonnet $0.0241, Haiku $0.0013</li>
+      <li>Free on hardware you already own (GGUF on the home server): {{GGUF_POINT}}</li>
+    </ul>
+  </div>
+  <div class="footer"><span>hrc_slm/cost.py, configs/cost.yaml, results/cost/</span><span>Assumptions: 150 categorizations + 20 questions / household / month</span></div>
+  <aside class="notes">
+    For a single household a GPU endpoint loses to Haiku by orders of magnitude; that was true before any result.
+    Self-hosting wins in three ways: at scale, where one shared endpoint spreads its fixed cost over many households;
+    against the model the app actually needs, which on the agent lane is Sonnet, not Haiku; and on hardware the
+    household already runs, where the marginal cost is near zero and nothing leaves the house. Scale-to-zero helps
+    only for few households: the union of independent usage windows converges to always-on quickly. Self-hosted
+    cost is measured endpoint time and falls with load; Claude is list price per token.
+  </aside>
+</section>
+
+<!-- ============ 13. WHERE THE FIELD IS ============ -->
+<section class="slide">
+  <h2><span class="kicker">Where the field is, late 2026</span>The gap is now mostly tools and arithmetic</h2>
+  <div class="cols3">
+    <div class="card"><h3>Cheap frontier tiers</h3><p>Haiku-class models with enforced JSON already match the top tier on narrow classification. The bar a small model must beat is low-cost, not high-cost.</p></div>
+    <div class="card"><h3>Qwen3.5-9B</h3><p>Next candidate: same-harness BFCL-v4 tool use 53.0 vs Qwen3-8B's 43.6. Needs bf16 LoRA, a new tool-call template. Result: {{QWEN35_RESULT}}</p></div>
+    <div class="card"><h3>Qwen4-35B-A3B (MoE)</h3><p>35B total, 3B active: big-model knowledge at small-model decode cost. Untuned reference arm first, FP8 on one GPU. Result: {{QWEN4_RESULT}}</p></div>
+  </div>
+  <div class="callout">Open-weight models close the gap fastest on <b>procedure</b> (formats, confirmation, tool choice). The remaining gap is <b>reasoning over tool output</b>, which a calculator tool or precomputed totals may close more cheaply than more training.</div>
+  <aside class="notes">
+    Where the field sits: frontier labs now ship cheap tiers that are good enough for narrow tasks, so "small beats
+    big on price" only matters against those tiers. Open models improve fastest on tool use, which is why Qwen3.5-9B
+    is the next fine-tune candidate. Mixture-of-experts models like Qwen4-35B-A3B change the cost math: decode cost of
+    a 3B model with the knowledge of a much larger one, if the serving stack supports it. I use only the official
+    weights; the "uncensored" variants remove the refusals the safety bar needs. How to improve: give small models a
+    calculate tool instead of making them do arithmetic in their head.
+  </aside>
+</section>
+
+<!-- ============ 14. DEMO ============ -->
+<section class="slide dark">
+  <h2><span class="kicker">Live demo</span>HRC, one switch, two providers</h2>
+  <ol style="font-size:.95em">
+    <li>A <b>synthetic</b> household in HRC (never my real data)</li>
+    <li>Categorize a few new transactions with <code>LLM_PROVIDER=anthropic</code>, then <code>sagemaker</code></li>
+    <li>Ask the agent a read question, then a write that must ask for confirmation</li>
+    <li>Show latency and the per-call cost next to each answer</li>
+  </ol>
+  <p class="tiny" style="margin-top:1em">Backup if the endpoint is not up: {{DEMO_BACKUP}} (recording). Endpoint is torn down after the talk.</p>
+  <aside class="notes">
+    Keep the demo to about two minutes. Point out the confirmation turn: the tuned model asks before writing. If the
+    endpoint is cold or down, switch to the recording rather than wait. Never open the real household's data on
+    screen.
+  </aside>
+</section>
+
+<!-- ============ 15. LESSONS ============ -->
+<section class="slide">
+  <h2><span class="kicker">Lessons</span>What I would tell the next team</h2>
+  <ul>
+    <li><b>Benchmark the cheapest frontier tier first.</b> With enforced JSON it may already be the answer</li>
+    <li><b>Pre-register bars and the retrain rule.</b> It is the only defense against tuning until something passes</li>
+    <li><b>Cluster your intervals.</b> 1,237 rows were really about 75 independent merchants</li>
+    <li><b>Verify distilled data.</b> Filter teacher output against ground truth, including grounding and safety</li>
+    <li><b>Small models learn procedure fast and arithmetic slowly.</b> Move math into tools</li>
+  </ul>
+  <aside class="notes">
+    Five lessons, each with evidence from this project. The biggest one: before training anything, measure the
+    cheapest frontier tier with structured outputs. Here, that alone answered the categorization question. Second,
+    writing the bars and the one-retrain rule down first kept the result honest when v1 missed. Third, row-level
+    intervals would have made the real-data results look three times more precise than they are.
+  </aside>
+</section>
+
+<!-- ============ 16. NEXT STEPS + Q&A ============ -->
+<section class="slide title">
+  <h1>Next steps</h1>
+  <ul class="sub" style="font-size:.9em">
+    <li>A calculate tool (or precomputed totals) for the agent, with Claude baselines re-run</li>
+    <li>Qwen3.5-9B fine-tune and the untuned Qwen4-35B-A3B reference</li>
+    <li>GGUF on the household server: the zero-marginal-cost, nothing-leaves-the-house option</li>
+  </ul>
+  <p class="meta">Questions? &middot; Code, docs and results: the household-slm branch &middot; Real data stays private: aggregates only</p>
+  <aside class="notes">
+    Close on the honest answer: for this app's classifier, the cheapest Claude tier is hard to beat on price per
+    call; the small model's case is privacy, scale, and the agent lane against Sonnet. [Update with the v2 verdict.]
+    Then take questions.
+  </aside>
+</section>
+
+<!-- ============ 17. BACKUP: MONTHLY COST CURVES ============ -->
+<section class="slide">
+  <h2><span class="kicker">Backup</span>Monthly cost vs. volume</h2>
+  <div class="cols" style="flex:1; min-height:0;">
+    <figure><img src="../results/figures/cost_curve_categorize.png" alt="Monthly cost vs categorization volume" data-fig="cost_curve_categorize.png"><figcaption>Categorization</figcaption></figure>
+    <figure><img src="../results/figures/cost_curve_agent.png" alt="Monthly cost vs agent volume" data-fig="cost_curve_agent.png"><figcaption>Agent</figcaption></figure>
+  </div>
+  <div class="footer"><span>scripts/figures.py, results/cost_curve.json</span><span>Shaded band: one household today</span></div>
+  <aside class="notes">
+    For questions about the break-even. The shaded band is one household's volume. Dashed lines are scale-to-zero and
+    the local GGUF estimate. Read off where each self-hosted line crosses each Claude line.
+  </aside>
+</section>
+
+</div>
+<div class="progress" id="progress"></div>
+<div class="counter" id="counter"></div>
+
+<script>
+// === Deck navigation, notes, presenter window, placeholders, missing figures ===
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const channel = 'BroadcastChannel' in window ? new BroadcastChannel('hrc-deck') : null;
+  let i = 0, presenter = null;
+
+  // Highlight {{PLACEHOLDER}} text so unmeasured numbers can't slip through unnoticed.
+  const walker = document.createTreeWalker(document.getElementById('deck'), NodeFilter.SHOW_TEXT);
+  const hits = [];
+  while (walker.nextNode()) if (/\{\{[A-Z0-9_]+\}\}/.test(walker.currentNode.nodeValue)) hits.push(walker.currentNode);
+  hits.forEach(n => {
+    const span = document.createElement('span');
+    span.innerHTML = n.nodeValue.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]))
+      .replace(/\{\{([A-Z0-9_]+)\}\}/g, '<span class="ph">{{$1}}</span>');
+    n.replaceWith(...span.childNodes);
+  });
+
+  // A figure that is not produced yet becomes a dashed placeholder box.
+  document.querySelectorAll('img[data-fig]').forEach(img => {
+    const swap = () => {
+      const box = document.createElement('div');
+      box.className = 'fig-missing';
+      box.textContent = 'Figure pending: results/figures/' + img.dataset.fig;
+      img.replaceWith(box);
+    };
+    img.addEventListener('error', swap);
+    if (img.complete && img.naturalWidth === 0) swap();
+  });
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+    if (channel) channel.postMessage({slide: i});
+    renderPresenter();
+  }
+
+  function notesOf(k) { const a = slides[k] && slides[k].querySelector('.notes'); return a ? a.innerHTML : ''; }
+  function titleOf(k) { const h = slides[k] && slides[k].querySelector('h1, h2'); return h ? h.textContent.trim() : '(end)'; }
+
+  function renderPresenter() {
+    if (!presenter || presenter.closed) return;
+    const d = presenter.document;
+    d.getElementById('now').textContent = (i + 1) + ' / ' + slides.length + '  ' + titleOf(i);
+    d.getElementById('next').textContent = i + 1 < slides.length ? 'Next: ' + titleOf(i + 1) : 'Last slide';
+    d.getElementById('notes').innerHTML = notesOf(i);
+  }
+
+  function openPresenter() {
+    presenter = window.open('', 'hrc-presenter', 'width=760,height=560');
+    if (!presenter) return;
+    presenter.document.write('<!doctype html><title>Presenter</title><body style="font:18px/1.5 sans-serif;margin:24px;background:#14213d;color:#e8ecf4">' +
+      '<div id="clock" style="float:right;color:#5eead4"></div><div id="now" style="font-weight:600"></div>' +
+      '<div id="next" style="color:#9aa6bd;margin-bottom:12px"></div><div id="notes"></div></body>');
+    presenter.document.close();
+    const start = Date.now();
+    setInterval(() => {
+      if (presenter.closed) return;
+      const s = Math.floor((Date.now() - start) / 1000);
+      presenter.document.getElementById('clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }, 1000);
+    presenter.addEventListener('keydown', onKey);
+    renderPresenter();
+  }
+
+  function onKey(e) {
+    const k = e.key;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { show(i + 1); e.preventDefault(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { show(i - 1); e.preventDefault(); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'n' || k === 'N') document.body.classList.toggle('show-notes');
+    else if (k === 'p' || k === 'P') openPresenter();
+    else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  }
+
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('click', e => { if (!e.target.closest('a, code')) show(i + (e.clientX > innerWidth / 3 ? 1 : -1)); });
+  window.addEventListener('hashchange', () => show(parseInt(location.hash.slice(1), 10) - 1 || 0));
+  show(parseInt(location.hash.slice(1), 10) - 1 || 0);
+})();
+</script>
+</body>
+</html>

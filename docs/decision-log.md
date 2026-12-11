@@ -30,3 +30,23 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    session, one at a time, with a cost watcher and teardown in the same script. Subagents commit only their own files
    and never push; HRC changes stay on its local branch, never pushed without the operator.
 10. **Screen kept awake** with `caffeinate -dimsu` as a background task of this session (stop it from the task list).
+
+## 2026-12-11 (slides)
+
+11. **The deck is a plain self-contained HTML file, not the Flexion presentation skill's output.** That skill
+    requires Flexion branding, external fonts and assets symlinked from outside the repo, which breaks "works
+    offline, lives in the repo" and does not fit a class deck. System fonts, no external requests.
+12. **Unmeasured numbers are `{{NAME}}` placeholders that the deck highlights in yellow**, so a missing v2 or cost
+    figure is visible on screen instead of silently left out.
+
+## 2026-12-11 (inference-pipeline)
+
+1. **Sampling kept at the v1 values** (categorize greedy, 128 tokens; agent temperature 0.2, top_p 0.9, 1024 tokens),
+   not Qwen's suggested non-thinking 0.7 / 0.8 / top_k 20: every v1 run used them, so v1 and v2 compare like for
+   like, and the card's values target open-ended chat rather than exact tool arguments. Rationale in
+   `docs/tech/inference-pipeline.md`.
+2. **Retries are the client's own, bounded to 2, only on throttling / 5xx / connection failures**; botocore's
+   retries are off. A `ModelError` with container status 500 and a read timeout are not retried (a broken rolling
+   batch does not recover, and a timed-out request may still be running on the GPU). Model output is never retried.
+3. **Request logs carry counts and timings only** (lane, status, attempts, latency, token counts, finish reason,
+   tool-call count), never text, arguments or answers.

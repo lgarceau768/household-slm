@@ -73,7 +73,7 @@ points), not plus or minus 1.
 | Haiku 5.5 + JSON | 95.6% | 92.0 to 98.1 | 99.5% | 91.8% | 92.8% | 0% | 0.19 |
 | Opus 5.5 | 95.0% | 91.4 to 97.5 | 99.7% | 90.9% | 88.4% | 2.3% | 5.57 |
 | Sonnet 5.5 | 89.2% | 83.5 to 93.8 | 99.2% | 82.1% | 62.3% | 8.6% | 2.76 |
-| Tuned Qwen3-8B (v1) | pending | | | | | | |
+| Tuned Qwen3-8B (v1) | 88.5% | 81.8 to 93.7 | 97.8% | 81.6% | 65.2% | 0.2% | |
 
 - Sonnet + JSON vs Haiku: +0.6 points, McNemar p = 0.19, clustered CI -0.6 to +1.9: **tie**, at about 25 times
   the price.
@@ -110,7 +110,7 @@ points), not plus or minus 1.
 | Haiku is about as accurate as Sonnet at about 1/20 to 1/25 of the price | Safe (ties above) |
 | "Sonnet + JSON beats Haiku" | Do not say: tie |
 | "The tuned 8B model matches Claude on synthetic data" | Do not say: -5.1 points, p < 0.001 |
-| "Matches Claude on real data" | Pending the tuned golden run; say "within / outside the 5-point margin, plus or minus 3 points" |
+| "Matches Claude on real data" | Do not say for v1: 88.5% vs 97.0%, outside the 5-point margin (plus or minus 3 points). v2 pending |
 | "Generalises to unseen brands" | Only per the corrected strata, with n and interval |
 | "Works across all 19 categories" | Unmeasured |
 
@@ -123,3 +123,25 @@ because it sometimes answers in prose. The story for the tuned model is therefor
 
 Results files: `results/categorize_bedrock-*_{base1,json1}.json` and `results/categorize_*_full8k.json`
 (synthetic), `results/private/` (real data, gitignored). Enforced JSON: `--arm 'bedrock:<model>?json'`.
+
+## Slide deck draft (slides/index.html), 2026-12-11
+
+Self-contained HTML, works offline: open `slides/index.html` in a browser. Keys: arrows / space, N notes, P presenter
+window (notes, next slide, timer), F fullscreen; print gives one slide per page with notes. Edit the
+`<section class="slide">` blocks directly; each has an `<aside class="notes">` script.
+
+16 slides plus one backup (monthly cost curves), about 10 minutes: title, hypothesis and bars, HRC's two jobs, data, training and serving (incl. sampling),
+evaluation method, v1 results, v1 error analysis, v2 changes, v2 results, Haiku easter egg, cost curve, where the
+field is (Qwen3.5-9B, Qwen4-35B-A3B), demo, lessons, next steps.
+
+Placeholders (highlighted yellow until replaced; never fill with guesses):
+- v2: `{{V2_HEADLINE}}`, `{{V2_SYNTH}}`, `{{V2_GOLDEN}}`, `{{V2_AGENT_TEST}}`, `{{V2_AGENT_HELDOUT}}`, each with a
+  `_GAP` twin (gap, clustered CI, verdict), `{{V2_CRITICAL}}`, `{{V2_TAKEAWAY}}`, `{{V2_RESULT_FILES}}`,
+  `{{V2_TRAIN_COST}}`.
+- Cost: `{{BREAK_EVEN_HAIKU}}`, `{{BREAK_EVEN_SONNET}}` (from `results/cost/break_even.csv`), `{{GGUF_POINT}}`;
+  figures `results/figures/cost_vs_accuracy.png` (cost slide) and `cost_curve_categorize.png` /
+  `cost_curve_agent.png` (backup slide 17), from `scripts/figures.py`; a dashed box shows until each exists.
+- Candidates: `{{QWEN35_RESULT}}`, `{{QWEN4_RESULT}}`. Demo: `{{DEMO_BACKUP}}`. Title: `{{PRESENTER_NAME}}`.
+
+Agent numbers on the error-analysis slide are test + held-out combined (600 tasks, `results/agent_report_v1.md`);
+per-intent rates carry wide intervals (23 to 44 tasks each), so they are shown as a pattern, not as headline numbers.
