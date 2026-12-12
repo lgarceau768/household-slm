@@ -50,6 +50,8 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 
 - 2026-12-12: "alright so ensure we pause and stop and teardown so billing does not go overnight - prior to our credentials running out."
 
+- 2026-12-12, after the v2 results and the check-in questions (Qwen3.5-9B full run; untuned Qwen4 reference): "continue creds refreshed"
+
 ## Open (waiting on me)
 
 See [docs/open-questions.md](open-questions.md).
