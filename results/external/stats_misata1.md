@@ -1,0 +1,30 @@
+# Re-scoring report (saved results, merchant-clustered)
+
+Bootstrap: 2000 reps, seed 0, resampling merchants. Reference arm: `bedrock:claude-haiku-5-5`.
+
+| Arm | n | Acc % | 95% CI | Merchant-macro % | Clusters | Invalid % |
+|---|---|---|---|---|---|---|
+| bedrock:claude-haiku-5-5+json | 2000 | 98.4 | 97.6 to 99.0 | 98.3 | 1478 | 0.0 |
+| bedrock:claude-haiku-5-5 | 2000 | 98.5 | 97.8 to 99.0 | 98.5 | 1478 | 0.1 |
+| bedrock:claude-sonnet-5-5+json | 2000 | 98.4 | 97.8 to 99.0 | 98.3 | 1478 | 0.0 |
+| bedrock:claude-sonnet-5-5 | 2000 | 95.8 | 94.2 to 97.0 | 96.2 | 1478 | 2.6 |
+| encoder:modernbert-base-v2 | 2000 | 62.1 | 58.3 to 65.9 | 64.1 | 1478 | 0.0 |
+
+## Corrected strata (accuracy %, n)
+
+| Arm | Seen | Strict-unseen | Non-merchant |
+|---|---|---|---|
+| bedrock:claude-haiku-5-5+json | 98.4 (n=63) | 98.2 (n=1766) | 99.4 (n=171) |
+| bedrock:claude-haiku-5-5 | 98.4 (n=63) | 98.3 (n=1766) | 100.0 (n=171) |
+| bedrock:claude-sonnet-5-5+json | 98.4 (n=63) | 98.2 (n=1766) | 100.0 (n=171) |
+| bedrock:claude-sonnet-5-5 | 98.4 (n=63) | 95.5 (n=1766) | 97.1 (n=171) |
+| encoder:modernbert-base-v2 | 54.0 (n=63) | 60.4 (n=1766) | 83.0 (n=171) |
+
+## Paired vs `bedrock:claude-haiku-5-5` (shared ids)
+
+| Arm | n | Diff (pts) | Diff 95% CI | Arm-only right | Ref-only right | McNemar p |
+|---|---|---|---|---|---|---|
+| bedrock:claude-haiku-5-5+json | 2000 | -0.10 | -0.53 to +0.33 | 9 | 11 | 0.824 |
+| bedrock:claude-sonnet-5-5+json | 2000 | -0.05 | -0.75 to +0.72 | 20 | 21 | 1.000 |
+| bedrock:claude-sonnet-5-5 | 2000 | -2.70 | -4.19 to -1.49 | 15 | 69 | 0.000 |
+| encoder:modernbert-base-v2 | 2000 | -36.35 | -40.13 to -32.59 | 9 | 736 | 0.000 |
