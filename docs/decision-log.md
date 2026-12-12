@@ -280,3 +280,6 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    movie theatres, foreign transaction fee = Bank fee) the mapping follows HRC, not the dataset.
 3. **Decontamination keeps brands that appear only in our synthetic test split** (never trained on) and drops any
    merchant whose name matches, or shares a 6+ character prefix with, a train/dev/SFT brand.
+40. **Qwen4 reference moved to us-east-1:** ml.p5.4xlarge had no capacity in us-west-2 (InsufficientInstanceCapacity
+    after 30 min, no charge). The image is pushed to an us-east-1 ECR repo and the endpoint deployed there (quota 1);
+    a second watchdog tears down us-east-1 hrc endpoints at 23:15 UTC.
