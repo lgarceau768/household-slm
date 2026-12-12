@@ -70,17 +70,20 @@ The launcher uses boto3 only. It tars `hrc_slm/`, `configs/` and `requirements-t
 `train`/`dev` channels to `s3://BUCKET/hrc-slm/`, and creates a training job on the AWS PyTorch DLC
 (`pytorch-training:2.10.0-gpu-py313-cu130-ubuntu22.04-sagemaker`; `--image` overrides). It refuses an existing job
 name. Output uses `CompressionType NONE`, so `s3://BUCKET/hrc-slm/models/JOB/output/model/{adapter,merged}/` are plain
-files and serving points straight at `merged/`. `--spot` adds managed spot training with an S3 checkpoint
-(`CheckpointConfig`); on-demand jobs have no S3 checkpoint sync. Fallback without a training quota: a Studio JupyterLab
+files and serving points straight at `merged/`. Every job syncs checkpoints to S3
+(`CheckpointConfig`), so a stopped job can be relaunched and resume; `--spot` adds managed spot training. Fallback without a training quota: a Studio JupyterLab
 GPU space running `python -m hrc_slm.train train --config ...` (`hrc_slm/train/README.md`).
 
 | Job | Data | Instance | Settings | Time | Cost |
 |---|---|---|---|---|---|
 | `hrc-slm-qwen3-8b-v1-od` | 12,000 categorization + 2,000 agent conversations | ml.g5.2xlarge on-demand, us-west-2 | 8,192 context, batch 1 x 16, 1 epoch, 1,046 steps (about 15 s/step) | about 4.3 h | about $6.5 |
-| `hrc-slm-qwen3-8b-v2` | 11,671 categorization + 4,127 agent conversations | ml.g5.2xlarge on-demand, us-west-2 | `configs/qwen3-8b-v2.yaml`, 10 h max runtime, about 22 s/step | {{V2_TRAIN_HOURS}} (estimate about 9.3 h) | {{V2_TRAIN_COST}} (estimate about $14) |
+| `hrc-slm-qwen3-8b-v2e` | 11,671 categorization + 4,127 agent conversations | ml.g5.2xlarge on-demand, us-west-2 | `configs/qwen3-8b-v2.yaml`, 1,397 steps (about 25 s/step), 20 h max runtime, S3 checkpoints | about 10.9 h | about $16.50 |
 
 v1 first tried spot (`hrc-slm-qwen3-8b-v1`), which waited 26 minutes on capacity errors and was stopped at no cost;
-us-east-1 had no g5 training capacity at the time.
+us-east-1 had no g5 training capacity at the time. v2 took five launches: the first (`-v2`, 10 h limit, no checkpoints)
+was stopped at step 389 because it would have hit its runtime limit before the merge (about $4.40 lost), two g6e
+attempts (`-v2b`, `-v2c`) stalled on capacity and a third (`-v2d`) was stopped before it started, all at no charge;
+`-v2e` on the v1 instance type finished (decision log 13, 14, 23, 25, 27). Every training job now syncs checkpoints to S3.
 
 ## Other candidates (slated, not trained)
 

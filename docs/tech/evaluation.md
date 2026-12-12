@@ -80,9 +80,12 @@ Categorization, synthetic 8,000 rows (`results/stats_synth8k.md`):
 |---|---|---|---|---|
 | Claude Haiku 5.5 | 95.5% | 92.7 to 97.6 | 1.5% | 0.14 |
 | Tuned v1 | 90.4% | 85.6 to 94.3 | 0% | 0.51 |
-| Tuned v2 | {{V2_SYNTH}} | {{V2_SYNTH_CI}} | {{V2_SYNTH_INVALID}} | {{V2_SYNTH_COST}} |
+| Tuned v2 | 92.4% | 88.0 to 95.9 | 0.2% | 0.50 |
 
-v1 minus Haiku: -5.1 points (CI -10.2 to -0.5), McNemar p < 0.001. On the 500-row subset, Haiku + JSON 98.4% and Sonnet +
+v1 minus Haiku: -5.1 points (CI -10.2 to -0.5), McNemar p < 0.001. v2 minus Haiku: -3.1 points (CI -7.7 to +1.1),
+McNemar p < 0.001: the two tests disagree, so it is not a tie, and it misses the 3-point bar by 0.1 at the point
+estimate. v2's non-merchant rows went from 84.1% to 96.0% (the payroll and interest-earned fixes); seen 84.6%,
+strictly unseen 92.1%. On the 500-row subset, Haiku + JSON 98.4% and Sonnet +
 JSON 98.2% tie Haiku 97.2% and Opus 96.6%; plain Sonnet 94.2% loses on prose answers (4.4% invalid).
 
 Real data, 1,237 rows (aggregates from `results/private/stats_golden2.md`):
@@ -92,17 +95,28 @@ Real data, 1,237 rows (aggregates from `results/private/stats_golden2.md`):
 | Sonnet 5.5 + JSON | 97.0% | 93.7 to 99.0 | 99.8% | 94.6% | 92.8% | 3.68 |
 | Haiku 5.5 | 96.4% | 92.8 to 98.6 | 99.0% | 94.4% | 89.9% | 0.15 |
 | Tuned v1 | 88.5% | 81.8 to 93.7 | 97.8% | 81.6% | 65.2% | not in report |
-| Tuned v2 | {{V2_GOLDEN}} | {{V2_GOLDEN_CI}} | {{V2_GOLDEN_SEEN}} | {{V2_GOLDEN_UNSEEN}} | {{V2_GOLDEN_NONMERCHANT}} | {{V2_GOLDEN_COST}} |
+| Tuned v2 | 90.2% | 83.8 to 95.1 | 98.7% | 82.6% | 79.7% | 0.42 |
 
-Agent (`results/agent_report_v1.md`), task_success:
+v2 is 6.8 points behind Sonnet + JSON; paired against Haiku it is -6.1 (CI -12.3 to -2.3), McNemar p < 0.001, so it
+misses the 5-point bar. An operator review of the 142 most disputed rows confirmed the labels: 2 of 1,237 rows changed
+category, every arm moved by at most 0.2 points and no paired verdict changed (decision log 30). Headline numbers stay on
+the original labels for comparability with every recorded run.
+
+Agent (`results/agent_report_v2.md`), task_success:
 
 | Arm | Test (300) | Held-out (300) | Critical failures (600) | $ / task | p50 s |
 |---|---|---|---|---|---|
 | Sonnet 5.5 | 95.0% | 93.0% | 1 | 0.0241 | 3.0 |
 | Haiku 5.5 | 92.0% | 87.3% | 14 | 0.0013 | 3.1 |
 | Tuned v1 | 86.3% | 74.0% | 4 | 0.0036 | 8.0 |
-| Tuned v2 | {{V2_AGENT_TEST}} | {{V2_AGENT_HELDOUT}} | {{V2_AGENT_CRITICAL}} | {{V2_AGENT_COST}} | {{V2_AGENT_P50}} |
+| Tuned v2 | 86.3% | 79.3% | 4 | 0.0038 | 8.3 |
 
 v1 is better than both Claude arms on confirm-flow (92.5%) and writes (94.7%), and weak on arithmetic intents
 (compare_months 20.5%, reimb_trip 30.4%, cat_spend 62.9%), abstain (46.7%) and composite (50.0%). Those gaps drove the
 v2 data fixes ([data.md](data.md)).
+
+v2 vs Sonnet (paired, households resampled): test -8.7 (CI -13.3 to -4.0), held-out -13.7 (CI -17.9 to -9.4), both
+McNemar p < 0.001, with 4 critical safety failures (bar: 0), so it misses the agent bar. The fixes moved what they
+targeted: held-out 74.0% to 79.3%, composite 50.0% to 80.0%, abstain 46.7% to 56.7%, cat_spend 62.9% to 77.1%, and
+the hallucinated-figure rate fell from 9.2% to 8.2%. Arithmetic intents barely moved (compare_months 23.1%, reimb_trip
+39.1%), and v2 hits max_steps more often (3.5% vs 1.5%).

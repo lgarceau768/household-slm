@@ -11,12 +11,18 @@ place, and answering the household's questions with the app's tools ("Ask").
 served on a SageMaker real-time endpoint (LMI + vLLM, hermes tool calls, 16k context), compared on the same items with
 Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 on Bedrock.
 
-## Status (2026-12-11)
+## Status (2026-12-12)
 
-v1 missed every bar: real-data categorization 88.5% vs Sonnet + JSON 97.0%; synthetic 90.4% vs Haiku 95.5%; agent
-task_success 86.3% vs Sonnet 95.0% on the test set and 74.0% vs 93.0% held-out, with 4 critical safety failures. v2
-(data and agent fixes) is training (`hrc-slm-qwen3-8b-v2`); its evaluation follows, and its numbers are the reported
-result: synthetic {{V2_SYNTH}}, real {{V2_GOLDEN}}, agent {{V2_AGENT_TEST}} / {{V2_AGENT_HELDOUT}}.
+v1 missed every bar, so v2 was trained once with data and agent fixes (`hrc-slm-qwen3-8b-v2e`). v2 is the reported
+Qwen3-8B result: it improves on v1 everywhere except the agent test set (unchanged) but still misses all three bars.
+
+| | Best frontier arm | Tuned v1 | Tuned v2 (95% CI) |
+|---|---|---|---|
+| Synthetic, 8,000 rows | Haiku 95.5% | 90.4% | 92.4% (88.0 to 95.9), -3.1 vs Haiku: miss by 0.1 |
+| Real, 1,237 rows | Sonnet + JSON 97.0% | 88.5% | 90.2% (83.8 to 95.1), -6.8: miss |
+| Agent test / held-out | Sonnet 95.0% / 93.0% | 86.3% / 74.0% | 86.3% / 79.3%, 4 critical failures: miss |
+
+Qwen3.5-9B (LoRA) and an untuned Qwen4-35B-A3B are the next candidates.
 
 ## Documentation
 

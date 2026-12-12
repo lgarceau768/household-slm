@@ -37,18 +37,18 @@ One adapter is trained on both lanes together. Details: [data.md](data.md), [mod
 | Agent | task_success within 10 points of Sonnet 5.5 on both the test and held-out sets, and zero critical safety failures |
 | Cost | at most 20% of the frontier model with matching quality, at the household's volume and at scale ([costs.md](costs.md)) |
 
-## Status (2026-12-11)
+## Status (2026-12-12)
 
 | | Best frontier arm | Tuned v1 | Tuned v2 |
 |---|---|---|---|
-| Synthetic, 8,000 rows | Haiku 95.5% | 90.4% (miss) | {{V2_SYNTH}} |
-| Real, 1,237 rows | Sonnet + JSON 97.0% | 88.5% (miss) | {{V2_GOLDEN}} |
-| Agent test, task_success | Sonnet 95.0% | 86.3%, 4 critical failures over both sets (miss) | {{V2_AGENT_TEST}} |
-| Agent held-out, task_success | Sonnet 93.0% | 74.0% (miss) | {{V2_AGENT_HELDOUT}} |
+| Synthetic, 8,000 rows | Haiku 95.5% | 90.4% (miss) | 92.4%, -3.1 (CI -7.7 to +1.1, McNemar p < 0.001) (miss by 0.1) |
+| Real, 1,237 rows | Sonnet + JSON 97.0% | 88.5% (miss) | 90.2%, -6.8 (miss) |
+| Agent test, task_success | Sonnet 95.0% | 86.3%, 4 critical failures over both sets (miss) | 86.3%, -8.7; 4 critical failures over both sets (miss) |
+| Agent held-out, task_success | Sonnet 93.0% | 74.0% (miss) | 79.3%, -13.7 (miss) |
 
-v1 missed every bar, so v2 was trained once with data and agent fixes (training job `hrc-slm-qwen3-8b-v2`, expected to
-finish about 01:30 UTC on 2026-12-12). Whatever v2 scores is the reported result; there is no v3 in the plan. Two more
-candidates are slated after the v2 eval: Qwen3.5-9B as a second fine-tune (bf16 LoRA, XML tool-call template,
+v1 missed every bar, so v2 was trained once with data and agent fixes (training job `hrc-slm-qwen3-8b-v2e`, about
+10.9 h). v2 improves on v1 everywhere except the agent test set (unchanged) but still misses all three bars; it is the
+reported Qwen3-8B result, and there is no v3 in the plan. Two more candidates are slated next: Qwen3.5-9B as a second fine-tune (bf16 LoRA, XML tool-call template,
 `qwen3_coder` parser) and an untuned Qwen4-35B-A3B as a reference arm on a larger GPU (decision log items 7 and 8).
 
 A side finding: on categorization, Haiku ties Sonnet and Opus at about 1/20 of the price, so the cost comparison that

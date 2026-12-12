@@ -20,10 +20,11 @@ estimates from token usage; reconcile against the AWS bill.
 | Teacher trajectories v1 (Bedrock) | about $12.5 |
 | Teacher trajectories v2 (Bedrock) | $16.1 |
 | Training v1, about 4.3 h on ml.g5.2xlarge | about $6.5 |
-| Training v2, ml.g5.2xlarge | {{V2_TRAIN_COST}} (estimate about $14) |
+| Training v2 (`hrc-slm-qwen3-8b-v2e`), about 10.9 h on ml.g5.2xlarge | about $16.50 |
+| Stopped first v2 attempt (`-v2`, step 389 of 1,397) | about $4.40 |
 | v1 eval endpoint, about 1.1 h InService | about $1.70 |
 | Frontier baselines (Bedrock) | see the spend ledger `data/spend/ledger.jsonl` (purpose `baseline`) |
-| v2 eval endpoint | {{V2_EVAL_COST}} (estimate about $2.50) |
+| v2 eval endpoint, about 1.1 h on ml.g5.2xlarge (created 06:30, torn down 07:33 UTC 2026-12-12) | about $1.60 |
 
 ## Cost per call
 
@@ -34,7 +35,7 @@ estimates from token usage; reconcile against the AWS bill.
 | Sonnet 5.5 | about 2.76 | 0.0241 |
 | Opus 5.5 | about 5.54 | not run |
 | Tuned v1 (SageMaker) | 0.51 | 0.0036 |
-| Tuned v2 | {{V2_CAT_COST_PER_1K}} | {{V2_AGENT_COST_PER_TASK}} |
+| Tuned v2 (SageMaker) | 0.50 | 0.0038 |
 
 The self-hosted figure is GPU $/hour x measured seconds per call (`serve/arm.py`), measured on one ml.g5.2xlarge
 with 8 concurrent requests; it falls with load and excludes idle time. The Claude figures are list price per token.

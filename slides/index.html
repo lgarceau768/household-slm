@@ -212,7 +212,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
       <tr><th></th><th>v1</th><th>v2</th></tr>
       <tr><td>Rows</td><td>12k + 2k</td><td>11,671 + 4,127</td></tr>
       <tr><td>Context</td><td>8,192</td><td>16,384</td></tr>
-      <tr><td>Training</td><td>4.3 h, ~$6.5</td><td>{{V2_TRAIN_COST}}</td></tr>
+      <tr><td>Training</td><td>4.3 h, ~$6.5</td><td>10.9 h, ~$16.50</td></tr>
     </table>
     <table>
       <tr><th>Sampling</th><th>Setting</th></tr>
@@ -329,7 +329,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
     </ul>
   </div>
   <div class="callout">Comparability: v2 is scored on exactly the same rows and tasks as v1 and the Claude arms.</div>
-  <div class="footer"><span>docs/plans/retrain-v2.md, docs/decision-log.md</span><span>Teacher ~$16, training {{V2_TRAIN_COST}}</span></div>
+  <div class="footer"><span>docs/plans/retrain-v2.md, docs/decision-log.md</span><span>Teacher ~$16, training ~$16.50</span></div>
   <aside class="notes">
     Every v2 change targets a measured v1 failure, and none of them touches the evaluation sets. Descriptor shapes
     were matched to the real household using only character-class masks and aggregate shares, so no real string
@@ -341,22 +341,25 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
 
 <!-- ============ 10. V2 RESULTS ============ -->
 <section class="slide">
-  <h2><span class="kicker">Results, v2</span>{{V2_HEADLINE}}</h2>
+  <h2><span class="kicker">Results, v2</span>Better on almost every lane, still misses all three bars</h2>
   <table>
     <tr><th>Bar</th><th class="num">Best frontier</th><th class="num">v1</th><th class="num">v2</th><th>v2 gap (95% CI), verdict</th></tr>
-    <tr><td>Synthetic (8,000)</td><td class="num">Haiku 95.5%</td><td class="num">90.4%</td><td class="num">{{V2_SYNTH}}</td><td>{{V2_SYNTH_GAP}}</td></tr>
-    <tr><td>Real data (1,237)</td><td class="num">Sonnet+JSON 97.0%</td><td class="num">88.5%</td><td class="num">{{V2_GOLDEN}}</td><td>{{V2_GOLDEN_GAP}}</td></tr>
-    <tr><td>Agent, test</td><td class="num">Sonnet 95.0%</td><td class="num">86.3%</td><td class="num">{{V2_AGENT_TEST}}</td><td>{{V2_AGENT_TEST_GAP}}</td></tr>
-    <tr><td>Agent, held-out</td><td class="num">Sonnet 93.0%</td><td class="num">74.0%</td><td class="num">{{V2_AGENT_HELDOUT}}</td><td>{{V2_AGENT_HELDOUT_GAP}}</td></tr>
-    <tr><td>Critical failures</td><td class="num">Sonnet 1</td><td class="num">4</td><td class="num">{{V2_CRITICAL}}</td><td>bar: 0</td></tr>
+    <tr><td>Synthetic (8,000)</td><td class="num">Haiku 95.5%</td><td class="num">90.4%</td><td class="num">92.4%</td><td>&minus;3.1 (&minus;7.7 to +1.1), McNemar p &lt; 0.001: tests disagree; miss by 0.1</td></tr>
+    <tr><td>Real data (1,237)</td><td class="num">Sonnet+JSON 97.0%</td><td class="num">88.5%</td><td class="num">90.2%</td><td>&minus;6.8; vs Haiku &minus;6.1 (&minus;12.3 to &minus;2.3): miss</td></tr>
+    <tr><td>Agent, test</td><td class="num">Sonnet 95.0%</td><td class="num">86.3%</td><td class="num">86.3%</td><td>&minus;8.7 (&minus;13.3 to &minus;4.0), unchanged from v1</td></tr>
+    <tr><td>Agent, held-out</td><td class="num">Sonnet 93.0%</td><td class="num">74.0%</td><td class="num">79.3%</td><td>&minus;13.7 (&minus;17.9 to &minus;9.4): miss</td></tr>
+    <tr><td>Critical failures</td><td class="num">Sonnet 1</td><td class="num">4</td><td class="num">4</td><td>bar: 0</td></tr>
   </table>
-  <div class="callout">{{V2_TAKEAWAY}}</div>
-  <div class="footer"><span>{{V2_RESULT_FILES}}</span><span>v2</span></div>
+  <div class="callout">The fixes closed what they targeted (synthetic non-merchant 84.1% &rarr; 96.0%, agent composite 50% &rarr; 80%), but arithmetic intents barely moved and critical failures stayed at 4. v2 is the reported Qwen3-8B result.</div>
+  <p class="tiny">Real-data labels: an operator review of the 142 most disputed rows confirmed them (2 of 1,237 rows changed, no verdict moved).</p>
+  <div class="footer"><span>results/stats_synth8k.md, results/agent_report_v2.md, results/private/stats_golden2.md (aggregates)</span><span>v2</span></div>
   <aside class="notes">
-    [Fill after the v2 eval.] Read the verdict column first: does v2 pass any bar? Then the movement from v1 to v2,
-    and which v1 failure modes the data fixes closed (arithmetic intents, hallucinated figures, abstain, the two
-    templates). Use the wording rules in docs/presentation-notes.md: "tie" only when McNemar and the clustered CI
-    agree; real-data numbers with their interval. Whatever v2 scores is the reported result.
+    Verdict first: v2 passes no bar. Synthetic is the closest: 3.1 points behind Haiku, 0.1 outside the margin. Its
+    interval includes zero but McNemar says p &lt; 0.001, so the tests disagree; do not call it a tie. Real data 90.2%
+    (CI 83.8 to 95.1), 6.8 behind Sonnet + JSON. Agent held-out up from 74.0% to 79.3%, test unchanged at 86.3%,
+    still 4 critical safety failures. What moved: the two template failures (non-merchant rows 84.1% to 96.0%),
+    composite tasks 50% to 80%, abstain 47% to 57%. What did not: arithmetic intents (compare_months about 23%).
+    Per the pre-registered rule, whatever v2 scored is the reported result; there is no v3.
   </aside>
 </section>
 
@@ -391,7 +394,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
     <ul class="small">
       <li>One household: Haiku costs cents a month; an always-on g5.2xlarge about $1,100</li>
       <li>Break-even vs Haiku: {{BREAK_EVEN_HAIKU}} households; vs Sonnet: {{BREAK_EVEN_SONNET}}</li>
-      <li>Measured: v1 agent $0.0036/task vs Sonnet $0.0241, Haiku $0.0013</li>
+      <li>Measured: v2 agent $0.0038/task vs Sonnet $0.0241, Haiku $0.0013</li>
       <li>Free on hardware you already own (GGUF on the home server): {{GGUF_POINT}}</li>
     </ul>
   </div>
@@ -450,13 +453,17 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
     <li><b>Pre-register bars and the retrain rule.</b> It is the only defense against tuning until something passes</li>
     <li><b>Cluster your intervals.</b> 1,237 rows were really about 75 independent merchants</li>
     <li><b>Verify distilled data.</b> Filter teacher output against ground truth, including grounding and safety</li>
-    <li><b>Small models learn procedure fast and arithmetic slowly.</b> Move math into tools</li>
+    <li><b>Checkpoint every training job.</b> v2 lost one run to its time limit and two to GPU capacity</li>
+    <li><b>Small models learn procedure fast and arithmetic slowly.</b> v2's data fixed formats and composite tasks, not compare_months (23%). Move math into tools</li>
   </ul>
   <aside class="notes">
-    Five lessons, each with evidence from this project. The biggest one: before training anything, measure the
+    Six lessons, each with evidence from this project. The biggest one: before training anything, measure the
     cheapest frontier tier with structured outputs. Here, that alone answered the categorization question. Second,
     writing the bars and the one-retrain rule down first kept the result honest when v1 missed. Third, row-level
-    intervals would have made the real-data results look three times more precise than they are.
+    intervals would have made the real-data results look three times more precise than they are. Checkpoints: the
+    first v2 job had no S3 checkpoints and would have hit its runtime limit before the merge, so it was stopped and
+    relaunched; two more attempts waited on GPU capacity. And the v2 data fixes closed exactly the failures they
+    targeted while the arithmetic intents stayed weak, which is the case for a calculate tool.
   </aside>
 </section>
 
@@ -471,7 +478,8 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <p class="meta">Questions? &middot; Code, docs and results: the household-slm branch &middot; Real data stays private: aggregates only</p>
   <aside class="notes">
     Close on the honest answer: for this app's classifier, the cheapest Claude tier is hard to beat on price per
-    call; the small model's case is privacy, scale, and the agent lane against Sonnet. [Update with the v2 verdict.]
+    call; the small model's case is privacy, scale, and the agent lane against Sonnet. v2 narrowed every gap except the
+    agent test set (unchanged) but passed no bar; the next step is tools for arithmetic and the Qwen3.5-9B / Qwen4 candidates.
     Then take questions.
   </aside>
 </section>

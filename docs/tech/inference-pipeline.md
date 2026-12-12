@@ -132,18 +132,22 @@ cover the server side.
   `GPU_HOURLY[instance] * latency_s / 3600` (the GPU time of a saturated endpoint; idle time is in the cost curve).
 - Eval results: `metrics.overall.latency_p50/latency_p95` per run (per call for categorize, per task for agent).
 
-## Measured performance (tuned v1, one ml.g5.2xlarge)
+## Measured performance (tuned v1 and v2, one ml.g5.2xlarge)
 
 | Lane | Rows | p50 | p95 | Cost | Reference |
 |---|---|---|---|---|---|
 | categorize (8 concurrent) | 8,000 synthetic | 1.20 s | 1.34 s | $0.51 / 1k calls | `results/categorize_sagemaker-hrc-slm-tuned_full8k.json` |
 | agent task, test | 300 | 7.7 s | 13.1 s | $3.31 / 1k tasks | `results/agent_sagemaker-hrc-slm-tuned_test3.json` |
 | agent task, held-out | 300 | 8.5 s | 17.0 s | $3.87 / 1k tasks | `results/agent_sagemaker-hrc-slm-tuned_heldout1.json` |
+| v2 categorize (8 concurrent) | 8,000 synthetic | 1.18 s | 1.33 s | $0.50 / 1k calls | `results/categorize_sagemaker-hrc-slm-tuned-v2_full8k.json` |
+| v2 agent task, test | 300 | 7.9 s | 13.9 s | $3.45 / 1k tasks | `results/agent_sagemaker-hrc-slm-tuned-v2_test3.json` |
+| v2 agent task, held-out | 300 | 9.2 s | 21.2 s | $4.19 / 1k tasks | `results/agent_sagemaker-hrc-slm-tuned-v2_heldout1.json` |
 | agent task, Sonnet 5.5 (Bedrock), test | 300 | 2.9 s | 5.5 s | $23.03 / 1k tasks | `results/agent_bedrock-claude-sonnet-5-5_test1.json` |
 
 The categorize run used 8 concurrent calls, so its per-call GPU cost is an upper bound (`hrc_slm/eval/categorize.py`).
 An agent task is several model calls (one per tool step plus the answer), so the per-task latency is the sum.
-v2: categorize p50 {{V2_CAT_P50}}, agent test p50 {{V2_AGENT_P50}} (filled in after the v2 eval).
+v2 serves at the same speed as v1 per call (same model size and settings); its agent tasks take slightly longer
+because it makes more calls per task (mean 2.87 steps vs 2.68, `results/agent_report_v2.md`).
 
 Where the time goes and what is already done for it: merged fp16 weights (no adapter overhead at inference),
 continuous batching, short bounded outputs (128 / 1024 tokens), thinking off (no hidden reasoning tokens), and

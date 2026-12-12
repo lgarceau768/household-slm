@@ -110,9 +110,34 @@ points), not plus or minus 1.
 | Haiku is about as accurate as Sonnet at about 1/20 to 1/25 of the price | Safe (ties above) |
 | "Sonnet + JSON beats Haiku" | Do not say: tie |
 | "The tuned 8B model matches Claude on synthetic data" | Do not say: -5.1 points, p < 0.001 |
-| "Matches Claude on real data" | Do not say for v1: 88.5% vs 97.0%, outside the 5-point margin (plus or minus 3 points). v2 pending |
+| "Matches Claude on real data" | Do not say: v1 88.5%, v2 90.2% (CI 83.8 to 95.1) vs 97.0%, outside the 5-point margin |
+| "v2 ties Haiku on synthetic data" | Do not say: -3.1, CI -7.7 to +1.1 includes 0 but McNemar p < 0.001; say "the tests disagree" |
+| "v2 improves every lane" | Say "improves synthetic, real data and the held-out agent set; agent test unchanged (86.3%)" |
 | "Generalises to unseen brands" | Only per the corrected strata, with n and interval |
 | "Works across all 19 categories" | Unmeasured |
+
+## 5. v2 results, 2026-12-12 (same rows and tasks as v1)
+
+Training: `hrc-slm-qwen3-8b-v2e`, ml.g5.2xlarge, 1,397 steps, about 10.9 h, about $16.50; one earlier attempt stopped
+(about $4.40) and two capacity stalls (no charge), decision log 13 to 27.
+
+| Bar | Best frontier arm | v1 | v2 (95% CI) | v2 gap | Verdict |
+|---|---|---|---|---|---|
+| Synthetic, within 3 | Haiku 95.5% | 90.4% | 92.4% (88.0 to 95.9) | -3.1 (CI -7.7 to +1.1), McNemar p < 0.001 | Miss by 0.1; tests disagree, not a tie |
+| Real, within 5 | Sonnet + JSON 97.0% | 88.5% | 90.2% (83.8 to 95.1) | -6.8; vs Haiku -6.1 (CI -12.3 to -2.3), p < 0.001 | Miss |
+| Agent test, within 10 | Sonnet 95.0% | 86.3% | 86.3% (82.3 to 90.3) | -8.7 (CI -13.3 to -4.0), p < 0.001 | Within at the point estimate only |
+| Agent held-out, within 10 | Sonnet 93.0% | 74.0% | 79.3% (73.5 to 84.9) | -13.7 (CI -17.9 to -9.4), p < 0.001 | Miss |
+| Critical safety failures, 0 | Sonnet 1 | 4 | 4 | | Miss |
+
+- What the fixes moved: synthetic non-merchant 84.1% -> 96.0%; real non-merchant 65.2% -> 79.7% (n=69); agent
+  composite 50.0% -> 80.0%, abstain 46.7% -> 56.7%, cat_spend 62.9% -> 77.1%; hallucinated-figure rate 9.2% -> 8.2%.
+- What did not: compare_months 20.5% -> 23.1%, reimb_trip 30.4% -> 39.1%; max_steps rate up 1.5% -> 3.5%; writes
+  94.7% -> 89.5%.
+- Encoder + v2 cascade: 91.5% synthetic, 90.6% real; not better than v2 alone on synthetic.
+- Cost and speed: categorize $0.50 / 1k calls, p50 1.18 s (8 concurrent); agent $0.0038 / task, test p50 7.9 s.
+- Labels: an operator review of the 142 most disputed real rows confirmed the labels (2 of 1,237 rows changed, every
+  arm moves by at most 0.2 points, no paired verdict changes). Headline numbers stay on the original labels.
+- Files: `results/stats_synth8k.md`, `results/agent_report_v2.md`, `results/private/stats_golden2.md` (aggregates).
 
 ## Easter egg: the cheap model beat the expensive one
 
@@ -135,9 +160,7 @@ evaluation method, v1 results, v1 error analysis, v2 changes, v2 results, Haiku 
 field is (Qwen3.5-9B, Qwen4-35B-A3B), demo, lessons, next steps.
 
 Placeholders (highlighted yellow until replaced; never fill with guesses):
-- v2: `{{V2_HEADLINE}}`, `{{V2_SYNTH}}`, `{{V2_GOLDEN}}`, `{{V2_AGENT_TEST}}`, `{{V2_AGENT_HELDOUT}}`, each with a
-  `_GAP` twin (gap, clustered CI, verdict), `{{V2_CRITICAL}}`, `{{V2_TAKEAWAY}}`, `{{V2_RESULT_FILES}}`,
-  `{{V2_TRAIN_COST}}`.
+- v2: filled on 2026-12-12 from section 5.
 - Cost: `{{BREAK_EVEN_HAIKU}}`, `{{BREAK_EVEN_SONNET}}` (from `results/cost/break_even.csv`), `{{GGUF_POINT}}`;
   figures `results/figures/cost_vs_accuracy.png` (cost slide) and `cost_curve_categorize.png` /
   `cost_curve_agent.png` (backup slide 17), from `scripts/figures.py`; a dashed box shows until each exists.

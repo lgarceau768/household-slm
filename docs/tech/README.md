@@ -2,7 +2,7 @@
 
 The system documentation for the household-slm project: a LoRA-tuned Qwen3-8B (thinking off) that tries to do the two
 LLM jobs of household-report-card (HRC) as well as Claude, for less money. Every command below was checked against the
-code's `--help` on 2026-12-11. Numbers marked `{{LIKE_THIS}}` are not measured yet (v2 is training).
+code's `--help` on 2026-12-11. Numbers marked `{{LIKE_THIS}}` are not measured yet (the extra candidates and the cost break-even).
 
 | Doc | What it covers |
 |---|---|
