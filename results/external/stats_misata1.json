@@ -127,6 +127,31 @@
         }
       },
       "invalid_rate": 0.0
+    },
+    "sagemaker:hrc-slm-tuned-v2": {
+      "n": 2000,
+      "accuracy": 0.9225,
+      "ci95": [
+        0.8957934990439771,
+        0.944361649279682
+      ],
+      "merchant_macro_accuracy": 0.9405192386254505,
+      "n_clusters": 1478,
+      "strata": {
+        "seen": {
+          "n": 63,
+          "accuracy": 0.7301587301587301
+        },
+        "strict_unseen": {
+          "n": 1766,
+          "accuracy": 0.928652321630804
+        },
+        "non_merchant": {
+          "n": 171,
+          "accuracy": 0.9298245614035088
+        }
+      },
+      "invalid_rate": 0.0
     }
   },
   "vs_ref": {
@@ -173,6 +198,17 @@
         -0.3259118900994789
       ],
       "mcnemar_p": 2.030434625572932e-204
+    },
+    "sagemaker:hrc-slm-tuned-v2": {
+      "n": 2000,
+      "a_only_correct": 19,
+      "b_only_correct": 143,
+      "diff": -0.062,
+      "diff_ci": [
+        -0.08933129147524248,
+        -0.039495337356006584
+      ],
+      "mcnemar_p": 1.0322666531873826e-24
     }
   }
 }

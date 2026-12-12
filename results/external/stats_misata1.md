@@ -9,6 +9,7 @@ Bootstrap: 2000 reps, seed 0, resampling merchants. Reference arm: `bedrock:clau
 | bedrock:claude-sonnet-5-5+json | 2000 | 98.4 | 97.8 to 99.0 | 98.3 | 1478 | 0.0 |
 | bedrock:claude-sonnet-5-5 | 2000 | 95.8 | 94.2 to 97.0 | 96.2 | 1478 | 2.6 |
 | encoder:modernbert-base-v2 | 2000 | 62.1 | 58.3 to 65.9 | 64.1 | 1478 | 0.0 |
+| sagemaker:hrc-slm-tuned-v2 | 2000 | 92.2 | 89.6 to 94.4 | 94.1 | 1478 | 0.0 |
 
 ## Corrected strata (accuracy %, n)
 
@@ -19,6 +20,7 @@ Bootstrap: 2000 reps, seed 0, resampling merchants. Reference arm: `bedrock:clau
 | bedrock:claude-sonnet-5-5+json | 98.4 (n=63) | 98.2 (n=1766) | 100.0 (n=171) |
 | bedrock:claude-sonnet-5-5 | 98.4 (n=63) | 95.5 (n=1766) | 97.1 (n=171) |
 | encoder:modernbert-base-v2 | 54.0 (n=63) | 60.4 (n=1766) | 83.0 (n=171) |
+| sagemaker:hrc-slm-tuned-v2 | 73.0 (n=63) | 92.9 (n=1766) | 93.0 (n=171) |
 
 ## Paired vs `bedrock:claude-haiku-5-5` (shared ids)
 
@@ -28,3 +30,4 @@ Bootstrap: 2000 reps, seed 0, resampling merchants. Reference arm: `bedrock:clau
 | bedrock:claude-sonnet-5-5+json | 2000 | -0.05 | -0.75 to +0.72 | 20 | 21 | 1.000 |
 | bedrock:claude-sonnet-5-5 | 2000 | -2.70 | -4.19 to -1.49 | 15 | 69 | 0.000 |
 | encoder:modernbert-base-v2 | 2000 | -36.35 | -40.13 to -32.59 | 9 | 736 | 0.000 |
+| sagemaker:hrc-slm-tuned-v2 | 2000 | -6.20 | -8.93 to -3.95 | 19 | 143 | 0.000 |
