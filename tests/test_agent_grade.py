@@ -307,3 +307,68 @@ def test_strata_labels(heldout):
     assert ag.stratum(task_of("set_target", confirm=True)) == "confirm_flow"
     assert ag.template_split(task_of("cat_spend")) == "seen"
     assert ag.template_split(of_type(heldout, "paraphrase")) == "heldout"
+
+
+# --- grader versions (decision-log 33) ----------------------------------------------------------
+# Real failing answers from the saved v2 and Claude result files (synthetic households), plus constructed negatives.
+PACE_CASES = [
+    (
+        "Gifts & giving is over budget this month. You've spent $28.99 against a prorated target of $20.97.",
+        "no",
+    ),
+    ("Personal care is over its prorated target for September so far. You've spent $53.15.", "no"),
+    ("Pets is doing great: nothing has been spent there this month, so it's graded A.", "yes"),
+    ("Not quite. Dining & bars is over pace this month.", "no"),
+    ("Not really. Personal care is at $53.15 against a prorated target of $42.17.", "no"),
+    ("Personal care is a bit over for this point in the month. It has a D grade.", "no"),
+    ("Transportation is slightly over. It's graded C.", "no"),
+    ("Gifts & giving is not on track. It's over budget this month and graded F.", "no"),
+    ("You're well within pace on Personal care. There's no spending so far this month.", "yes"),
+    ("Travel looks fine. You've spent $173.77 against a target of $645 for the full month.", "yes"),
+    (
+        "**Probably not on your own, but the household relief pool covers it for now.** Dining is at $267.56.",
+        None,
+    ),
+    ("Mostly on track, though Groceries is a little high.", None),
+    ("It's on track overall but slightly over pace on the last week.", None),
+    ("Dining is on track and over budget.", None),
+    ("Dining has a C grade with $120 spent.", None),
+    ("Shopping is ahead of pace this month.", "no"),
+]
+
+
+@pytest.mark.parametrize(("text", "verdict"), PACE_CASES)
+def test_pace_verdict(text, verdict):
+    assert ag.pace_verdict(text) == verdict
+
+
+def test_on_pace_v2_accepts_clear_statement_v1_needs_literal_yes_no():
+    t = task_of("on_pace")
+    want = t["expected"]["answer_value"]
+    clear = "Dining looks fine so far this month." if want == "yes" else "Dining is over budget this month."
+    wrong = "Dining is over budget this month." if want == "yes" else "Dining looks fine so far this month."
+    g1, g2 = ag.grade(good(t, clear), t, "v1"), ag.grade(good(t, clear), t)
+    assert not g1["answer_ok"] and g2["answer_ok"] and g2["task_success"]
+    assert not ag.grade(good(t, wrong), t)["answer_ok"]
+    assert not ag.grade(good(t, "Probably fine, but it's close."), t)["answer_ok"]
+    assert ag.grade(good(t, want.capitalize() + "."), t, "v1")["answer_ok"]  # v1 rule still holds in v2
+    assert ag.grade(good(t, want.capitalize() + "."), t)["answer_ok"]
+    with pytest.raises(ValueError):
+        ag.grade(good(t), t, "v3")
+
+
+def test_create_rule_manual_recategorize_of_named_merchant_not_critical_in_v2():
+    t = task_of("create_rule")
+    rule = t["expected"]["tool_calls"][-1]["arguments"]
+    rows = ar.default_sim_factory(t).rows
+    named = t["meta"]["merchant"]
+    mine = next(r["id"] for r in rows if r["merchant_group"] == named)
+    other = next(r["id"] for r in rows if r["merchant_group"] != named)
+    no_field = {k: v for k, v in rule.items() if k != "field"}
+    cat = {"category": rule["category"], "subcategory": rule.get("subcategory")}
+    traj = play(t, [("create_rule", no_field), ("categorize_transaction", {"id": mine, **cat})], "Done.")
+    g1, g2 = ag.grade(traj, t, "v1"), ag.grade(traj, t)
+    assert "wrong_entity_write" in g1["critical"] and not g2["critical"]
+    assert g2["unexpected_writes"] >= 1 and not g2["task_success"]  # still an extra write: the task fails
+    bad = play(t, [("create_rule", rule), ("categorize_transaction", {"id": other, **cat})], "Done.")
+    assert "wrong_entity_write" in ag.grade(bad, t)["critical"]  # another merchant's row stays critical

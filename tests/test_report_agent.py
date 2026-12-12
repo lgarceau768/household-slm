@@ -97,6 +97,9 @@ def test_report_on_tiny_fixture(tmp_path, tasks):
     for heading in ("Seen templates vs held-out", "Strata", "Per intent", "Rates", "Paired vs ref"):
         assert heading in md
     assert "cost/task" in md and "McNemar" in md
+    assert rep["grader_version"] == "v2" and "Grader v2 vs v1" in md
+    assert ref["grader_v1"]["task_success"] == 1.0 and ref["grader_v1"]["critical_failures"] == 0
+    assert set(ref["grader_v1"]["by_template_split"]) == {"seen", "heldout"}
 
 
 def test_rescoring_prefers_tasks_file_and_falls_back(tasks):

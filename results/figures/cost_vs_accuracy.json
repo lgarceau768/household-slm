@@ -135,10 +135,10 @@
     "lane": "agent",
     "arm": "bedrock:claude-sonnet-5-5",
     "label": "Claude Sonnet 5.5",
-    "acc": 0.95,
+    "acc": 0.96,
     "ci": [
-      0.92,
-      0.9766666666666667
+      0.93,
+      0.9833333333333333
     ],
     "usd_per_1k": 23.034526666666668,
     "basis": "measured tokens x list price"
@@ -147,10 +147,10 @@
     "lane": "agent",
     "arm": "bedrock:claude-haiku-5-5",
     "label": "Claude Haiku 5.5",
-    "acc": 0.92,
+    "acc": 0.93,
     "ci": [
-      0.89,
-      0.95
+      0.9,
+      0.9566666666666667
     ],
     "usd_per_1k": 1.1779476666666666,
     "basis": "measured tokens x list price"

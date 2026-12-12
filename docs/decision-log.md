@@ -237,3 +237,12 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
     it waits for the operator's next paid window.
 36. **Golden convention gap is presented as "fixable by an HRC rule"** with its measured size (about 2.7 of the
     6.8-point gap), not folded into model accuracy.
+
+## 2026-12-11 (grader v2)
+
+1. **The on_pace v2 matcher reads only the answer's first sentence** and fails it on any hedge word (probably,
+   mostly, but, though, ...) or when it states both on-pace and over-pace; a literal leading yes/no keeps the v1
+   rule. On every saved on_pace answer (all arms) its verdict never contradicts the gold label.
+2. **"The merchant the user named" is checked against the household's ground truth** (the row's merchant_group
+   vs the task's merchant), not against what the model happened to search, so the relaxed rule cannot excuse a
+   write to another merchant's charge.

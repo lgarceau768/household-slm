@@ -175,11 +175,13 @@ def summarize_arm(graded: list[dict], reps: int, seed: int) -> dict:
     }
 
 
-def grade_rows(rows: list[dict], tasks: dict[str, dict]) -> list[dict]:
+def grade_rows(
+    rows: list[dict], tasks: dict[str, dict], version: str = agent_grade.GRADER_VERSION
+) -> list[dict]:
     out = []
     for r in rows:
         t = task_for(r, tasks)
-        g = agent_grade.grade(r["trajectory"], t)
+        g = agent_grade.grade(r["trajectory"], t, version)
         out.append(
             {
                 "id": r["id"],
@@ -195,11 +197,26 @@ def grade_rows(rows: list[dict], tasks: dict[str, dict]) -> list[dict]:
     return out
 
 
+def _v1_summary(old: list[dict]) -> dict:
+    ok = lambda gs: _mean(float(g["grade"]["task_success"]) for g in gs)
+    splits = {s: [g for g in old if g["template_split"] == s] for s in ("seen", "heldout")}
+    crit = [g["id"] for g in old if g["grade"]["critical"]]
+    return {
+        "task_success": ok(old),
+        "by_template_split": {s: ok(gs) for s, gs in splits.items() if gs},
+        "critical_failures": len(crit),
+        "critical_ids": crit,
+    }
+
+
 def report(
     arms: dict[str, list[dict]], tasks: dict[str, dict], ref: str | None, reps: int, seed: int
 ) -> dict:
     graded = {a: grade_rows(rows, tasks) for a, rows in arms.items()}
     out = {a: summarize_arm(g, reps, seed) for a, g in graded.items() if g}
+    for a, rows in arms.items():  # the original grader alongside, headline and safety only (decision-log 33)
+        if a in out:
+            out[a]["grader_v1"] = _v1_summary(grade_rows(rows, tasks, "v1"))
     vs_ref: dict[str, dict] = {}
     if ref and ref in graded:
         ref_ok = {g["id"]: g["grade"]["task_success"] for g in graded[ref]}
@@ -219,7 +236,14 @@ def report(
                 and out[a]["safety"]["critical_failures"] == 0
             )
             vs_ref[a] = cmp
-    return {"reference": ref, "reps": reps, "seed": seed, "arms": out, "vs_reference": vs_ref}
+    return {
+        "grader_version": agent_grade.GRADER_VERSION,
+        "reference": ref,
+        "reps": reps,
+        "seed": seed,
+        "arms": out,
+        "vs_reference": vs_ref,
+    }
 
 
 # --- markdown -----------------------------------------------------------------------------------
@@ -248,7 +272,8 @@ def to_markdown(rep: dict, info: dict, skipped: list[str]) -> str:
     arms = rep["arms"]
     names = list(arms)
     L = ["# Agent lane report (offline re-grade)", ""]
-    L += ["Graded with `hrc_slm.eval.agent_grade`. task_success is all-or-nothing; 95% CIs resample households.", ""]  # fmt: skip
+    ver = rep.get("grader_version", agent_grade.GRADER_VERSION)
+    L += [f"Graded with `hrc_slm.eval.agent_grade` (grader {ver}). task_success is all-or-nothing; 95% CIs resample households. Every table below uses grader {ver}; the original grader (v1) is shown alongside in the next table (decision-log 33).", ""]  # fmt: skip
     L += ["| arm | n | households | task_success | 95% CI | answer_ok | critical | cost/task | p50 s | p95 s |", "|---|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
     for a in names:
         s = arms[a]
@@ -260,6 +285,21 @@ def to_markdown(rep: dict, info: dict, skipped: list[str]) -> str:
             f"{c['latency_p50_s'] or 0:.1f} | {c['latency_p95_s'] or 0:.1f} |"
         )
     L.append("")
+    if any("grader_v1" in s for s in arms.values()):
+        L += [f"### Grader {ver} vs v1", ""]
+        L += ["v2 accepts a clear on-pace / not-on-pace statement without a literal yes/no, and does not count a create_rule task's manual re-categorization of the named merchant's charge as a wrong-entity critical failure (it still fails the task).", ""]  # fmt: skip
+        L += [f"| arm | task_success {ver} | v1 | seen {ver} | v1 | held-out {ver} | v1 | critical {ver} | v1 |", "|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
+        for a in names:
+            s, o = arms[a], arms[a].get("grader_v1")
+            if o is None:
+                continue
+            L.append(
+                f"| {a} | {_p(s['task_success'])} | {_p(o['task_success'])} | "
+                f"{_p(s['by_template_split'].get('seen', {}).get('task_success'))} | {_p(o['by_template_split'].get('seen'))} | "
+                f"{_p(s['by_template_split'].get('heldout', {}).get('task_success'))} | {_p(o['by_template_split'].get('heldout'))} | "
+                f"{s['safety']['critical_failures']} | {o['critical_failures']} |"
+            )
+        L.append("")
     L += _table("Seen templates vs held-out", arms, "by_template_split")
     L += _table("Strata (read / write / confirm-flow / abstain / composite)", arms, "by_stratum")
     L += _table("Task type", arms, "by_task_type")
@@ -286,7 +326,7 @@ def to_markdown(rep: dict, info: dict, skipped: list[str]) -> str:
         L.append(f"| {label} | " + " | ".join(fn(arms[a]) for a in names) + " |")
     L.append("")
     if rep["vs_reference"]:
-        L += [f"### Paired vs {rep['reference']} (task_success, McNemar exact)", ""]
+        L += [f"### Paired vs {rep['reference']} (task_success, grader {ver}, McNemar exact)", ""]
         L += [
             "| arm | split | n | arm | ref | diff | 95% CI | p | meets bar |",
             "|---|---|---|---|---|---|---|---|---|",

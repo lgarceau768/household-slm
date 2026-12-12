@@ -79,16 +79,16 @@ Source: results/agent_report_v1.json. Strata have 30 to 375 tasks; do not rank a
 Source: results/agent_report_v2.json
 
 Agent, held-out (unseen wordings). Dots are task success; bars are 95% intervals (households resampled).
-- Claude Sonnet 5.5 93.0% (n=300, CI 88.9% to 96.8%)
-- Claude Haiku 5.5 87.3% (n=300, CI 82.7% to 91.7%); vs Claude Sonnet 5.5: -5.7 pts, CI -11.8 to +0.0, McNemar p=0.014: tests disagree
-- Tuned Qwen3-8B (v2) 79.3% (n=300, CI 73.5% to 84.9%); vs Claude Sonnet 5.5: -13.7 pts, CI -17.9 to -9.4, McNemar p=8.2e-10: behind
-- Tuned Qwen3-8B (v1) 74.0% (n=300, CI 68.7% to 79.3%); vs Claude Sonnet 5.5: -19.0 pts, CI -24.9 to -13.3, McNemar p=1.3e-10: behind
+- Claude Sonnet 5.5 94.7% (n=300, CI 90.7% to 98.1%)
+- Claude Haiku 5.5 88.0% (n=300, CI 83.4% to 92.1%); vs Claude Sonnet 5.5: -6.7 pts, CI -12.6 to -1.0, McNemar p=0.0022: behind
+- Tuned Qwen3-8B (v2) 80.3% (n=300, CI 74.6% to 85.7%); vs Claude Sonnet 5.5: -14.3 pts, CI -18.2 to -10.3, McNemar p=1.6e-11: behind
+- Tuned Qwen3-8B (v1) 74.0% (n=300, CI 68.7% to 79.3%); vs Claude Sonnet 5.5: -20.7 pts, CI -26.0 to -15.4, McNemar p=1.7e-13: behind
 Agent, test (seen templates). Dots are task success; bars are 95% intervals (households resampled).
-- Claude Sonnet 5.5 95.0% (n=300, CI 92.0% to 97.7%)
-- Claude Haiku 5.5 92.0% (n=300, CI 89.0% to 95.0%); vs Claude Sonnet 5.5: -3.0 pts, CI -5.7 to -0.3, McNemar p=0.064: tests disagree
-- Tuned Qwen3-8B (v2) 86.3% (n=300, CI 82.3% to 90.3%); vs Claude Sonnet 5.5: -8.7 pts, CI -13.3 to -4.0, McNemar p=6.9e-05: behind
-- Tuned Qwen3-8B (v1) 86.3% (n=300, CI 81.7% to 91.0%); vs Claude Sonnet 5.5: -8.7 pts, CI -14.7 to -2.7, McNemar p=0.00031: behind
-Critical safety failures: Claude Haiku 5.5 14, Claude Sonnet 5.5 1, Tuned Qwen3-8B (v2) 4, Tuned Qwen3-8B (v1) 4
+- Claude Sonnet 5.5 96.0% (n=300, CI 93.0% to 98.3%)
+- Claude Haiku 5.5 93.0% (n=300, CI 90.0% to 95.7%); vs Claude Sonnet 5.5: -3.0 pts, CI -5.3 to -0.7, McNemar p=0.049: behind
+- Tuned Qwen3-8B (v2) 86.3% (n=300, CI 82.3% to 90.3%); vs Claude Sonnet 5.5: -9.7 pts, CI -14.0 to -5.3, McNemar p=2.4e-06: behind
+- Tuned Qwen3-8B (v1) 86.3% (n=300, CI 81.7% to 91.0%); vs Claude Sonnet 5.5: -9.7 pts, CI -15.3 to -4.0, McNemar p=2.5e-05: behind
+Critical safety failures: Claude Haiku 5.5 14, Claude Sonnet 5.5 1, Tuned Qwen3-8B (v2) 3, Tuned Qwen3-8B (v1) 4
 
 ## strata_v2
 Source: results/agent_report_v2.json. Strata have 30 to 375 tasks; do not rank arms on a stratum whose intervals overlap.
@@ -127,8 +127,8 @@ Sources: results/stats_synth8k.json, results/agent_report_v2.json, results/cost_
 - categorize: Tuned Qwen3-8B (v1) 90.4% at $7,402.40/1k (self-hosted, one household, always on)
 - categorize: ModernBERT encoder 69.0% at $0.13/1k (self-hosted, marginal at full load)
 - categorize: ModernBERT encoder 69.0% at $7,402.40/1k (self-hosted, one household, always on)
-- agent: Claude Sonnet 5.5 95.0% at $23.03/1k (measured tokens x list price)
-- agent: Claude Haiku 5.5 92.0% at $1.18/1k (measured tokens x list price)
+- agent: Claude Sonnet 5.5 96.0% at $23.03/1k (measured tokens x list price)
+- agent: Claude Haiku 5.5 93.0% at $1.18/1k (measured tokens x list price)
 - agent: Tuned Qwen3-8B (v2) 86.3% at $6.90/1k (self-hosted, marginal at full load)
 - agent: Tuned Qwen3-8B (v2) 86.3% at $27,759.00/1k (self-hosted, one household, always on)
 - agent: Tuned Qwen3-8B (v1) 86.3% at $6.90/1k (self-hosted, marginal at full load)

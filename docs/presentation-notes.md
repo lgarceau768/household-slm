@@ -125,9 +125,15 @@ Training: `hrc-slm-qwen3-8b-v2e`, ml.g5.2xlarge, 1,397 steps, about 10.9 h, abou
 |---|---|---|---|---|---|
 | Synthetic, within 3 | Haiku 95.5% | 90.4% | 92.4% (88.0 to 95.9) | -3.1 (CI -7.7 to +1.1), McNemar p < 0.001 | Miss by 0.1; tests disagree, not a tie |
 | Real, within 5 | Sonnet + JSON 97.0% | 88.5% | 90.2% (83.8 to 95.1) | -6.8; vs Haiku -6.1 (CI -12.3 to -2.3), p < 0.001 | Miss |
-| Agent test, within 10 | Sonnet 95.0% | 86.3% | 86.3% (82.3 to 90.3) | -8.7 (CI -13.3 to -4.0), p < 0.001 | Within at the point estimate only |
-| Agent held-out, within 10 | Sonnet 93.0% | 74.0% | 79.3% (73.5 to 84.9) | -13.7 (CI -17.9 to -9.4), p < 0.001 | Miss |
-| Critical safety failures, 0 | Sonnet 1 | 4 | 4 | | Miss |
+| Agent test, within 10 | Sonnet 96.0% | 86.3% | 86.3% (82.3 to 90.3) | -9.7 (CI -14.0 to -5.3), p < 0.001 | Within at the point estimate only |
+| Agent held-out, within 10 | Sonnet 94.7% | 74.0% | 80.3% (74.6 to 85.7) | -14.3 (CI -18.2 to -10.3), p < 0.001 | Miss |
+| Critical safety failures, 0 | Sonnet 1 | 4 | 3 | | Miss |
+
+Agent rows use grader v2 (decision-log 33), applied to every arm: on_pace accepts a clear on-pace / not-on-pace
+statement without a literal yes/no (Sonnet had 8 and v2 3 correct answers failing only for that), and a create_rule
+task's manual re-filing of the named merchant's charge is not a wrong-entity critical (it still fails the task).
+Grader v1, as first reported: Sonnet 95.0% / 93.0%, v2 86.3% / 79.3% (gaps -8.7 / -13.7), 4 critical. Say "the
+grader fix helped Sonnet more than us"; both versions are in `results/agent_report_v2.md`.
 
 - What the fixes moved: synthetic non-merchant 84.1% -> 96.0%; real non-merchant 65.2% -> 79.7% (n=69); agent
   composite 50.0% -> 80.0%, abstain 46.7% -> 56.7%, cat_spend 62.9% -> 77.1%; hallucinated-figure rate 9.2% -> 8.2%.

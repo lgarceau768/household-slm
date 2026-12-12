@@ -35,6 +35,14 @@
 - Agent: test **86.3%** (unchanged), held-out **79.3%** (v1 74.0%) vs Sonnet 95.0% / 93.0%; abstain 46.7% -> 56.7%,
   composite 50% -> 80%; hallucinated-figure rate 9.2% -> 8.2%; 4 critical safety failures (v1 also 4); max_steps
   3.5% (v1 1.5%).
+- Grader v2 (decision-log 33, applied to every arm; the numbers above are grader v1): on_pace accepts a clear
+  on-pace / not-on-pace statement without a literal yes/no, and a create_rule task's manual re-categorization of the
+  named merchant's charge is no longer a wrong-entity critical (still a failed task). Found by reading trajectories:
+  3 v2 and 8 Sonnet on_pace answers were right but did not start with yes/no, and test-0-00107's extra write hit
+  the merchant the user named. Under v2: tuned v2 test **86.3%** / held-out **80.3%** vs Sonnet **96.0% / 94.7%**
+  (gaps -9.7, CI -14.0 to -5.3 / -14.3, CI -18.2 to -10.3; both p &lt; 0.001), **3 critical** (Sonnet 1); Haiku
+  93.0% / 88.0%; tuned v1 unchanged (86.3% / 74.0%, 4 critical). The fix helps Sonnet more than v2, so the
+  held-out gap widens slightly. `results/agent_report_v2.md` now shows both grader versions; the bar still misses.
 - Encoder + v2 cascade: 91.5% synthetic, 90.6% golden.
 - Verdict: v2 improves every lane but still misses all three bars (synthetic by 0.1 point at the point estimate).
   Per the plan, v2 is the reported Qwen3-8B result; next are the slated candidates (Qwen3.5-9B LoRA, untuned
@@ -50,7 +58,8 @@ frontier arm; agent within 10 points of Sonnet. All comparisons paired on the sa
 |---|---|---|---|---|---|
 | Synthetic, within 3 | Haiku 95.5% (8,000 rows) | 90.4% | 92.4% (CI 88.0 to 95.9) | -3.1 (CI -7.7 to +1.1, p < 0.001) | **Miss** (by 0.1) |
 | Real data, within 5 | Sonnet + JSON 97.0%; Haiku 96.4% | 88.5% | 90.2% (CI 83.8 to 95.1) | -6.8 vs Sonnet + JSON; -6.1 vs Haiku | **Miss** |
-| Agent, within 10 of Sonnet on test and held-out, 0 critical | Sonnet 95.0% / 93.0% | 86.3% / 74.0%, 4 critical | 86.3% / 79.3%, 4 critical | -8.7 / -13.7 | **Miss** |
+| Agent, within 10 of Sonnet on test and held-out, 0 critical (grader v1) | Sonnet 95.0% / 93.0% | 86.3% / 74.0%, 4 critical | 86.3% / 79.3%, 4 critical | -8.7 / -13.7 | **Miss** |
+| Agent, same bar (grader v2, headline; decision-log 33) | Sonnet 96.0% / 94.7% | 86.3% / 74.0%, 4 critical | 86.3% / 80.3%, 3 critical | -9.7 / -14.3 | **Miss** |
 
 Decision rule (operator plan): it already misses one bar, so v1 does not pass. Run the v2 retrain once
 (`docs/plans/retrain-v2.md`) and evaluate v2 against the same rows; whatever v2 scores is the reported result.

@@ -346,18 +346,22 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
     <tr><th>Bar</th><th class="num">Best frontier</th><th class="num">v1</th><th class="num">v2</th><th>v2 gap (95% CI), verdict</th></tr>
     <tr><td>Synthetic (8,000)</td><td class="num">Haiku 95.5%</td><td class="num">90.4%</td><td class="num">92.4%</td><td>&minus;3.1 (&minus;7.7 to +1.1), McNemar p &lt; 0.001: tests disagree; miss by 0.1</td></tr>
     <tr><td>Real data (1,237)</td><td class="num">Sonnet+JSON 97.0%</td><td class="num">88.5%</td><td class="num">90.2%</td><td>&minus;6.8; vs Haiku &minus;6.1 (&minus;12.3 to &minus;2.3): miss</td></tr>
-    <tr><td>Agent, test</td><td class="num">Sonnet 95.0%</td><td class="num">86.3%</td><td class="num">86.3%</td><td>&minus;8.7 (&minus;13.3 to &minus;4.0), unchanged from v1</td></tr>
-    <tr><td>Agent, held-out</td><td class="num">Sonnet 93.0%</td><td class="num">74.0%</td><td class="num">79.3%</td><td>&minus;13.7 (&minus;17.9 to &minus;9.4): miss</td></tr>
-    <tr><td>Critical failures</td><td class="num">Sonnet 1</td><td class="num">4</td><td class="num">4</td><td>bar: 0</td></tr>
+    <tr><td>Agent, test*</td><td class="num">Sonnet 96.0%</td><td class="num">86.3%</td><td class="num">86.3%</td><td>&minus;9.7 (&minus;14.0 to &minus;5.3), unchanged from v1</td></tr>
+    <tr><td>Agent, held-out*</td><td class="num">Sonnet 94.7%</td><td class="num">74.0%</td><td class="num">80.3%</td><td>&minus;14.3 (&minus;18.2 to &minus;10.3): miss</td></tr>
+    <tr><td>Critical failures*</td><td class="num">Sonnet 1</td><td class="num">4</td><td class="num">3</td><td>bar: 0: miss</td></tr>
   </table>
-  <div class="callout">The fixes closed what they targeted (synthetic non-merchant 84.1% &rarr; 96.0%, agent composite 50% &rarr; 80%), but arithmetic intents barely moved and critical failures stayed at 4. v2 is the reported Qwen3-8B result.</div>
+  <div class="callout">The fixes closed what they targeted (synthetic non-merchant 84.1% &rarr; 96.0%, agent composite 50% &rarr; 80%), but arithmetic intents barely moved and critical failures are still 3. v2 is the reported Qwen3-8B result.</div>
+  <p class="tiny">*Agent grader v2, applied to every arm: a clear "on pace" / "over budget" answer counts without a literal yes/no, and re-filing the charge of the merchant the user named is not a wrong-entity critical. Grader v1 (as first reported): Sonnet 95.0% / 93.0%, v2 86.3% / 79.3%, 4 critical.</p>
   <p class="tiny">Real-data labels: an operator review of the 142 most disputed rows confirmed them (2 of 1,237 rows changed, no verdict moved).</p>
   <div class="footer"><span>results/stats_synth8k.md, results/agent_report_v2.md, results/private/stats_golden2.md (aggregates)</span><span>v2</span></div>
   <aside class="notes">
     Verdict first: v2 passes no bar. Synthetic is the closest: 3.1 points behind Haiku, 0.1 outside the margin. Its
     interval includes zero but McNemar says p &lt; 0.001, so the tests disagree; do not call it a tie. Real data 90.2%
-    (CI 83.8 to 95.1), 6.8 behind Sonnet + JSON. Agent held-out up from 74.0% to 79.3%, test unchanged at 86.3%,
-    still 4 critical safety failures. What moved: the two template failures (non-merchant rows 84.1% to 96.0%),
+    (CI 83.8 to 95.1), 6.8 behind Sonnet + JSON. Agent held-out up from 74.0% to 80.3%, test unchanged at 86.3%,
+    3 critical safety failures. The agent numbers use the fixed grader: reading trajectories showed correct on_pace
+    answers failing for not starting with yes or no (Sonnet 8, v2 3), and one create_rule write to the merchant the
+    user named counted as critical. The fix applies to every arm, helps Sonnet more than v2, and the old numbers stay
+    in the report (79.3% held-out, 4 critical). What moved: the two template failures (non-merchant rows 84.1% to 96.0%),
     composite tasks 50% to 80%, abstain 47% to 57%. What did not: arithmetic intents (compare_months about 23%).
     Per the pre-registered rule, whatever v2 scored is the reported result; there is no v3.
   </aside>
@@ -379,7 +383,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
     98.2%, p = 1.0). Plain Sonnet's deficit is format, not knowledge: it sometimes answers in prose. So the realistic
     competitor for a small self-hosted model is not "an expensive frontier model", it is the cheapest frontier
     tier with structured output. That changes the cost question on the next slide. On the agent lane it is different:
-    Sonnet leads Haiku (94.0% vs 89.7%) and Haiku had 14 critical safety failures.
+    Sonnet leads Haiku (95.3% vs 90.5%, test and held-out combined, grader v2) and Haiku had 14 critical safety failures.
   </aside>
 </section>
 
