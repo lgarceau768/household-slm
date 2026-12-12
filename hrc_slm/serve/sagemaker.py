@@ -295,9 +295,24 @@ def endpoint_exists(c: Clients, endpoint: str) -> bool:
         raise
 
 
+# Multi-GPU L40S instances for the bring-your-own vLLM profile (Qwen4): shard with tensor parallelism, and use an
+# fp8 KV cache because NVFP4 KV needs Hopper/Blackwell (L40S is Ada). Fallback when ml.p5.4xlarge has no capacity.
+BYO_INSTANCE_OVERRIDES = {
+    "ml.g6e.12xlarge": {"SM_VLLM_TENSOR_PARALLEL_SIZE": "4", "SM_VLLM_KV_CACHE_DTYPE": "fp8"},
+    "ml.g6e.24xlarge": {"SM_VLLM_TENSOR_PARALLEL_SIZE": "4", "SM_VLLM_KV_CACHE_DTYPE": "fp8"},
+}
+
+
+def container_env(cfg: DeployConfig) -> dict:
+    env = dict(cfg.profile.environment)
+    if not cfg.profile.dlc_image:
+        env.update(BYO_INSTANCE_OVERRIDES.get(cfg.instance_type, {}))
+    return env
+
+
 def model_request(cfg: DeployConfig) -> dict:
     n = names(cfg.endpoint)
-    container: dict = {"Image": cfg.image_uri, "Environment": dict(cfg.profile.environment)}
+    container: dict = {"Image": cfg.image_uri, "Environment": container_env(cfg)}
     if cfg.profile.needs_model_s3:
         if not cfg.model_s3:
             raise ValueError(f"{cfg.model} serves a merged model from S3: model_s3 is required")
