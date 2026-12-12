@@ -13,6 +13,63 @@
       ]
     },
     {
+      "arm": "sagemaker:hrc-slm-tuned-v2",
+      "label": "Tuned Qwen3-8B (v2)",
+      "n": 8000,
+      "acc": 0.924125,
+      "ci": [
+        0.879927149733316,
+        0.9587604290822408
+      ],
+      "vs_ref": {
+        "diff": -0.031,
+        "diff_ci": [
+          -0.07722991689750693,
+          0.010999755560987534
+        ],
+        "p": 1.1068486169665396e-19,
+        "verdict": "tests disagree"
+      }
+    },
+    {
+      "arm": "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned-v2",
+      "label": "Encoder + v2 cascade",
+      "n": 8000,
+      "acc": 0.915125,
+      "ci": [
+        0.8721056932715882,
+        0.9497001590992534
+      ],
+      "vs_ref": {
+        "diff": -0.04,
+        "diff_ci": [
+          -0.08046930552263569,
+          -0.004985044865403789
+        ],
+        "p": 1.7020204173146585e-33,
+        "verdict": "behind"
+      }
+    },
+    {
+      "arm": "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned",
+      "label": "Encoder + v1 cascade",
+      "n": 8000,
+      "acc": 0.914,
+      "ci": [
+        0.8806321013451743,
+        0.9448992852501624
+      ],
+      "vs_ref": {
+        "diff": -0.041125,
+        "diff_ci": [
+          -0.07379222875590914,
+          -0.011253395421032208
+        ],
+        "p": 1.5445061082293642e-35,
+        "verdict": "behind"
+      }
+    },
+    {
       "arm": "sagemaker:hrc-slm-tuned",
       "label": "Tuned Qwen3-8B (v1)",
       "n": 8000,
@@ -28,6 +85,25 @@
           -0.004455760661998727
         ],
         "p": 1.1584499147365112e-42,
+        "verdict": "behind"
+      }
+    },
+    {
+      "arm": "encoder:modernbert-base-v2",
+      "label": "ModernBERT encoder",
+      "n": 8000,
+      "acc": 0.690125,
+      "ci": [
+        0.6305592786645546,
+        0.7451072307512012
+      ],
+      "vs_ref": {
+        "diff": -0.265,
+        "diff_ci": [
+          -0.32162264627827625,
+          -0.21444967983568927
+        ],
+        "p": 0.0,
         "verdict": "behind"
       }
     }

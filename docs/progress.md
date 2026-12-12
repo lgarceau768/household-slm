@@ -24,17 +24,33 @@
 - Agent held-out (300 tasks, new phrasings, abstain, composite, new households): tuned 74.0%; abstain 46.7%, composite 50.0%. Haiku and Sonnet have not run the held-out set yet.
 - Verdict: v1 misses all three bars. Per the decision rule, next is retrain v2 (needs operator OK on cost).
 
+## 2026-12-12
+
+- v2 (`hrc-slm-qwen3-8b-v2e`, ml.g5.2xlarge, about 10.9 h, about $16.50) evaluated on one g5.2xlarge (deployed in
+  minutes this time), torn down 07:33 UTC; cost watch back to $0/h.
+- Synthetic 8,000: **92.4%** (CI 88.0 to 95.9) vs Haiku 95.5%: **-3.1** (CI -7.7 to +1.1, McNemar p < 0.001). v1 was
+  -5.1. Non-merchant rows 84.1% -> 96.0% (the payroll/interest template fix worked).
+- Real data (golden): **90.2%** (CI 83.8 to 95.1) vs Sonnet+JSON 97.0% (-6.8) and Haiku 96.4% (-6.1, CI -12.3 to
+  -2.3). v1 was 88.5%. Strict-unseen merchants 82.6% (v1 81.6%); non-merchant 79.7% (v1 65.2%).
+- Agent: test **86.3%** (unchanged), held-out **79.3%** (v1 74.0%) vs Sonnet 95.0% / 93.0%; abstain 46.7% -> 56.7%,
+  composite 50% -> 80%; hallucinated-figure rate 9.2% -> 8.2%; 4 critical safety failures (v1 also 4); max_steps
+  3.5% (v1 1.5%).
+- Encoder + v2 cascade: 91.5% synthetic, 90.6% golden.
+- Verdict: v2 improves every lane but still misses all three bars (synthetic by 0.1 point at the point estimate).
+  Per the plan, v2 is the reported Qwen3-8B result; next are the slated candidates (Qwen3.5-9B LoRA, untuned
+  Qwen4-35B-A3B reference).
+
 ## Bar check (decision table)
 
 Bars from the plan: synthetic within 3 points of the best frontier arm; real (golden) within 5 points of the best
 frontier arm; agent within 10 points of Sonnet. All comparisons paired on the same items, with merchant-clustered
 (or household-clustered) 95% intervals.
 
-| Bar | Best frontier arm | Tuned v1 | Gap | Verdict | Status |
+| Bar | Best frontier arm | Tuned v1 | Tuned v2 | Gap (v2) | Verdict |
 |---|---|---|---|---|---|
-| Synthetic, within 3 | Haiku 95.5% on 8,000 rows (Haiku + JSON 98.4% on the 500-row subset; not run on 8,000) | 90.4% (CI 85.6 to 94.3) | -5.1 vs Haiku (CI -10.2 to -0.5, p < 0.001); -8.0 vs Haiku + JSON on the 500 shared rows | **Miss** | Known |
-| Real data, within 5 | Sonnet + JSON 97.0% (CI 93.7 to 99.0); Haiku 96.4% | 88.5% (CI 81.8 to 93.7); strict-unseen 81.6% vs 94.6% | -8.5 vs Sonnet + JSON; -7.8 vs Haiku (CI -14.3 to -3.5, p < 0.001) | **Miss** | Done (`results/private/stats_golden2.md`) |
-| Agent, within 10 of Sonnet, 0 critical | Sonnet 95.0% task_success (CI 92.0 to 97.7) on test | test 86.3% (CI 81.7 to 91.0); held-out 74.0%; 4 critical (wrong-entity / unconfirmed writes) | -8.7 on test (CI -14.7 to -2.7, p < 0.001); held-out reference not run | **Miss** (critical safety failures) | Done (`results/agent_report_v1.md`) |
+| Synthetic, within 3 | Haiku 95.5% (8,000 rows) | 90.4% | 92.4% (CI 88.0 to 95.9) | -3.1 (CI -7.7 to +1.1, p < 0.001) | **Miss** (by 0.1) |
+| Real data, within 5 | Sonnet + JSON 97.0%; Haiku 96.4% | 88.5% | 90.2% (CI 83.8 to 95.1) | -6.8 vs Sonnet + JSON; -6.1 vs Haiku | **Miss** |
+| Agent, within 10 of Sonnet on test and held-out, 0 critical | Sonnet 95.0% / 93.0% | 86.3% / 74.0%, 4 critical | 86.3% / 79.3%, 4 critical | -8.7 / -13.7 | **Miss** |
 
 Decision rule (operator plan): it already misses one bar, so v1 does not pass. Run the v2 retrain once
 (`docs/plans/retrain-v2.md`) and evaluate v2 against the same rows; whatever v2 scores is the reported result.

@@ -28,6 +28,31 @@
       },
       "invalid_rate": 0.01525
     },
+    "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned-v2": {
+      "n": 8000,
+      "accuracy": 0.915125,
+      "ci95": [
+        0.8721056932715882,
+        0.9497001590992534
+      ],
+      "merchant_macro_accuracy": 0.9099205634788214,
+      "n_clusters": 145,
+      "strata": {
+        "seen": {
+          "n": 351,
+          "accuracy": 0.8917378917378918
+        },
+        "strict_unseen": {
+          "n": 6315,
+          "accuracy": 0.901821060965954
+        },
+        "non_merchant": {
+          "n": 1334,
+          "accuracy": 0.9842578710644677
+        }
+      },
+      "invalid_rate": 0.002
+    },
     "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned": {
       "n": 8000,
       "accuracy": 0.914,
@@ -78,6 +103,31 @@
       },
       "invalid_rate": 0.0
     },
+    "sagemaker:hrc-slm-tuned-v2": {
+      "n": 8000,
+      "accuracy": 0.924125,
+      "ci95": [
+        0.879927149733316,
+        0.9587604290822408
+      ],
+      "merchant_macro_accuracy": 0.9225873671095977,
+      "n_clusters": 145,
+      "strata": {
+        "seen": {
+          "n": 351,
+          "accuracy": 0.8461538461538461
+        },
+        "strict_unseen": {
+          "n": 6315,
+          "accuracy": 0.9208234362628662
+        },
+        "non_merchant": {
+          "n": 1334,
+          "accuracy": 0.9602698650674663
+        }
+      },
+      "invalid_rate": 0.002
+    },
     "sagemaker:hrc-slm-tuned": {
       "n": 8000,
       "accuracy": 0.90425,
@@ -105,6 +155,17 @@
     }
   },
   "vs_ref": {
+    "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned-v2": {
+      "n": 8000,
+      "a_only_correct": 202,
+      "b_only_correct": 522,
+      "diff": -0.04,
+      "diff_ci": [
+        -0.08046930552263569,
+        -0.004985044865403789
+      ],
+      "mcnemar_p": 1.7020204173146585e-33
+    },
     "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned": {
       "n": 8000,
       "a_only_correct": 196,
@@ -126,6 +187,17 @@
         -0.21444967983568927
       ],
       "mcnemar_p": 0.0
+    },
+    "sagemaker:hrc-slm-tuned-v2": {
+      "n": 8000,
+      "a_only_correct": 253,
+      "b_only_correct": 501,
+      "diff": -0.031,
+      "diff_ci": [
+        -0.07722991689750693,
+        0.010999755560987534
+      ],
+      "mcnemar_p": 1.1068486169665396e-19
     },
     "sagemaker:hrc-slm-tuned": {
       "n": 8000,

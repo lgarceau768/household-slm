@@ -9,7 +9,7 @@ Endpoint ml.g5.2xlarge at $1.52/h, target utilization 0.5, training amortized $0
 | Claude haiku | bedrock:claude-haiku-5-5 (full8k) | 0.00014 | 8000 |
 | Claude opus | bedrock:claude-opus-5-5 (base1) | 0.00554 | 500 |
 | Claude sonnet | bedrock:claude-sonnet-5-5 (base1) | 0.00276 | 500 |
-| self-hosted | sagemaker:hrc-slm-tuned (full8k) | 0.152 instance-s (latency 1.21 s / concurrency 8) | 8000 |
+| self-hosted | sagemaker:hrc-slm-tuned-v2 (full8k) | 0.149 instance-s (latency 1.19 s / concurrency 8) | 8000 |
 
 Monthly $ at one household (150 calls/month, assumed):
 
@@ -35,7 +35,7 @@ Monthly $ at one household (150 calls/month, assumed):
 |---|---|---|---|
 | Claude haiku | bedrock:claude-haiku-5-5 (test1) | 0.00118 | 300 |
 | Claude sonnet | bedrock:claude-sonnet-5-5 (test1) | 0.02303 | 300 |
-| self-hosted | sagemaker:hrc-slm-tuned (test3) | 7.848 instance-s (latency 7.85 s / concurrency 1) | 300 |
+| self-hosted | sagemaker:hrc-slm-tuned-v2 (test3) | 8.171 instance-s (latency 8.17 s / concurrency 1) | 300 |
 
 Monthly $ at one household (40 tasks/month, assumed):
 
@@ -43,7 +43,7 @@ Monthly $ at one household (40 tasks/month, assumed):
 - claude_sonnet: $0.9214
 - sagemaker_always_on: $1,110.36
 - sagemaker_scale_to_zero: $167.20
-- local_gguf_estimate: $0.0018
+- local_gguf_estimate: $0.0019
 
 | break-even (self-hosted <= Claude from here up) | tasks/month | households |
 |---|---|---|

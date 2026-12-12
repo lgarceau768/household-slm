@@ -387,10 +387,16 @@ items:
   - at: '2026-12-11T14:35:54-05:00'
     by: main-session
     text: g6e capacity gone; v2 training as hrc-slm-qwen3-8b-v2e on ml.g5.2xlarge, ETA ~06:00 UTC 12-12
+  - at: '2026-12-12T02:34:44-05:00'
+    by: main-session
+    text: 'v2 eval done: synth 92.4% (-3.1 vs Haiku), golden 90.2%, agent 86.3%/79.3% held-out, 4 critical. Improves every lane; misses all bars. Endpoint torn down 07:33 UTC.'
+  - at: '2026-12-12T02:34:44-05:00'
+    by: main-session
+    text: status doing -> done
   owner: agent
   priority: 2
   rubric: I.model
-  status: doing
+  status: done
   title: 'Retrain v2 (conditional, about $22): realistic descriptors, more brands, real-like resample, top_merchant truncation, all trajectories + mark_reimb'
 - depends_on:
   - bar-decision

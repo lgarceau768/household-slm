@@ -46,9 +46,15 @@ def label(arm: str) -> str:
     if m:
         s = f"Claude {m.group(1).title()} {m.group(2)}.{m.group(3)}"
         return s + (" + JSON" if re.search(r"[+?-]json", arm) else "")
+    if arm.startswith("cascade:"):
+        return "Encoder + v2 cascade" if arm.endswith("-v2") else "Encoder + v1 cascade"
     name = arm.split(":", 1)[-1].split("@", 1)[0]
     if name == "hrc-slm-tuned":
         return "Tuned Qwen3-8B (v1)"
+    if name == "hrc-slm-tuned-v2":
+        return "Tuned Qwen3-8B (v2)"
+    if arm.startswith("encoder:"):
+        return "ModernBERT encoder"
     return name
 
 
