@@ -292,3 +292,6 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
     reference now runs on **ml.g6e.12xlarge** in us-west-2 (4x L40S 48 GB, tensor parallel 4, fp8 KV cache because
     NVFP4 KV needs Hopper or newer; $13.12/h, about 1.7x the p5). Same arms and sets; its cost per call is reported
     at this instance's price, and the slides note that a p5.4xlarge would cost about 40% less per hour.
+43. **Qwen4 reference paused after three capacity failures** (p5.4xlarge in us-west-2 and us-east-1, g6e.12xlarge in
+    us-west-2; about 30 min each, no charge). The remaining instance types with quota (p4d.24xlarge, p5.48xlarge) cost
+    several times more per hour, so the operator decides; a retry later today on the same types is the default.
