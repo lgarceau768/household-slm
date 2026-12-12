@@ -48,6 +48,8 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 
 - "also really we need to consider public models best suited for our problem from hugging face - send to subagent"
 
+- 2026-12-12: "alright so ensure we pause and stop and teardown so billing does not go overnight - prior to our credentials running out."
+
 ## Open (waiting on me)
 
 See [docs/open-questions.md](open-questions.md).

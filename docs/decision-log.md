@@ -209,3 +209,9 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 31. **AWS session credentials last about 12 h** (expired 01:23 UTC 2026-12-12). The v2 deploy/eval script now waits
     for valid credentials before deploying and retries teardown for up to 8 h, so an expiry mid-run delays teardown
     until the operator refreshes instead of abandoning it. Deploys should start only with most of a session left.
+
+## 2026-12-12 (main session)
+
+32. **Hard stop before the credentials expire (~13:28 UTC):** the v2 eval script will not start a deploy after 10:30 UTC,
+    and a separate watchdog stops any running eval and tears down `hrc-slm-tuned-v2` at 12:30 UTC, retrying for
+    50 min. Whatever evals finish by then are kept; the rest wait for the next session.
