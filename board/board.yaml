@@ -222,6 +222,26 @@ items:
   status: done
   title: Encoder classifier arm (ModernBERT) for categorization, local
 - depends_on: []
+  due: null
+  id: grader-v2
+  lane: eval
+  links: []
+  notes:
+  - at: '2026-12-12T02:47:49-05:00'
+    by: grader-v2-agent
+    text: added
+  - at: '2026-12-12T02:47:49-05:00'
+    by: grader-v2-agent
+    text: status todo -> doing
+  - at: '2026-12-12T02:48:47-05:00'
+    by: grader-v2-agent
+    text: status doing -> done
+  owner: agent
+  priority: 1
+  rubric: I.model
+  status: done
+  title: 'Agent grader v2 (decision-log 33): on_pace and create_rule fixes, both versions reported'
+- depends_on: []
   due: '2026-12-14'
   id: hf-model-survey
   lane: eval
