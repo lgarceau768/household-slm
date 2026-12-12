@@ -242,6 +242,30 @@ items:
   status: done
   title: 'Agent grader v2 (decision-log 33): on_pace and create_rule fixes, both versions reported'
 - depends_on: []
+  due: '2026-12-15'
+  id: hf-external-data
+  lane: categorize
+  links:
+  - docs/plans/external-data.md
+  notes:
+  - at: '2026-12-12T09:36:39-05:00'
+    by: hf-data-agent
+    text: added
+  - at: '2026-12-12T09:36:39-05:00'
+    by: hf-data-agent
+    text: status todo -> doing
+  - at: '2026-12-12T09:44:55-05:00'
+    by: hf-data-agent
+    text: misata CC-BY-4.0 preview -> 2,000-row external test (1,472 unseen merchants, 40 subcats); encoder 62.1% cat / 40.9% cat_sub local; LLM arms pending (paid). docs/plans/external-data.md
+  - at: '2026-12-12T09:44:55-05:00'
+    by: hf-data-agent
+    text: status doing -> done
+  owner: agent
+  priority: 2
+  rubric: I.model
+  status: done
+  title: Public HF transaction data as an external test set
+- depends_on: []
   due: '2026-12-14'
   id: hf-model-survey
   lane: eval
