@@ -255,3 +255,13 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    every arm. It is a user message (the Arm protocol has no tools-off switch); tool calls in it are dropped.
 3. **On by default everywhere run_task is used** (eval, smoke, teacher distillation), with `guard=False` to
    reproduce the old loop. Guarded runs go to `results/guard/` so they never merge with unguarded files.
+
+## 2026-12-12 (main session, paid window 2)
+
+37. **The step guard is the standard agent loop from now on.** Every new agent run (Qwen3.5-9B, Qwen4 reference) uses it;
+    tuned v2 and Haiku held-out are re-run with it into `results/guard/` (the unguarded files stay as recorded).
+    Sonnet needs no re-run: the offline check found 0 of its 600 trajectories would change.
+38. **Paid window 2026-12-12 runs in parallel, with hard stops:** Qwen3.5-9B training (g6e.2xlarge) -> its eval on
+    g5.2xlarge; v2 guard re-run on a second g5.2xlarge (quota 2); Qwen4 reference on p5.4xlarge once its image is
+    pushed. No deploy starts after 19:30 UTC, evals stop at 23:00 UTC, and a watchdog tears down every hrc endpoint
+    at 23:15 UTC so nothing bills overnight.
