@@ -444,6 +444,30 @@ items:
   rubric: III.demo
   status: doing
   title: 'Slides + presentation (incl. the Haiku easter egg: the cheap model beat the expensive one), reworded per the audit claims table'
+- depends_on: []
+  due: '2026-12-14'
+  id: step-guard
+  lane: agent
+  links:
+  - docs/plans/step-guard.md
+  notes:
+  - at: '2026-12-12T09:03:36-05:00'
+    by: step-guard-agent
+    text: added
+  - at: '2026-12-12T09:03:36-05:00'
+    by: step-guard-agent
+    text: status todo -> doing
+  - at: '2026-12-12T09:07:08-05:00'
+    by: step-guard-agent
+    text: 'Done (559d137). Guard on by default in run_task. Offline: Sonnet 0/600 runs change (baselines valid); Haiku held-out 2 tasks; tuned v2 3 test + 23 held-out (all 21 max_steps). Needs paid v2 re-run into results/guard (docs/plans/step-guard.md).'
+  - at: '2026-12-12T09:07:08-05:00'
+    by: step-guard-agent
+    text: status doing -> done
+  owner: agent
+  priority: 1
+  rubric: II.pipeline
+  status: done
+  title: Inference-pipeline guard against agent loops (repeated identical calls, last-step answer turn), all arms; decision-log 35
 - depends_on:
   - tech-docs
   - slides
