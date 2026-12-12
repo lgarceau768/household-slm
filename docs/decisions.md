@@ -52,6 +52,8 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 
 - 2026-12-12, after the v2 results and the check-in questions (Qwen3.5-9B full run; untuned Qwen4 reference): "continue creds refreshed"
 
+- 2026-12-12: "also if we need an additional financial dataset from hugging face to suppliment my own handcrafted one we can do that as well and bring it in (with a subagent)"
+
 ## Open (waiting on me)
 
 See [docs/open-questions.md](open-questions.md).

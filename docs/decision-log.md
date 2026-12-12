@@ -265,3 +265,7 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
     g5.2xlarge; v2 guard re-run on a second g5.2xlarge (quota 2); Qwen4 reference on p5.4xlarge once its image is
     pushed. No deploy starts after 19:30 UTC, evals stop at 23:00 UTC, and a watchdog tears down every hrc endpoint
     at 23:15 UTC so nothing bills overnight.
+39. **Public Hugging Face transaction data is brought in first as an independent external test set, not as training
+    data.** Our synthetic generator and the teacher share assumptions with our own test sets; a dataset nobody on
+    the project wrote measures generalization honestly for every arm. Only if it maps cleanly to the HRC taxonomy and
+    survives decontamination is a disjoint slice considered for a later training run.
