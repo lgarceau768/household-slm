@@ -106,6 +106,7 @@ def build_request(
     volume_gb: int = 200,
     hyperparameters: dict | None = None,
     image: str | None = None,
+    env: dict | None = None,
 ) -> dict:
     prefix = f"s3://{bucket}/hrc-slm"
     hp = {
@@ -142,7 +143,7 @@ def build_request(
         "StoppingCondition": stopping,
         # SageMaker expects every hyperparameter JSON-encoded (what the SDK does for script mode).
         "HyperParameters": {k: json.dumps(v) for k, v in hp.items()},
-        "Environment": {"TOKENIZERS_PARALLELISM": "false"},
+        "Environment": {"TOKENIZERS_PARALLELISM": "false", **(env or {})},
         "Tags": [{"Key": "project", "Value": "hrc-slm"}],
     }
     # Checkpoints sync to S3 on every job (not only spot): a job stopped at MaxRuntime can be relaunched with the
@@ -165,6 +166,7 @@ def launch(
     max_runtime: int = DEFAULT_MAX_RUNTIME,
     hyperparameters: dict | None = None,
     image: str | None = None,
+    env: dict | None = None,
     profile: str | None = None,
     region: str | None = None,
     root: Path = PKG_ROOT,
@@ -203,6 +205,7 @@ def launch(
         max_runtime=max_runtime,
         hyperparameters=hyperparameters,
         image=image,
+        env=env,
     )
     sm.create_training_job(**req)
     model_prefix = f"s3://{bucket}/hrc-slm/models/{job_name}/output/model/"

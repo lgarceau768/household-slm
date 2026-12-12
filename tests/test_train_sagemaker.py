@@ -100,6 +100,8 @@ def test_launch(env):
     assert req["OutputDataConfig"] == {"S3OutputPath": "s3://bk/hrc-slm/models", "CompressionType": "NONE"}
     assert hp["config"] == "configs/qwen3-8b.yaml"
     assert req["CheckpointConfig"]["S3Uri"].endswith("/checkpoints/job1/")  # on-demand jobs checkpoint too
+    assert req["Environment"] == {"TOKENIZERS_PARALLELISM": "false"}
+
     assert [c["ChannelName"] for c in req["InputDataConfig"]] == ["train", "dev"]
     keys = [u[2] for u in s3.uploads]
     assert "hrc-slm/data/job1/train/train.jsonl" in keys and "hrc-slm/code/job1/sourcedir.tar.gz" in keys
@@ -192,3 +194,10 @@ def test_cli_build_sft_and_dispatch(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sj, "launch", lambda **kw: got.update(kw) or {"job_name": "j"})
     main(["sagemaker", "--bucket", "b", "--role-arn", "r", "--hp", "epochs=2", "--spot", "--image", "r:t"])
     assert got["hyperparameters"] == {"epochs": "2"} and got["spot"] is True and got["image"] == "r:t"
+
+
+def test_env_passthrough():
+    req = sj.build_request(job_name="j", role_arn="r", bucket="b", region="us-west-2", source_uri="s3://b/x",
+                           env={"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})  # fmt: skip
+    assert req["Environment"]["PYTORCH_CUDA_ALLOC_CONF"] == "expandable_segments:True"
+    assert req["Environment"]["TOKENIZERS_PARALLELISM"] == "false"

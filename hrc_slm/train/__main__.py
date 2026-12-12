@@ -35,6 +35,9 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--max-runtime", type=int, default=8 * 3600, help="seconds")
     s.add_argument("--image", help="training image: 'repo:tag' in the DLC account, or a full image URI")
     s.add_argument("--hp", action="append", default=[], metavar="KEY=VALUE", help="training hyperparameter")
+    s.add_argument(
+        "--env", action="append", default=[], metavar="KEY=VALUE", help="container environment variable"
+    )
     s.add_argument("--profile")
     s.add_argument("--region")
 
@@ -71,6 +74,7 @@ def main(argv: list[str] | None = None) -> None:
             max_runtime=a.max_runtime,
             hyperparameters=hp,
             image=a.image,
+            env=dict(kv.split("=", 1) for kv in a.env),
             profile=a.profile,
             region=a.region,
         )

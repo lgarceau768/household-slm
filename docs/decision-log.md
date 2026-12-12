@@ -283,3 +283,8 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 40. **Qwen4 reference moved to us-east-1:** ml.p5.4xlarge had no capacity in us-west-2 (InsufficientInstanceCapacity
     after 30 min, no charge). The image is pushed to an us-east-1 ECR repo and the endpoint deployed there (quota 1);
     a second watchdog tears down us-east-1 hrc endpoints at 23:15 UTC.
+41. **Qwen3.5-9B run crashed at step 377/984** (CUBLAS_STATUS_INTERNAL_ERROR, most likely out of GPU memory on a long
+    agent text at 16k with bf16 LoRA on 48 GB). Resumed from checkpoint-200 as `hrc-slm-qwen35-9b-v2c` (checkpoints
+    copied to the new job's S3 prefix), same data and config, with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`
+    and `UNSLOTH_GC_KEEP_LAYERS=0` (recompute every layer; slower, lower peak memory). New `--env` flag on the
+    training launcher.
