@@ -269,3 +269,14 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
     data.** Our synthetic generator and the teacher share assumptions with our own test sets; a dataset nobody on
     the project wrote measures generalization honestly for every arm. Only if it maps cleanly to the HRC taxonomy and
     survives decontamination is a disjoint slice considered for a later training run.
+
+## 2026-12-11 (hf-external-data)
+
+1. **Misata's CC BY 4.0 preview is the external test set; DoDataThings (MIT) is not imported.** Misata has signed
+   amounts, dates, account types, bank-specific statement lines and a (category, subcategory) label; DoDataThings
+   has only a sign and 17 coarse labels, so cat_sub could not be scored.
+2. **Unmappable labels are dropped, never guessed** (public transit, P2P, mortgage, gas utility, cash, most
+   non-payroll income); where HRC's catalog or built-in rules have a convention (convenience stores, supercenters,
+   movie theatres, foreign transaction fee = Bank fee) the mapping follows HRC, not the dataset.
+3. **Decontamination keeps brands that appear only in our synthetic test split** (never trained on) and drops any
+   merchant whose name matches, or shares a 6+ character prefix with, a train/dev/SFT brand.

@@ -1,0 +1,136 @@
+# Misata "US Bank and Card Transactions (preview)" (category/subcategory) -> HRC taxonomy.
+# Reviewed by hand against hrc_slm/taxonomy.py and the HRC conventions in hrc_slm/synth/catalog (2026-12-12).
+# Every source pair is listed: either an HRC target or drop with the reason. An unlisted pair is dropped and
+# counted as "unmapped". Targets must exist in hrc_slm/taxonomy.py (tests check this).
+#
+# Fields: category, subcategory (HRC), kind (default: spend, refund for a positive amount on a credit card),
+# merchant_group (fixed value for non-merchant lines; default: the dataset's clean merchant name),
+# drop_channels (drop rows paid through these channels: the label is not recoverable from the line),
+# by_merchant (per-merchant targets where one source pair spans several HRC subcategories).
+dataset: misatadata/us-bank-transactions
+revision: a3d5d6d2ee8c9e4a88e23ed35f82e6fb9d82983b
+pairs:
+  # Dining and groceries
+  food_and_drink/fast_food: {category: Dining & Bars, subcategory: Fast food}
+  food_and_drink/coffee: {category: Dining & Bars, subcategory: Coffee}
+  food_and_drink/restaurant: {category: Dining & Bars, subcategory: Restaurant}
+  food_and_drink/bar: {category: Dining & Bars, subcategory: Bar}
+  food_and_drink/bakery: {category: Dining & Bars, subcategory: Bakery}
+  food_and_drink/liquor_store: {category: Dining & Bars, subcategory: Liquor store}
+  food_and_drink/food_delivery: {category: Dining & Bars, subcategory: Food delivery}
+  food_and_drink/groceries: {category: Groceries, subcategory: Supermarket}
+  food_and_drink/convenience: {category: Transportation, subcategory: Gas & convenience}  # HRC files 7-Eleven, Wawa, Sheetz here
+  food_and_drink/membership: {drop: "DashPass / Instacart+: delivery or subscription, no single HRC label"}
+  # Transportation
+  transportation/rideshare: {category: Transportation, subcategory: Rideshare}
+  transportation/gas: {category: Transportation, subcategory: Gas}
+  transportation/tolls: {category: Transportation, subcategory: Tolls}
+  transportation/car_wash: {category: Transportation, subcategory: Maintenance}  # HRC: Mister Car Wash
+  transportation/auto_parts: {category: Transportation, subcategory: Maintenance}  # HRC: AutoZone, O'Reilly
+  transportation/auto_repair: {category: Transportation, subcategory: Maintenance}
+  transportation/public_transit: {drop: "no transit subcategory in HRC (Parking/Rideshare would be a guess)"}
+  transportation/membership: {drop: "Uber One: rideshare or subscription, no single HRC label"}
+  # Shopping
+  shopping/online_marketplace: {category: Shopping, subcategory: Online retail}
+  shopping/discount_store: {category: Shopping, subcategory: General merchandise}
+  shopping/supercenter: {category: Shopping, subcategory: General merchandise}  # HRC: Walmart, Target
+  shopping/clothing: {category: Shopping, subcategory: Clothing}
+  shopping/electronics: {category: Shopping, subcategory: Electronics}
+  shopping/home_improvement: {category: Housing, subcategory: Home improvement}  # HRC: Home Depot, Lowe's
+  shopping/warehouse_club: {category: Groceries, subcategory: Warehouse club}  # HRC: Costco, Sam's Club
+  shopping/pet_supplies: {category: Pets, subcategory: Pet supplies}
+  shopping/home_furnishings: {drop: "Wayfair: Housing/Home goods or Shopping/Home goods, both exist in HRC"}
+  shopping/veterinary: {drop: "HRC uses both Pets/Vet and Health & Fitness/Vet"}
+  shopping/florist: {drop: "gift or home goods, depends on the household"}
+  shopping/membership: {drop: "Amazon Prime / Walmart+: shopping or subscription, no single HRC label"}
+  shopping/online: {drop: "temporary card holds and PayPal donations: no merchant to label"}
+  # Bills and utilities
+  bills_utilities/mobile_phone: {category: Housing, subcategory: Phone}
+  bills_utilities/electric: {category: Housing, subcategory: Electric utility}
+  bills_utilities/internet_cable: {category: Housing, subcategory: Internet}
+  bills_utilities/water: {category: Housing, subcategory: Water & sewer}
+  bills_utilities/gas_utility: {drop: "no natural-gas utility subcategory in HRC"}
+  housing/rent: {category: Housing, subcategory: Rent, drop_channels: [zelle]}  # a Zelle to a person is not recognizably rent
+  housing/mortgage: {drop: "no mortgage subcategory in HRC"}
+  housing/property_tax: {drop: "no property-tax subcategory in HRC"}
+  # Entertainment and subscriptions
+  entertainment/streaming: {category: Subscriptions & Software, subcategory: Video streaming}
+  entertainment/music: {category: Subscriptions & Software, subcategory: Music streaming}
+  entertainment/digital_services: {category: Subscriptions & Software, subcategory: App Store & iCloud}  # Apple bills
+  entertainment/movies: {category: Entertainment & Recreation, subcategory: Events}  # HRC: AMC, Regal
+  entertainment/events: {category: Entertainment & Recreation, subcategory: Events}
+  entertainment/video_games: {category: Entertainment & Recreation, subcategory: Video games}
+  entertainment/fitness: {category: Health & Fitness, subcategory: Gym membership}
+  software/subscription:
+    by_merchant:
+      Microsoft 365: {category: Subscriptions & Software, subcategory: Cloud services}
+      Adobe: {category: Subscriptions & Software, subcategory: Design software}
+      ChatGPT: {category: Subscriptions & Software, subcategory: AI tools}
+  # Health, personal care, insurance
+  health/pharmacy: {category: Health & Fitness, subcategory: Pharmacy}
+  health/doctor: {category: Health & Fitness, subcategory: Medical}
+  health/dentist: {category: Health & Fitness, subcategory: Dental}
+  personal_care/hair_salon: {category: Personal Care, subcategory: Haircut}
+  personal_care/barber: {category: Personal Care, subcategory: Haircut}
+  personal_care/nail_salon: {drop: "no nail subcategory in HRC (Cosmetics would be a guess)"}
+  personal_care/laundry: {drop: "no laundry / dry-cleaning subcategory in HRC"}
+  insurance/auto_insurance: {category: Insurance, subcategory: Auto insurance}
+  insurance/renters_insurance: {category: Insurance, subcategory: Renters insurance}
+  insurance/life_insurance: {drop: "no life-insurance subcategory in HRC"}
+  # Travel
+  travel/airline: {category: Travel, subcategory: Airfare}
+  travel/hotel: {category: Travel, subcategory: Lodging}
+  travel/car_rental: {category: Travel, subcategory: Rental car}
+  travel/abroad: {drop: "mixed foreign purchases (food, transit, shops) under one label"}
+  # Giving
+  giving/religious: {category: Gifts, subcategory: Donation}
+  giving/charity: {category: Gifts, subcategory: Donation}
+  # Loans and card payments
+  loan_payments/student_loan: {category: Loans, subcategory: Student loan}
+  loan_payments/auto_loan: {category: Transportation, subcategory: Car payment}
+  loan_payments/credit_card_payment: {category: Transfers & Payments, subcategory: Internal transfer, kind: transfer, merchant_group: Transfer}  # HRC: paying a card from checking
+  transfer_in/credit_card_payment: {category: Transfers & Payments, subcategory: Card payment, kind: payment, merchant_group: Card payment}
+  # Own-account transfers
+  transfer_out/savings: {category: Transfers & Payments, subcategory: Internal transfer, kind: transfer, merchant_group: Transfer}
+  transfer_in/own_account: {category: Transfers & Payments, subcategory: Internal transfer, kind: transfer, merchant_group: Transfer}
+  transfer_out/own_account: {category: Transfers & Payments, subcategory: Internal transfer, kind: transfer, merchant_group: Transfer}
+  transfer_in/overdraft_protection: {category: Transfers & Payments, subcategory: Internal transfer, kind: transfer, merchant_group: Transfer}
+  transfer_out/overdraft_protection: {category: Transfers & Payments, subcategory: Internal transfer, kind: transfer, merchant_group: Transfer}
+  transfer_out/p2p: {drop: "Zelle/Venmo/Cash App to a person: purpose unknown"}
+  transfer_in/p2p: {drop: "Zelle/Venmo/Cash App from a person: purpose unknown"}
+  transfer_in/family_support: {drop: "Zelle from a person: purpose unknown"}
+  transfer_out/investment: {drop: "brokerage transfer: no HRC investment label"}
+  transfer_out/crypto: {drop: "no HRC investment label"}
+  transfer_out/account_closing: {drop: "transfer to another bank: own account or not is unknown"}
+  transfer_in/account_funding: {drop: "deposit with no counterparty"}
+  # Income
+  income/payroll: {category: Income & Credits, subcategory: Paycheck, kind: income}
+  income/bonus: {category: Income & Credits, subcategory: Paycheck, kind: income}  # same payroll line, larger amount
+  income/interest: {category: Income & Credits, subcategory: Interest earned, kind: income, merchant_group: Interest earned}
+  income/gig_income: {drop: "gig payouts: Paycheck or other income, no HRC rule"}
+  income/business_income: {drop: "Square/Stripe payouts: no HRC business-income label"}
+  income/social_security: {drop: "no benefits subcategory in HRC"}
+  income/pension: {drop: "no pension subcategory in HRC"}
+  income/unemployment: {drop: "no benefits subcategory in HRC"}
+  income/tax_refund: {drop: "Refund in HRC means a merchant refund"}
+  income/retirement_distribution: {drop: "no HRC label"}
+  income/disability_insurance: {drop: "no HRC label"}
+  # Fees and interest
+  bank_fees/interest_charge: {category: Fees & Interest, subcategory: Interest, merchant_group: Interest}
+  bank_fees/late_fee: {category: Fees & Interest, subcategory: Late fee, merchant_group: Card fee}
+  bank_fees/annual_fee: {category: Fees & Interest, subcategory: Bank fee, merchant_group: Card fee}
+  bank_fees/returned_payment_fee: {category: Fees & Interest, subcategory: Bank fee, merchant_group: Card fee}
+  bank_fees/foreign_transaction: {category: Fees & Interest, subcategory: Bank fee, merchant_group: Card fee}  # HRC's built-in FEE_PAT says Bank fee
+  bank_fees/overdraft: {category: Fees & Interest, subcategory: Bank fee, merchant_group: Bank fee}
+  bank_fees/atm_fee: {category: Fees & Interest, subcategory: Bank fee, merchant_group: Bank fee}
+  bank_fees/monthly_service_fee: {category: Fees & Interest, subcategory: Bank fee, merchant_group: Bank fee}
+  bank_fees/charge_off: {drop: "bank accounting entry, not a household transaction"}
+  # Not mappable
+  cash/atm_withdrawal: {drop: "no cash category in HRC"}
+  childcare/daycare: {drop: "no childcare category in HRC"}
+  childcare/babysitter: {drop: "Zelle to a person"}
+  government/estimated_tax: {drop: "no income-tax category in HRC"}
+  government/tax_payment: {drop: "no income-tax category in HRC"}
+  refund/fraud_credit: {drop: "provisional dispute credit: not a merchant refund"}
+  refund/dispute_credit: {drop: "provisional dispute credit: not a merchant refund"}
+  refund/dispute_reversal: {drop: "reversal of a provisional credit"}
