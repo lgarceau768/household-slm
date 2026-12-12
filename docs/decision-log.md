@@ -224,3 +224,16 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    separately as likely disputed labels.
 2. **Error-analysis strata use v1 and v2 training brands combined** (seen n=363 on synthetic, not 351), because v2
    trained on synth_v2. The headline stats reports are unchanged.
+
+## 2026-12-12 (main session, after the v2 error analysis)
+
+33. **Grader fixes are applied to every arm, versioned, and both versions reported.** The on_pace matcher accepts a
+    clear on-pace / not-on-pace statement without a literal yes/no (Sonnet fails 8 the same way), and a create_rule
+    write to the merchant the user named is not a wrong-entity critical failure. These are grader bugs found by
+    reading trajectories, not tuning toward one arm; the v1 grade stays in the report next to the new one.
+34. **Qwen3.5-9B trains on exactly the v2 SFT data** (no mark_reimb trajectory filter), so the comparison isolates
+    the base model. Data fixes from the analysis wait for any later run.
+35. **The step-budget / repeated-call guard is an inference-pipeline change for all arms**; it needs a paid re-run, so
+    it waits for the operator's next paid window.
+36. **Golden convention gap is presented as "fixable by an HRC rule"** with its measured size (about 2.7 of the
+    6.8-point gap), not folded into model accuracy.

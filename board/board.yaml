@@ -542,10 +542,16 @@ items:
   - at: '2026-12-12T02:37:41-05:00'
     by: v2-errors-agent
     text: status todo -> doing
+  - at: '2026-12-12T02:43:28-05:00'
+    by: v2-errors-agent
+    text: 'Done (fcb56bf). Criticals: 3 model errors on mark_reimb date windows, 1 grader-strict create_rule. max_steps 21 = abstain search loops 12 + mark_reimb 5. Held-out bar needs +11 tasks and 0 critical. Rec: step-budget fix + mark_reimb data filter into the Qwen3.5-9B run; totals tool only with Claude rerun.'
+  - at: '2026-12-12T02:43:28-05:00'
+    by: v2-errors-agent
+    text: status doing -> done
   owner: agent
   priority: 1
   rubric: I.model
-  status: doing
+  status: done
   title: Offline error analysis of tuned v2 (agent + categorization) to pick the next fix
 milestones:
 - due: '2026-12-13'
