@@ -206,3 +206,6 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
     vs Haiku stays a tie, p 0.185 -> 0.572). Headline golden numbers stay on the original labels, for comparability
     with every recorded run; the slides note that an operator review of the 142 most disputed rows confirmed the
     labels (aggregates in `results/private/label_review_rescore.md`, uncommitted).
+31. **AWS session credentials last about 12 h** (expired 01:23 UTC 2026-12-12). The v2 deploy/eval script now waits
+    for valid credentials before deploying and retries teardown for up to 8 h, so an expiry mid-run delays teardown
+    until the operator refreshes instead of abandoning it. Deploys should start only with most of a session left.
