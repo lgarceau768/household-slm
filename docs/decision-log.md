@@ -215,3 +215,12 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 32. **Hard stop before the credentials expire (~13:28 UTC):** the v2 eval script will not start a deploy after 10:30 UTC,
     and a separate watchdog stops any running eval and tears down `hrc-slm-tuned-v2` at 12:30 UTC, retrying for
     50 min. Whatever evals finish by then are kept; the rest wait for the next session.
+
+## 2026-12-11 (v2-error-analysis)
+
+1. **"Convention" vs "recognition" is defined by the merchant_group match:** a category error with the right
+   (normalized) merchant_group counts as convention, otherwise as recognition. This is a proxy for "knows the merchant
+   but uses another label" versus "doesn't know the merchant". Errors the frontier reference also makes are reported
+   separately as likely disputed labels.
+2. **Error-analysis strata use v1 and v2 training brands combined** (seen n=363 on synthetic, not 351), because v2
+   trained on synth_v2. The headline stats reports are unchanged.
