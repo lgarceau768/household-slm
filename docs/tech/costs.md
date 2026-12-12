@@ -53,6 +53,6 @@ uv run python scripts/cost_curve.py --results results --config configs/cost.yaml
 
 It writes `results/cost/monthly_cost.csv`, `break_even.csv`, `arms.csv`, `report.md` and two charts (PNG with
 matplotlib, else Vega-Lite JSON): monthly cost vs household count for Bedrock Haiku/Sonnet/Opus and SageMaker always-on /
-scale-to-zero, and quality vs $ per 1k calls. Volumes (150 categorize calls and 20 questions per household per month),
+scale-to-zero, and quality vs $ per 1k calls. Volumes (150 categorize calls and 40 agent questions per household per month),
 utilization and active hours are assumptions in `configs/cost.yaml`. Break-even household counts:
-{{BREAK_EVEN_HAIKU}} vs Haiku, {{BREAK_EVEN_SONNET}} vs Sonnet.
+about 334,000 (categorization; never for the agent) vs Haiku, about 3,000 categorization / 1,250 agent households vs Sonnet.

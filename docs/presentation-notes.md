@@ -161,7 +161,7 @@ field is (Qwen3.5-9B, Qwen4-35B-A3B), demo, lessons, next steps.
 
 Placeholders (highlighted yellow until replaced; never fill with guesses):
 - v2: filled on 2026-12-12 from section 5.
-- Cost: `{{BREAK_EVEN_HAIKU}}`, `{{BREAK_EVEN_SONNET}}` (from `results/cost/break_even.csv`), `{{GGUF_POINT}}`;
+- Cost: `about 334,000 (categorization; never for the agent)`, `about 3,000 categorization / 1,250 agent households` (from `results/cost/break_even.csv`), `about $0.001–0.002 per household-month of electricity (estimate)`;
   figures `results/figures/cost_vs_accuracy.png` (cost slide) and `cost_curve_categorize.png` /
   `cost_curve_agent.png` (backup slide 17), from `scripts/figures.py`; a dashed box shows until each exists.
 - Candidates: `{{QWEN35_RESULT}}`, `{{QWEN4_RESULT}}`. Demo: `{{DEMO_BACKUP}}`. Title: `{{PRESENTER_NAME}}`.

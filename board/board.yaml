@@ -416,6 +416,9 @@ items:
   - at: '2026-12-11T13:44:17-05:00'
     by: slides-agent
     text: Draft deck slides/index.html (17 slides, offline, notes per slide, P presenter window); v2/cost/candidate numbers are {{placeholders}}; placeholder list in docs/presentation-notes.md
+  - at: '2026-12-12T02:38:42-05:00'
+    by: fill-v2-agent
+    text: v2 results slide, lessons and notes filled with measured v2 numbers
   owner: operator
   priority: 1
   rubric: III.demo
@@ -472,6 +475,9 @@ items:
   - at: '2026-12-11T13:45:29-05:00'
     by: tech-docs-agent
     text: 'docs/tech/ written (882da8c): index+mermaid, overview, data, model, evaluation, api, deployment, sampling, costs; README entry point. Left: fill {{V2_*}} placeholders after the v2 eval.'
+  - at: '2026-12-12T02:38:42-05:00'
+    by: fill-v2-agent
+    text: v2 results filled into README, docs/tech, presentation notes and slides (aggregates only)
   owner: agent
   priority: 1
   rubric: III.docs
@@ -523,6 +529,24 @@ items:
   rubric: I.model
   status: done
   title: Tuned Qwen3-8B categorize eval on the real golden set (1,237 rows) and all 8,000 synthetic test rows, paired with Haiku
+- depends_on: []
+  due: '2026-12-13'
+  id: v2-error-analysis
+  lane: eval
+  links:
+  - docs/plans/v2-error-analysis.md
+  notes:
+  - at: '2026-12-12T02:37:41-05:00'
+    by: v2-errors-agent
+    text: added
+  - at: '2026-12-12T02:37:41-05:00'
+    by: v2-errors-agent
+    text: status todo -> doing
+  owner: agent
+  priority: 1
+  rubric: I.model
+  status: doing
+  title: Offline error analysis of tuned v2 (agent + categorization) to pick the next fix
 milestones:
 - due: '2026-12-13'
   id: m1-evals
