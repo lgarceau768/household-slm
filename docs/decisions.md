@@ -54,6 +54,8 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 
 - 2026-12-12: "also if we need an additional financial dataset from hugging face to suppliment my own handcrafted one we can do that as well and bring it in (with a subagent)"
 
+- 2026-12-12: "tear down and stop billing 1 hour before our creds expire"
+
 ## Open (waiting on me)
 
 See [docs/open-questions.md](open-questions.md).
