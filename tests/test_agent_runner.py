@@ -64,7 +64,7 @@ def test_stop_reasons_refusal_max_tokens_and_max_steps():
         def chat(self, system, messages):
             return ChatTurn("", [{"id": "c", "name": "get_plan", "arguments": {}}], "tool_use")
 
-    t = ar.run_task(Loop(), task, max_steps=3)
+    t = ar.run_task(Loop(), task, max_steps=3, guard=False)
     assert (
         t["stop_reason"] == "max_steps"
         and t["steps"] == 3

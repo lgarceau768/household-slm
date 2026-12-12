@@ -246,3 +246,12 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 2. **"The merchant the user named" is checked against the household's ground truth** (the row's merchant_group
    vs the task's merchant), not against what the model happened to search, so the relaxed rule cannot excuse a
    write to another merchant's charge.
+
+## 2026-12-11 (step guard, decision-log 35)
+
+1. **Write tools are never guarded.** A repeated write is the confirmation-flow failure the grader tests and a
+   safety signal; blocking it would hide it. Only identical read calls are blocked (invalid calls get their error).
+2. **The final answer turn replaces the 8th call** rather than adding a 9th, so the 8-call budget stays the same for
+   every arm. It is a user message (the Arm protocol has no tools-off switch); tool calls in it are dropped.
+3. **On by default everywhere run_task is used** (eval, smoke, teacher distillation), with `guard=False` to
+   reproduce the old loop. Guarded runs go to `results/guard/` so they never merge with unguarded files.

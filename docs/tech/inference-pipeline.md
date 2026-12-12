@@ -93,8 +93,22 @@ point of the study is what the tuned model does on its own; a malformed answer i
   could break the rolling batch. The agent loop scores that as `context_overflow` (a failed task).
 - Output: 128 tokens (categorize), 1024 per turn (agent); `finish_reason: length` becomes `stop_reason: max_tokens`,
   a failed task.
-- Agent loop: at most 8 model calls per task (eval and HRC).
+- Agent loop: at most 8 model calls per task (eval and HRC), with the step guard below.
 - SageMaker real-time invocations must answer within 60 s.
+
+## Step guard (agent loop)
+
+`hrc_slm/eval/agent_runner.run_task` guards every arm (Claude and Qwen alike) against tool loops, a sampling
+degeneration seen in the tuned model on long contexts (it re-sent the same search up to 7 times and hit max_steps):
+
+- A read tool call identical to an earlier one (same name and arguments) is not executed again; its result tells the
+  model it already has that result and must answer or call something different. Write tools are never guarded.
+- After 2 such repeats, or before the 8th and last model call, the loop adds a user message telling the model to
+  answer now from the results it has. That call ends the task; a tool call in it is dropped, not executed.
+- Guard events are saved per task (`trajectory["guard"]`); grading rules are unchanged. Runs without a repeat that end
+  before the last call send byte-identical messages, and no saved Sonnet run would have changed
+  ([step-guard.md](../plans/step-guard.md)). It is an inference-time harness rule, not a model change; HRC's own
+  TypeScript loop does not have it yet.
 
 ## Error handling
 
