@@ -288,3 +288,7 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
     copied to the new job's S3 prefix), same data and config, with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`
     and `UNSLOTH_GC_KEEP_LAYERS=0` (recompute every layer; slower, lower peak memory). New `--env` flag on the
     training launcher.
+42. **No ml.p5.4xlarge capacity in us-east-1 either** (second InsufficientInstanceCapacity, no charge). The Qwen4
+    reference now runs on **ml.g6e.12xlarge** in us-west-2 (4x L40S 48 GB, tensor parallel 4, fp8 KV cache because
+    NVFP4 KV needs Hopper or newer; $13.12/h, about 1.7x the p5). Same arms and sets; its cost per call is reported
+    at this instance's price, and the slides note that a p5.4xlarge would cost about 40% less per hour.
