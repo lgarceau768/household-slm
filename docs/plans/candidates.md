@@ -153,8 +153,10 @@ aws ecr create-repository --repository-name hrc-slm-vllm --region us-west-2 --pr
   --tags Key=project,Value=hrc-slm
 aws ecr get-login-password --region us-west-2 --profile PROFILE | \
   docker login --username AWS --password-stdin $ACCOUNT.dkr.ecr.us-west-2.amazonaws.com
-docker buildx build --platform linux/amd64 -t $ACCOUNT.dkr.ecr.us-west-2.amazonaws.com/hrc-slm-vllm:qwen4 \
-  --push deploy/byo-vllm-qwen4
+# SageMaker rejects OCI image indexes: push a Docker v2 manifest, no provenance/SBOM attestations.
+docker buildx build --platform linux/amd64 --provenance=false --sbom=false \
+  --output type=image,name=$ACCOUNT.dkr.ecr.us-west-2.amazonaws.com/hrc-slm-vllm:qwen4,push=true,oci-mediatypes=false \
+  deploy/byo-vllm-qwen4
 # B2. PAID deploy on ml.p5.4xlarge ($7.912/h; weights pulled from the Hub at startup, revision pinned)
 uv run --group aws python -m hrc_slm.serve deploy --endpoint hrc-slm-qwen4-ref --model qwen4-35b-a3b \
   --account $ACCOUNT --role-arn ROLE --profile PROFILE --region us-west-2 --max-instances 1
