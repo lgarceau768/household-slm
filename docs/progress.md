@@ -48,6 +48,15 @@
   Per the plan, v2 is the reported Qwen3-8B result; next are the slated candidates (Qwen3.5-9B LoRA, untuned
   Qwen4-35B-A3B reference).
 
+## 2026-12-13
+
+- Previous session ended mid-teardown (assistant credit limit). Verified: Qwen3.5-9B training
+  `hrc-slm-qwen35-9b-v2c` Completed (12-12 17:21 UTC). Endpoints `hrc-slm-tuned-qwen35` and `hrc-slm-qwen4-ref` were
+  in Failed state; both deleted with configs and models. Nothing billing per hour in us-west-2 or us-east-1.
+- Qwen3.5-9B eval deploy failed on ml.g5.2xlarge: vLLM CUDA OOM during cudagraph profiling (21.5 of 22 GiB in use
+  after weights). Needs a lower gpu_memory_utilization / max_model_len, enforce-eager, or a 48 GB GPU (g6e.xlarge).
+- Qwen4 reference: third capacity failure (InsufficientInstanceCapacity); retries stopped.
+
 ## Bar check (decision table)
 
 Bars from the plan: synthetic within 3 points of the best frontier arm; real (golden) within 5 points of the best
