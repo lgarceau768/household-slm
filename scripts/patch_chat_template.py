@@ -29,7 +29,10 @@ def patch_template(text: str) -> str:
 
 
 def patch_tokenizer_config(raw: str) -> str:
+    """Patch the embedded template; unchanged when there is none (Qwen3.5 ships only chat_template.jinja)."""
     cfg = json.loads(raw)
+    if "chat_template" not in cfg:
+        return raw
     cfg["chat_template"] = patch_template(cfg["chat_template"])
     return json.dumps(cfg, ensure_ascii=False, indent=2)
 

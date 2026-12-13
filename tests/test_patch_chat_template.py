@@ -33,3 +33,8 @@ def test_patched_real_template_renders_empty_think_block_by_default():
     t = jinja2.Environment().from_string(patch_template(TEMPLATE))
     assert "<think>" in t.render(add_generation_prompt=True)
     assert "<think>" not in t.render(add_generation_prompt=True, enable_thinking=True)
+
+
+def test_patch_tokenizer_config_without_embedded_template_is_unchanged():
+    raw = json.dumps({"eos_token": "<|im_end|>"})
+    assert patch_tokenizer_config(raw) == raw
