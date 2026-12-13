@@ -303,9 +303,22 @@ BYO_INSTANCE_OVERRIDES = {
 }
 
 
+# Per-(profile, instance) overrides for DLC profiles. Qwen3.5-9B bf16 on the 24 GB A10G OOMed in vLLM's cudagraph
+# memory profiling (21.5 of 22 GiB in use after weights, 2026-12-12): run eager (no cudagraph capture) and let vLLM
+# take more of the card. The 16k context stays (agent prompts need it); slower decode is the cost.
+DLC_INSTANCE_OVERRIDES = {
+    ("qwen3.5-9b", "ml.g5.2xlarge"): {
+        "OPTION_ENFORCE_EAGER": "true",
+        "OPTION_GPU_MEMORY_UTILIZATION": "0.95",
+    },
+}
+
+
 def container_env(cfg: DeployConfig) -> dict:
     env = dict(cfg.profile.environment)
-    if not cfg.profile.dlc_image:
+    if cfg.profile.dlc_image:
+        env.update(DLC_INSTANCE_OVERRIDES.get((cfg.profile.name, cfg.instance_type), {}))
+    else:
         env.update(BYO_INSTANCE_OVERRIDES.get(cfg.instance_type, {}))
     return env
 

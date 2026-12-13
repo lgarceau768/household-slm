@@ -21,3 +21,19 @@ def test_dlc_profile_never_overridden():
         endpoint="e", role_arn="r", region="us-west-2", model_s3="s3://b/m/", instance="ml.g6e.12xlarge"
     )
     assert sm.container_env(cfg) == dict(cfg.profile.environment)
+
+
+def _q35(instance):
+    return sm.DeployConfig(endpoint="e", role_arn="r", region="us-west-2", model_s3="s3://b/m/", model="qwen3.5-9b",
+                           instance=instance)  # fmt: skip
+
+
+def test_qwen35_on_g5_runs_eager_with_more_memory():
+    env = sm.container_env(_q35("ml.g5.2xlarge"))
+    assert env["OPTION_ENFORCE_EAGER"] == "true" and env["OPTION_GPU_MEMORY_UTILIZATION"] == "0.95"
+    assert env["OPTION_MAX_MODEL_LEN"] == sm.QWEN35_ENV["OPTION_MAX_MODEL_LEN"]
+
+
+def test_qwen35_on_g6e_unchanged():
+    cfg = _q35("ml.g6e.xlarge")
+    assert sm.container_env(cfg) == dict(cfg.profile.environment)
