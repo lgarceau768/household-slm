@@ -103,6 +103,31 @@
       },
       "invalid_rate": 0.0
     },
+    "sagemaker:hrc-slm-tuned-qwen35": {
+      "n": 8000,
+      "accuracy": 0.942125,
+      "ci95": [
+        0.908315565031983,
+        0.968505859375
+      ],
+      "merchant_macro_accuracy": 0.9354341162690564,
+      "n_clusters": 145,
+      "strata": {
+        "seen": {
+          "n": 351,
+          "accuracy": 0.9116809116809117
+        },
+        "strict_unseen": {
+          "n": 6315,
+          "accuracy": 0.9336500395882819
+        },
+        "non_merchant": {
+          "n": 1334,
+          "accuracy": 0.9902548725637181
+        }
+      },
+      "invalid_rate": 0.0
+    },
     "sagemaker:hrc-slm-tuned-v2": {
       "n": 8000,
       "accuracy": 0.924125,
@@ -187,6 +212,17 @@
         -0.21444967983568927
       ],
       "mcnemar_p": 0.0
+    },
+    "sagemaker:hrc-slm-tuned-qwen35": {
+      "n": 8000,
+      "a_only_correct": 239,
+      "b_only_correct": 343,
+      "diff": -0.013,
+      "diff_ci": [
+        -0.047650301916513524,
+        0.02117495158166559
+      ],
+      "mcnemar_p": 1.867752714696715e-05
     },
     "sagemaker:hrc-slm-tuned-v2": {
       "n": 8000,

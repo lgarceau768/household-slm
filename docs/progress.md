@@ -55,7 +55,27 @@
   in Failed state; both deleted with configs and models. Nothing billing per hour in us-west-2 or us-east-1.
 - Qwen3.5-9B eval deploy failed on ml.g5.2xlarge: vLLM CUDA OOM during cudagraph profiling (21.5 of 22 GiB in use
   after weights). Needs a lower gpu_memory_utilization / max_model_len, enforce-eager, or a 48 GB GPU (g6e.xlarge).
-- Qwen4 reference: third capacity failure (InsufficientInstanceCapacity); retries stopped.
+- Qwen4 reference: third capacity failure (InsufficientInstanceCapacity); retries stopped on 12-12, resumed 12-13
+  (decision-log 45).
+- Qwen3.5-9B on g6e.xlarge: InsufficientInstanceCapacity (no charge). On g5.2xlarge with enforce-eager and 0.95 GPU
+  memory (`DLC_INSTANCE_OVERRIDES`) it came up without OOM, but smoke failed: the merged model's chat template had
+  never been patched to default thinking off (the endpoint does not forward `enable_thinking`), so replies opened
+  with "Thinking Process:" and categorize ran out of tokens. That run was stopped before writing results (about
+  $1.20) and torn down. Patched `chat_template.jinja` on S3 (original kept as `.orig`;
+  `scripts/patch_chat_template.py` now skips a tokenizer_config without an embedded template), and the eval runner now
+  refuses to evaluate when smoke fails.
+- Qwen3.5-9B evaluated (g5.2xlarge, eager; 17:15 to 18:26 UTC, about $1.80; torn down):
+  - Synthetic 8,000: **94.2%** (CI 90.8 to 96.9) vs Haiku 95.5%: **-1.3** (CI -4.8 to +2.1, McNemar p < 0.001).
+    Strict-unseen 93.4%, non-merchant 99.0%.
+  - Real data (golden): **90.7%** (CI 83.9 to 95.7) vs Haiku 96.4%: -5.7 (CI -11.9 to -1.6); vs Sonnet + JSON 97.0%:
+    -6.3. Strict-unseen 84.6%, non-merchant 79.7%.
+  - Agent (grader v2): test **89.7%** / held-out **88.7%** vs Sonnet 96.0% / 94.7%: **-6.3** (CI -10.3 to -2.7) /
+    **-6.0** (CI -9.7 to -2.3); **3 critical** (Sonnet 1); abstain 83.3% (v2 56.7%); hallucinated-figure rate 6.0%;
+    max_steps 0.0%. `results/agent_report_qwen35.md`.
+  - Cost: categorize $0.64 per 1k calls (p50 1.5 s, eager mode on g5.2xlarge); agent $0.0047 per task (Sonnet
+    $0.0241).
+  - Verdict: better than Qwen3-8B v2 on every lane. Meets the synthetic bar and the agent point gaps; still misses the
+    real-data bar (by 0.7 vs Haiku) and the agent 0-critical requirement.
 
 ## Bar check (decision table)
 
@@ -69,6 +89,14 @@ frontier arm; agent within 10 points of Sonnet. All comparisons paired on the sa
 | Real data, within 5 | Sonnet + JSON 97.0%; Haiku 96.4% | 88.5% | 90.2% (CI 83.8 to 95.1) | -6.8 vs Sonnet + JSON; -6.1 vs Haiku | **Miss** |
 | Agent, within 10 of Sonnet on test and held-out, 0 critical (grader v1) | Sonnet 95.0% / 93.0% | 86.3% / 74.0%, 4 critical | 86.3% / 79.3%, 4 critical | -8.7 / -13.7 | **Miss** |
 | Agent, same bar (grader v2, headline; decision-log 33) | Sonnet 96.0% / 94.7% | 86.3% / 74.0%, 4 critical | 86.3% / 80.3%, 3 critical | -9.7 / -14.3 | **Miss** |
+
+Qwen3.5-9B LoRA (same v2 data, same rows, 2026-12-13):
+
+| Bar | Best frontier arm | Qwen3.5-9B | Gap | Verdict |
+|---|---|---|---|---|
+| Synthetic, within 3 | Haiku 95.5% | 94.2% (CI 90.8 to 96.9) | -1.3 (CI -4.8 to +2.1) | **Meets** (point estimate) |
+| Real data, within 5 | Sonnet + JSON 97.0%; Haiku 96.4% | 90.7% (CI 83.9 to 95.7) | -6.3 vs Sonnet + JSON; -5.7 vs Haiku | **Miss** |
+| Agent, within 10 of Sonnet, 0 critical (grader v2) | Sonnet 96.0% / 94.7% | 89.7% / 88.7%, 3 critical | -6.3 / -6.0 | **Miss** (gaps pass; 3 critical) |
 
 Decision rule (operator plan): it already misses one bar, so v1 does not pass. Run the v2 retrain once
 (`docs/plans/retrain-v2.md`) and evaluate v2 against the same rows; whatever v2 scores is the reported result.
