@@ -57,6 +57,7 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - 2026-12-12: "tear down and stop billing 1 hour before our creds expire"
 
 - 2026-12-12, on the Qwen4 capacity failures: "We can retry for qwen 4"
+- 2026-12-13, on the Qwen3.5 OOM and Qwen4: "option b first then a. And retry for qwen4 people say its really good."
 
 ## Open (waiting on me)
 

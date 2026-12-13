@@ -295,3 +295,8 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 43. **Qwen4 reference paused after three capacity failures** (p5.4xlarge in us-west-2 and us-east-1, g6e.12xlarge in
     us-west-2; about 30 min each, no charge). The remaining instance types with quota (p4d.24xlarge, p5.48xlarge) cost
     several times more per hour, so the operator decides; a retry later today on the same types is the default.
+44. **Qwen3.5-9B eval moved to ml.g6e.xlarge (L40S 48 GB, us-west-2, about $1.86-2.61/h; quota 1).** The g5.2xlarge
+    deploy hit a vLLM CUDA OOM during cudagraph profiling (21.5 of 22 GiB used). Operator order: g6e.xlarge first,
+    then a reduced-memory g5.2xlarge retry if it fails. Same arms and sets; cost per call reported at the g6e price.
+45. **Qwen4 retries resumed 2026-12-13** (p5.4xlarge us-west-2 -> us-east-1 -> g6e.12xlarge us-west-2, looping), no
+    deploy after 19:30 UTC, evals stop at 23:00 UTC, a watchdog tears down every hrc-slm endpoint after 23:30 UTC.
