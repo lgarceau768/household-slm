@@ -191,7 +191,7 @@ with notes. Slides 1 to 6 are the talk; slides 7 to 27 are backup for Q&A. Figur
 | 6 | 5. Live demo hand-off | main |
 | 7 | Backup divider | backup |
 | 8 | Bar decision in full (v1, v2, Qwen3.5-9B) | backup |
-| 9 | Infrastructure as code (SageMaker path; HRC app status placeholder) | backup |
+| 9 | Architecture: HRC on ECS Fargate + ALB + EFS calling the SageMaker endpoint, Terraform; endpoint on/off notice | backup |
 | 10 | Error analysis (v1 with Qwen3.5 numbers) | backup |
 | 11 | Qwen3.5-9B critical failures | backup |
 | 12 | Grader v1 vs v2, step guard | backup |
@@ -222,14 +222,19 @@ If running long, cut slide 4 to two rows (v1, Qwen3.5-9B). Never skip the bars t
 
 ### Demo script (about 5 of the 10 minutes; the rest is Q&A)
 
+> **NOTICE: the HRC app on AWS needs the model endpoint turned on for any interaction to work (Refresh and Ask both fail without it).**
+> Before: `uv run hrc-demo up` (about $1.52/h; allow time, earlier endpoints took about 25 minutes). Check: `uv run hrc-demo status`.
+> After: `uv run hrc-demo down`. The demo endpoint is `hrc-slm-demo`, serving Qwen3.5-9B. The app runs on ECS Fargate + ALB + EFS in
+> us-west-2, all Terraform in `infra/` (`app_*.tf`); architecture is backup slide 9.
+
 Everything on screen is the synthetic household (seed 200006, "Morgan and Jordan"). Runbook and commands: `docs/demo.md`.
 Before the talk (at least 30 minutes earlier, because earlier endpoints sat in Creating for about 25 minutes): endpoint
-`hrc-slm-tuned-demo` InService and warm (`serve status`, `serve smoke`), HRC running with `LLM_PROVIDER=sagemaker`
+`hrc-slm-demo` (Qwen3.5-9B) up via `uv run hrc-demo up` and InService (`uv run hrc-demo status`), HRC running with `LLM_PROVIDER=sagemaker`
 and the invoke-only profile, demo database seeded, recording open in another tab, presenter window on the second screen.
 
 | Clock (block) | Step | What to show | Watch for |
 |---|---|---|---|
-| 0:00 to 0:30 | Orient | HRC dashboard on AWS: which model answers (`{{DEMO_MODEL}}`), endpoint region | Say it is synthetic and the endpoint is billed hourly |
+| 0:00 to 0:30 | Orient | HRC dashboard on AWS: which model answers (Qwen3.5-9B, `hrc-slm-demo`), endpoint region | Say it is synthetic and the endpoint is billed hourly |
 | 0:30 to 2:30 | Refresh | Press Refresh: the five held-back merchants (left uncategorized on purpose) get categorized live by the tuned model; point at category, latency and per-call cost | If one is wrong, say so; do not re-run for a better take |
 | 2:30 to 4:00 | Ask with a tool call | Ask a held-out-phrasing question (grade lookup or biggest merchant); show the tool call and the grounded figure | Figures must trace to the tool result |
 | 4:00 to 5:30 | Confirm-flow write | Ask for a budget-target change; the agent returns a preview and asks; answer "Yes, go ahead."; show the write | The model asks before it writes: this is the safety bar |
@@ -237,7 +242,7 @@ and the invoke-only profile, demo database seeded, recording open in another tab
 
 Fallbacks: if the endpoint does not answer within about 20 seconds at the first Refresh, say so and play the recording
 (`{{DEMO_BACKUP}}`) at once; do not wait on a cold start. If the live agent fails a step, show the failure, then the
-recorded run of the same step. After the session: tear down (`serve teardown`, then `scripts/aws_cost_watch.py` shows
+recorded run of the same step. After the session: tear down (`uv run hrc-demo down`, then `scripts/aws_cost_watch.py` shows
 $0/h) and tell the operator.
 
 ### Likely Q&A, with the backup slide that answers it
@@ -276,6 +281,6 @@ Rubric: `final-project/Final Project Rubric.md` (100 points). Items are what is 
 
 **III. Documentation and presentation (30)**
 - Technical documentation: not covered by the deck; board item `tech-docs` is still doing (model, inference pipeline, API, deployment process, sampling method).
-- Demo: the recorded fallback does not exist yet (`{{DEMO_BACKUP}}`); demo model not chosen (`{{DEMO_MODEL}}`); `demo-rehearsal` and `demo-hrc-integration` are open; the 5-minute and 10-minute timings above are untested; the headline-model decision is the operator's (`{{BAR_DECISION_OPERATOR}}`); presenter name is a placeholder (`{{PRESENTER_NAME}}`).
+- Demo: the recorded fallback does not exist yet (`{{DEMO_BACKUP}}`); `demo-rehearsal` and `demo-hrc-integration` are open; the 5-minute and 10-minute timings above are untested; the headline-model decision is the operator's (`{{BAR_DECISION_OPERATOR}}`); presenter name is a placeholder (`{{PRESENTER_NAME}}`).
 - Not verified visually: the deck was checked for balanced HTML only. A browser pass (slides 5 and 9 are the densest) is still needed; `file:` pages and a local web server were not available to the deck-agent session.
 - Minor: in `results/figures/cost_vs_accuracy.png` (backup 17) the agent panel's v2 labels touch.

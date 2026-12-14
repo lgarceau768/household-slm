@@ -203,13 +203,14 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
 <section class="slide dark">
   <h2><span class="kicker">5. Live demo (about 6 of the 10 minutes), then questions</span>HRC on AWS, calling the SageMaker endpoint</h2>
   <ol style="font-size:.9em">
-    <li><b>Refresh:</b> the held-back merchants get categorized live by the tuned model ({{DEMO_MODEL}}), latency and cost shown</li>
+    <li><b>Refresh:</b> the held-back merchants get categorized live by the tuned model (Qwen3.5-9B on endpoint <code>hrc-slm-demo</code>), latency and cost shown</li>
     <li><b>Ask with a tool call:</b> a question answered from HRC's tools</li>
     <li><b>Confirm-flow write:</b> the agent previews a change and asks before it writes</li>
   </ol>
+  <div class="callout warn" style="color:var(--ink)"><b>The model endpoint must be on.</b> The HRC app on AWS does nothing (Refresh, Ask) until it is: <code>uv run hrc-demo up</code> before (about $1.52/h), <code>uv run hrc-demo down</code> after.</div>
   <p class="tiny" style="margin-top:.8em">Synthetic household only. Endpoint warmed before the talk (earlier cold starts took about 25 minutes). Recorded fallback: {{DEMO_BACKUP}}. Backup slides follow for Q&amp;A.</p>
   <aside class="notes">
-    Hand off to the live demo. Script and fallback rules are in docs/presentation-notes.md. If the endpoint is not answering at the start, play the recording and say so. Show whatever the live run produces; do not re-run to pick a passing take. Tear the endpoint down after the session and check that nothing is billing.
+    Hand off to the live demo. Script and fallback rules are in docs/presentation-notes.md. If the endpoint is not answering at the start, play the recording and say so. Show whatever the live run produces; do not re-run to pick a passing take. Before starting, confirm `uv run hrc-demo status` shows the endpoint up (`hrc-demo up` first, about $1.52/h). Tear it down after the session with `uv run hrc-demo down` and check that nothing is billing.
   </aside>
 </section>
 
@@ -248,21 +249,22 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
 
 <!-- ============ 9 (BACKUP) ============ -->
 <section class="slide">
-  <h2><span class="kicker">Backup: infrastructure</span>SageMaker serving path as code</h2>
+  <h2><span class="kicker">Backup: infrastructure</span>HRC app and model endpoint on AWS, all Terraform</h2>
   <div class="flow">
-    <div class="step"><b>Caller</b>invoke-only role <code>hrc-slm-demo-caller</code></div><div class="arrow">&rarr;</div>
-    <div class="step"><b>HRC app</b>{{APP_DEPLOY_STATUS}} (Terraform app_* files in progress)</div><div class="arrow">&rarr;</div>
-    <div class="step"><b>Endpoint</b>SageMaker, ml.g5.2xlarge, LMI + vLLM, 16k context, scale 0 to 1</div><div class="arrow">&rarr;</div>
-    <div class="step"><b>Model</b>merged fp16 in S3, thinking-off chat template</div>
+    <div class="step"><b>Browser</b>demo user</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>ALB</b>us-west-2</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>ECS Fargate</b>HRC app (ARM64), data on <b>EFS</b></div><div class="arrow">&rarr;</div>
+    <div class="step"><b>SageMaker endpoint</b><code>hrc-slm-demo</code>, Qwen3.5-9B, ml.g5.2xlarge, LMI + vLLM</div>
   </div>
-  <ul class="small" style="margin-top:.8em">
-    <li>Terraform in <code>infra/</code>: execution role, least-privilege invoke policy, endpoint, autoscaling, CloudWatch alarms (5XX, latency p95, no invocations for 3 h), optional budget; a test fails if it drifts from the boto3 deploy code</li>
-    <li>Scale-to-zero (inference component) is boto3-only; no data capture, so request bodies are never stored</li>
-    <li>Rule: apply with the endpoint, destroy in the same session; <code>scripts/aws_cost_watch.py</code> lists what still bills (about $1.52/h per instance)</li>
+  <div class="callout warn" style="color:var(--ink)"><b>Endpoint must be on for any interaction:</b> <code>uv run hrc-demo up</code> (about $1.52/h) before, <code>uv run hrc-demo down</code> after. Without it, categorize and Ask fail.</div>
+  <ul class="small">
+    <li>Terraform in <code>infra/</code>: <code>app_*.tf</code> (network, ALB, ECS, EFS, ECR, IAM, alarms) and the SageMaker role, invoke-only policy, alarms and optional budget; a test fails if it drifts from the boto3 deploy code</li>
+    <li>The app calls the endpoint through an invoke-only IAM role; no data capture, so request bodies are never stored</li>
+    <li>Rule: destroy or <code>hrc-demo down</code> in the same session; <code>scripts/aws_cost_watch.py</code> lists what still bills</li>
   </ul>
-  <div class="footer"><span>infra/README.md, docs/demo.md, docs/tech/deployment.md</span><span>About $36/day if left up</span></div>
+  <div class="footer"><span>infra/README.md, infra/app_*.tf, docs/demo.md</span><span>App deploy status: {{APP_DEPLOY_STATUS}}</span></div>
   <aside class="notes">
-    Answers the production-environment question. The HRC-on-AWS part is in progress; do not claim it is deployed unless the placeholder has been replaced.
+    Answers the production-environment question. Do not claim the app is deployed until the placeholder is replaced. The model endpoint is billed hourly while up.
   </aside>
 </section>
 
