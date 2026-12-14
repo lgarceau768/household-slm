@@ -63,6 +63,7 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - 2026-12-14: "Well we need to get the application up and running in the aws env also thats a big priority, ensuring iac in the final glass repo"
 - 2026-12-14: "15 min slot for presentation also"
 - 2026-12-14 (correction): "5 min presentation actually 10 min demo / q&a"
+- 2026-12-14, on the presentation: "key decisions we made, things we tried along the way, major portion is the live demo. But need to introduce the problem first."
 
 ## Open (waiting on me)
 
