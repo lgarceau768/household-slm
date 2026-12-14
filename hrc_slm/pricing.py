@@ -28,6 +28,8 @@ CACHE_WRITE_MULT = 1.25
 GPU_HOURLY: dict[str, float] = {
     "ml.g5.xlarge": 1.408,
     "ml.g5.2xlarge": 1.52,
+    "ml.g6.2xlarge": 1.222,  # hosting, Price List API 2026-12-14 (us-west-2)
+    "ml.g5.4xlarge": 2.03,  # hosting, Price List API 2026-12-14 (us-west-2)
     "ml.g6.xlarge": 1.222,
     "ml.g6e.xlarge": 2.61,
     "ml.g6e.2xlarge": 2.8026,  # training, Price List API 2026-12-11

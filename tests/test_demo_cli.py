@@ -62,7 +62,10 @@ def test_up_deploys_with_demo_settings_and_warns(calls, monkeypatch, capsys, tmp
         None,
         1,
     )
-    assert cfg.instance_pool == ("ml.g5.2xlarge", "ml.g6e.xlarge")
+    assert cfg.instance_pool == demo_cli.INSTANCE_POOL and cfg.instance_pool[0] == "ml.g5.2xlarge"
+    from hrc_slm.pricing import GPU_HOURLY
+
+    assert all(i in GPU_HOURLY for i in cfg.instance_pool)
     cfg.validate_pool()
     assert cfg.region == "us-west-2" and cfg.model_s3 == demo_cli.MODEL_S3
     assert "AWS_BEARER_TOKEN_BEDROCK" not in os.environ

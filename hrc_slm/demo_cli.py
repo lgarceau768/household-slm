@@ -18,8 +18,9 @@ REGION = "us-west-2"
 MODEL_S3 = "s3://sagemaker-us-west-2-175921209830/hrc-slm/models/hrc-slm-qwen35-9b-v2c/output/model/merged/"
 MODEL = "qwen3.5-9b"
 INSTANCE = "ml.g5.2xlarge"
-# Capacity fallback (SageMaker InstancePools), in priority order: g5.2xlarge had no capacity on 2026-12-14.
-INSTANCE_POOL = ("ml.g5.2xlarge", "ml.g6e.xlarge")
+# Capacity fallback (SageMaker InstancePools, max 5), in priority order: on 2026-12-14 g5.2xlarge and g6e.xlarge both
+# had no capacity in us-west-2. 24 GB GPUs first (same settings as g5.2xlarge), then the 48 GB L40S types.
+INSTANCE_POOL = ("ml.g5.2xlarge", "ml.g6.2xlarge", "ml.g5.4xlarge", "ml.g6e.xlarge", "ml.g6e.2xlarge")
 USD_PER_HOUR = 1.52
 FALLBACK_ROLE_ARN = (
     "arn:aws:iam::175921209830:role/service-role/AmazonSageMaker-ExecutionRole-20261025T231315"

@@ -381,6 +381,15 @@ DLC_INSTANCE_OVERRIDES = {
         "OPTION_ENFORCE_EAGER": "true",
         "OPTION_GPU_MEMORY_UTILIZATION": "0.95",
     },
+    # Same 24 GB GPU class (A10G / L4) as g5.2xlarge: same settings. Demo capacity fallback, 2026-12-14.
+    ("qwen3.5-9b", "ml.g6.2xlarge"): {
+        "OPTION_ENFORCE_EAGER": "true",
+        "OPTION_GPU_MEMORY_UTILIZATION": "0.95",
+    },
+    ("qwen3.5-9b", "ml.g5.4xlarge"): {
+        "OPTION_ENFORCE_EAGER": "true",
+        "OPTION_GPU_MEMORY_UTILIZATION": "0.95",
+    },
 }
 
 
