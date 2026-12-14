@@ -1,0 +1,1 @@
+{"at":"2026-12-14T23:04:05+00:00","endpoint":"hrc-slm-demo-ca-central-1","region":"ca-central-1","model":"qwen3.5-9b","instance":"ml.g6e.xlarge","in_service_min":12.3,"ready_min":null,"smoke_ok":true,"smoke_agent_latency_s":2,"note":"5-type InstancePools; g5.2xlarge/g6.2xlarge/g5.4xlarge had no capacity; same pools failed in us-west-2 and us-east-1 the same afternoon"}

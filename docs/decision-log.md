@@ -377,3 +377,17 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    weights plus a 262k vocabulary; the same two memory env vars as decision 41 are on both jobs. Estimate $19 to $27 total (cap $30),
    grounded in the Qwen3.5 resumed job (about 8.5 s/step) and its 71 min eval.
 
+
+## 2026-12-14 (demo endpoint capacity, main session)
+
+1. **The demo endpoint runs in ca-central-1 (Montreal) on ml.g6e.xlarge.** InsufficientInstanceCapacity for every type in
+   the 5-type pool (g5.2xlarge, g6.2xlarge, g5.4xlarge, g6e.xlarge, g6e.2xlarge) in us-west-2 (three tries) and us-east-1;
+   us-east-2 was still waiting when Montreal came up and was torn down. The operator ruled out regions outside North
+   America for latency; Montreal adds tens of ms against about 2 s per agent call (smoke: 2.0 s). The app stays in
+   us-west-2 and calls the endpoint cross-region (`app_sagemaker_region`). Model copied to the regional bucket.
+2. **Startup time is recorded per deploy** (`deploy/startup-times.jsonl`): 12.3 min create-to-InService in Montreal.
+   The demo checklist must start the endpoint at least 30 min before (capacity retries can take longer).
+3. **IP allowlisting does not work from the operator's network** (Zscaler egress changes per request; even the browser
+   was blocked). Proposed replacement in `infra/app_cdn.tf`: CloudFront (HTTPS on *.cloudfront.net) with basic auth,
+   ALB open only to CloudFront's origin-facing prefix list and forwarding only requests with a secret origin header.
+   Written and validated; applying it needs the operator's ok because it changes the app's access control.

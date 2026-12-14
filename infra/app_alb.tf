@@ -11,7 +11,7 @@ resource "aws_security_group" "alb" {
 
   lifecycle {
     precondition {
-      condition     = length(var.app_allowed_cidrs) > 0
+      condition     = var.app_cdn || length(var.app_allowed_cidrs) > 0
       error_message = "Set app_allowed_cidrs (for example your public IP as x.x.x.x/32). With an empty list nobody could reach the app."
     }
   }
@@ -105,10 +105,23 @@ resource "aws_lb_listener" "http" {
   protocol          = "HTTP"
 
   dynamic "default_action" {
-    for_each = local.app_https ? [] : [1]
+    for_each = local.app_https || var.app_cdn ? [] : [1]
     content {
       type             = "forward"
       target_group_arn = aws_lb_target_group.app[0].arn
+    }
+  }
+
+  # Behind CloudFront: only requests with the secret origin header are forwarded (app_cdn.tf); the rest get 403.
+  dynamic "default_action" {
+    for_each = var.app_cdn && !local.app_https ? [1] : []
+    content {
+      type = "fixed-response"
+      fixed_response {
+        content_type = "text/plain"
+        message_body = "Forbidden"
+        status_code  = "403"
+      }
     }
   }
 
