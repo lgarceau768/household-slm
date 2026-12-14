@@ -103,13 +103,29 @@ def make_sagemaker_arm(spec: str, region: str | None = None, profile: str | None
     q = {k: v[0] for k, v in parse_qs(query).items()}
     return SageMakerArm(
         endpoint,
-        instance=q.get("instance", DEFAULT_INSTANCE),
+        instance=q.get("instance") or _record_instance(endpoint),
         region=q.get("region") or region,
         profile=q.get("profile") or profile,
         inference_component=q.get("ic") or at_component or None,
         reasoning=q.get("reasoning", "off"),
         model=q.get("model") or _record_model(endpoint),
     )
+
+
+def _record_instance(endpoint: str) -> str:
+    """The instance the deploy record says came up (a capacity-fallback deploy may differ from the profile's)."""
+    rec = sm.RECORD_DIR / f"{endpoint}.json"
+    if not rec.exists():
+        return DEFAULT_INSTANCE
+    data = json.loads(rec.read_text())
+    if data.get("instance"):
+        return data["instance"]
+    if data.get("instance_pool"):
+        raise ValueError(
+            f"{endpoint}: deploy record does not say which of {data['instance_pool']} came up; "
+            "pass ?instance=<type> so per-call GPU cost uses the right price"
+        )
+    return DEFAULT_INSTANCE
 
 
 def _record_model(endpoint: str) -> str | None:

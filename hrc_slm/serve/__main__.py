@@ -57,6 +57,18 @@ def _parser() -> argparse.ArgumentParser:
     )
     d.add_argument("--instance", help="instance type (default: the profile's)")
     d.add_argument(
+        "--instance-pool",
+        help="capacity fallback: comma-separated instance types in priority order, e.g. "
+        "ml.p5.4xlarge,ml.g6e.12xlarge,ml.g6e.24xlarge (SageMaker InstancePools, max 5; not with --instance "
+        "or --scale-to-zero). The deploy record keeps the instance that came up, used for per-call GPU cost.",
+    )
+    d.add_argument(
+        "--provision-timeout",
+        type=int,
+        default=sm.DEFAULT_PROVISION_TIMEOUT_S,
+        help="seconds SageMaker waits for capacity across the pool (300..3600, default %(default)s)",
+    )
+    d.add_argument(
         "--role-arn",
         default=os.environ.get("HRC_SLM_SAGEMAKER_ROLE_ARN") or os.environ.get("HRC_SLM_ROLE_ARN"),
     )
@@ -191,6 +203,10 @@ def main(argv: list[str] | None = None, clients: sm.Clients | None = None) -> in
             role_arn=a.role_arn,
             region=region,
             instance=a.instance,
+            instance_pool=tuple(t.strip() for t in a.instance_pool.split(",") if t.strip())
+            if a.instance_pool
+            else (),
+            provision_timeout_s=a.provision_timeout,
             model=a.model,
             image=a.image,
             account=a.account,
@@ -213,7 +229,13 @@ def main(argv: list[str] | None = None, clients: sm.Clients | None = None) -> in
         from hrc_slm.serve.arm import SageMakerArm
 
         _request_logs()
-        instance = a.instance or _record(a.endpoint).get("instance") or sm.PROFILES[a.model].default_instance
+        rec = _record(a.endpoint)
+        if rec.get("instance_pool") and not (a.instance or rec.get("instance")):
+            print(
+                "error: the deploy record does not say which pool came up: pass --instance", file=sys.stderr
+            )
+            return 2
+        instance = a.instance or rec.get("instance") or sm.PROFILES[a.model].default_instance
         arm = SageMakerArm(
             a.endpoint,
             instance,

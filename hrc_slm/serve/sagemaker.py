@@ -38,6 +38,8 @@ from hrc_slm.serve.aws import is_not_found, make_session
 PROJECT_TAG = {"Key": "project", "Value": "hrc-slm"}
 VARIANT = "AllTraffic"
 DEFAULT_INSTANCE = "ml.g5.2xlarge"
+MAX_INSTANCE_POOLS = 5  # InstancePools allows 1..5 entries
+DEFAULT_PROVISION_TIMEOUT_S = 1200
 
 # AWS Deep Learning Containers account for most commercial regions; override for others.
 DLC_ACCOUNT = "763104351884"
@@ -229,6 +231,10 @@ class DeployConfig:
         None  # full image URI override (required for a bring-your-own profile without account)
     )
     account: str | None = None  # AWS account holding a bring-your-own image
+    # Capacity fallback: instance types in priority order (SageMaker ProductionVariant.InstancePools). Mutually
+    # exclusive with `instance` and --scale-to-zero. Empty: the single `instance_type`.
+    instance_pool: tuple[str, ...] = ()
+    provision_timeout_s: int = DEFAULT_PROVISION_TIMEOUT_S  # per-variant capacity wait, 300..3600
 
     @property
     def profile(self) -> ServeProfile:
@@ -239,6 +245,29 @@ class DeployConfig:
     @property
     def instance_type(self) -> str:
         return self.instance or self.profile.default_instance
+
+    @property
+    def pool_model_names(self) -> list[str]:
+        """One SageMaker model per pool (container env differs per instance); the first is the plain model name."""
+        base = names(self.endpoint)["model"]
+        return [base if i == 0 else f"{base}-p{i + 1}" for i in range(len(self.instance_pool))]
+
+    def validate_pool(self) -> None:
+        if not self.instance_pool:
+            return
+        if self.instance:
+            raise ValueError("--instance and --instance-pool are mutually exclusive")
+        if self.scale_to_zero:
+            raise ValueError(
+                "--instance-pool is not supported with --scale-to-zero: InstancePools was only checked against "
+                "plain variant endpoints (UNVERIFIED with inference components)"
+            )
+        if len(self.instance_pool) > MAX_INSTANCE_POOLS or len(set(self.instance_pool)) != len(
+            self.instance_pool
+        ):
+            raise ValueError(f"--instance-pool needs 1..{MAX_INSTANCE_POOLS} distinct instance types")
+        if not 300 <= self.provision_timeout_s <= 3600:
+            raise ValueError("provision timeout must be 300..3600 seconds")
 
     @property
     def startup_timeout(self) -> int:
@@ -314,18 +343,21 @@ DLC_INSTANCE_OVERRIDES = {
 }
 
 
-def container_env(cfg: DeployConfig) -> dict:
+def container_env(cfg: DeployConfig, instance: str | None = None) -> dict:
+    instance = instance or cfg.instance_type
     env = dict(cfg.profile.environment)
     if cfg.profile.dlc_image:
-        env.update(DLC_INSTANCE_OVERRIDES.get((cfg.profile.name, cfg.instance_type), {}))
+        env.update(DLC_INSTANCE_OVERRIDES.get((cfg.profile.name, instance), {}))
     else:
-        env.update(BYO_INSTANCE_OVERRIDES.get(cfg.instance_type, {}))
+        env.update(BYO_INSTANCE_OVERRIDES.get(instance, {}))
     return env
 
 
-def model_request(cfg: DeployConfig) -> dict:
+def model_request(cfg: DeployConfig, instance: str | None = None, model_name: str | None = None) -> dict:
+    """The CreateModel request; `instance` / `model_name` pick one pool's model (default: the single instance)."""
+    cfg.validate_pool()
     n = names(cfg.endpoint)
-    container: dict = {"Image": cfg.image_uri, "Environment": container_env(cfg)}
+    container: dict = {"Image": cfg.image_uri, "Environment": container_env(cfg, instance)}
     if cfg.profile.needs_model_s3:
         if not cfg.model_s3:
             raise ValueError(f"{cfg.model} serves a merged model from S3: model_s3 is required")
@@ -337,7 +369,7 @@ def model_request(cfg: DeployConfig) -> dict:
             }
         }
     return {
-        "ModelName": n["model"],
+        "ModelName": model_name or n["model"],
         "ExecutionRoleArn": cfg.role_arn,
         "PrimaryContainer": container,
         "Tags": [PROJECT_TAG],
@@ -348,11 +380,21 @@ def endpoint_config_request(cfg: DeployConfig) -> dict:
     n = names(cfg.endpoint)
     variant: dict = {
         "VariantName": VARIANT,
-        "InstanceType": cfg.instance_type,
         "InitialInstanceCount": 1,
         "ModelDataDownloadTimeoutInSeconds": cfg.startup_timeout,
         "ContainerStartupHealthCheckTimeoutInSeconds": cfg.startup_timeout,
     }
+    if cfg.instance_pool:
+        # Native capacity fallback: SageMaker tries the pools by ascending Priority when it hits an insufficient
+        # capacity error (docs: API_ProductionVariant / API_InstancePool, botocore 1.44.22). InstanceType is
+        # omitted; each pool carries its own model because the container env differs per instance type.
+        variant["InstancePools"] = [
+            {"InstanceType": t, "Priority": i + 1, "ModelNameOverride": m}
+            for i, (t, m) in enumerate(zip(cfg.instance_pool, cfg.pool_model_names, strict=True))
+        ]
+        variant["VariantInstanceProvisionTimeoutInSeconds"] = cfg.provision_timeout_s
+    else:
+        variant["InstanceType"] = cfg.instance_type
     req: dict = {"EndpointConfigName": n["config"], "ProductionVariants": [variant], "Tags": [PROJECT_TAG]}
     # No DataCaptureConfig on purpose: bodies contain household data.
     if cfg.scale_to_zero:
@@ -404,13 +446,17 @@ def deploy(c: Clients, cfg: DeployConfig, wait: bool = True) -> dict:
     """Create everything and return the deploy record. Refuses to touch an existing endpoint."""
     if endpoint_exists(c, cfg.endpoint):
         raise RuntimeError(f"endpoint {cfg.endpoint!r} already exists; run teardown first")
-    model_request(cfg)  # validates profile, image and model_s3 before anything is created
+    model_request(cfg)  # validates profile, image, pool and model_s3 before anything is created
     if cfg.profile.needs_model_s3:
         check_model_prefix(c, as_prefix(cfg.model_s3))
     n = names(cfg.endpoint)
     sm = c.sagemaker
 
-    sm.create_model(**model_request(cfg))
+    if cfg.instance_pool:
+        for t, m in zip(cfg.instance_pool, cfg.pool_model_names, strict=True):
+            sm.create_model(**model_request(cfg, t, m))
+    else:
+        sm.create_model(**model_request(cfg))
     sm.create_endpoint_config(**endpoint_config_request(cfg))
     sm.create_endpoint(EndpointName=cfg.endpoint, EndpointConfigName=n["config"], Tags=[PROJECT_TAG])
     if wait:
@@ -419,7 +465,7 @@ def deploy(c: Clients, cfg: DeployConfig, wait: bool = True) -> dict:
             "EndpointStatus",
             "endpoint",
             c,
-            cfg.wait_timeout_s,
+            cfg.wait_timeout_s + (cfg.provision_timeout_s if cfg.instance_pool else 0),
         )
     if cfg.scale_to_zero:
         sm.create_inference_component(**inference_component_request(cfg))
@@ -433,8 +479,27 @@ def deploy(c: Clients, cfg: DeployConfig, wait: bool = True) -> dict:
             )
     scaling = configure_autoscaling(c, cfg)
     alarms = put_alarms(c, cfg)
-    record = write_record(cfg, scaling, alarms)
+    instance = cfg.instance_type
+    if cfg.instance_pool:
+        instance = resolved_instance(c, cfg) if wait else None
+    record = write_record(cfg, scaling, alarms, instance)
     return record
+
+
+def resolved_instance(c: Clients, cfg: DeployConfig) -> str | None:
+    """The pool SageMaker actually provisioned: the one with CurrentInstanceCount > 0 (None if not reported)."""
+    d = c.sagemaker.describe_endpoint(EndpointName=cfg.endpoint)
+    for v in d.get("ProductionVariants", []):
+        for p in v.get("InstancePools", []):
+            if p.get("CurrentInstanceCount", 0) > 0:
+                return p["InstanceType"]
+    return None
+
+
+def recorded_instance(endpoint: str, record_dir: Path | None = None) -> str | None:
+    """Instance type a deploy actually got (deploy record), for per-call GPU pricing; None if not recorded."""
+    rec = (record_dir or RECORD_DIR) / f"{endpoint}.json"
+    return json.loads(rec.read_text()).get("instance") if rec.exists() else None
 
 
 def configure_autoscaling(c: Clients, cfg: DeployConfig) -> dict:
@@ -574,17 +639,20 @@ def put_alarms(c: Clients, cfg: DeployConfig) -> list[str]:
     return [n["alarm_5xx"], n["alarm_latency"], n["alarm_idle"]]
 
 
-def write_record(cfg: DeployConfig, scaling: dict, alarms: list[str]) -> dict:
+def write_record(cfg: DeployConfig, scaling: dict, alarms: list[str], instance: str | None = None) -> dict:
+    """instance None with an instance_pool means the pool that came up is unknown: pricing must not guess."""
     record = {
         "endpoint": cfg.endpoint,
         "region": cfg.region,
         "created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "instance": cfg.instance_type,
+        "instance": instance,
+        "instance_pool": list(cfg.instance_pool),
+        "models": cfg.pool_model_names or [names(cfg.endpoint)["model"]],
         "mode": "inference-component-scale-to-zero" if cfg.scale_to_zero else "variant",
         "model_profile": cfg.model,
         "model_s3": as_prefix(cfg.model_s3) if cfg.model_s3 else None,
         "image": cfg.image_uri,
-        "environment": dict(cfg.profile.environment),
+        "environment": container_env(cfg, instance) if instance else dict(cfg.profile.environment),
         "names": names(cfg.endpoint),
         "inference_component": names(cfg.endpoint)["component"] if cfg.scale_to_zero else None,
         "scaling": scaling,
@@ -633,7 +701,7 @@ def _ignore_missing(fn: Callable, **kw) -> bool:
         raise
 
 
-def teardown(c: Clients, endpoint: str, timeout_s: int = 1800) -> list[str]:
+def teardown(c: Clients, endpoint: str, timeout_s: int = 1800, record_dir: Path | None = None) -> list[str]:
     """Delete scaling policies/targets, inference component, endpoint, config, model and alarms."""
     n = names(endpoint)
     done: list[str] = []
@@ -685,8 +753,12 @@ def teardown(c: Clients, endpoint: str, timeout_s: int = 1800) -> list[str]:
     for label, fn, kw in (
         ("endpoint", sm.delete_endpoint, {"EndpointName": endpoint}),
         ("endpoint-config", sm.delete_endpoint_config, {"EndpointConfigName": n["config"]}),
-        ("model", sm.delete_model, {"ModelName": n["model"]}),
     ):
         if _ignore_missing(fn, **kw):
             done.append(label)
+    rec = (record_dir or RECORD_DIR) / f"{endpoint}.json"
+    models = (json.loads(rec.read_text()).get("models") if rec.exists() else None) or [n["model"]]
+    for m in dict.fromkeys([n["model"], *models]):  # pool deploys create one model per instance type
+        if _ignore_missing(sm.delete_model, ModelName=m):
+            done.append("model" if m == n["model"] else f"model:{m}")
     return done

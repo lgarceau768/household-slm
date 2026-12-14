@@ -33,8 +33,11 @@ GPU_HOURLY: dict[str, float] = {
     "ml.g6e.2xlarge": 2.8026,  # training, Price List API 2026-12-11
     "ml.p5.4xlarge": 7.91,
     "ml.g6e.12xlarge": 13.1158,  # hosting, us-west-2, Price List API 2026-12-12 (Qwen4 fallback)
+    # ESTIMATE, not from the Price List API: EC2 g6e.24xlarge 15.066 (instances.vantage.sh, 2026-12-14) x 1.25, the
+    # same markup ml.g6e.12xlarge shows over its EC2 price (10.4926 -> 13.1158). Verify before quoting.
+    "ml.g6e.24xlarge": 18.8325,
 }
-GPU_HOURLY_UNVERIFIED = frozenset({"ml.g5.xlarge", "ml.g6.xlarge"})
+GPU_HOURLY_UNVERIFIED = frozenset({"ml.g5.xlarge", "ml.g6.xlarge", "ml.g6e.24xlarge"})
 
 
 def cost_claude(model: str, usage: dict) -> float:

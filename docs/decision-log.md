@@ -307,3 +307,21 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
   docs/plans/qwen35-criticals.md. I proposed fixes only; no grader, data or results changes.
 - Decision for the operator: whether to apply the runner-level mark_reimbursable trip guard and the one-line system prompt change to
   every arm (changes the yardstick for the mark_reimb subset), and whether to change the grader for ambiguous-trip tasks.
+
+## 2026-12-14 (qwen4-capacity-fallback)
+
+1. **Native `ProductionVariant.InstancePools`, not a sequential retry loop.** The field exists (AWS API reference
+   API_ProductionVariant / API_InstancePool; botocore 1.44.22 service model): up to 5 pools with `Priority`, optional
+   `ModelNameOverride`, and `VariantInstanceProvisionTimeoutInSeconds` (300..3600). Opt-in via `deploy --instance-pool`;
+   the single-instance path is unchanged.
+2. **One model per pool.** The container env differs per instance type (TP=4 and fp8 KV on g6e, nvfp4 on p5), so each pool
+   gets its own SageMaker model through `ModelNameOverride`. Teardown deletes all models listed in the deploy record.
+3. **Pricing follows the instance that came up.** The deploy reads DescribeEndpoint after InService and records it as
+   `instance`; arm specs without `?instance=` read it from the record. An unresolved pool is recorded as null and the arm
+   refuses to guess a price.
+4. **Not supported: `--instance-pool` with `--scale-to-zero`** (InstancePools unverified with inference components).
+5. **`ml.g6e.24xlarge` priced at an estimated 18.8325/h** (EC2 15.066 x the 1.25 markup seen on g6e.12xlarge), listed in
+   `GPU_HOURLY_UNVERIFIED` until checked against the Price List API.
+6. Offline only: the real API shape (ModelName alongside InstancePools, per-pool CurrentInstanceCount) is untested; plan and
+   fallback are in docs/plans/qwen4-reference.md. Operator must check g6e.12xlarge/24xlarge endpoint quotas and the budget
+   before the paid run.
