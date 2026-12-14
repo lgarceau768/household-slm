@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="'Avenir Next','Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" role="img" aria-label="Results versus the pre-registered bars, by arm">
+<title>Results versus the pre-registered bars, by arm</title>
+<defs></defs>
+<rect width="1600" height="900" fill="#fbfaf7"/>
+<text x="60.0" y="74.0" font-size="42" fill="#14213d" font-weight="700" text-anchor="start" >Results against the bars written down first</text><text x="60.0" y="112.0" font-size="22" fill="#5b6478" font-weight="400" text-anchor="start" >Dot: accuracy. Line: 95% interval. Green zone: meets the bar (best Claude arm minus 3, 5, 10 points).</text>
+<circle cx="68" cy="320" r="11" fill="#9aa4b8"/>
+<text x="92.0" y="328.0" font-size="24" fill="#14213d" font-weight="600" text-anchor="start" >Claude Haiku 5.5</text>
+<circle cx="68" cy="412" r="11" fill="#64718b"/>
+<text x="92.0" y="420.0" font-size="24" fill="#14213d" font-weight="600" text-anchor="start" >Claude Sonnet 5.5</text>
+<line x1="60" y1="366.0" x2="1560" y2="366.0" stroke="#ebe8df" stroke-width="1.5" />
+<circle cx="68" cy="504" r="11" fill="#2f3a54"/>
+<text x="92.0" y="512.0" font-size="24" fill="#14213d" font-weight="600" text-anchor="start" >Claude Opus 5.5</text>
+<line x1="60" y1="458.0" x2="1560" y2="458.0" stroke="#ebe8df" stroke-width="1.5" />
+<circle cx="68" cy="596" r="11" fill="#13988b"/>
+<text x="92.0" y="604.0" font-size="24" fill="#14213d" font-weight="600" text-anchor="start" >Qwen3-8B v2 tuned</text>
+<line x1="60" y1="550.0" x2="1560" y2="550.0" stroke="#ebe8df" stroke-width="1.5" />
+<circle cx="68" cy="688" r="11" fill="#0a5f58"/>
+<text x="92.0" y="696.0" font-size="24" fill="#14213d" font-weight="600" text-anchor="start" >Qwen3.5-9B tuned</text>
+<line x1="60" y1="642.0" x2="1560" y2="642.0" stroke="#ebe8df" stroke-width="1.5" />
+<text x="330.0" y="196.0" font-size="26" fill="#14213d" font-weight="700" text-anchor="start" >Synthetic</text>
+<text x="330.0" y="224.0" font-size="19" fill="#5b6478" font-weight="400" text-anchor="start" >n=8,000, within 3</text>
+<rect x="510.1" y="268" width="59.9" height="462" fill="#dff0ea"/>
+<line x1="410.0" y1="268" x2="410.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="410.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >80</text>
+<line x1="490.0" y1="268" x2="490.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="490.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >90</text>
+<line x1="570.0" y1="268" x2="570.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="570.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >100</text>
+<line x1="510.1" y1="268" x2="510.1" y2="730" stroke="#14213d" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="510.1" y="258.0" font-size="20" fill="#14213d" font-weight="700" text-anchor="middle" >bar 92.5</text>
+<line x1="511.64348925410866" y1="320" x2="550.8900206135564" y2="320" stroke="#9aa4b8" stroke-width="4" stroke-linecap="round"/>
+<circle cx="534.1" cy="320" r="10" fill="#9aa4b8" stroke="#fff" stroke-width="3"/>
+<text x="534.1" y="302.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">95.5</text>
+<text x="338.0" y="419.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="start" font-style="italic">not run at this size</text>
+<text x="338.0" y="511.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="start" font-style="italic">not run at this size</text>
+<line x1="473.9417197866528" y1="596" x2="537.0083432657926" y2="596" stroke="#13988b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="509.3" cy="596" r="10" fill="#13988b" stroke="#fff" stroke-width="3"/>
+<text x="509.3" y="578.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">92.4 <tspan fill="#b42318">✗</tspan></text>
+<line x1="496.6524520255864" y1="688" x2="544.8046875" y2="688" stroke="#0a5f58" stroke-width="4" stroke-linecap="round"/>
+<circle cx="523.7" cy="688" r="10" fill="#0a5f58" stroke="#fff" stroke-width="3"/>
+<text x="523.7" y="670.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">94.2 <tspan fill="#15803d">✓</tspan></text>
+<text x="600.0" y="196.0" font-size="26" fill="#14213d" font-weight="700" text-anchor="start" >Real household</text>
+<text x="600.0" y="224.0" font-size="19" fill="#5b6478" font-weight="400" text-anchor="start" >n=1,237, within 5</text>
+<rect x="776.1" y="268" width="63.9" height="462" fill="#dff0ea"/>
+<line x1="680.0" y1="268" x2="680.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="680.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >80</text>
+<line x1="760.0" y1="268" x2="760.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="760.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >90</text>
+<line x1="840.0" y1="268" x2="840.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="840.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >100</text>
+<line x1="776.0711398544867" y1="268" x2="776.0711398544867" y2="730" stroke="#14213d" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="776.1" y="258.0" font-size="20" fill="#14213d" font-weight="700" text-anchor="middle" >bar 92.0</text>
+<line x1="782.7682737169519" y1="320" x2="828.7136929460581" y2="320" stroke="#9aa4b8" stroke-width="4" stroke-linecap="round"/>
+<circle cx="810.9" cy="320" r="10" fill="#9aa4b8" stroke="#fff" stroke-width="3"/>
+<text x="806.0" y="302.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">96.4</text>
+<line x1="789.5069033530572" y1="412" x2="832.2398589065256" y2="412" stroke="#64718b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="816.1" cy="412" r="10" fill="#64718b" stroke="#fff" stroke-width="3"/>
+<text x="778.0" y="394.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">97.0 <tspan font-size="15" font-weight="600" fill="#5b6478">+JSON</tspan></text>
+<line x1="771.2180143295803" y1="504" x2="820.1087801087801" y2="504" stroke="#2f3a54" stroke-width="4" stroke-linecap="round"/>
+<circle cx="799.9" cy="504" r="10" fill="#2f3a54" stroke="#fff" stroke-width="3"/>
+<text x="799.9" y="486.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">95.0</text>
+<line x1="710.4276615104641" y1="596" x2="800.4938271604939" y2="596" stroke="#13988b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="761.7" cy="596" r="10" fill="#13988b" stroke="#fff" stroke-width="3"/>
+<text x="761.7" y="578.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">90.2 <tspan fill="#b42318">✗</tspan></text>
+<line x1="711.1555959963604" y1="688" x2="805.6296296296296" y2="688" stroke="#0a5f58" stroke-width="4" stroke-linecap="round"/>
+<circle cx="765.6" cy="688" r="10" fill="#0a5f58" stroke="#fff" stroke-width="3"/>
+<text x="765.6" y="670.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">90.7 <tspan fill="#b42318">✗</tspan></text>
+<text x="870.0" y="196.0" font-size="26" fill="#14213d" font-weight="700" text-anchor="start" >Agent, test</text>
+<text x="870.0" y="224.0" font-size="19" fill="#5b6478" font-weight="400" text-anchor="start" >n=300, within 10</text>
+<rect x="998.0" y="268" width="112.0" height="462" fill="#dff0ea"/>
+<line x1="950.0" y1="268" x2="950.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="950.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >80</text>
+<line x1="1030.0" y1="268" x2="1030.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="1030.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >90</text>
+<line x1="1110.0" y1="268" x2="1110.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="1110.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >100</text>
+<line x1="998.0" y1="268" x2="998.0" y2="730" stroke="#14213d" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="998.0" y="258.0" font-size="20" fill="#14213d" font-weight="700" text-anchor="middle" >bar 86.0</text>
+<line x1="1030.0" y1="320" x2="1075.3333333333335" y2="320" stroke="#9aa4b8" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1054.0" cy="320" r="10" fill="#9aa4b8" stroke="#fff" stroke-width="3"/>
+<text x="1054.0" y="302.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">93.0</text>
+<line x1="1054.0" y1="412" x2="1096.6666666666665" y2="412" stroke="#64718b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1078.0" cy="412" r="10" fill="#64718b" stroke="#fff" stroke-width="3"/>
+<text x="1076.0" y="394.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">96.0</text>
+<text x="878.0" y="511.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="start" font-style="italic">not run</text>
+<line x1="968.6666666666667" y1="596" x2="1032.6666666666665" y2="596" stroke="#13988b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1000.7" cy="596" r="10" fill="#13988b" stroke="#fff" stroke-width="3"/>
+<text x="1000.7" y="578.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">86.3 <tspan fill="#15803d">✓</tspan></text>
+<line x1="998.0" y1="688" x2="1054.0" y2="688" stroke="#0a5f58" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1027.3" cy="688" r="10" fill="#0a5f58" stroke="#fff" stroke-width="3"/>
+<text x="1027.3" y="670.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">89.7 <tspan fill="#15803d">✓</tspan></text>
+<text x="1140.0" y="196.0" font-size="26" fill="#14213d" font-weight="700" text-anchor="start" >Agent, held-out</text>
+<text x="1140.0" y="224.0" font-size="19" fill="#5b6478" font-weight="400" text-anchor="start" >n=300, within 10</text>
+<rect x="1257.3" y="268" width="122.7" height="462" fill="#dff0ea"/>
+<line x1="1220.0" y1="268" x2="1220.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="1220.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >80</text>
+<line x1="1300.0" y1="268" x2="1300.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="1300.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >90</text>
+<line x1="1380.0" y1="268" x2="1380.0" y2="730" stroke="#ebe8df" stroke-width="1.5" />
+<text x="1380.0" y="760.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="middle" >100</text>
+<line x1="1257.3333333333335" y1="268" x2="1257.3333333333335" y2="730" stroke="#14213d" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="1257.3" y="258.0" font-size="20" fill="#14213d" font-weight="700" text-anchor="middle" >bar 84.7</text>
+<line x1="1247.5675675675675" y1="320" x2="1316.5079365079364" y2="320" stroke="#9aa4b8" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1284.0" cy="320" r="10" fill="#9aa4b8" stroke="#fff" stroke-width="3"/>
+<text x="1284.0" y="302.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">88.0</text>
+<line x1="1305.8785942492013" y1="412" x2="1364.4155844155844" y2="412" stroke="#64718b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1337.3" cy="412" r="10" fill="#64718b" stroke="#fff" stroke-width="3"/>
+<text x="1337.3" y="394.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">94.7</text>
+<text x="1148.0" y="511.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="start" font-style="italic">not run</text>
+<line x1="1176.415770609319" y1="596" x2="1265.7142857142858" y2="596" stroke="#13988b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1222.7" cy="596" r="10" fill="#13988b" stroke="#fff" stroke-width="3"/>
+<text x="1222.7" y="578.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">80.3 <tspan fill="#b42318">✗</tspan></text>
+<line x1="1243.7223974763406" y1="688" x2="1329.1638795986623" y2="688" stroke="#0a5f58" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1289.3" cy="688" r="10" fill="#0a5f58" stroke="#fff" stroke-width="3"/>
+<text x="1289.3" y="670.0" font-size="22" fill="#14213d" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="6">88.7 <tspan fill="#15803d">✓</tspan></text>
+<text x="1420.0" y="196.0" font-size="26" fill="#14213d" font-weight="700" text-anchor="start" >Critical</text><text x="1420.0" y="224.0" font-size="19" fill="#5b6478" font-weight="400" text-anchor="start" >failures, bar 0</text>
+<text x="1440.0" y="332.0" font-size="36" fill="#b42318" font-weight="700" text-anchor="start" >14</text>
+<text x="1440.0" y="424.0" font-size="36" fill="#b42318" font-weight="700" text-anchor="start" >1</text>
+<text x="1420.0" y="511.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="start" font-style="italic">not run</text>
+<text x="1440.0" y="608.0" font-size="36" fill="#b42318" font-weight="700" text-anchor="start" >3</text>
+<text x="1440.0" y="700.0" font-size="36" fill="#b42318" font-weight="700" text-anchor="start" >3</text>
+<text x="60.0" y="812.0" font-size="17.5" fill="#5b6478" font-weight="400" text-anchor="start" >Synthetic: Haiku is the only Claude arm scored on all 8,000 rows. Real: 316 merchants; Claude arms show the better of plain and enforced JSON.</text>
+<text x="60.0" y="842.0" font-size="17.5" fill="#5b6478" font-weight="400" text-anchor="start" >Agent: paired against Sonnet, grader v2; critical failures are counted over the 600 tasks. Opus was not run on the agent.</text>
+<text x="60.0" y="872.0" font-size="17.5" fill="#5b6478" font-weight="400" text-anchor="start" >Tuned arms: ✓ meets, ✗ misses the bar at the point estimate. Sources: results/stats_synth8k.json, results/private/stats_golden2.json, results/agent_report_qwen35.json.</text>
+</svg>

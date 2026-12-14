@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="'Avenir Next','Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" role="img" aria-label="Architecture: browser, ALB, ECS Fargate HRC app with EFS, SageMaker endpoint hrc-slm-demo">
+<title>Architecture: browser, ALB, ECS Fargate HRC app with EFS, SageMaker endpoint hrc-slm-demo</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#14213d"/></marker></defs>
+<rect width="1600" height="900" fill="#fbfaf7"/>
+<text x="60.0" y="74.0" font-size="42" fill="#14213d" font-weight="700" text-anchor="start" >HRC on AWS: the app, the model endpoint, all Terraform</text><text x="60.0" y="112.0" font-size="22" fill="#5b6478" font-weight="400" text-anchor="start" >Request path for the live demo. Everything except the browser is provisioned from infra/.</text>
+<rect x="250" y="150" width="1310" height="560" rx="22" fill="none" stroke="#a9a597" stroke-width="2.5" stroke-dasharray="10 8"/>
+<text x="272.0" y="186.0" font-size="22" fill="#5b6478" font-weight="700" text-anchor="start" >AWS us-west-2</text>
+<rect x="285" y="215" width="560" height="460" rx="18" fill="#f4f2ea" stroke="#d9d6cc" stroke-width="2" />
+<text x="305.0" y="248.0" font-size="20" fill="#5b6478" font-weight="700" text-anchor="start" >VPC</text>
+<rect x="40" y="330" width="170" height="130" rx="14" fill="#fff" stroke="#a9a597" stroke-width="2.5" /><text x="125.0" y="370.0" font-size="26" fill="#14213d" font-weight="700" text-anchor="middle" >Browser</text><text x="125.0" y="404.0" font-size="20" fill="#5b6478" font-weight="400" text-anchor="middle" >demo user</text>
+<rect x="320" y="320" width="190" height="150" rx="14" fill="#dff0ea" stroke="#13988b" stroke-width="2.5" /><text x="415.0" y="360.0" font-size="26" fill="#14213d" font-weight="700" text-anchor="middle" >ALB</text><text x="415.0" y="394.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="middle" >application</text><text x="415.0" y="422.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="middle" >load balancer</text>
+<rect x="570" y="290" width="240" height="190" rx="14" fill="#dff0ea" stroke="#13988b" stroke-width="2.5" /><text x="690.0" y="330.0" font-size="26" fill="#14213d" font-weight="700" text-anchor="middle" >ECS Fargate</text><text x="690.0" y="364.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="middle" >HRC app, ARM64</text><text x="690.0" y="392.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="middle" >0.5 vCPU, 1 GB</text>
+<rect x="570" y="565" width="240" height="90" rx="14" fill="#dff0ea" stroke="#13988b" stroke-width="2.5" /><text x="690.0" y="605.0" font-size="26" fill="#14213d" font-weight="700" text-anchor="middle" >EFS</text><text x="690.0" y="639.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="middle" >/data, SQLite</text>
+<rect x="900" y="195" width="190" height="100" rx="14" fill="#fff" stroke="#a9a597" stroke-width="2.5" /><text x="995.0" y="235.0" font-size="26" fill="#14213d" font-weight="700" text-anchor="middle" >ECR</text><text x="995.0" y="269.0" font-size="20" fill="#5b6478" font-weight="400" text-anchor="middle" >app image</text>
+<rect x="1150" y="300" width="360" height="200" rx="14" fill="#0a5f58" stroke="#0a5f58" stroke-width="2.5" /><text x="1330.0" y="340.0" font-size="26" fill="#fff" font-weight="700" text-anchor="middle" >SageMaker endpoint</text><text x="1330.0" y="374.0" font-size="20" fill="#fff" font-weight="400" text-anchor="middle" >hrc-slm-demo</text><text x="1330.0" y="402.0" font-size="20" fill="#fff" font-weight="400" text-anchor="middle" >Qwen3.5-9B, tuned LoRA</text><text x="1330.0" y="430.0" font-size="20" fill="#fff" font-weight="400" text-anchor="middle" >ml.g5.2xlarge, LMI + vLLM</text>
+<rect x="1150" y="560" width="360" height="120" rx="14" fill="#fff" stroke="#a9a597" stroke-width="2.5" /><text x="1330.0" y="600.0" font-size="26" fill="#14213d" font-weight="700" text-anchor="middle" >CloudWatch alarms</text><text x="1330.0" y="634.0" font-size="20" fill="#5b6478" font-weight="400" text-anchor="middle" >5XX, latency, idle-billing reminder</text>
+<path d="M210 395 L316 395" stroke="#14213d" stroke-width="3.5" fill="none" marker-end="url(#ah)" />
+<path d="M510 395 L566 395" stroke="#14213d" stroke-width="3.5" fill="none" marker-end="url(#ah)" />
+<line x1="690" y1="480" x2="690" y2="560" stroke="#14213d" stroke-width="3.5" />
+<path d="M690 530 L690 561" stroke="#14213d" stroke-width="3.5" fill="none" marker-end="url(#ah)" />
+<path d="M690 515 L690 484" stroke="#14213d" stroke-width="3.5" fill="none" marker-end="url(#ah)" />
+<path d="M900 270 L812 330" stroke="#7b7768" stroke-width="3" fill="none" marker-end="url(#ah)" stroke-dasharray="8 6"/>
+<text x="905.0" y="330.0" font-size="18" fill="#5b6478" font-weight="400" text-anchor="start" >image pull</text>
+<path d="M812 395 L1146 395" stroke="#b45309" stroke-width="4.5" fill="none" marker-end="url(#ah)" />
+<text x="980.0" y="372.0" font-size="21" fill="#14213d" font-weight="700" text-anchor="middle" >invoke-only IAM role</text>
+<text x="980.0" y="428.0" font-size="19" fill="#5b6478" font-weight="400" text-anchor="middle" >no data capture</text>
+<rect x="285" y="725" width="1275" height="48" rx="12" fill="#fdf0dc" stroke="#b45309" stroke-width="2.5" />
+<text x="305.0" y="757.0" font-size="21" fill="#14213d" font-weight="700" text-anchor="start" >Endpoint is off by default (Refresh and Ask need it):</text><text x="840.0" y="757.0" font-size="21" fill="#14213d" font-weight="600" text-anchor="start" font-family="SF Mono,Menlo,monospace">uv run hrc-demo up (about $1.52/h) · hrc-demo down</text>
+<rect x="40" y="795" width="1520" height="80" rx="14" fill="#fff" stroke="#13988b" stroke-width="2.5" />
+<text x="62.0" y="828.0" font-size="24" fill="#13988b" font-weight="700" text-anchor="start" >Terraform, infra/</text>
+<text x="62.0" y="858.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >app_*.tf: network, ALB, ECS, EFS, ECR, IAM, alarms (behind create_app)</text>
+<text x="840.0" y="828.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >sagemaker.tf, iam.tf: execution role, invoke policy, alarms, budget</text>
+<text x="840.0" y="858.0" font-size="20" fill="#5b6478" font-weight="400" text-anchor="start" >A test fails if the Terraform drifts from the boto3 deploy code</text>
+</svg>

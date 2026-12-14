@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="'Avenir Next','Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" role="img" aria-label="Timeline of what we tried, from baselines to the demo">
+<title>Timeline of what we tried, from baselines to the demo</title>
+<defs></defs>
+<rect width="1600" height="900" fill="#fbfaf7"/>
+<text x="60.0" y="74.0" font-size="42" fill="#14213d" font-weight="700" text-anchor="start" >What we tried, in order</text><text x="60.0" y="112.0" font-size="22" fill="#5b6478" font-weight="400" text-anchor="start" >Each attempt and what it taught us. Dates are December 2026; every number is in docs/progress.md or results/.</text>
+<line x1="110" y1="460" x2="1490" y2="460" stroke="#a9a597" stroke-width="6" stroke-linecap="round"/>
+<line x1="200" y1="420" x2="200" y2="460" stroke="#64718b" stroke-width="3" />
+<rect x="55.0" y="212" width="290" height="208" rx="14" fill="#fff" stroke="#d9d6cc" stroke-width="2" />
+<rect x="55.0" y="212" width="8" height="208" rx="4" fill="#64718b" stroke="#64718b" stroke-width="0" />
+<text x="79.0" y="242.0" font-size="17" fill="#5b6478" font-weight="700" text-anchor="start" letter-spacing="1.5">DEC 10</text>
+<text x="79.0" y="270.0" font-size="23" fill="#14213d" font-weight="700" text-anchor="start" >Bars set first</text>
+<text x="79.0" y="302.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >Haiku 95.5% on 8,000</text>
+<text x="79.0" y="328.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >synthetic rows is the</text>
+<text x="79.0" y="354.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >number to beat</text>
+<rect x="79.0" y="405" width="100.4" height="30" rx="15" fill="#64718b" stroke="#64718b" stroke-width="0" />
+<text x="129.2" y="426.0" font-size="17" fill="#fff" font-weight="700" text-anchor="middle" >baseline</text>
+<circle cx="200" cy="460" r="15" fill="#64718b" stroke="#fbfaf7" stroke-width="5"/>
+<line x1="350" y1="500" x2="350" y2="460" stroke="#b42318" stroke-width="3" />
+<rect x="205.0" y="500" width="290" height="208" rx="14" fill="#fff" stroke="#d9d6cc" stroke-width="2" />
+<rect x="205.0" y="500" width="8" height="208" rx="4" fill="#b42318" stroke="#b42318" stroke-width="0" />
+<text x="229.0" y="530.0" font-size="17" fill="#5b6478" font-weight="700" text-anchor="start" letter-spacing="1.5">DEC 10-11</text>
+<text x="229.0" y="558.0" font-size="23" fill="#14213d" font-weight="700" text-anchor="start" >Qwen3-8B v1</text>
+<text x="229.0" y="590.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >LoRA, 4.3 h, about $6.5</text>
+<text x="229.0" y="616.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >Synthetic 90.4%, real</text>
+<text x="229.0" y="642.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >88.5%, held-out agent</text>
+<text x="229.0" y="668.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >74.0%</text>
+<rect x="229.0" y="693" width="190.8" height="30" rx="15" fill="#b42318" stroke="#b42318" stroke-width="0" />
+<text x="324.4" y="714.0" font-size="17" fill="#fff" font-weight="700" text-anchor="middle" >misses every bar</text>
+<circle cx="350" cy="460" r="15" fill="#b42318" stroke="#fbfaf7" stroke-width="5"/>
+<line x1="500" y1="420" x2="500" y2="460" stroke="#64718b" stroke-width="3" />
+<rect x="355.0" y="212" width="290" height="208" rx="14" fill="#fff" stroke="#d9d6cc" stroke-width="2" />
+<rect x="355.0" y="212" width="8" height="208" rx="4" fill="#64718b" stroke="#64718b" stroke-width="0" />
+<text x="379.0" y="242.0" font-size="17" fill="#5b6478" font-weight="700" text-anchor="start" letter-spacing="1.5">DEC 11</text>
+<text x="379.0" y="270.0" font-size="23" fill="#14213d" font-weight="700" text-anchor="start" >Grader v2, all arms</text>
+<text x="379.0" y="302.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >Reading trajectories</text>
+<text x="379.0" y="328.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >found two grader bugs;</text>
+<text x="379.0" y="354.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >it helped Sonnet more</text>
+<text x="379.0" y="380.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >(95.0 to 96.0% test)</text>
+<rect x="379.0" y="405" width="202.10000000000002" height="30" rx="15" fill="#64718b" stroke="#64718b" stroke-width="0" />
+<text x="480.1" y="426.0" font-size="17" fill="#fff" font-weight="700" text-anchor="middle" >fair to every arm</text>
+<circle cx="500" cy="460" r="15" fill="#64718b" stroke="#fbfaf7" stroke-width="5"/>
+<line x1="650" y1="500" x2="650" y2="460" stroke="#b45309" stroke-width="3" />
+<rect x="505.0" y="500" width="290" height="208" rx="14" fill="#fff" stroke="#d9d6cc" stroke-width="2" />
+<rect x="505.0" y="500" width="8" height="208" rx="4" fill="#b45309" stroke="#b45309" stroke-width="0" />
+<text x="529.0" y="530.0" font-size="17" fill="#5b6478" font-weight="700" text-anchor="start" letter-spacing="1.5">DEC 11-12</text>
+<text x="529.0" y="558.0" font-size="23" fill="#14213d" font-weight="700" text-anchor="start" >Encoder cascade</text>
+<text x="529.0" y="590.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >ModernBERT, local, $0.</text>
+<text x="529.0" y="616.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >Alone 69.0% synthetic;</text>
+<text x="529.0" y="642.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >in front of v2 91.5%,</text>
+<text x="529.0" y="668.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >34.5% of rows skip GPU</text>
+<rect x="529.0" y="693" width="224.70000000000002" height="30" rx="15" fill="#b45309" stroke="#b45309" stroke-width="0" />
+<text x="641.4" y="714.0" font-size="17" fill="#fff" font-weight="700" text-anchor="middle" >cheaper, not better</text>
+<circle cx="650" cy="460" r="15" fill="#b45309" stroke="#fbfaf7" stroke-width="5"/>
+<line x1="800" y1="420" x2="800" y2="460" stroke="#b42318" stroke-width="3" />
+<rect x="655.0" y="212" width="290" height="208" rx="14" fill="#fff" stroke="#d9d6cc" stroke-width="2" />
+<rect x="655.0" y="212" width="8" height="208" rx="4" fill="#b42318" stroke="#b42318" stroke-width="0" />
+<text x="679.0" y="242.0" font-size="17" fill="#5b6478" font-weight="700" text-anchor="start" letter-spacing="1.5">DEC 12</text>
+<text x="679.0" y="270.0" font-size="23" fill="#14213d" font-weight="700" text-anchor="start" >v2: change the data</text>
+<text x="679.0" y="302.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >10.9 h, about $16.50.</text>
+<text x="679.0" y="328.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >Synthetic 92.4% (-3.1),</text>
+<text x="679.0" y="354.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >real 90.2%, held-out</text>
+<text x="679.0" y="380.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >agent 80.3%</text>
+<rect x="679.0" y="405" width="202.10000000000002" height="30" rx="15" fill="#b42318" stroke="#b42318" stroke-width="0" />
+<text x="780.0" y="426.0" font-size="17" fill="#fff" font-weight="700" text-anchor="middle" >still misses bars</text>
+<circle cx="800" cy="460" r="15" fill="#b42318" stroke="#fbfaf7" stroke-width="5"/>
+<line x1="950" y1="500" x2="950" y2="460" stroke="#64718b" stroke-width="3" />
+<rect x="805.0" y="500" width="290" height="208" rx="14" fill="#fff" stroke="#d9d6cc" stroke-width="2" />
+<rect x="805.0" y="500" width="8" height="208" rx="4" fill="#64718b" stroke="#64718b" stroke-width="0" />
+<text x="829.0" y="530.0" font-size="17" fill="#5b6478" font-weight="700" text-anchor="start" letter-spacing="1.5">DEC 12</text>
+<text x="829.0" y="558.0" font-size="23" fill="#14213d" font-weight="700" text-anchor="start" >External set + guard</text>
+<text x="829.0" y="590.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >Misata (2,000 rows):</text>
+<text x="829.0" y="616.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >Haiku 98.5%, v2 92.2%,</text>
+<text x="829.0" y="642.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >same ranking. Guard: 0</text>
+<text x="829.0" y="668.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >of 600 Sonnet runs change</text>
+<rect x="829.0" y="693" width="156.9" height="30" rx="15" fill="#64718b" stroke="#64718b" stroke-width="0" />
+<text x="907.5" y="714.0" font-size="17" fill="#fff" font-weight="700" text-anchor="middle" >ranking holds</text>
+<circle cx="950" cy="460" r="15" fill="#64718b" stroke="#fbfaf7" stroke-width="5"/>
+<line x1="1100" y1="420" x2="1100" y2="460" stroke="#b45309" stroke-width="3" />
+<rect x="955.0" y="212" width="290" height="208" rx="14" fill="#fff" stroke="#d9d6cc" stroke-width="2" />
+<rect x="955.0" y="212" width="8" height="208" rx="4" fill="#b45309" stroke="#b45309" stroke-width="0" />
+<text x="979.0" y="242.0" font-size="17" fill="#5b6478" font-weight="700" text-anchor="start" letter-spacing="1.5">DEC 13</text>
+<text x="979.0" y="270.0" font-size="23" fill="#14213d" font-weight="700" text-anchor="start" >Qwen3.5-9B tuned</text>
+<text x="979.0" y="302.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >Synthetic 94.2%, agent</text>
+<text x="979.0" y="328.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >89.7% / 88.7%, real</text>
+<text x="979.0" y="354.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >90.7%, 3 critical</text>
+<text x="979.0" y="380.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >failures (bar 0)</text>
+<rect x="979.0" y="405" width="202.10000000000002" height="30" rx="15" fill="#b45309" stroke="#b45309" stroke-width="0" />
+<text x="1080.0" y="426.0" font-size="17" fill="#fff" font-weight="700" text-anchor="middle" >meets 2 of 4 bars</text>
+<circle cx="1100" cy="460" r="15" fill="#b45309" stroke="#fbfaf7" stroke-width="5"/>
+<line x1="1250" y1="500" x2="1250" y2="460" stroke="#8a8f9c" stroke-width="3" />
+<rect x="1105.0" y="500" width="290" height="208" rx="14" fill="#fff" stroke="#d9d6cc" stroke-width="2" />
+<rect x="1105.0" y="500" width="8" height="208" rx="4" fill="#8a8f9c" stroke="#8a8f9c" stroke-width="0" />
+<text x="1129.0" y="530.0" font-size="17" fill="#5b6478" font-weight="700" text-anchor="start" letter-spacing="1.5">DEC 12-14</text>
+<text x="1129.0" y="558.0" font-size="23" fill="#14213d" font-weight="700" text-anchor="start" >Qwen4-35B, Gemma-4</text>
+<text x="1129.0" y="590.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >Qwen4: repeated GPU</text>
+<text x="1129.0" y="616.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >capacity failures, no</text>
+<text x="1129.0" y="642.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >result. Gemma-4-12B:</text>
+<text x="1129.0" y="668.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >not run yet</text>
+<rect x="1129.0" y="693" width="89.10000000000001" height="30" rx="15" fill="#8a8f9c" stroke="#8a8f9c" stroke-width="0" />
+<text x="1173.5" y="714.0" font-size="17" fill="#fff" font-weight="700" text-anchor="middle" >blocked</text>
+<circle cx="1250" cy="460" r="15" fill="#8a8f9c" stroke="#fbfaf7" stroke-width="5"/>
+<line x1="1400" y1="420" x2="1400" y2="460" stroke="#15803d" stroke-width="3" />
+<rect x="1255.0" y="212" width="290" height="208" rx="14" fill="#fff" stroke="#d9d6cc" stroke-width="2" />
+<rect x="1255.0" y="212" width="8" height="208" rx="4" fill="#15803d" stroke="#15803d" stroke-width="0" />
+<text x="1279.0" y="242.0" font-size="17" fill="#5b6478" font-weight="700" text-anchor="start" letter-spacing="1.5">DEC 14</text>
+<text x="1279.0" y="270.0" font-size="23" fill="#14213d" font-weight="700" text-anchor="start" >HRC app on AWS</text>
+<text x="1279.0" y="302.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >ECS Fargate + EFS +</text>
+<text x="1279.0" y="328.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >ALB from Terraform,</text>
+<text x="1279.0" y="354.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >endpoint hrc-slm-demo</text>
+<text x="1279.0" y="380.0" font-size="20" fill="#14213d" font-weight="400" text-anchor="start" >for the live demo</text>
+<rect x="1279.0" y="405" width="213.4" height="30" rx="15" fill="#15803d" stroke="#15803d" stroke-width="0" />
+<text x="1385.7" y="426.0" font-size="17" fill="#fff" font-weight="700" text-anchor="middle" >built for the demo</text>
+<circle cx="1400" cy="460" r="15" fill="#15803d" stroke="#fbfaf7" stroke-width="5"/>
+<circle cx="60" cy="800" r="9" fill="#b42318"/><text x="78.0" y="807.0" font-size="19" fill="#5b6478" font-weight="400" text-anchor="start" >misses the bars</text>
+<circle cx="310" cy="800" r="9" fill="#b45309"/><text x="328.0" y="807.0" font-size="19" fill="#5b6478" font-weight="400" text-anchor="start" >partly meets</text>
+<circle cx="560" cy="800" r="9" fill="#15803d"/><text x="578.0" y="807.0" font-size="19" fill="#5b6478" font-weight="400" text-anchor="start" >delivered</text>
+<circle cx="810" cy="800" r="9" fill="#64718b"/><text x="828.0" y="807.0" font-size="19" fill="#5b6478" font-weight="400" text-anchor="start" >method or baseline</text>
+<circle cx="1060" cy="800" r="9" fill="#8a8f9c"/><text x="1078.0" y="807.0" font-size="19" fill="#5b6478" font-weight="400" text-anchor="start" >blocked</text>
+<text x="60.0" y="850.0" font-size="17" fill="#5b6478" font-weight="400" text-anchor="start" >Sources: docs/progress.md, docs/decision-log.md, results/stats_synth8k.md, results/agent_report_qwen35.md.</text>
+</svg>
