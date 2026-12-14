@@ -17,6 +17,8 @@ REGION = "us-west-2"
 MODEL_S3 = "s3://sagemaker-us-west-2-175921209830/hrc-slm/models/hrc-slm-qwen35-9b-v2c/output/model/merged/"
 MODEL = "qwen3.5-9b"
 INSTANCE = "ml.g5.2xlarge"
+# Capacity fallback (SageMaker InstancePools), in priority order: g5.2xlarge had no capacity on 2026-12-14.
+INSTANCE_POOL = ("ml.g5.2xlarge", "ml.g6e.xlarge")
 USD_PER_HOUR = 1.52
 FALLBACK_ROLE_ARN = (
     "arn:aws:iam::175921209830:role/service-role/AmazonSageMaker-ExecutionRole-20261025T231315"
@@ -62,14 +64,24 @@ def _exists(c, endpoint: str) -> bool:
     return sm.endpoint_exists(c, endpoint)
 
 
+def _instance_and_rate(endpoint: str) -> tuple[str, float]:
+    """The instance the deploy actually got (deploy record) and its hourly price; the first pool if unrecorded."""
+    from hrc_slm.pricing import GPU_HOURLY
+    from hrc_slm.serve import sagemaker as sm
+
+    inst = sm.recorded_instance(endpoint) or INSTANCE_POOL[0]
+    return inst, GPU_HOURLY.get(inst, USD_PER_HOUR)
+
+
 def cmd_status(c, a) -> int:
     if not _exists(c, a.endpoint):
         print(f"{a.endpoint}: absent (not billing). Start it with: uv run hrc-demo up")
         return 0
     d = c.sagemaker.describe_endpoint(EndpointName=a.endpoint)
     hours = _uptime_hours(d["CreationTime"])
+    inst, rate = _instance_and_rate(a.endpoint)
     print(
-        f"{a.endpoint}: {d['EndpointStatus']}  instance {INSTANCE}  uptime {hours:.2f} h  about ${hours * USD_PER_HOUR:.2f} so far"
+        f"{a.endpoint}: {d['EndpointStatus']}  instance {inst}  uptime {hours:.2f} h  about ${hours * rate:.2f} so far"
     )
     print("Run `uv run hrc-demo down` when you are done.")
     return 0
@@ -88,16 +100,17 @@ def cmd_up(c, a) -> int:
         model_s3=a.model_s3,
         role_arn=role_arn(),
         region=a.region,
-        instance=INSTANCE,
+        instance_pool=INSTANCE_POOL,
         model=MODEL,
         max_instances=1,
     )
     sm.deploy(c, cfg)
-    arm = SageMakerArm(a.endpoint, INSTANCE, a.region, a.profile, None, model=MODEL)
+    inst, rate = _instance_and_rate(a.endpoint)
+    arm = SageMakerArm(a.endpoint, inst, a.region, a.profile, None, model=MODEL)
     report = run_smoke(arm)
     print(f"smoke: {'ok' if report['ok'] else 'FAILED'}")
     print(
-        f"\n*** {a.endpoint} is billing about ${USD_PER_HOUR}/h. Run `uv run hrc-demo down` when finished. ***"
+        f"\n*** {a.endpoint} is billing about ${rate:.2f}/h on {inst}. Run `uv run hrc-demo down` when finished. ***"
     )
     return 0 if report["ok"] else 1
 

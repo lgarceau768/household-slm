@@ -38,15 +38,18 @@ def calls(monkeypatch):
 
 def test_up_deploys_with_demo_settings_and_warns(calls, monkeypatch, capsys):
     monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: False)
+    monkeypatch.setattr("hrc_slm.serve.sagemaker.recorded_instance", lambda ep, record_dir=None: None)
     monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "x")
     assert demo_cli.main(["up"], clients=SimpleNamespace()) == 0
     cfg = calls[0][1]
     assert (cfg.endpoint, cfg.model, cfg.instance, cfg.max_instances) == (
         "hrc-slm-demo",
         "qwen3.5-9b",
-        "ml.g5.2xlarge",
+        None,
         1,
     )
+    assert cfg.instance_pool == ("ml.g5.2xlarge", "ml.g6e.xlarge")
+    cfg.validate_pool()
     assert cfg.region == "us-west-2" and cfg.model_s3 == demo_cli.MODEL_S3
     assert "AWS_BEARER_TOKEN_BEDROCK" not in os.environ
     assert "hrc-demo down" in capsys.readouterr().out
