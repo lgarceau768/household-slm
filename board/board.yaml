@@ -113,6 +113,9 @@ items:
   - at: '2026-12-11T13:48:18-05:00'
     by: cost-curve-agent
     text: 'Correction to previous note (shell ate the dollar signs): one household costs about 0.02 USD/month on Haiku vs about 1,110 USD/month for an always-on g5.2xlarge.'
+  - at: '2026-12-14T15:10:18-06:00'
+    by: cli
+    text: Added Qwen3.5-9B line and break-evens (results/cost_curve.md); figures regenerated
   owner: agent
   priority: 2
   rubric: I.innovation
@@ -141,6 +144,7 @@ items:
   links:
   - docs/hrc-integration.md
   - docs/demo.md
+  - docs/plans/hrc-dockerfile-seed.patch
   notes:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
@@ -151,6 +155,9 @@ items:
   - at: '2026-12-11T13:50:27-05:00'
     by: demo-sagemaker-agent
     text: HRC branch 9be7732 (trained system prompt + eval sampling) and 21e4386 (synthetic seed:demo fixture + loader); 310 tests pass, typecheck clean. Local only, not pushed. Live run waits on the demo endpoint.
+  - at: '2026-12-14T15:07:18-06:00'
+    by: cli
+    text: HRC runs on AWS via Terraform (create_app); needs docs/plans/hrc-dockerfile-seed.patch (Dockerfile lacks seed/demo). Apply pending operator ok.
   owner: agent
   priority: 1
   rubric: II.pipeline
@@ -179,6 +186,7 @@ items:
   lane: demo
   links:
   - docs/demo.md
+  - infra/README.md
   notes:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
@@ -192,6 +200,9 @@ items:
   - at: '2026-12-11T13:50:54-05:00'
     by: demo-sagemaker-agent
     text: 'Correction: estimated demo session cost is about 3 to 4 USD (endpoint about 1.52 USD/h for ~2 h plus Claude calls).'
+  - at: '2026-12-14T15:07:18-06:00'
+    by: cli
+    text: 'hrc-app-aws: infra/app_*.tf (ECS Fargate ARM64 + EFS + ALB + ECR + alarms, behind create_app), scripts/push_hrc_image.sh, scripts/seed_hrc_demo.sh, runbook in infra/README.md; local arm64 image builds, answers /api/health, seed works. Not applied to AWS.'
   owner: agent
   priority: 1
   rubric: II.env
@@ -221,6 +232,24 @@ items:
   rubric: I.innovation
   status: done
   title: Encoder classifier arm (ModernBERT) for categorization, local
+- depends_on: []
+  due: null
+  id: gemma4-12b
+  lane: agent
+  links:
+  - docs/plans/gemma4-run.md
+  notes:
+  - at: '2026-12-14T15:07:21-06:00'
+    by: gemma4-agent
+    text: added
+  - at: '2026-12-14T15:07:21-06:00'
+    by: gemma4-agent
+    text: status todo -> doing
+  owner: agent
+  priority: 2
+  rubric: I.model
+  status: doing
+  title: 'Gemma-4-12B-it LoRA as other-family candidate: offline prep (template, serve preset, launcher config, run plan)'
 - depends_on: []
   due: null
   id: grader-v2
@@ -403,6 +432,54 @@ items:
   rubric: I.innovation
   status: doing
   title: 'Qwen3.5-9B (thinking off) as a second candidate: base + LoRA on v2 data, eval on synthetic, golden, agent test + held-out vs Qwen3-8B v2'
+- depends_on: []
+  due: null
+  id: qwen35-criticals
+  lane: agent
+  links:
+  - docs/plans/qwen35-criticals.md
+  notes:
+  - at: '2026-12-14T15:02:44-06:00'
+    by: criticals-agent
+    text: added
+  - at: '2026-12-14T15:02:44-06:00'
+    by: criticals-agent
+    text: status todo -> doing
+  - at: '2026-12-14T15:05:07-06:00'
+    by: criticals-agent
+    text: 'Findings: docs/plans/qwen35-criticals.md. All 3 = mark_reimb over-inclusion; 32 and 295 grades right, 291 ambiguous key (two same-label trips). Fixes: trip guard, decoy+clarify data, prompt line, grader tweak'
+  - at: '2026-12-14T15:05:07-06:00'
+    by: criticals-agent
+    text: status doing -> done
+  owner: agent
+  priority: 2
+  rubric: I.model
+  status: done
+  title: 'Qwen3.5-9B critical failures: root cause + fix list'
+- depends_on: []
+  due: null
+  id: qwen4-capacity-fallback
+  lane: infra
+  links:
+  - docs/plans/qwen4-reference.md
+  notes:
+  - at: '2026-12-14T15:05:26-06:00'
+    by: qwen4-fallback-agent
+    text: added
+  - at: '2026-12-14T15:05:26-06:00'
+    by: qwen4-fallback-agent
+    text: status todo -> doing
+  - at: '2026-12-14T15:05:37-06:00'
+    by: qwen4-fallback-agent
+    text: InstancePools capacity fallback in serve deploy (--instance-pool, per-pool models, record keeps the instance that came up). Offline tests only; see docs/plans/qwen4-reference.md
+  - at: '2026-12-14T15:05:37-06:00'
+    by: qwen4-fallback-agent
+    text: status doing -> done
+  owner: agent
+  priority: 2
+  rubric: II.env
+  status: done
+  title: Capacity fallback (InstancePools) for the Qwen4 reference endpoint deploy
 - depends_on:
   - bar-decision
   due: '2026-12-19'
@@ -450,6 +527,7 @@ items:
   lane: presentation
   links:
   - docs/presentation-notes.md
+  - slides/index.html
   notes:
   - at: '2026-12-10T19:00:00-05:00'
     by: board-seed
@@ -463,6 +541,12 @@ items:
   - at: '2026-12-12T02:38:42-05:00'
     by: fill-v2-agent
     text: v2 results slide, lessons and notes filled with measured v2 numbers
+  - at: '2026-12-14T15:03:51-06:00'
+    by: deck-agent
+    text: status doing -> doing
+  - at: '2026-12-14T15:10:17-06:00'
+    by: cli
+    text: 'Deck reworked for 5-min talk + 10-min demo/Q&A: 6 main slides, 21 backup (bar decision, Qwen3.5-9B, cascade, Misata, cost break-even incl. Qwen3.5, IaC, criticals). Figures regenerated. Placeholders remain for Gemma/Qwen4/demo model+recording/HRC-on-AWS status. Rubric gaps at end of docs/presentation-notes.md.'
   owner: operator
   priority: 1
   rubric: III.demo

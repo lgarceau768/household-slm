@@ -13,6 +13,30 @@
   },
   {
     "lane": "categorize",
+    "arm": "sagemaker:hrc-slm-tuned-qwen35",
+    "label": "Tuned Qwen3.5-9B",
+    "acc": 0.942125,
+    "ci": [
+      0.908315565031983,
+      0.968505859375
+    ],
+    "usd_per_1k": 0.16089163099623022,
+    "basis": "self-hosted, marginal at full load"
+  },
+  {
+    "lane": "categorize",
+    "arm": "sagemaker:hrc-slm-tuned-qwen35",
+    "label": "Tuned Qwen3.5-9B",
+    "acc": 0.942125,
+    "ci": [
+      0.908315565031983,
+      0.968505859375
+    ],
+    "usd_per_1k": 7402.4,
+    "basis": "self-hosted, one household, always on"
+  },
+  {
+    "lane": "categorize",
     "arm": "sagemaker:hrc-slm-tuned-v2",
     "label": "Tuned Qwen3-8B (v2)",
     "acc": 0.924125,
@@ -31,78 +55,6 @@
     "ci": [
       0.879927149733316,
       0.9587604290822408
-    ],
-    "usd_per_1k": 7402.4,
-    "basis": "self-hosted, one household, always on"
-  },
-  {
-    "lane": "categorize",
-    "arm": "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned-v2",
-    "label": "Encoder + v2 cascade",
-    "acc": 0.915125,
-    "ci": [
-      0.8721056932715882,
-      0.9497001590992534
-    ],
-    "usd_per_1k": 0.1257531009492736,
-    "basis": "self-hosted, marginal at full load"
-  },
-  {
-    "lane": "categorize",
-    "arm": "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned-v2",
-    "label": "Encoder + v2 cascade",
-    "acc": 0.915125,
-    "ci": [
-      0.8721056932715882,
-      0.9497001590992534
-    ],
-    "usd_per_1k": 7402.4,
-    "basis": "self-hosted, one household, always on"
-  },
-  {
-    "lane": "categorize",
-    "arm": "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned",
-    "label": "Encoder + v1 cascade",
-    "acc": 0.914,
-    "ci": [
-      0.8806321013451743,
-      0.9448992852501624
-    ],
-    "usd_per_1k": 0.1257531009492736,
-    "basis": "self-hosted, marginal at full load"
-  },
-  {
-    "lane": "categorize",
-    "arm": "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned",
-    "label": "Encoder + v1 cascade",
-    "acc": 0.914,
-    "ci": [
-      0.8806321013451743,
-      0.9448992852501624
-    ],
-    "usd_per_1k": 7402.4,
-    "basis": "self-hosted, one household, always on"
-  },
-  {
-    "lane": "categorize",
-    "arm": "sagemaker:hrc-slm-tuned",
-    "label": "Tuned Qwen3-8B (v1)",
-    "acc": 0.90425,
-    "ci": [
-      0.8559884211795923,
-      0.9432000989976488
-    ],
-    "usd_per_1k": 0.1257531009492736,
-    "basis": "self-hosted, marginal at full load"
-  },
-  {
-    "lane": "categorize",
-    "arm": "sagemaker:hrc-slm-tuned",
-    "label": "Tuned Qwen3-8B (v1)",
-    "acc": 0.90425,
-    "ci": [
-      0.8559884211795923,
-      0.9432000989976488
     ],
     "usd_per_1k": 7402.4,
     "basis": "self-hosted, one household, always on"
@@ -157,48 +109,48 @@
   },
   {
     "lane": "agent",
-    "arm": "sagemaker:hrc-slm-tuned-v2",
-    "label": "Tuned Qwen3-8B (v2)",
-    "acc": 0.8633333333333333,
+    "arm": "sagemaker:hrc-slm-tuned-qwen35",
+    "label": "Tuned Qwen3.5-9B",
+    "acc": 0.8966666666666666,
     "ci": [
-      0.8233333333333334,
-      0.9033333333333333
+      0.86,
+      0.93
     ],
-    "usd_per_1k": 6.8998055298065335,
+    "usd_per_1k": 8.602740662293698,
     "basis": "self-hosted, marginal at full load"
   },
   {
     "lane": "agent",
-    "arm": "sagemaker:hrc-slm-tuned-v2",
-    "label": "Tuned Qwen3-8B (v2)",
-    "acc": 0.8633333333333333,
+    "arm": "sagemaker:hrc-slm-tuned-qwen35",
+    "label": "Tuned Qwen3.5-9B",
+    "acc": 0.8966666666666666,
     "ci": [
-      0.8233333333333334,
-      0.9033333333333333
+      0.86,
+      0.93
     ],
     "usd_per_1k": 27758.999999999996,
     "basis": "self-hosted, one household, always on"
   },
   {
     "lane": "agent",
-    "arm": "sagemaker:hrc-slm-tuned",
-    "label": "Tuned Qwen3-8B (v1)",
+    "arm": "sagemaker:hrc-slm-tuned-v2",
+    "label": "Tuned Qwen3-8B (v2)",
     "acc": 0.8633333333333333,
     "ci": [
-      0.8166666666666667,
-      0.91
+      0.8233333333333334,
+      0.9033333333333333
     ],
     "usd_per_1k": 6.8998055298065335,
     "basis": "self-hosted, marginal at full load"
   },
   {
     "lane": "agent",
-    "arm": "sagemaker:hrc-slm-tuned",
-    "label": "Tuned Qwen3-8B (v1)",
+    "arm": "sagemaker:hrc-slm-tuned-v2",
+    "label": "Tuned Qwen3-8B (v2)",
     "acc": 0.8633333333333333,
     "ci": [
-      0.8166666666666667,
-      0.91
+      0.8233333333333334,
+      0.9033333333333333
     ],
     "usd_per_1k": 27758.999999999996,
     "basis": "self-hosted, one household, always on"

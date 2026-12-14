@@ -347,3 +347,11 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    this normally works, but it was not tested against real EFS here. If the app errors on `database is locked` or I/O
    after the first deploy, the fallback is a `DATA_DIR` on the task's ephemeral storage reseeded at every start (the
    demo data is synthetic).
+
+## 2026-12-14 (slides, deck-agent)
+
+1. **Deck restructured to the operator's 5-minute talk plus 10-minute demo / Q&A** (decisions.md 2026-12-14): six main slides (title, problem, approach and decisions, what we tried, results and cost, demo hand-off), 21 backup slides for questions. Main-slide content comes only from docs/progress.md, docs/decision-log.md, docs/decisions.md and results files.
+2. **Qwen3.5-9B is a second self-hosted line in the cost curve** (`scripts/cost_curve.py` `EXTRA_SELFHOSTED`), priced with its own measured service time and the same amortized training line as v2 (its training cost is not measured per arm, so the slide carries `{{QWEN35_TRAIN_COST}}`). Regenerated `results/cost_curve.{json,csv,md}` and `results/figures/*` with the existing scripts; no eval result file was touched.
+3. **Figures:** an `acc_misata1` figure from `results/external/stats_*.json`, a Tuned Qwen3.5-9B label, and the quality-vs-price scatter drops tuned v1 and the cascade (they overlapped v2) and shows single-line labels.
+4. **Unmeasured or undecided items stay `{{PLACEHOLDERS}}`**: Gemma-4-12B and Qwen4 results, Qwen3.5 on Misata, cascade with Qwen3.5, demo model and recording, HRC-on-AWS status, Qwen3.5 training cost, the headline-model and criticals-guard decisions (operator's).
+5. **Not verified in a browser:** the session could not open `file:` pages and a local web server was not started; the deck was checked for balanced HTML only. Gaps against the rubric are listed at the end of docs/presentation-notes.md.

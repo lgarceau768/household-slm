@@ -68,6 +68,20 @@ def test_lane_inputs_use_plain_claude_arms_and_throughput(setup):
     assert r["lanes"]["agent"]["inputs"]["selfhosted"]["service_s"] == pytest.approx(8.0)
 
 
+def test_extra_candidate_gets_its_own_service_time_and_break_even(setup):
+    d, cfg = setup
+    (d / "c_q35.json").write_text(
+        json.dumps(_result("categorize", "sagemaker:hrc-slm-tuned-qwen35", 1.6, 600, 20, concurrency=8))
+    )
+    r = cc.build(d, cfg)
+    cat = r["lanes"]["categorize"]
+    assert cat["inputs"]["selfhosted"]["arm"] == "sagemaker:hrc-slm-tuned"  # primary excludes the extra
+    assert cat["inputs"]["extra"]["qwen35"]["service_s"] == pytest.approx(1.6 / 8)
+    assert "sagemaker_always_on_qwen35" in cat["curves"]
+    assert "sagemaker_always_on_qwen35_vs_haiku" in cat["break_even"]
+    assert r["lanes"]["agent"]["inputs"]["extra"] == {}  # no agent run for the candidate: no line
+
+
 def test_always_on_is_flat_until_capacity_then_steps(setup):
     _, cfg = setup
     c = cc.cost.load_config(cfg)

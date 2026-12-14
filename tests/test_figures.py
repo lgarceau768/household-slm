@@ -55,6 +55,7 @@ def test_labels():
     assert fg.label("bedrock:claude-haiku-5-5+json") == "Claude Haiku 5.5 + JSON"
     assert fg.label("bedrock:claude-sonnet-5-5") == "Claude Sonnet 5.5"
     assert fg.label("sagemaker:hrc-slm-tuned@hrc-slm-tuned-ic") == "Tuned Qwen3-8B (v1)"
+    assert fg.label("sagemaker:hrc-slm-tuned-qwen35") == "Tuned Qwen3.5-9B"
     assert (
         fg.label("sagemaker:hrc-slm-qwen3-8b-v2") == "hrc-slm-qwen3-8b-v2"
     )  # new arms show up unnamed, not dropped

@@ -29,7 +29,8 @@ STRATA = ("read", "write", "confirm_flow", "abstain", "composite")
 SPLITS = {"seen": "test (seen templates)", "heldout": "held-out (unseen wordings)"}
 OPTION_LABEL = {
     "claude_haiku": "Claude Haiku", "claude_sonnet": "Claude Sonnet", "claude_opus": "Claude Opus",
-    "sagemaker_always_on": "SageMaker g5.2xlarge, always on",
+    "sagemaker_always_on": "SageMaker g5.2xlarge, always on (Qwen3-8B v2)",
+    "sagemaker_always_on_qwen35": "SageMaker g5.2xlarge, always on (Qwen3.5-9B)",
     "sagemaker_scale_to_zero": "SageMaker, scale to zero (no cold-start cost)",
     "local_gguf_estimate": "Local GGUF (ESTIMATE: electricity only)",
 }  # fmt: skip
@@ -53,6 +54,8 @@ def label(arm: str) -> str:
         return "Tuned Qwen3-8B (v1)"
     if name == "hrc-slm-tuned-v2":
         return "Tuned Qwen3-8B (v2)"
+    if name == "hrc-slm-tuned-qwen35":
+        return "Tuned Qwen3.5-9B"
     if arm.startswith("encoder:"):
         return "ModernBERT encoder"
     return name
@@ -153,6 +156,7 @@ def scatter_points(synth: dict | None, agent: dict | None, curve: dict | None) -
             for p in rep["splits"].get("seen", []):
                 acc[p["arm"]] = p
         a = curve["assumptions"]
+        extra = d["inputs"].get("extra") or {}
         for arm, p in acc.items():
             fam = re.search(r"(haiku|sonnet|opus)", arm)
             base = {"lane": lane, "arm": arm, "label": label(arm), "acc": p["acc"], "ci": p["ci"]}
@@ -162,11 +166,14 @@ def scatter_points(synth: dict | None, agent: dict | None, curve: dict | None) -
                     continue
                 pts.append({**base, "usd_per_1k": usd * 1000, "basis": "measured tokens x list price"})
             elif not is_frontier(arm) and d["inputs"]["selfhosted"]:
-                sh = d["inputs"]["selfhosted"]
+                sh, key = d["inputs"]["selfhosted"], "sagemaker_always_on"
+                for tag, ex in extra.items():  # a candidate with its own measured service time
+                    if ex["arm"] == arm:
+                        sh, key = ex, f"sagemaker_always_on_{tag}"
                 marginal = (
                     a["endpoint_usd_per_hour"] * sh["service_s"] / 3600 / a["endpoint"]["target_utilization"]
                 )
-                one_hh = d["monthly_at_household"]["sagemaker_always_on"] / d["household_volume"]
+                one_hh = d["monthly_at_household"][key] / d["household_volume"]
                 pts.append(
                     {**base, "usd_per_1k": marginal * 1000, "basis": "self-hosted, marginal at full load"}
                 )
@@ -349,11 +356,9 @@ def fig_scatter(pts: list[dict], out: Path, name: str) -> list[Path]:
             if p["ci"]:
                 ax.plot([x, x], [100 * p["ci"][0], 100 * p["ci"][1]], color=c, lw=1.5)
             ax.plot(x, y, "o", ms=8, color="white" if hollow else c, mec=c, mew=2)
-            tag = p["label"] + (
-                "\n1 household, always on" if hollow else "\nfull load" if not is_frontier(p["arm"]) else ""
-            )
-            ax.annotate(tag, (x, y), xytext=(-8, -10) if hollow else (8, 6), textcoords="offset points", fontsize=12,
-                        color=INK, ha="right" if hollow else "left", va="top" if hollow else "bottom")  # fmt: skip
+            tag = p["label"]
+            ax.annotate(tag, (x, y), xytext=(-10, 0) if hollow else (10, 0), textcoords="offset points", fontsize=12,
+                        color=INK, ha="right" if hollow else "left", va="center")  # fmt: skip
         ax.set_xscale("log")
         _logfmt(ax, "x", money=True)
         ax.set_xlabel("USD per 1,000 " + ("calls" if lane == "categorize" else "tasks") + " (log)")
@@ -363,8 +368,9 @@ def fig_scatter(pts: list[dict], out: Path, name: str) -> list[Path]:
         ax.grid(color=GRID, lw=0.8, which="major")
         ax.set_axisbelow(True)
     _note(axes[0][0], "Claude: measured tokens x list price. Self-hosted filled dot: marginal GPU cost at measured "
-             "throughput, 50% utilization (agent measured serially, an upper bound); hollow dot: the same model "
-             "serving one household on an always-on endpoint.\nCategorization uses the largest synthetic run.")  # fmt: skip
+             "throughput, 50% utilization (agent measured serially, an upper bound); hollow dot (right): the same model "
+             "serving one household on an always-on endpoint. Tuned v1 and the cascade are omitted for legibility.\n"
+             "Categorization uses the largest synthetic run.")  # fmt: skip
     fig.subplots_adjust(left=0.07, right=0.97, bottom=0.27, top=0.92, wspace=0.25)
     return _save(fig, out, name, pts)
 
@@ -381,10 +387,11 @@ def fig_cost_curve(curve: dict, lane: str, out: Path, name: str) -> list[Path]:
                 fontsize=12, color=INK2, va="bottom")  # fmt: skip
     for name_, ys in d["curves"].items():
         dash = "--" if name_ in ("sagemaker_scale_to_zero", "local_gguf_estimate") else "-"
+        dash = "-." if name_.endswith("_qwen35") else dash  # same fixed cost as v2: keep both lines visible
         ys = [max(y, 1e-3) for y in ys]
         ax.plot(vs, ys, dash, lw=2, color=OPTION_COLOR.get(name_, INK2), label=OPTION_LABEL.get(name_, name_))
     marks = [(k.rsplit("_", 1)[-1], v["volume"]) for k, v in d["break_even"].items()
-             if v["volume"] and k.startswith("sagemaker_always_on")]  # fmt: skip
+             if v["volume"] and k.startswith("sagemaker_always_on_vs_")]  # fmt: skip
     for i, (fam, vol) in enumerate(sorted(marks, key=lambda m: m[1])):
         ax.axvline(vol, color=OPTION_COLOR[f"claude_{fam}"], lw=1, ls=":")
         ax.annotate(f"always-on beats {fam.title()}\nfrom {_short(vol)}/mo", (vol, 0.5 - 0.12 * i),
@@ -427,7 +434,12 @@ def build(root: Path, out: Path) -> tuple[list[Path], str]:
 
     def cat_fig(p: Path, lane: str, name: str):
         d = categorize_points(json.loads(p.read_text()))
-        title = f"{'Synthetic test' if lane == 'synth' else 'Real household data'}: category accuracy by arm"
+        names = {
+            "synth": "Synthetic test",
+            "golden": "Real household data",
+            "external": "External test (Misata)",
+        }
+        title = f"{names[lane]}: category accuracy by arm"
         files.extend(fig_accuracy(d, title, out, name, "category accuracy (%)"))
         caps.extend(
             [f"## {name}", f"Source: {p.relative_to(root)}", "", caption_accuracy(title, d, "accuracy"), ""]
@@ -438,6 +450,8 @@ def build(root: Path, out: Path) -> tuple[list[Path], str]:
         cat_fig(p, "synth", f"acc_{_stem(p)}")
     for p in golden_files:
         cat_fig(p, "golden", f"acc_{_stem(p)}")
+    for p in sorted(root.glob("results/external/stats_*.json")):
+        cat_fig(p, "external", f"acc_{_stem(p)}")
     for p in agent_files:
         d = agent_points(json.loads(p.read_text()))
         if not d["splits"]:
@@ -479,7 +493,10 @@ def build(root: Path, out: Path) -> tuple[list[Path], str]:
             caps.append("")
     synth_d = categorize_points(json.loads(synth_h.read_text())) if synth_h else None
     agent_d = agent_points(json.loads(agent_h.read_text())) if agent_h else None
-    pts = scatter_points(synth_d, agent_d, curve)
+    pts = [  # headline arms only: v1 and the cascade overlap v2 and only add clutter
+        p for p in scatter_points(synth_d, agent_d, curve)
+        if "cascade" not in p["arm"] and not p["arm"].endswith("hrc-slm-tuned")
+    ]  # fmt: skip
     if pts:
         files.extend(fig_scatter(pts, out, "cost_vs_accuracy"))
         caps.extend(["## cost_vs_accuracy", (f"Sources: {synth_h and synth_h.relative_to(root)}, "

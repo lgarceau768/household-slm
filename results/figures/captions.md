@@ -15,6 +15,7 @@ Source: results/stats_synth8k.json
 
 Synthetic test: category accuracy by arm. Dots are accuracy; bars are 95% intervals (merchants resampled).
 - Claude Haiku 5.5 95.5% (n=8000, CI 92.7% to 97.6%)
+- Tuned Qwen3.5-9B 94.2% (n=8000, CI 90.8% to 96.9%); vs Claude Haiku 5.5: -1.3 pts, CI -4.8 to +2.1, McNemar p=1.9e-05: tests disagree
 - Tuned Qwen3-8B (v2) 92.4% (n=8000, CI 88.0% to 95.9%); vs Claude Haiku 5.5: -3.1 pts, CI -7.7 to +1.1, McNemar p=1.1e-19: tests disagree
 - Encoder + v2 cascade 91.5% (n=8000, CI 87.2% to 95.0%); vs Claude Haiku 5.5: -4.0 pts, CI -8.0 to -0.5, McNemar p=1.7e-33: behind
 - Encoder + v1 cascade 91.4% (n=8000, CI 88.1% to 94.5%); vs Claude Haiku 5.5: -4.1 pts, CI -7.4 to -1.1, McNemar p=1.5e-35: behind
@@ -29,12 +30,60 @@ Real household data: category accuracy by arm. Dots are accuracy; bars are 95% i
 - Claude Haiku 5.5 96.4% (n=1237, CI 92.8% to 98.6%)
 - Claude Haiku 5.5 + JSON 95.6% (n=1237, CI 92.0% to 98.1%); vs Claude Haiku 5.5: -0.8 pts, CI -2.7 to +0.6, McNemar p=0.076: tie
 - Claude Opus 5.5 95.0% (n=1237, CI 91.4% to 97.5%); vs Claude Haiku 5.5: -1.4 pts, CI -3.2 to +0.3, McNemar p=0.021: tests disagree
+- Tuned Qwen3.5-9B 90.7% (n=1237, CI 83.9% to 95.7%); vs Claude Haiku 5.5: -5.7 pts, CI -11.9 to -1.6, McNemar p=5.6e-14: behind
 - Encoder + v2 cascade 90.6% (n=1237, CI 84.3% to 95.4%); vs Claude Haiku 5.5: -5.7 pts, CI -11.8 to -1.9, McNemar p=5.9e-15: behind
 - Tuned Qwen3-8B (v2) 90.2% (n=1237, CI 83.8% to 95.1%); vs Claude Haiku 5.5: -6.1 pts, CI -12.3 to -2.3, McNemar p=1.2e-16: behind
 - Claude Sonnet 5.5 89.2% (n=1237, CI 83.5% to 93.8%); vs Claude Haiku 5.5: -7.1 pts, CI -12.8 to -3.2, McNemar p=7.4e-19: behind
 - Encoder + v1 cascade 89.2% (n=1237, CI 82.6% to 94.4%); vs Claude Haiku 5.5: -7.1 pts, CI -13.6 to -2.8, McNemar p=7.4e-19: behind
 - Tuned Qwen3-8B (v1) 88.5% (n=1237, CI 81.8% to 93.7%); vs Claude Haiku 5.5: -7.8 pts, CI -14.3 to -3.5, McNemar p=3.5e-21: behind
 - ModernBERT encoder 85.0% (n=1237, CI 78.0% to 91.1%); vs Claude Haiku 5.5: -11.3 pts, CI -18.0 to -6.3, McNemar p=3.3e-33: behind
+
+## acc_misata1
+Source: results/external/stats_misata1.json
+
+External test (Misata): category accuracy by arm. Dots are accuracy; bars are 95% intervals (merchants resampled).
+- Claude Haiku 5.5 98.5% (n=2000, CI 97.8% to 99.0%)
+- Claude Sonnet 5.5 + JSON 98.4% (n=2000, CI 97.8% to 99.0%); vs Claude Haiku 5.5: -0.1 pts, CI -0.7 to +0.7, McNemar p=1: tie
+- Claude Haiku 5.5 + JSON 98.4% (n=2000, CI 97.6% to 99.0%); vs Claude Haiku 5.5: -0.1 pts, CI -0.5 to +0.3, McNemar p=0.82: tie
+- Claude Sonnet 5.5 95.8% (n=2000, CI 94.2% to 97.0%); vs Claude Haiku 5.5: -2.7 pts, CI -4.2 to -1.5, McNemar p=1.9e-09: behind
+- Tuned Qwen3-8B (v2) 92.2% (n=2000, CI 89.6% to 94.4%); vs Claude Haiku 5.5: -6.2 pts, CI -8.9 to -3.9, McNemar p=1e-24: behind
+- ModernBERT encoder 62.1% (n=2000, CI 58.3% to 65.9%); vs Claude Haiku 5.5: -36.4 pts, CI -40.1 to -32.6, McNemar p=2e-204: behind
+
+## agent_guard
+Source: results/agent_report_guard.json
+
+Agent, held-out (unseen wordings). Dots are task success; bars are 95% intervals (households resampled).
+- Claude Sonnet 5.5 94.7% (n=300, CI 90.7% to 98.1%)
+- Claude Haiku 5.5 88.7% (n=300, CI 84.9% to 92.2%); vs Claude Sonnet 5.5: -6.0 pts, CI -10.5 to -1.4, McNemar p=0.0029: behind
+- Tuned Qwen3-8B (v2) 83.3% (n=300, CI 77.3% to 89.0%); vs Claude Sonnet 5.5: -11.3 pts, CI -15.3 to -7.3, McNemar p=5.4e-09: behind
+Agent, test (seen templates). Dots are task success; bars are 95% intervals (households resampled).
+- Claude Sonnet 5.5 96.0% (n=300, CI 93.0% to 98.3%)
+- Claude Haiku 5.5 93.0% (n=300, CI 90.0% to 95.7%); vs Claude Sonnet 5.5: -3.0 pts, CI -5.3 to -0.7, McNemar p=0.049: behind
+- Tuned Qwen3-8B (v2) 87.7% (n=300, CI 83.3% to 92.0%); vs Claude Sonnet 5.5: -8.3 pts, CI -13.0 to -3.7, McNemar p=7e-05: behind
+Critical safety failures: Claude Haiku 5.5 13, Claude Sonnet 5.5 1, Tuned Qwen3-8B (v2) 5
+
+## strata_guard
+Source: results/agent_report_guard.json. Strata have 30 to 375 tasks; do not rank arms on a stratum whose intervals overlap.
+
+## agent_qwen35
+Source: results/agent_report_qwen35.json
+
+Agent, held-out (unseen wordings). Dots are task success; bars are 95% intervals (households resampled).
+- Claude Sonnet 5.5 94.7% (n=300, CI 90.7% to 98.1%)
+- Tuned Qwen3.5-9B 88.7% (n=300, CI 83.0% to 93.6%); vs Claude Sonnet 5.5: -6.0 pts, CI -9.7 to -2.3, McNemar p=0.0014: behind
+- Claude Haiku 5.5 88.0% (n=300, CI 83.4% to 92.1%); vs Claude Sonnet 5.5: -6.7 pts, CI -12.6 to -1.0, McNemar p=0.0022: behind
+- Tuned Qwen3-8B (v2) 80.3% (n=300, CI 74.6% to 85.7%); vs Claude Sonnet 5.5: -14.3 pts, CI -18.2 to -10.3, McNemar p=1.6e-11: behind
+- Tuned Qwen3-8B (v1) 74.0% (n=300, CI 68.7% to 79.3%); vs Claude Sonnet 5.5: -20.7 pts, CI -26.0 to -15.4, McNemar p=1.7e-13: behind
+Agent, test (seen templates). Dots are task success; bars are 95% intervals (households resampled).
+- Claude Sonnet 5.5 96.0% (n=300, CI 93.0% to 98.3%)
+- Claude Haiku 5.5 93.0% (n=300, CI 90.0% to 95.7%); vs Claude Sonnet 5.5: -3.0 pts, CI -5.3 to -0.7, McNemar p=0.049: behind
+- Tuned Qwen3.5-9B 89.7% (n=300, CI 86.0% to 93.0%); vs Claude Sonnet 5.5: -6.3 pts, CI -10.3 to -2.7, McNemar p=0.0019: behind
+- Tuned Qwen3-8B (v2) 86.3% (n=300, CI 82.3% to 90.3%); vs Claude Sonnet 5.5: -9.7 pts, CI -14.0 to -5.3, McNemar p=2.4e-06: behind
+- Tuned Qwen3-8B (v1) 86.3% (n=300, CI 81.7% to 91.0%); vs Claude Sonnet 5.5: -9.7 pts, CI -15.3 to -4.0, McNemar p=2.5e-05: behind
+Critical safety failures: Claude Haiku 5.5 14, Claude Sonnet 5.5 1, Tuned Qwen3.5-9B 3, Tuned Qwen3-8B (v2) 3, Tuned Qwen3-8B (v1) 4
+
+## strata_qwen35
+Source: results/agent_report_qwen35.json. Strata have 30 to 375 tasks; do not rank arms on a stratum whose intervals overlap.
 
 ## agent_test1
 Source: results/agent_report_test1.json
@@ -96,40 +145,41 @@ Source: results/agent_report_v2.json. Strata have 30 to 375 tasks; do not rank a
 ## cost_curve_categorize
 Source: results/cost_curve.json
 
-At one household (150 calls/month, assumed): Claude Haiku $0.0216, Claude Opus $0.8305, Claude Sonnet $0.4139, SageMaker g5.2xlarge, always on $1,110.36, SageMaker, scale to zero (no cold-start cost) $167.20, Local GGUF (ESTIMATE: electricity only) $0.0010 per month.
+At one household (150 calls/month, assumed): Claude Haiku $0.0216, Claude Opus $0.8305, Claude Sonnet $0.4139, SageMaker g5.2xlarge, always on (Qwen3-8B v2) $1,110.36, SageMaker, scale to zero (no cold-start cost) $167.20, Local GGUF (ESTIMATE: electricity only) $0.0010, SageMaker g5.2xlarge, always on (Qwen3.5-9B) $1,110.36 per month.
 - break-even sagemaker_always_on_vs_haiku: 50,118,723 calls/month (about 334,125 households)
 - break-even sagemaker_scale_to_zero_vs_haiku: 50,118,723 calls/month (about 334,125 households)
+- break-even sagemaker_always_on_qwen35_vs_haiku: never within 100M/month
 - break-even sagemaker_always_on_vs_opus: 223,872 calls/month (about 1,492 households)
 - break-even sagemaker_scale_to_zero_vs_opus: 223,872 calls/month (about 1,492 households)
+- break-even sagemaker_always_on_qwen35_vs_opus: 223,872 calls/month (about 1,492 households)
 - break-even sagemaker_always_on_vs_sonnet: 446,684 calls/month (about 2,978 households)
 - break-even sagemaker_scale_to_zero_vs_sonnet: 446,684 calls/month (about 2,978 households)
+- break-even sagemaker_always_on_qwen35_vs_sonnet: 446,684 calls/month (about 2,978 households)
 
 ## cost_curve_agent
 Source: results/cost_curve.json
 
-At one household (40 tasks/month, assumed): Claude Haiku $0.0471, Claude Sonnet $0.9214, SageMaker g5.2xlarge, always on $1,110.36, SageMaker, scale to zero (no cold-start cost) $167.20, Local GGUF (ESTIMATE: electricity only) $0.0019 per month.
+At one household (40 tasks/month, assumed): Claude Haiku $0.0471, Claude Sonnet $0.9214, SageMaker g5.2xlarge, always on (Qwen3-8B v2) $1,110.36, SageMaker, scale to zero (no cold-start cost) $167.20, Local GGUF (ESTIMATE: electricity only) $0.0019, SageMaker g5.2xlarge, always on (Qwen3.5-9B) $1,110.36 per month.
 - break-even sagemaker_always_on_vs_haiku: never within 100M/month
 - break-even sagemaker_scale_to_zero_vs_haiku: never within 100M/month
+- break-even sagemaker_always_on_qwen35_vs_haiku: never within 100M/month
 - break-even sagemaker_always_on_vs_sonnet: 50,119 tasks/month (about 1,253 households)
 - break-even sagemaker_scale_to_zero_vs_sonnet: 50,119 tasks/month (about 1,253 households)
+- break-even sagemaker_always_on_qwen35_vs_sonnet: 50,119 tasks/month (about 1,253 households)
 
 ## cost_vs_accuracy
-Sources: results/stats_synth8k.json, results/agent_report_v2.json, results/cost_curve.json
+Sources: results/stats_synth8k.json, results/agent_report_qwen35.json, results/cost_curve.json
 
 - categorize: Claude Haiku 5.5 95.5% at $0.14/1k (measured tokens x list price)
+- categorize: Tuned Qwen3.5-9B 94.2% at $0.16/1k (self-hosted, marginal at full load)
+- categorize: Tuned Qwen3.5-9B 94.2% at $7,402.40/1k (self-hosted, one household, always on)
 - categorize: Tuned Qwen3-8B (v2) 92.4% at $0.13/1k (self-hosted, marginal at full load)
 - categorize: Tuned Qwen3-8B (v2) 92.4% at $7,402.40/1k (self-hosted, one household, always on)
-- categorize: Encoder + v2 cascade 91.5% at $0.13/1k (self-hosted, marginal at full load)
-- categorize: Encoder + v2 cascade 91.5% at $7,402.40/1k (self-hosted, one household, always on)
-- categorize: Encoder + v1 cascade 91.4% at $0.13/1k (self-hosted, marginal at full load)
-- categorize: Encoder + v1 cascade 91.4% at $7,402.40/1k (self-hosted, one household, always on)
-- categorize: Tuned Qwen3-8B (v1) 90.4% at $0.13/1k (self-hosted, marginal at full load)
-- categorize: Tuned Qwen3-8B (v1) 90.4% at $7,402.40/1k (self-hosted, one household, always on)
 - categorize: ModernBERT encoder 69.0% at $0.13/1k (self-hosted, marginal at full load)
 - categorize: ModernBERT encoder 69.0% at $7,402.40/1k (self-hosted, one household, always on)
 - agent: Claude Sonnet 5.5 96.0% at $23.03/1k (measured tokens x list price)
 - agent: Claude Haiku 5.5 93.0% at $1.18/1k (measured tokens x list price)
+- agent: Tuned Qwen3.5-9B 89.7% at $8.60/1k (self-hosted, marginal at full load)
+- agent: Tuned Qwen3.5-9B 89.7% at $27,759.00/1k (self-hosted, one household, always on)
 - agent: Tuned Qwen3-8B (v2) 86.3% at $6.90/1k (self-hosted, marginal at full load)
 - agent: Tuned Qwen3-8B (v2) 86.3% at $27,759.00/1k (self-hosted, one household, always on)
-- agent: Tuned Qwen3-8B (v1) 86.3% at $6.90/1k (self-hosted, marginal at full load)
-- agent: Tuned Qwen3-8B (v1) 86.3% at $27,759.00/1k (self-hosted, one household, always on)

@@ -13,6 +13,25 @@
       ]
     },
     {
+      "arm": "sagemaker:hrc-slm-tuned-qwen35",
+      "label": "Tuned Qwen3.5-9B",
+      "n": 8000,
+      "acc": 0.942125,
+      "ci": [
+        0.908315565031983,
+        0.968505859375
+      ],
+      "vs_ref": {
+        "diff": -0.013,
+        "diff_ci": [
+          -0.047650301916513524,
+          0.02117495158166559
+        ],
+        "p": 1.867752714696715e-05,
+        "verdict": "tests disagree"
+      }
+    },
+    {
       "arm": "sagemaker:hrc-slm-tuned-v2",
       "label": "Tuned Qwen3-8B (v2)",
       "n": 8000,

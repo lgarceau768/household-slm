@@ -42,11 +42,29 @@ ASSUME = {
 VOLUMES = [round(10 ** (k / 20)) for k in range(20, 161)]  # 10 .. 1e8 per month, 20 points per decade
 
 
-def lane_inputs(stats: list[cost.ArmStats], selfhosted: str) -> dict:
-    """Measured $/call per Claude family (plain arm, latest run) and self-hosted seconds per call, per lane."""
+EXTRA_SELFHOSTED = {"qwen35": "tuned-qwen35"}  # tag -> arm-name substring; drawn next to the primary arm
+
+
+def _own_summary(s: cost.ArmStats) -> dict:
+    body = _body_for(s)
+    conc = max(1, int(body.get("concurrency") or 1))
+    lat = s.service_s if not body.get("wall_seconds") else s.service_s * conc
+    return {
+        "arm": s.arm, "runid": s.runid, "n": s.n, "concurrency": conc,
+        "latency_mean_s": lat,  # one request, as measured (under the run's concurrency)
+        "service_s": s.service_s / conc if not body.get("wall_seconds") else s.service_s,
+    }  # fmt: skip
+
+
+def lane_inputs(stats: list[cost.ArmStats], selfhosted: str, extras: dict[str, str] | None = None) -> dict:
+    """Measured $/call per Claude family (plain arm, latest run) and self-hosted seconds per call, per lane.
+
+    "selfhosted" is the primary arm (latest by name among those matching, minus the extras); "extra" holds one
+    more self-hosted arm per tag (e.g. the Qwen3.5-9B candidate), each with its own measured service time."""
+    extras = EXTRA_SELFHOSTED if extras is None else extras
     out = {}
     for lane, task in LANES.items():
-        claude, own = {}, None
+        claude, own, extra = {}, None, {}
         for s in stats:
             if s.task != task:
                 continue
@@ -55,18 +73,19 @@ def lane_inputs(stats: list[cost.ArmStats], selfhosted: str) -> dict:
                     "arm": s.arm, "runid": s.runid, "n": s.n,
                     "usd_per_call": cost_claude(cost.FRONTIER[s.family], s.usage),
                 }  # fmt: skip
-            elif not s.family and selfhosted in s.arm and (own is None or s.arm > own.arm):
-                own = s
-        out[lane] = {"claude": dict(sorted(claude.items())), "selfhosted": None}
+            elif s.family or not s.service_s:
+                continue
+            else:
+                tag = next((t for t, sub in extras.items() if sub in s.arm), None)
+                if tag:
+                    if tag not in extra or s.arm > extra[tag].arm:
+                        extra[tag] = s
+                elif selfhosted in s.arm and (own is None or s.arm > own.arm):
+                    own = s
+        out[lane] = {"claude": dict(sorted(claude.items())), "selfhosted": None, "extra": {}}
         if own:
-            body = _body_for(own)
-            conc = max(1, int(body.get("concurrency") or 1))
-            lat = own.service_s if not body.get("wall_seconds") else own.service_s * conc
-            out[lane]["selfhosted"] = {
-                "arm": own.arm, "runid": own.runid, "n": own.n, "concurrency": conc,
-                "latency_mean_s": lat,  # one request, as measured (under the run's concurrency)
-                "service_s": own.service_s / conc if not body.get("wall_seconds") else own.service_s,
-            }  # fmt: skip
+            out[lane]["selfhosted"] = _own_summary(own)
+        out[lane]["extra"] = {t: _own_summary(s) for t, s in extra.items()}
     return out
 
 
@@ -129,6 +148,10 @@ def options(cfg: dict, lane: dict, household_volume: float) -> dict:
             cfg, v, s, "scale_to_zero", household_volume
         )
         opts["local_gguf_estimate"] = lambda v: local_monthly(v, sh["latency_mean_s"], ASSUME["local"])
+    for tag, ex in (lane.get("extra") or {}).items():
+        opts[f"sagemaker_always_on_{tag}"] = lambda v, s=ex["service_s"]: sagemaker_monthly(
+            cfg, v, s, "always_on", household_volume
+        )
     return opts
 
 
@@ -144,6 +167,7 @@ def break_even(self_fn, claude_fn, volumes: list[int]) -> int | None:
 
 
 def build(results_dir: str | Path, config: str | Path, selfhosted: str = "tuned") -> dict:
+    """Training is amortized with the config's training line for every self-hosted arm (not measured per arm)."""
     cfg = cost.load_config(config)
     inputs = lane_inputs(load(results_dir), selfhosted)
     rate_key = cfg["endpoint"]["instance"]
@@ -164,7 +188,9 @@ def build(results_dir: str | Path, config: str | Path, selfhosted: str = "tuned"
         curves = {name: [fn(v) for v in VOLUMES] for name, fn in opts.items()}
         be = {}
         for fam in li["claude"]:
-            for mode in ("sagemaker_always_on", "sagemaker_scale_to_zero"):
+            modes = ["sagemaker_always_on", "sagemaker_scale_to_zero"]
+            modes += [k for k in opts if k.startswith("sagemaker_always_on_")]
+            for mode in modes:
                 if mode in opts:
                     v = break_even(opts[mode], opts[f"claude_{fam}"], VOLUMES)
                     be[f"{mode}_vs_{fam}"] = {"volume": v, "households": None if v is None else v / hv}
@@ -203,6 +229,11 @@ def to_markdown(r: dict) -> str:
         for fam, c in d["inputs"]["claude"].items():
             L.append(f"| Claude {fam} | {c['arm']} ({c['runid']}) | {c['usd_per_call']:.5f} | {c['n']} |")
         sh = d["inputs"]["selfhosted"]
+        for ex in (d["inputs"].get("extra") or {}).values():
+            L.append(
+                f"| self-hosted | {ex['arm']} ({ex['runid']}) | {ex['service_s']:.3f} instance-s "
+                f"(latency {ex['latency_mean_s']:.2f} s / concurrency {ex['concurrency']}) | {ex['n']} |"
+            )
         if sh:
             L.append(
                 f"| self-hosted | {sh['arm']} ({sh['runid']}) | {sh['service_s']:.3f} instance-s "

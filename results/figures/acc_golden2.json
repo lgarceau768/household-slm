@@ -70,6 +70,25 @@
       }
     },
     {
+      "arm": "sagemaker:hrc-slm-tuned-qwen35",
+      "label": "Tuned Qwen3.5-9B",
+      "n": 1237,
+      "acc": 0.9070331447049312,
+      "ci": [
+        0.8389444949954504,
+        0.957037037037037
+      ],
+      "vs_ref": {
+        "diff": -0.056588520614389654,
+        "diff_ci": [
+          -0.11864406779661017,
+          -0.015703069236259814
+        ],
+        "p": 5.6223687374767304e-14,
+        "verdict": "behind"
+      }
+    },
+    {
       "arm": "cascade:encoder:modernbert-base-v2@0.98+sagemaker:hrc-slm-tuned-v2",
       "label": "Encoder + v2 cascade",
       "n": 1237,

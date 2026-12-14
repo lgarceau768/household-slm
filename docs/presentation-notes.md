@@ -115,6 +115,10 @@ points), not plus or minus 1.
 | "v2 improves every lane" | Say "improves synthetic, real data and the held-out agent set; agent test unchanged (86.3%)" |
 | "Generalises to unseen brands" | Only per the corrected strata, with n and interval |
 | "Works across all 19 categories" | Unmeasured |
+| "Qwen3.5-9B passes the bars" | Do not say: it meets synthetic (94.2%, -1.3 vs Haiku, tests disagree) and both agent gap bars at the point estimate; it misses real data (90.7%, -6.3 vs the best arm) and the zero-critical rule (3) |
+| "Qwen3.5-9B matches Claude on synthetic data" | Do not say: -1.3 points, CI -4.8 to +2.1, but McNemar p < 0.001; say "within the 3-point bar, tests disagree" |
+| "The encoder cascade beats the tuned model" | Do not say: 91.5% vs v2 alone 92.4% on synthetic; say "takes 34.5% to 53.0% of rows off the GPU at about the same accuracy" |
+| "Independent data confirms we are close to Claude" | Do not say: on Misata tuned v2 is 92.2% vs Haiku 98.5% (-6.2); say "same ranking as our own sets" |
 
 ## 5. v2 results, 2026-12-12 (same rows and tasks as v1)
 
@@ -145,6 +149,21 @@ grader fix helped Sonnet more than us"; both versions are in `results/agent_repo
   arm moves by at most 0.2 points, no paired verdict changes). Headline numbers stay on the original labels.
 - Files: `results/stats_synth8k.md`, `results/agent_report_v2.md`, `results/private/stats_golden2.md` (aggregates).
 
+## 6. Qwen3.5-9B (same v2 data, same rows and tasks), 2026-12-13
+
+From `docs/progress.md`, `results/stats_synth8k.md`, `results/agent_report_qwen35.md`, `results/private/stats_golden2.md`.
+
+- Synthetic 94.2% (CI 90.8 to 96.9) vs Haiku 95.5%: -1.3 (CI -4.8 to +2.1), McNemar p < 0.001: within the bar, tests disagree.
+- Real data 90.7% (CI 83.9 to 95.7): -5.7 vs Haiku (CI -11.9 to -1.6), -6.3 vs Sonnet + JSON: misses the 5-point bar.
+- Agent (grader v2): test 89.7%, held-out 88.7% vs Sonnet 96.0% / 94.7%: -6.3 (CI -10.3 to -2.7) / -6.0 (CI -9.7 to -2.3); overall 89.2% vs 95.3%. 3 critical (Sonnet 1, Haiku 14). Abstain 83.3%, composite 83.3%, compare_months 30.8%, hallucinated-figure rate 6.0%.
+- Cost and speed (g5.2xlarge, eager mode): categorize $0.64 / 1k calls, p50 1.5 s; agent $0.0047 / task, p50 10.3 s.
+- Criticals: all three are over-inclusive `mark_reimbursable` writes (`docs/plans/qwen35-criticals.md`); one is an ambiguous task.
+
+## 7. Encoder cascade and the external (Misata) set
+
+- Encoder alone 69.0% synthetic, 85.0% real; cascade with v2 91.5% (CI 87.2 to 95.0) synthetic, 90.6% (CI 84.3 to 95.4) real; the encoder answers 34.5% (synthetic) and 53.0% (real) of rows at threshold 0.98 (`results/categorize_cascade-*v2_full8k.json`).
+- Misata (2,000 rows, 1,472 merchants, CC BY 4.0; `results/external/stats_misata1.md`): Haiku 98.5%, Haiku + JSON 98.4%, Sonnet + JSON 98.4%, Sonnet 95.8% (2.6% invalid), tuned v2 92.2% (-6.2 vs Haiku, CI -8.9 to -4.0), encoder 62.1%. No Qwen3.5 or cascade run on this set yet.
+
 ## Easter egg: the cheap model beat the expensive one
 
 Haiku ties Sonnet and Opus on both data sets at a fraction of the price, and plain Sonnet loses to Haiku only
@@ -155,22 +174,108 @@ because it sometimes answers in prose. The story for the tuned model is therefor
 Results files: `results/categorize_bedrock-*_{base1,json1}.json` and `results/categorize_*_full8k.json`
 (synthetic), `results/private/` (real data, gitignored). Enforced JSON: `--arm 'bedrock:<model>?json'`.
 
-## Slide deck draft (slides/index.html), 2026-12-11
+## Slide deck (slides/index.html), reworked 2026-12-14 for a 5-minute talk plus a 10-minute demo / Q&A block
 
 Self-contained HTML, works offline: open `slides/index.html` in a browser. Keys: arrows / space, N notes, P presenter
-window (notes, next slide, timer), F fullscreen; print gives one slide per page with notes. Edit the
-`<section class="slide">` blocks directly; each has an `<aside class="notes">` script.
+window (notes, next slide, timer), F fullscreen; the URL hash (#8) jumps to a slide; print gives one slide per page
+with notes. Slides 1 to 6 are the talk; slides 7 to 27 are backup for Q&A. Figures come from `scripts/figures.py`
+(`uv run python scripts/cost_curve.py && uv run --with matplotlib python scripts/figures.py`).
 
-16 slides plus one backup (monthly cost curves), about 10 minutes: title, hypothesis and bars, HRC's two jobs, data, training and serving (incl. sampling),
-evaluation method, v1 results, v1 error analysis, v2 changes, v2 results, Haiku easter egg, cost curve, where the
-field is (Qwen3.5-9B, Qwen4-35B-A3B), demo, lessons, next steps.
+| # | Slide | Kind |
+|---|---|---|
+| 1 | Title | main |
+| 2 | 1. The problem (two LLM jobs, hypothesis, cost question) | main |
+| 3 | 2. Approach and key decisions | main |
+| 4 | 3. What we tried (table of attempts and outcomes) | main |
+| 5 | 4. Results vs the bars, and cost | main |
+| 6 | 5. Live demo hand-off | main |
+| 7 | Backup divider | backup |
+| 8 | Bar decision in full (v1, v2, Qwen3.5-9B) | backup |
+| 9 | Infrastructure as code (SageMaker path; HRC app status placeholder) | backup |
+| 10 | Error analysis (v1 with Qwen3.5 numbers) | backup |
+| 11 | Qwen3.5-9B critical failures | backup |
+| 12 | Grader v1 vs v2, step guard | backup |
+| 13 | The Haiku result (easter egg) | backup |
+| 14 | Encoder cascade | backup |
+| 15 | External (Misata) test set | backup |
+| 16 | Cost break-even curve (categorize) | backup |
+| 17 | Quality vs price, every arm | backup |
+| 18 | Per-arm cost and latency | backup |
+| 19 | Where the field is (Qwen3.5-9B measured; Gemma, Qwen4 pending) | backup |
+| 20 to 22 | v1 results, v2 changes, v2 results (grader footnote) | backup |
+| 23 to 25 | Evaluation method, data, training and serving incl. sampling | backup |
+| 26 | Lessons | backup |
+| 27 | Monthly cost curves, both lanes | backup |
 
-Placeholders (highlighted yellow until replaced; never fill with guesses):
-- v2: filled on 2026-12-12 from section 5.
-- Cost: `about 334,000 (categorization; never for the agent)`, `about 3,000 categorization / 1,250 agent households` (from `results/cost/break_even.csv`), `about $0.001–0.002 per household-month of electricity (estimate)`;
-  figures `results/figures/cost_vs_accuracy.png` (cost slide) and `cost_curve_categorize.png` /
-  `cost_curve_agent.png` (backup slide 17), from `scripts/figures.py`; a dashed box shows until each exists.
-- Candidates: `{{QWEN35_RESULT}}`, `{{QWEN4_RESULT}}`. Demo: `{{DEMO_BACKUP}}`. Title: `{{PRESENTER_NAME}}`.
+### 5-minute timing plan (talk), then the 10-minute block
 
-Agent numbers on the error-analysis slide are test + held-out combined (600 tasks, `results/agent_report_v1.md`);
-per-intent rates carry wide intervals (23 to 44 tasks each), so they are shown as a pattern, not as headline numbers.
+| Clock | Slide | Say |
+|---|---|---|
+| 0:00 to 0:15 | 1 Title | What this is: one real app, small tuned model vs Claude |
+| 0:15 to 1:00 | 2 Problem | Two LLM jobs (categorize, tool-using agent with confirmed writes); hypothesis in the operator's words; why the cost question matters |
+| 1:00 to 1:50 | 3 Approach, decisions | Synthetic data + verified teacher trajectories, real data eval-only, bars first, grader fixes for every arm, cost as a curve, teardown discipline |
+| 1:50 to 3:10 | 4 What we tried | Pick four rows: v1 missed, v2 (data not recipe), Qwen3.5-9B, encoder cascade; one line each on Misata, step guard, Qwen4 capacity |
+| 3:10 to 4:30 | 5 Results and cost | Bars table (no model clears every bar; Qwen3.5-9B closest), Haiku ties Sonnet + JSON at 1/25 price, break-even about 447k calls/month vs Sonnet |
+| 4:30 to 5:00 | 6 Demo hand-off | Three things you will see; synthetic household only |
+
+If running long, cut slide 4 to two rows (v1, Qwen3.5-9B). Never skip the bars table.
+
+### Demo script (about 5 of the 10 minutes; the rest is Q&A)
+
+Everything on screen is the synthetic household (seed 200006, "Morgan and Jordan"). Runbook and commands: `docs/demo.md`.
+Before the talk (at least 30 minutes earlier, because earlier endpoints sat in Creating for about 25 minutes): endpoint
+`hrc-slm-tuned-demo` InService and warm (`serve status`, `serve smoke`), HRC running with `LLM_PROVIDER=sagemaker`
+and the invoke-only profile, demo database seeded, recording open in another tab, presenter window on the second screen.
+
+| Clock (block) | Step | What to show | Watch for |
+|---|---|---|---|
+| 0:00 to 0:30 | Orient | HRC dashboard on AWS: which model answers (`{{DEMO_MODEL}}`), endpoint region | Say it is synthetic and the endpoint is billed hourly |
+| 0:30 to 2:30 | Refresh | Press Refresh: the five held-back merchants (left uncategorized on purpose) get categorized live by the tuned model; point at category, latency and per-call cost | If one is wrong, say so; do not re-run for a better take |
+| 2:30 to 4:00 | Ask with a tool call | Ask a held-out-phrasing question (grade lookup or biggest merchant); show the tool call and the grounded figure | Figures must trace to the tool result |
+| 4:00 to 5:30 | Confirm-flow write | Ask for a budget-target change; the agent returns a preview and asks; answer "Yes, go ahead."; show the write | The model asks before it writes: this is the safety bar |
+| 5:30 to 10:00 | Q&A | Switch to slide 7 and the backup slides below | |
+
+Fallbacks: if the endpoint does not answer within about 20 seconds at the first Refresh, say so and play the recording
+(`{{DEMO_BACKUP}}`) at once; do not wait on a cold start. If the live agent fails a step, show the failure, then the
+recorded run of the same step. After the session: tear down (`serve teardown`, then `scripts/aws_cost_watch.py` shows
+$0/h) and tell the operator.
+
+### Likely Q&A, with the backup slide that answers it
+
+| Question | Slide |
+|---|---|
+| Did the tuned model pass the bars? Numbers for each lane? | 8 |
+| Is the production environment really production-like (IaC, scaling, alarms, IAM)? | 9 |
+| Where does it fail? Why is compare-months so low? | 10 |
+| Why does Qwen3.5-9B still have 3 critical failures? | 11 |
+| Did you move the goalposts with grader v2 or the step guard? | 12 |
+| Why not just use Haiku? | 13, 16 |
+| Does a cheap local classifier help? | 14 |
+| Is your synthetic data too friendly? Any independent data? | 15 |
+| At what volume does self-hosting pay off? | 16, 27 |
+| What did all this cost? | 18 |
+| What about newer or other-family models (Gemma, Qwen4)? | 19 |
+| How was v2 different from v1? How many rows, what context? | 20 to 22, 25 |
+| How do you evaluate? What are clustered intervals? | 23 |
+| What data did you train on? Real data used? | 24 |
+| What sampling settings? | 25 |
+| What would you do differently? | 26 |
+
+## Gaps in the deck against the rubric (2026-12-14, deck-agent)
+
+Rubric: `final-project/Final Project Rubric.md` (100 points). Items are what is missing or weak, not what is done.
+
+**I. Model and inference (40)**
+- Model functionality: results and the evaluation process are strong (backup slides 8, 23 to 24). Missing on the deck: LoRA settings (rank, learning rate, epochs) and Qwen3.5-9B training cost and hours (`{{QWEN35_TRAIN_COST}}`, slide 25). A few sample model outputs (one categorization, one confirm-flow turn) would show "meaningful outputs" without relying on the live demo.
+- Innovation: "where the field sits and how it can be improved" is only backup (slide 19, plus the calculate-tool idea on slide 10 and 26). Put one line on slide 5. The Gemma-4-12B and Qwen4 arms are placeholders (`{{GEMMA12_RESULT}}`, `{{QWEN4_RESULT}}`); the calculate-tool idea is untested.
+- Pending measurements the deck cannot claim: Qwen3.5-9B on Misata (`{{QWEN35_MISATA}}`, needs a paid endpoint run), cascade with Qwen3.5-9B (`{{CASCADE_QWEN35_SYNTH}}`, offline and free but not built), step-guard paid re-run, operator decision on the criticals guard (`{{CRITICALS_DECISION}}`).
+
+**II. Production environment and programmability (30)**
+- Environment: the HRC-on-AWS part is not shown as deployed (`{{APP_DEPLOY_STATUS}}`, slide 9); no recorded scale-to-zero clip; cold-start time and scale-in time are unmeasured (`docs/demo.md`). The deck states the SageMaker endpoint, IaC and IAM only from the repo, not from a live check.
+- Inference pipeline: sampling settings are on backup slide 25 only; retries (bounded to 2), request-log privacy and the step guard are in `docs/tech/inference-pipeline.md` but not on the main slides. Add one line on slide 3 if time allows.
+
+**III. Documentation and presentation (30)**
+- Technical documentation: not covered by the deck; board item `tech-docs` is still doing (model, inference pipeline, API, deployment process, sampling method).
+- Demo: the recorded fallback does not exist yet (`{{DEMO_BACKUP}}`); demo model not chosen (`{{DEMO_MODEL}}`); `demo-rehearsal` and `demo-hrc-integration` are open; the 5-minute and 10-minute timings above are untested; the headline-model decision is the operator's (`{{BAR_DECISION_OPERATOR}}`); presenter name is a placeholder (`{{PRESENTER_NAME}}`).
+- Not verified visually: the deck was checked for balanced HTML only. A browser pass (slides 5 and 9 are the densest) is still needed; `file:` pages and a local web server were not available to the deck-agent session.
+- Minor: in `results/figures/cost_vs_accuracy.png` (backup 17) the agent panel's v2 labels touch.
