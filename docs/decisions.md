@@ -65,6 +65,8 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - 2026-12-14 (correction): "5 min presentation actually 10 min demo / q&a"
 - 2026-12-14, on the presentation: "key decisions we made, things we tried along the way, major portion is the live demo. But need to introduce the problem first."
 - 2026-12-14, approving the HRC app apply + one-hour endpoint test: "exported the changes, and go for it. and ensure we just have a notice within the presentation and project that the endpoint needs to be turned on for any interactions to function. We could just use a basic cli command packaged within the repo"
+- 2026-12-14: "commit and push and ensure we merge to the default branch"
+- 2026-12-14: "ensure we record startup time needed also"
 
 ## Open (waiting on me)
 

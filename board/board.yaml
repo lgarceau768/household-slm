@@ -245,10 +245,16 @@ items:
   - at: '2026-12-14T15:07:21-06:00'
     by: gemma4-agent
     text: status todo -> doing
+  - at: '2026-12-14T15:15:30-06:00'
+    by: gemma4-agent
+    text: Offline prep done (f862db2). gemma4 TEMPLATES (per-turn completion labels), gemma4-12b / gemma4-12b-fp8 presets (AWS vLLM DLC 0.35.0, parser gemma4; BYO gemma4-unified fallback), configs/gemma4-12b.yaml, 18 tests, docs/plans/gemma4-run.md. Estimate 19-27 USD, cap 30. Paid steps not started.
+  - at: '2026-12-14T15:15:30-06:00'
+    by: gemma4-agent
+    text: status doing -> done
   owner: agent
   priority: 2
   rubric: I.model
-  status: doing
+  status: done
   title: 'Gemma-4-12B-it LoRA as other-family candidate: offline prep (template, serve preset, launcher config, run plan)'
 - depends_on: []
   due: null
