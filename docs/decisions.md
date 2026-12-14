@@ -60,7 +60,7 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - 2026-12-13, on the Qwen3.5 OOM and Qwen4: "option b first then a. And retry for qwen4 people say its really good."
 
 - 2026-12-14: "our presentation is next week also for the final project we need to get up and going soon."
-- 2026-12-14: "Well we need to get the application up and going in the aws env also thats a big priority, ensuring iac in the final glass repo"
+- 2026-12-14: "Well we need to get the application up and running in the aws env also thats a big priority, ensuring iac in the final glass repo"
 
 ## Open (waiting on me)
 
