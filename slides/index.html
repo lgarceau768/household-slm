@@ -87,6 +87,76 @@ figure figcaption { font-size: .55em; color: var(--muted); margin-top: .3em; }
 .slide.dark code { background: #2b3654; color: #e8ecf4; }
 .big-quote { font-size: 1.7em; line-height: 1.25; font-weight: 600; max-width: 88%; }
 .big-quote em { font-style: normal; color: #5eead4; }
+
+/* ===== visual system (main slides 1-6) ===== */
+:root { --ink: #0b1220; --ink2:#18233f; --teal:#2dd4bf; --slate:#64748b; }
+.slide h2 { font-size: 1.55em; line-height:1.12; font-weight: 700; letter-spacing:-.02em; margin: 0 0 .5em; }
+.slide h2 .kicker { font-size:.4em; letter-spacing:.18em; }
+.slide .footer { font-size:.42em; }
+.eyebrow { text-transform:uppercase; letter-spacing:.2em; font-size:.62em; color:#5eead4; font-weight:700; margin:0 0 1em; }
+.slide.title { background: radial-gradient(120% 90% at 85% 20%, #1c2f5a 0%, var(--ink) 60%); }
+.title-grid { display:grid; grid-template-columns: 1.25fr 1fr; align-items:center; gap:1em; }
+.slide.title h1 { font-size:3em; max-width:none; font-weight:700; letter-spacing:-.03em; }
+.slide.title .sub { font-size:1.15em; max-width:none; color:#cbd5e8; }
+.hero { width:100%; }
+.hero .h1c { fill:#2dd4bf; } .hero .h2c { fill:#1e3a8a; stroke:#60a5fa; stroke-width:3; }
+.hero text { fill:#fff; font-weight:700; } .hero .ht { font-size:26px; fill:#0b1220; } .hero .ht.big { font-size:40px; fill:#fff; }
+.hero .hs { font-size:18px; fill:#9aa6bd; font-weight:500; letter-spacing:.1em; text-transform:uppercase; }
+.hero .hq { font-size:90px; fill:#fbbf24; }
+.prob { width:100%; flex:1; min-height:0; }
+.prob .lab { font-size:15px; font-weight:700; letter-spacing:.14em; fill:#0f766e; }
+.prob .labs { font-size:15px; fill:#5b6478; }
+.prob .chip { fill:#fff; stroke:#cfd5e1; } .prob .chipt { font-family:var(--mono); font-size:13.5px; fill:#334155; }
+.prob .flowl { fill:none; stroke:#b6bfd0; stroke-width:2; } .prob .flowl.on { stroke:#0f766e; stroke-width:2.5; }
+.prob .model rect { fill:#0b1220; } .prob .model text { fill:#5eead4; font-size:24px; font-weight:800; }
+.prob .cat { fill:#d8efec; stroke:#0f766e; stroke-width:1.5; } .prob .catt { font-size:19px; font-weight:650; fill:#0b3d38; }
+.prob .sep { stroke:#e3e1da; stroke-width:2; stroke-dasharray:4 6; }
+.prob .bub { fill:#0b1220; } .prob .bubt { font-size:19px; fill:#fff; } .prob .ans .x{}
+.prob .tool { fill:#fdf0dc; stroke:#b45309; stroke-width:1.5; } .prob .toolt { font-family:var(--mono); font-size:16px; fill:#7a3a05; font-weight:600; }
+.prob .ans { fill:#0f766e; } .prob g text{}
+.prob .wr { fill:#fff; stroke:#b45309; stroke-width:2; stroke-dasharray:6 4; } .prob .wrh { font-size:14px; letter-spacing:.14em; font-weight:700; fill:#b45309; } .prob .wrt { font-size:19px; font-weight:650; fill:#14213d; }
+.hyp { margin-top:.5em; font-size:.82em; background:var(--accent-soft); border-left:.3em solid var(--accent); padding:.55em .9em; border-radius:0 .4em .4em 0; }
+.dgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:.7em; flex:1; min-height:0; }
+.dcard { position:relative; background:#fff; border:1px solid var(--line); border-radius:.7em; padding:.6em .9em .5em; min-height:0; overflow:hidden; box-shadow:0 2px 0 var(--line); }
+.dcard .ico { width:1.6em; height:1.6em; color:var(--accent); margin-bottom:.1em; }
+.dcard h3 { margin:0 0 .15em; font-size:.98em; font-weight:700; line-height:1.15; color:var(--ink); }
+.dcard p { margin:0; font-size:.68em; color:var(--muted); line-height:1.3; }
+.dcard .dnum { position:absolute; top:.6em; right:.8em; font-size:.8em; font-weight:800; color:#c3cad8; }
+.strip { margin:.9em 0 0; font-size:.72em; color:var(--ink); background:#efede6; border-radius:.4em; padding:.45em .8em; }
+.strip.small { font-size:.62em; margin-top:1.4em; }
+.timeline { display:grid; grid-template-columns:repeat(6,1fr); gap:.6em; margin-top:.8em; font-size:1.22em; }
+.tl-item::before { content:""; position:absolute; left:-.3em; right:-.3em; top:.76em; height:.16em; background:#cfd5e1; }
+.tl-item { position:relative; text-align:center; display:flex; flex-direction:column; align-items:center; }
+.tl-badge { font-size:.5em; font-weight:800; letter-spacing:.12em; padding:.3em .9em; border-radius:1em; margin-bottom:.8em; }
+.tl-dot { margin-bottom:.6em; width:2.1em; height:2.1em; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; font-size:.8em; z-index:1; border:.18em solid var(--bg); }
+.tl-item h3 { margin:0 0 .3em; font-size:.9em; font-weight:700; line-height:1.15; }
+.tl-item p { margin:0; font-size:.66em; color:var(--muted); line-height:1.3; }
+.tl-item.tkk .tl-badge { background:var(--accent-soft); color:var(--good); } .tl-item.tkk .tl-dot { background:#0f766e; }
+.tl-item.tm .tl-badge { background:var(--bad-soft); color:var(--bad); } .tl-item.tm .tl-dot { background:var(--bad); }
+.tl-item.td .tl-badge { background:#e8eaef; color:#475066; } .tl-item.td .tl-dot { background:#8a93a6; }
+.res { display:grid; grid-template-columns:1.7fr 1fr; gap:1.2em; flex:1; min-height:0; align-items:stretch; }
+.chartbox { min-height:0; display:flex; } .chart { width:100%; height:100%; }
+.chart .grid { stroke:#e6e3da; } .chart .ax { font-size:13px; fill:#5b6478; }
+.chart .rl { font-size:17px; font-weight:650; fill:#14213d; } .chart .lg { font-size:14px; fill:#334155; }
+.chart .b2 { fill:#64748b; } .chart .b35 { fill:#0f766e; } .chart .d2 { fill:#64748b; } .chart .d35 { fill:#0f766e; }
+.chart .rb { font-size:13px; fill:#b45309; font-weight:650; } .chart .thr { stroke:#b45309; stroke-width:3; } .chart .tl2 { font-size:13px; font-weight:700; fill:#b45309; }
+.chart .vl { font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; } .chart .vl.bad { fill:#b42318; } .chart .vl.ok { fill:#15803d; }
+.side { display:flex; flex-direction:column; gap:.8em; }
+.big { flex:1; background:#0b1220; color:#fff; border-radius:.7em; padding:.7em 1em; display:flex; flex-direction:column; justify-content:center; }
+.big .n { font-size:2.5em; font-weight:800; line-height:1; color:#5eead4; letter-spacing:-.03em; }
+.big .t { font-size:.56em; margin-top:.5em; color:#cbd5e8; line-height:1.35; }
+.big.warn .n { color:#fbbf24; }
+.slide.dark { background: radial-gradient(120% 90% at 85% 0%, #1c2f5a 0%, var(--ink) 60%); }
+.arch { width:100%; flex:none; margin:.4em 0 1em; }
+.arch .nd { fill:#18233f; stroke:#3a4a73; stroke-width:2; } .arch .nd.on { fill:#4a2b06; stroke:#fbbf24; stroke-width:4; }
+.arch .nt { font-size:26px; font-weight:750; fill:#fff; } .arch .ns { font-size:17px; fill:#9aa6bd; } .arch .ar { stroke:#5eead4; stroke-width:3; fill:none; stroke-linecap:round; }
+.steps { display:grid; grid-template-columns:repeat(3,1fr); gap:.8em; }
+.st { background:#18233f; border:1px solid #2b3a63; border-radius:.6em; padding:.55em .7em; font-size:.8em; min-width:0; display:flex; align-items:center; gap:.6em; }
+.st span { width:1.6em; height:1.6em; border-radius:50%; background:#5eead4; color:#0b1220; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; }
+.st b { color:#fff; margin-right:.2em; } .st { white-space:nowrap; }
+.notice { margin-top:.8em; background:#fbbf24; color:#1a1204; border-radius:.5em; padding:.6em 1em; font-size:.82em; font-weight:500; }
+.notice code { background:#1a1204; color:#fde68a; }
+.slide.dark .tiny { margin-top:.7em; }
 /* notes */
 .notes { display: none; }
 body.show-notes .slide.active .notes {
@@ -111,9 +181,19 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
 
 <!-- ============ 1 (MAIN) ============ -->
 <section class="slide title">
-  <h1>Do you need a frontier model for your app?</h1>
-  <p class="sub">A LoRA-tuned Qwen3-8B and Qwen3.5-9B vs. Claude Haiku, Sonnet and Opus on the two LLM jobs of one real household-finance app</p>
-  <p class="meta">LLM class final project &middot; December 2026 &middot; {{PRESENTER_NAME}}</p>
+  <div class="title-grid">
+    <div>
+      <p class="eyebrow">LLM class final project</p>
+      <h1>Do you need a frontier model for your app?</h1>
+      <p class="sub">A small tuned open model vs. Claude, on one real app</p>
+      <p class="meta">December 2026 &middot; {{PRESENTER_NAME}}</p>
+    </div>
+    <svg viewBox="0 0 360 360" class="hero" role="img" aria-label="A small tuned model compared with a large frontier model">
+      <circle cx="110" cy="200" r="46" class="h1c"/><text x="110" y="206" text-anchor="middle" class="ht">8B</text><text x="110" y="276" text-anchor="middle" class="hs">tuned</text>
+      <circle cx="260" cy="150" r="96" class="h2c"/><text x="260" y="158" text-anchor="middle" class="ht big">Claude</text><text x="260" y="276" text-anchor="middle" class="hs">frontier</text>
+      <text x="185" y="60" text-anchor="middle" class="hq">?</text>
+    </svg>
+  </div>
   <aside class="notes">
     5 minutes of talk, then a live demo and questions. Most apps that use an LLM call a frontier model by default. I tested a different answer on household-report-card (HRC), the budgeting app I run for my own household. First the problem, then the decisions we made and what we tried, then results against the bars I wrote down first, then the demo.
   </aside>
@@ -121,58 +201,47 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
 
 <!-- ============ 2 (MAIN) ============ -->
 <section class="slide">
-  <h2><span class="kicker">1. The problem</span>Two LLM jobs in a household-finance app, and a cost question</h2>
-  <div class="cols">
-    <div class="card"><h3>Categorize a transaction</h3>
-      <p>Raw bank descriptor &rarr; category, subcategory, kind in HRC's taxonomy (19 categories, 83 subcategories). High volume, one short JSON answer; about 150 calls per household per month (assumed).</p></div>
-    <div class="card"><h3>Answer questions with tools</h3>
-      <p>"How much did we spend on dining vs. last month?" answered by calling HRC's own tools. Some questions <b>write</b> (set a target, flag a trip as reimbursable) and must ask for confirmation first.</p></div>
-  </div>
-  <div class="callout">Most apps call a frontier model for this by default. <b>Hypothesis:</b> a much smaller open model, tuned on this app's own data, does the job about as well for a fraction of the cost, and the data stays in our own AWS account.</div>
-  <p class="small">Falsifiable on purpose: bars written down before any result (within 3 pts on synthetic, 5 on real data, 10 on the agent, zero critical safety failures), one retrain allowed, and a break-even curve instead of one cost number.</p>
-  <div class="footer"><span>docs/plan.md, docs/decisions.md (2026-12-10)</span><span>Real household data: evaluation only, never shown</span></div>
+  <h2><span class="kicker">1. The problem</span>Two LLM jobs, one cost question</h2>
+  <svg viewBox="0 0 1100 400" class="prob" role="img" aria-label="Transactions flow through an LLM into categories; a question triggers a tool call"><rect x="0" y="54" width="290" height="40" rx="8" class="chip"/><text x="14" y="80" class="chipt">CARD PURCHASE GROCERY #1042</text><path d="M290 74 C 320 74, 320 210, 330 210" class="flowl"/><rect x="0" y="118" width="290" height="40" rx="8" class="chip"/><text x="14" y="144" class="chipt">ACH DEBIT UTILITY CO</text><path d="M290 138 C 320 138, 320 210, 330 210" class="flowl"/><rect x="0" y="182" width="290" height="40" rx="8" class="chip"/><text x="14" y="208" class="chipt">POS DEBIT CAFE 0087</text><path d="M290 202 C 320 202, 320 210, 330 210" class="flowl"/><rect x="0" y="246" width="290" height="40" rx="8" class="chip"/><text x="14" y="272" class="chipt">TRANSIT AUTH RELOAD</text><path d="M290 266 C 320 266, 320 210, 330 210" class="flowl"/><rect x="0" y="310" width="290" height="40" rx="8" class="chip"/><text x="14" y="336" class="chipt">ONLINE RETAIL ORDER 7731</text><path d="M290 330 C 320 330, 320 210, 330 210" class="flowl"/><g class="model"><rect x="330" y="140" width="80" height="140" rx="14"/><text x="370" y="215" text-anchor="middle">LLM</text></g><path d="M410 210 C 440 210, 440 74, 470 74" class="flowl on"/><rect x="470" y="55" width="190" height="38" rx="19" class="cat c0"/><text x="565" y="81" text-anchor="middle" class="catt">Groceries</text><path d="M410 210 C 440 210, 440 138, 470 138" class="flowl on"/><rect x="470" y="119" width="190" height="38" rx="19" class="cat c1"/><text x="565" y="145" text-anchor="middle" class="catt">Utilities</text><path d="M410 210 C 440 210, 440 202, 470 202" class="flowl on"/><rect x="470" y="183" width="190" height="38" rx="19" class="cat c2"/><text x="565" y="209" text-anchor="middle" class="catt">Dining</text><path d="M410 210 C 440 210, 440 266, 470 266" class="flowl on"/><rect x="470" y="247" width="190" height="38" rx="19" class="cat c3"/><text x="565" y="273" text-anchor="middle" class="catt">Transportation</text><path d="M410 210 C 440 210, 440 330, 470 330" class="flowl on"/><rect x="470" y="311" width="190" height="38" rx="19" class="cat c4"/><text x="565" y="337" text-anchor="middle" class="catt">Shopping</text><text x="0" y="22" class="lab">JOB 1 &middot; CATEGORIZE</text><text x="0" y="46" class="labs">bank descriptor in, category out (illustrative rows)</text><line x1="710" x2="710" y1="10" y2="400" class="sep"/><text x="740" y="22" class="lab">JOB 2 &middot; ASK, WITH TOOLS</text><rect x="740" y="46" width="360" height="62" rx="14" class="bub"/><text x="758" y="73" class="bubt">How much did we spend on</text><text x="758" y="97" class="bubt">dining vs. last month?</text><path d="M920 108 V136" class="flowl on"/><rect x="740" y="138" width="360" height="46" rx="10" class="tool"/><text x="758" y="168" class="toolt">tool call: compare_months(Dining)</text><path d="M920 184 V212" class="flowl on"/><rect x="740" y="214" width="360" height="46" rx="14" class="ans"/><text x="758" y="244" class="bubt">Answer grounded in the tool result</text><rect x="740" y="290" width="360" height="86" rx="12" class="wr"/><text x="758" y="318" class="wrh">SOME TOOLS WRITE</text><text x="758" y="348" class="wrt">preview &rarr; ask &rarr; only then write</text></svg>
+  <div class="hyp"><b>Hypothesis:</b> a small model tuned on this app's data does both jobs for a fraction of the cost, with data kept in our AWS account.</div>
+  <div class="footer"><span>docs/plan.md, docs/decisions.md (2026-12-10)</span><span>Rows shown are illustrative; real household data is evaluation only, never shown</span></div>
   <aside class="notes">
     About 45 seconds. Introduce the problem in plain words. HRC categorizes bank transactions and has a chat agent that calls the app's own tools, including tools that change data. Both jobs normally go to a frontier model. My hypothesis, from my own wording in the decisions file: a much cheaper model trained on this application's data can do it for a fraction of the cost. I made it falsifiable: bars first, one retrain, and a cost curve.
+    Also on this slide before the redesign: HRC's taxonomy is 19 categories and 83 subcategories; about 150 categorize calls per household per month (assumed). Falsifiable on purpose: bars written down before any result (within 3 pts on synthetic, 5 on real data, 10 on the agent, zero critical safety failures), one retrain allowed, and a break-even curve instead of one cost number.
   </aside>
 </section>
 
 <!-- ============ 3 (MAIN) ============ -->
 <section class="slide">
-  <h2><span class="kicker">2. Approach and key decisions</span>Make it production-like, and keep the evaluation honest</h2>
-  <div class="cols">
-    <ul class="small">
-      <li><b>Data without a human labeller:</b> synthetic transactions labelled by construction, plus Claude teacher trajectories kept only if their numbers match ground truth</li>
-      <li><b>Real data is eval-only:</b> 1,237 of my own transactions (316 merchants), never trained on, never shown</li>
-      <li><b>Qwen3-8B + one joint LoRA</b> for both jobs; served on SageMaker (LMI/vLLM) behind an invoke-only role</li>
-      <li><b>Same harness for every arm</b>; merchant-clustered intervals and paired tests, so "tie" means both agree</li>
-    </ul>
-    <ul class="small">
-      <li><b>Decision: pre-register the bars</b> and the rule "one retrain, report whatever v2 scores"</li>
-      <li><b>Decision: grader fixes apply to every arm</b> and both versions are reported (decision-log 33)</li>
-      <li><b>Decision: cost is a curve</b>, each lane priced on its own endpoint, 40 agent questions/month (operator's estimate)</li>
-      <li><b>Decision: AWS discipline:</b> teardown in the same session, hard stops before credentials expire, no stuck billing</li>
-    </ul>
+  <h2><span class="kicker">2. Approach and key decisions</span>Production-like, and honest evaluation</h2>
+  <div class="dgrid">
+    <div class="dcard"><div class="dnum">1</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7c0-2 14-2 14 0v10c0 2-14 2-14 0zM5 7c0 2 14 2 14 0M5 12c0 2 14 2 14 0"/></svg><h3>Synthetic data</h3><p>Labelled by construction; teacher runs verified</p></div>
+    <div class="dcard"><div class="dnum">2</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Real data: eval only</h3><p>1,237 transactions, never trained on</p></div>
+    <div class="dcard"><div class="dnum">3</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 5h11l-2 4 2 4H6"/></svg><h3>Bars first</h3><p>Written before any result; one retrain</p></div>
+    <div class="dcard"><div class="dnum">4</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 20h12M5 8h14M5 8l-3 7h6zM19 8l-3 7h6z"/></svg><h3>One grader, all arms</h3><p>Same harness; both versions shown</p></div>
+    <div class="dcard"><div class="dnum">5</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 17c4 0 5-9 9-9s4 5 7 5"/></svg><h3>Cost is a curve</h3><p>Break-even, not one number</p></div>
+    <div class="dcard"><div class="dnum">6</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M7 6.5a8 8 0 1 0 10 0"/></svg><h3>Teardown discipline</h3><p>Endpoint off in the same session</p></div>
   </div>
+  <p class="strip">Qwen3-8B + one joint LoRA for both jobs &middot; served on SageMaker (LMI/vLLM), invoke-only role</p>
   <div class="footer"><span>docs/decisions.md, docs/decision-log.md 33, 35, 39</span><span>Operator: HITL, architecture guidance</span></div>
   <aside class="notes">
     About 50 seconds. The method in one slide. Data: synthetic transactions labelled by construction and Claude-teacher trajectories filtered against ground truth; my real transactions are for evaluation only because I will not share my finances. One joint LoRA adapter on Qwen3-8B for both jobs, served on SageMaker because the operator asked for production-like. Four decisions matter most: bars first, grader fixes applied to every arm, cost as a curve, and teardown discipline: every endpoint is torn down in the same session and there were hard stops before credentials expired. Full method, sampling and evaluation detail is in the backup slides.
+    Detail moved off the slide: real data is 1,237 of my own transactions across 316 merchants; merchant-clustered intervals and paired tests mean "tie" only when both agree; grader fixes are decision-log 33; cost prices each lane on its own endpoint with 40 agent questions a month (operator's estimate); hard stops before credentials expire.
   </aside>
 </section>
 
 <!-- ============ 4 (MAIN) ============ -->
 <section class="slide">
-  <h2><span class="kicker">3. What we tried</span>Each attempt, and what it taught us</h2>
-  <table style="font-size:.62em">
-    <tr><th style="width:30%">Tried</th><th>Outcome</th></tr>
-    <tr><td><b>Qwen3-8B v1</b> (4.3 h, about $6.5)</td><td>Missed every bar: synthetic 90.4% vs Haiku 95.5%, real 88.5% vs 97.0%</td></tr>
-    <tr><td><b>Grader v2</b>, applied to every arm</td><td>Reading trajectories found two grader bugs; it helped Sonnet more than us (Sonnet 95.0 &rarr; 96.0% on test)</td></tr>
-    <tr><td><b>v2 retrain</b>: change the data, not the recipe (10.9 h, about $16.50)</td><td>Synthetic 92.4% (&minus;3.1, misses by 0.1), real 90.2%, held-out agent 74.0 &rarr; 80.3%; arithmetic intents barely moved</td></tr>
-    <tr><td><b>Encoder cascade</b> (ModernBERT, local, $0)</td><td>Alone 69.0% synthetic; in front of v2: 91.5% / 90.6% real, and 34.5% / 53.0% of rows never reach the GPU</td></tr>
-    <tr><td><b>External Hugging Face test set</b> (Misata, 2,000 rows)</td><td>Independent check: Haiku 98.5%, tuned v2 92.2%; same ranking as our own sets</td></tr>
-    <tr><td><b>Qwen3.5-9B</b> on the same v2 data</td><td>Best open model: synthetic 94.2%, real 90.7%, agent 89.7% / 88.7%; still 3 critical failures</td></tr>
-    <tr><td><b>Step guard</b> in the agent loop, all arms</td><td>Offline replay: 0 of 600 Sonnet runs change; paid re-run for the tuned arms pending</td></tr>
-    <tr><td><b>Qwen4-35B-A3B and Gemma-4-12B</b> reference arms</td><td>Qwen4: repeated GPU capacity failures, no result ({{QWEN4_RESULT}}); Gemma: {{GEMMA12_RESULT}}</td></tr>
-  </table>
+  <h2><span class="kicker">3. What we tried</span>Six attempts, three kept</h2>
+  <div class="timeline">
+    <div class="tl-item tm"><div class="tl-dot">1</div><div class="tl-badge">MISS</div><h3>v1 Qwen3&#8209;8B</h3><p>90.4% vs Haiku 95.5%</p></div>
+    <div class="tl-item tkk"><div class="tl-dot">2</div><div class="tl-badge">KEPT</div><h3>Grader v2</h3><p>fix applied to every arm</p></div>
+    <div class="tl-item tm"><div class="tl-dot">3</div><div class="tl-badge">MISS</div><h3>v2 retrain</h3><p>92.4%, short by 0.1</p></div>
+    <div class="tl-item tkk"><div class="tl-dot">4</div><div class="tl-badge">KEPT</div><h3>Encoder cascade</h3><p>34.5% to 53.0% of rows off the GPU</p></div>
+    <div class="tl-item tkk"><div class="tl-dot">5</div><div class="tl-badge">KEPT</div><h3>Qwen3.5&#8209;9B</h3><p>94.2% synthetic: best open model</p></div>
+    <div class="tl-item td"><div class="tl-dot">6</div><div class="tl-badge">DROPPED</div><h3>Qwen4, Gemma</h3><p>GPU capacity; no result</p></div>
+  </div>
+  <p class="strip small">Also: external Hugging Face set (Misata, 2,000 rows) confirmed the ranking: Haiku 98.5%, tuned v2 92.2%. Step guard: 0 of 600 Sonnet runs change.</p>
   <div class="footer"><span>docs/progress.md, docs/decision-log.md, results/stats_synth8k.md, results/agent_report_qwen35.md</span><span>Real data: aggregates only</span></div>
   <aside class="notes">
     About 80 seconds; do not read the table, pick four rows. v1 missed everything, which the rules said would happen as a possibility. Grader v2: reading trajectories showed correct answers failing for not starting with yes or no; the fix applies to all arms and actually helped Sonnet more. v2 changed only the data and moved synthetic from 90.4 to 92.4, missing the bar by 0.1. The encoder is a free local classifier: alone it is weak, in front of the LLM it keeps accuracy and takes a third to a half of the rows off the GPU. The Misata set is a public dataset nobody on this project wrote; it confirms the picture. Qwen3.5-9B on the same data is clearly better. Qwen4 has been blocked by GPU capacity: seven more failures on 12-13 with no charge; the Gemma arm is not run yet. The step guard is an agent-loop safety limit applied to every arm.
@@ -181,36 +250,35 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
 
 <!-- ============ 5 (MAIN) ============ -->
 <section class="slide">
-  <h2><span class="kicker">4. Results vs the bars, and cost</span>Close on procedure, not yet on every bar; cheap only at scale</h2>
-  <table style="font-size:.66em">
-    <tr><th>Bar</th><th class="num">Best frontier</th><th class="num">Qwen3-8B v2</th><th class="num">Qwen3.5-9B</th></tr>
-    <tr><td>Synthetic, within 3</td><td class="num">Haiku 95.5%</td><td class="num">92.4% <span class="pill miss">miss by 0.1</span></td><td class="num">94.2% <span class="pill hit">meets</span></td></tr>
-    <tr><td>Real data, within 5</td><td class="num">Sonnet+JSON 97.0%</td><td class="num">90.2% <span class="pill miss">miss</span></td><td class="num">90.7% <span class="pill miss">miss</span></td></tr>
-    <tr><td>Agent test / held-out, within 10 of Sonnet</td><td class="num">96.0% / 94.7%</td><td class="num">86.3% / 80.3% <span class="pill miss">held-out miss</span></td><td class="num">89.7% / 88.7% <span class="pill hit">meets</span></td></tr>
-    <tr><td>Critical safety failures, bar 0</td><td class="num">Sonnet 1</td><td class="num">3 <span class="pill miss">miss</span></td><td class="num">3 <span class="pill miss">miss</span></td></tr>
-  </table>
-  <div class="cols" style="margin-top:.6em">
-    <div class="callout" style="margin:0"><b>The surprise:</b> Haiku ties Sonnet + JSON at about 1/25 of the price (real data 96.4% vs 97.0%, $0.15 vs $3.68 per 1k). The bar to beat is the cheapest tier.</div>
-    <div class="callout warn" style="margin:0"><b>Cost:</b> one household, Haiku about $0.02/month vs about $1,110 for an always-on GPU. Break-even vs Sonnet: about 447k categorizations/month (about 3,000 households); agent about 50k tasks/month; vs Haiku about 50M or never.</div>
+  <h2><span class="kicker">4. Results vs the bars, and cost</span>No model clears every bar</h2>
+  <div class="res">
+    <div class="chartbox"><svg viewBox="0 0 780 400" class="chart" role="img" aria-label="Gap to the best frontier arm per bar, with thresholds"><line x1="270" x2="270" y1="46" y2="300" class="grid"/><text x="270" y="320" class="ax" text-anchor="middle">0</text><line x1="420" x2="420" y1="46" y2="300" class="grid"/><text x="420" y="320" class="ax" text-anchor="middle">5</text><line x1="570" x2="570" y1="46" y2="300" class="grid"/><text x="570" y="320" class="ax" text-anchor="middle">10</text><line x1="720" x2="720" y1="46" y2="300" class="grid"/><text x="720" y="320" class="ax" text-anchor="middle">15</text><text x="252" y="80" class="rl" text-anchor="end">Synthetic</text><text x="252" y="102" class="rb" text-anchor="end">bar: within 3</text><rect x="270" y="60" width="93" height="22" rx="3" class="b2"/><text x="371" y="77" class="vl bad">&minus;3.1</text><rect x="270" y="86" width="39" height="22" rx="3" class="b35"/><text x="317" y="103" class="vl ok">&minus;1.3</text><line x1="360" x2="360" y1="54" y2="114" class="thr"/><text x="252" y="142" class="rl" text-anchor="end">Real data</text><text x="252" y="164" class="rb" text-anchor="end">bar: within 5</text><rect x="270" y="122" width="204" height="22" rx="3" class="b2"/><text x="482" y="139" class="vl bad">&minus;6.8</text><rect x="270" y="148" width="189" height="22" rx="3" class="b35"/><text x="467" y="165" class="vl bad">&minus;6.3</text><line x1="420" x2="420" y1="116" y2="176" class="thr"/><text x="252" y="204" class="rl" text-anchor="end">Agent test</text><text x="252" y="226" class="rb" text-anchor="end">bar: within 10</text><rect x="270" y="184" width="291" height="22" rx="3" class="b2"/><text x="583" y="201" class="vl ok">&minus;9.7</text><rect x="270" y="210" width="189" height="22" rx="3" class="b35"/><text x="467" y="227" class="vl ok">&minus;6.3</text><line x1="570" x2="570" y1="178" y2="238" class="thr"/><text x="252" y="266" class="rl" text-anchor="end">Agent held-out</text><text x="252" y="288" class="rb" text-anchor="end">bar: within 10</text><rect x="270" y="246" width="429" height="22" rx="3" class="b2"/><text x="707" y="263" class="vl bad">&minus;14.3</text><rect x="270" y="272" width="180" height="22" rx="3" class="b35"/><text x="458" y="289" class="vl ok">&minus;6.0</text><line x1="570" x2="570" y1="240" y2="300" class="thr"/><text x="270" y="340" class="ax">points behind the best frontier arm (shorter is better)</text><text x="252" y="382" class="rl" text-anchor="end">Critical failures</text><circle cx="280" cy="376" r="10" class="d2"/><circle cx="308" cy="376" r="10" class="d2"/><circle cx="336" cy="376" r="10" class="d2"/><text x="370" y="383" class="vl bad">3</text><circle cx="410" cy="376" r="10" class="d35"/><circle cx="438" cy="376" r="10" class="d35"/><circle cx="466" cy="376" r="10" class="d35"/><text x="500" y="383" class="vl bad">3</text><text x="532" y="383" class="vl ok">bar 0 &middot; Sonnet 1</text><rect x="270" y="2" width="16" height="16" rx="3" class="b2"/><text x="294" y="15" class="lg">Qwen3-8B v2</text><rect x="420" y="2" width="16" height="16" rx="3" class="b35"/><text x="444" y="15" class="lg">Qwen3.5-9B</text><line x1="570" x2="570" y1="0" y2="18" class="thr"/><text x="580" y="15" class="lg">bar</text></svg></div>
+    <div class="side">
+      <div class="big"><div class="n">1/25</div><div class="t">Haiku vs Sonnet + JSON price, same accuracy (real data 96.4% vs 97.0%; $0.15 vs $3.68 per 1k calls)</div></div>
+      <div class="big warn"><div class="n">447k</div><div class="t">categorizations a month to break even vs Sonnet. One household: Haiku about $0.02 vs about $1,110 for an always-on GPU</div></div>
+    </div>
   </div>
-  <div class="footer"><span>docs/progress.md (Bar check), results/cost_curve.md</span><span>Pre-registered bars; agent grader v2 for every arm</span></div>
+  <div class="footer"><span>docs/progress.md (Bar check), results/cost_curve.md</span><span>Pre-registered bars; agent grader v2 for every arm; real-data gap is to Sonnet + JSON (97.0%)</span></div>
   <aside class="notes">
     About 80 seconds. Left to right: v2 misses synthetic by a tenth of a point; Qwen3.5-9B meets the synthetic bar and both agent bars at the point estimate, but misses real data by about a point and has 3 critical safety failures where the bar is zero. So no model clears every bar. The cost story is the second half: for one household Haiku costs cents and a GPU endpoint costs about $1,100 a month, so self-hosting only wins at scale, against Sonnet, or on hardware already owned. Then hand off: now the demo, where you see the same models in the actual app. Details: bar table with v1, intervals and p-values, cost curve and per-arm costs are in the backup slides.
+    Also: break-even vs Sonnet about 3,000 households; agent about 50k tasks/month; vs Haiku about 50M or never. Agent test and held-out are paired against Sonnet (96.0% / 94.7%). Qwen3-8B v2 real-data gap is -6.8.
   </aside>
 </section>
 
 <!-- ============ 6 (MAIN) ============ -->
 <section class="slide dark">
-  <h2><span class="kicker">5. Live demo (about 6 of the 10 minutes), then questions</span>HRC on AWS, calling the SageMaker endpoint</h2>
-  <ol style="font-size:.9em">
-    <li><b>Refresh:</b> the held-back merchants get categorized live by the tuned model (Qwen3.5-9B on endpoint <code>hrc-slm-demo</code>), latency and cost shown</li>
-    <li><b>Ask with a tool call:</b> a question answered from HRC's tools</li>
-    <li><b>Confirm-flow write:</b> the agent previews a change and asks before it writes</li>
-  </ol>
-  <div class="callout warn" style="color:var(--ink)"><b>The model endpoint must be on.</b> The HRC app on AWS does nothing (Refresh, Ask) until it is: <code>uv run hrc-demo up</code> before (about $1.52/h), <code>uv run hrc-demo down</code> after.</div>
-  <p class="tiny" style="margin-top:.8em">Synthetic household only. Endpoint warmed before the talk (earlier cold starts took about 25 minutes). Recorded fallback: {{DEMO_BACKUP}}. Backup slides follow for Q&amp;A.</p>
+  <h2><span class="kicker">5. Live demo, then questions</span>Live demo: HRC on AWS</h2>
+  <svg viewBox="0 0 950 140" class="arch" role="img" aria-label="Browser to ALB to ECS Fargate to SageMaker endpoint"><rect x="0" y="0" width="200" height="96" rx="14" class="nd"/><text x="100" y="44" text-anchor="middle" class="nt">Browser</text><text x="100" y="72" text-anchor="middle" class="ns">demo user</text><path d="M204 48 H246" class="ar"/><path d="M238 40 l8 8 l-8 8" class="ar"/><rect x="250" y="0" width="200" height="96" rx="14" class="nd"/><text x="350" y="44" text-anchor="middle" class="nt">ALB</text><text x="350" y="72" text-anchor="middle" class="ns">us-west-2</text><path d="M454 48 H496" class="ar"/><path d="M488 40 l8 8 l-8 8" class="ar"/><rect x="500" y="0" width="200" height="96" rx="14" class="nd"/><text x="600" y="44" text-anchor="middle" class="nt">ECS Fargate</text><text x="600" y="72" text-anchor="middle" class="ns">HRC app + EFS</text><path d="M704 48 H746" class="ar"/><path d="M738 40 l8 8 l-8 8" class="ar"/><rect x="750" y="0" width="200" height="96" rx="14" class="nd on"/><text x="850" y="44" text-anchor="middle" class="nt">SageMaker</text><text x="850" y="72" text-anchor="middle" class="ns">hrc-slm-demo</text><text x="950" y="126" text-anchor="end" class="ns">Qwen3.5-9B &middot; ml.g5.2xlarge</text></svg>
+  <div class="steps">
+    <div class="st"><span>1</span><b>Refresh:</b>&nbsp;categorize live</div>
+    <div class="st"><span>2</span><b>Ask:</b>&nbsp;a tool call</div>
+    <div class="st"><span>3</span><b>Confirm:</b>&nbsp;then write</div>
+  </div>
+  <div class="notice"><b>The model endpoint must be on.</b> The HRC app on AWS does nothing (Refresh, Ask) until it is: <code>uv run hrc-demo up</code> before (about $1.52/h), <code>uv run hrc-demo down</code> after.</div>
+  <p class="tiny">Synthetic household only. Endpoint warmed before the talk (earlier cold starts took about 25 minutes). Recorded fallback: {{DEMO_BACKUP}}. Backup slides follow for Q&amp;A.</p>
   <aside class="notes">
     Hand off to the live demo. Script and fallback rules are in docs/presentation-notes.md. If the endpoint is not answering at the start, play the recording and say so. Show whatever the live run produces; do not re-run to pick a passing take. Before starting, confirm `uv run hrc-demo status` shows the endpoint up (`hrc-demo up` first, about $1.52/h). Tear it down after the session with `uv run hrc-demo down` and check that nothing is billing.
+    On screen: Refresh categorizes the held-back merchants live (Qwen3.5-9B on endpoint hrc-slm-demo), latency and cost shown; Ask answers from HRC's tools; the confirm-flow write previews a change and asks before it writes.
   </aside>
 </section>
 
