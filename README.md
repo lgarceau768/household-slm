@@ -16,6 +16,8 @@
 
 # 🏠 Household finance small-model study (LLM class final project)
 
+> **The HRC app on AWS needs the model endpoint turned on for categorize/Ask to work:** `uv run hrc-demo up` (about $1.52/h), and `uv run hrc-demo down` after.
+
 **Question:** can a small open model, LoRA-tuned on one application's own data, replace a frontier model for that
 application, at a fraction of the cost?
 

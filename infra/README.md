@@ -65,6 +65,8 @@ what is still billing.
 
 ## HRC web app on AWS (`create_app`)
 
+> **The HRC app on AWS needs the model endpoint turned on for categorize/Ask to work:** `uv run hrc-demo up` (about $1.52/h), and `uv run hrc-demo down` after.
+
 The household-report-card app runs next to the endpoint, fully in Terraform (`app_*.tf`), all behind `create_app`
 (default `false`). It needs only the endpoint's *name*: it does not depend on `create_endpoint`, so a boto3-deployed
 endpoint works. Decisions: docs/decision-log.md, "2026-12-14 (HRC app on AWS)".

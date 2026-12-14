@@ -1,5 +1,7 @@
 # Operator runbook
 
+> **The HRC app on AWS needs the model endpoint turned on for categorize/Ask to work:** `uv run hrc-demo up` (about $1.52/h), and `uv run hrc-demo down` after.
+
 Ordered commands from synthetic data to teardown. Run everything from the repo root. Nothing here has been run against AWS yet; the first run of each AWS step is the real test, so run the small `--limit` smoke step before the full one.
 
 Placeholders: `PROFILE` (AWS profile, `llm_class`), `REGION` (`us-east-1`), `BUCKET` (S3 bucket you own), `ROLE` (SageMaker execution role ARN, see `deploy/iam/execution-role.md`), `JOB` (training job name).

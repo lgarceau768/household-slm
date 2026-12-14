@@ -1,5 +1,7 @@
 # Demo runbook (rubric II.env and III.demo)
 
+> **The HRC app on AWS needs the model endpoint turned on for categorize/Ask to work:** `uv run hrc-demo up` (about $1.52/h), and `uv run hrc-demo down` after.
+
 A production-like demo of the tuned household model: a SageMaker endpoint with scale-to-zero, alarms and an
 invoke-only caller, used live by a side-by-side script (tuned model vs Claude Haiku and Sonnet) and by the real
 household-report-card (HRC) app with `LLM_PROVIDER=sagemaker`. **Everything on screen is synthetic**: one generated
