@@ -355,3 +355,25 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 3. **Figures:** an `acc_misata1` figure from `results/external/stats_*.json`, a Tuned Qwen3.5-9B label, and the quality-vs-price scatter drops tuned v1 and the cascade (they overlapped v2) and shows single-line labels.
 4. **Unmeasured or undecided items stay `{{PLACEHOLDERS}}`**: Gemma-4-12B and Qwen4 results, Qwen3.5 on Misata, cascade with Qwen3.5, demo model and recording, HRC-on-AWS status, Qwen3.5 training cost, the headline-model and criticals-guard decisions (operator's).
 5. **Not verified in a browser:** the session could not open `file:` pages and a local web server was not started; the deck was checked for balanced HTML only. Gaps against the rubric are listed at the end of docs/presentation-notes.md.
+
+## 2026-12-14 (gemma4-12b offline prep)
+
+1. **Gemma 4 trains per assistant turn with explicit completion labels, not per query with `train_on_responses_only`.** Its prompts end
+   two ways (`<|channel>thought\n<channel|>` for the first turn of a query, `<tool_response|>` after a tool result) and the template
+   omits the empty thought block when it re-renders history, so no single response marker selects the trained spans. Rows are
+   pre-tokenized (prompt labels -100) and trained with `DataCollatorForSeq2Seq`. Cost: 1.42x the rows of the Qwen3.5 render, about 1.9x its
+   training compute with the 12B size. Checked on 1,200 real `sft_v2` records with the vendored real template: 0 render errors.
+2. **Tool results get the call's name and id at render time, and tool-call turns are rendered without text.** The SFT files have neither
+   id nor name (Qwen's template does not need them); Gemma's prints `response:unknown` or the last call's name for parallel calls without them.
+   Text on a tool-call turn makes the template close the model turn before the next prompt. 210 of 6,746 `sft_v2` tool-call turns lose
+   their text. The agent loop should blank it for Gemma profiles too (left to the operator: `agent_runner.py` is shared).
+3. **Serving default is the AWS vLLM DLC 0.35.0, not LMI 31.** The 12B (`Gemma4UnifiedForConditionalGeneration`) is listed in vLLM's docs and
+   mentioned in the 0.35.0 notes, and the recipe says no stable release has it for certain; LMI 31 carries vLLM 0.33. Parser `gemma4`, no reasoning
+   parser (thinking off), no `--chat-template` (the model dir's template is the one trained with). Fallback: BYO `vllm/vllm-openai:gemma4-unified-cu129`
+   (`deploy/byo-vllm-gemma4`), reusing the Qwen4 entrypoint. Neither is verified against a live container.
+4. **bf16 on ml.g6e.xlarge is the headline deploy; FP8 on ml.g5.2xlarge is a separate profile** (`gemma4-12b-fp8`) because 24 GB of weights
+   do not fit the A10G, and an FP8 score is a different model's score.
+5. **Smoke trains on the 200 longest conversations**, not a random 30 steps, because the Qwen3.5 run crashed at 16k and Gemma has 24 GB of
+   weights plus a 262k vocabulary; the same two memory env vars as decision 41 are on both jobs. Estimate $19 to $27 total (cap $30),
+   grounded in the Qwen3.5 resumed job (about 8.5 s/step) and its 71 min eval.
+

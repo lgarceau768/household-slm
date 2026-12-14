@@ -104,6 +104,37 @@ QWEN4_ENV = {
 }
 BYO_VLLM_REPO_TAG = "hrc-slm-vllm:qwen4"  # in the operator's own ECR (account resolved by the caller)
 
+# Gemma-4-12B-it (tuned, thinking off). 11.95B dense, bf16 = 24 GB: does not fit the 24 GB A10G, so the default is
+# ml.g6e.xlarge (L40S 48 GB). Architecture `Gemma4UnifiedForConditionalGeneration` (encoder-free): vLLM's recipe
+# (https://recipes.vllm.ai/google/gemma-4-12B-it) needs a build with that class and names the `gemma4-unified` image,
+# the vLLM docs list it as supported and the 0.35.0 release notes mention it, but LMI 31 (vLLM 0.33) shows no sign
+# of it. So this profile runs on the AWS vLLM DLC 0.35.0 (SM_VLLM_<NAME> env convention, same as the Qwen4 entry
+# point); if that image rejects the model, `--image` points at the bring-your-own fallback
+# (deploy/byo-vllm-gemma4, docs/plans/gemma4-run.md). UNVERIFIED: the 0.35.0 DLC tag (listed by
+# `aws ecr describe-images` on 2026-12-11) loads this architecture, and CUDA 13.2 on the g6e host driver.
+# Tool calls: parser gemma4 (`<|tool_call>call:NAME{..}`). No reasoning parser: thinking is off, as for Qwen3/3.5; add
+# SM_VLLM_REASONING_PARSER=gemma4 only if a smoke reply shows "thought" text in content. No --chat-template flag:
+# the model dir's own template is the one trained with (vLLM's examples/tool_chat_template_gemma4.jinja is an older
+# copy). Vision and audio are off (text-only lanes). UNVERIFIED that the DLC passes SM_VLLM_LIMIT_MM_PER_PROMPT.
+GEMMA4_DLC_REPO_TAG = "vllm:0.35.0-gpu-py314-cu132-ubuntu24.04-sagemaker"
+GEMMA4_ENV = {
+    "SM_VLLM_MODEL": "/opt/ml/model",
+    "SM_VLLM_MAX_MODEL_LEN": str(sampling.MAX_CONTEXT_TOKENS),
+    "SM_VLLM_DTYPE": "bfloat16",
+    "SM_VLLM_ENABLE_AUTO_TOOL_CHOICE": "true",
+    "SM_VLLM_TOOL_CALL_PARSER": "gemma4",
+    "SM_VLLM_LIMIT_MM_PER_PROMPT": '{"image": 0, "audio": 0, "video": 0}',
+}
+# Same weights, FP8 online quantization (12 GB) so it fits the 22 GiB the A10G leaves vLLM; eager and 0.95 memory
+# for the same reason as Qwen3.5 on that card (cudagraph profiling OOM). The tuned bf16 model is what the training
+# produced, so an FP8 score is a different model's score: label it as such.
+GEMMA4_FP8_ENV = {
+    **GEMMA4_ENV,
+    "SM_VLLM_QUANTIZATION": "fp8",
+    "SM_VLLM_ENFORCE_EAGER": "true",
+    "SM_VLLM_GPU_MEMORY_UTILIZATION": "0.95",
+}
+
 # Reasoning effort for an eval arm, sent as chat_template_kwargs. "off" is {"enable_thinking": False}, which every
 # Qwen template here accepts (Qwen4: same as reasoning_effort="off"). The other levels are Qwen4-only and must not be
 # combined with enable_thinking=False: the Qwen4 template raises on that conflict. Thinking tokens count against
@@ -139,6 +170,16 @@ PROFILES: dict[str, ServeProfile] = {
     # 9.65B bf16 = 19.3 GB: fits the 24 GB A10G per the vLLM recipe, but tight; ml.g6e.xlarge (L40S 48 GB) is the
     # fallback (docs/plans/candidates.md).
     "qwen3.5-9b": ServeProfile("qwen3.5-9b", QWEN35_ENV, "ml.g5.2xlarge"),
+    "gemma4-12b": ServeProfile(
+        "gemma4-12b", GEMMA4_ENV, "ml.g6e.xlarge", image_repo_tag=GEMMA4_DLC_REPO_TAG, startup_timeout_s=2400
+    ),
+    "gemma4-12b-fp8": ServeProfile(
+        "gemma4-12b-fp8",
+        GEMMA4_FP8_ENV,
+        "ml.g5.2xlarge",
+        image_repo_tag=GEMMA4_DLC_REPO_TAG,
+        startup_timeout_s=2400,
+    ),
     # 39.7 GB GPU-resident FP8 weights plus a 20.5 GB n-gram table in host RAM (recipe): one H100 80 GB, 256 GiB RAM.
     "qwen4-35b-a3b": ServeProfile(
         "qwen4-35b-a3b",

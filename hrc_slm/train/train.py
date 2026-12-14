@@ -26,6 +26,20 @@ QWEN_INSTRUCTION_PART = (
 QWEN_RESPONSE_PART = "<|im_start|>assistant\n" + THINK_OFF
 CHECKPOINT_DIR = "/opt/ml/checkpoints"  # SageMaker spot checkpoint sync dir
 
+# Gemma 4 (google/gemma-4-12B-it) with enable_thinking=False. A user query is ONE model turn: tool calls and tool
+# results sit inside it, rendered `<|tool_call>call:NAME{k:v}<tool_call|><|tool_response>response:NAME{..}<tool_response|>`.
+# The generation prompt starts the turn with an empty thought block, but the template omits that block when it
+# re-renders the same turn as history, so a prompt ends in one of two ways and a whole-conversation render never
+# contains the prompt of its first assistant turn:
+#   first turn of the query:  ...<|turn>model\n<|channel>thought\n<channel|>            (generation prompt)
+#   after a tool result:      ...<tool_response|>                                        (nothing is added)
+# A model turn stops on <turn|> (final answer) or on <|tool_response> (after its calls); both are EOS ids in the
+# checkpoint's generation_config (1, 106, 50), so vLLM stops there and the client supplies the tool result.
+GEMMA_EMPTY_THOUGHT = "<|channel>thought\n<channel|>"
+GEMMA_RESPONSE_PART = "<|turn>model\n" + GEMMA_EMPTY_THOUGHT
+GEMMA_RESUME_PART = "<tool_response|>"
+GEMMA_STOPS = ("<turn|>", "<|tool_response>")
+
 
 @dataclass(frozen=True)
 class TemplateSpec:
@@ -42,6 +56,13 @@ class TemplateSpec:
     response_part: str
     instruction_part: str
     per_query: bool
+    # Gemma 4: one (prompt, completion) pair per assistant turn, loss on the completion tokens only (see GEMMA4). The
+    # response/instruction markers cannot select the trained spans there (two different prompt endings, below), so
+    # train_on_responses_only is not used and the rows arrive tokenized with their labels.
+    completion_only: bool = False
+    empty_think: str = ""  # completion_only: what the generation prompt adds that history renders omit
+    resume_part: str = ""  # completion_only: how a prompt ends when it resumes after a tool result
+    stops: tuple[str, ...] = ()  # completion_only: how a rendered completion must end
 
 
 TEMPLATES: dict[str, TemplateSpec] = {
@@ -50,6 +71,18 @@ TEMPLATES: dict[str, TemplateSpec] = {
     # and tool results are also wrapped in a user turn (<tool_response>). Tool calls are XML in the template
     # (<function=..><parameter=..>), rendered from the same OpenAI-style tool_calls in the SFT files.
     "qwen3_5": TemplateSpec(QWEN_RESPONSE_PART, QWEN_INSTRUCTION_PART, per_query=True),
+    # Training text per assistant turn = the exact inference prompt (generation prompt included) + the turn's own
+    # completion, tokenized separately so only the completion is labelled. Tool results and every earlier turn are
+    # context only. The shared prefix is re-read once per turn (about 1.4x the rows of the per-query Qwen3.5 render).
+    "gemma4": TemplateSpec(
+        GEMMA_RESPONSE_PART,
+        "<|turn>user\n",
+        per_query=False,
+        completion_only=True,
+        empty_think=GEMMA_EMPTY_THOUGHT,
+        resume_part=GEMMA_RESUME_PART,
+        stops=GEMMA_STOPS,
+    ),
 }
 
 
@@ -173,6 +206,66 @@ def save_artifacts(model, loaded, tok, model_dir: Path) -> None:
         loaded.save_pretrained(str(model_dir / "merged"))
 
 
+def _inference_shaped_messages(msgs: list[dict]) -> list[dict]:
+    """Copies of msgs where each call has an id and each tool message the id and name of the call it answers (they pair
+    up in order). The SFT files have neither; at inference the agent loop sends both, and the Gemma template prints the
+    name in the result (`response:NAME{..}`): `unknown` without a name, and the LAST call's name for every result when
+    ids are missing (None == None), so parallel calls would be mislabelled.
+
+    A tool-call turn's text is blanked: the template renders it after the tool results and, when the history ends right
+    after that turn, closes the model turn (`<turn|>`), so the prompt that follows the results would no longer be
+    inside a model turn. 210 of the 6,746 tool-call turns in data/sft_v2 carry text; the model learns silent calls.
+    """
+    out = [dict(m) for m in msgs]
+    pending: list[tuple[str, str]] = []
+    for n, m in enumerate(out):
+        if m["role"] == "assistant" and m.get("tool_calls"):
+            m["content"] = ""
+            m["tool_calls"] = [{"id": f"call_{n}_{k}", **c} for k, c in enumerate(m["tool_calls"])]
+            pending = [(c["id"], c["function"]["name"]) for c in m["tool_calls"]]
+        elif m["role"] == "tool" and pending and not m.get("name"):
+            m["tool_call_id"], m["name"] = pending.pop(0)
+    return out
+
+
+def render_pairs(tokenizer, rec: dict, spec: TemplateSpec) -> list[tuple[str, str]]:
+    """(prompt, completion) for every assistant turn of a completion_only template (Gemma 4).
+
+    prompt is byte for byte what vLLM renders at inference (messages before the turn, add_generation_prompt=True,
+    enable_thinking=False); completion is what the model must generate after it: the turn rendered inside its model
+    turn, without the trailing newline the template adds after <turn|>.
+    """
+    tok = _text_tokenizer(tokenizer)
+    msgs = _inference_shaped_messages(rec["messages"])
+    kw = {"tools": rec.get("tools") or None, "tokenize": False, **CHAT_TEMPLATE_KWARGS}
+
+    def mismatch() -> ValueError:
+        return ValueError(
+            f"chat template does not render as the Gemma markers expect ({spec.response_part!r} or "
+            f"{spec.resume_part!r} before each completion, {spec.stops} after it)"
+        )
+
+    pairs = []
+    for i, m in enumerate(msgs):
+        if m["role"] != "assistant":
+            continue
+        prompt = tok.apply_chat_template(msgs[:i], add_generation_prompt=True, **kw)
+        full = tok.apply_chat_template(msgs[: i + 1], add_generation_prompt=False, **kw)
+        if prompt.endswith(spec.response_part):
+            stem = prompt[: -len(spec.empty_think)]  # history renders omit the empty thought block
+        elif prompt.endswith(spec.resume_part):
+            stem = prompt
+        else:
+            raise mismatch()
+        if not full.startswith(stem):
+            raise mismatch()
+        completion = full[len(stem) :].removesuffix("\n")
+        if not completion.endswith(spec.stops):
+            raise mismatch()
+        pairs.append((prompt, completion))
+    return pairs
+
+
 def render_turns(tokenizer, rec: dict, spec: TemplateSpec = TEMPLATES["qwen3"]) -> list[str]:
     """Training texts for one conversation, every trained turn rendered exactly as inference will see it.
 
@@ -240,21 +333,48 @@ def build_texts(
     whole_conversation: bool = False,
     spec: TemplateSpec = TEMPLATES["qwen3"],
 ) -> tuple[list[dict], int]:
-    """Render to {"text"} rows (one per assistant turn); drop rows over max_len tokens (truncation would cut the answer).
+    """Render to {"text"} rows (one per assistant turn, or per user query); drop rows over max_len tokens (truncation
+    would cut the answer).
 
     whole_conversation=True drops every turn of a conversation that has any over-long turn (counted as dropped).
+    completion_only templates (Gemma 4) return tokenized rows {input_ids, attention_mask, labels} instead: the prompt
+    (which carries the template's own <bos>, so no special tokens are added) is masked with -100.
     """
     tok = _text_tokenizer(tokenizer)
     rows, dropped = [], 0
     for rec in records:
-        texts = render_turns(tokenizer, rec, spec)
-        fits = [len(tok(t, add_special_tokens=False)["input_ids"]) <= max_len for t in texts]
+        if spec.completion_only:
+            items = []
+            for prompt, completion in render_pairs(tokenizer, rec, spec):
+                p = tok(prompt, add_special_tokens=False)["input_ids"]
+                c = tok(completion, add_special_tokens=False)["input_ids"]
+                items.append(
+                    {
+                        "input_ids": p + c,
+                        "attention_mask": [1] * (len(p) + len(c)),
+                        "labels": [-100] * len(p) + c,
+                    }
+                )
+            fits = [len(r["input_ids"]) <= max_len for r in items]
+        else:
+            items = [{"text": t} for t in render_turns(tokenizer, rec, spec)]
+            fits = [len(tok(r["text"], add_special_tokens=False)["input_ids"]) <= max_len for r in items]
         if whole_conversation and not all(fits):
-            dropped += len(texts)
+            dropped += len(items)
             continue
         dropped += fits.count(False)
-        rows += [{"text": t} for t, ok in zip(texts, fits, strict=True) if ok]
+        rows += [r for r, ok in zip(items, fits, strict=True) if ok]
     return rows, dropped
+
+
+def check_bos(tokenizer, rows: list[dict]) -> None:
+    """Every row must start with exactly one BOS: the template prints <bos> itself, so a tokenizer that adds another
+    (or none) trains a different sequence than vLLM prompts (it tokenizes the rendered prompt with no special tokens)."""
+    bos = getattr(_text_tokenizer(tokenizer), "bos_token_id", None)
+    if rows and bos is not None and (rows[0]["input_ids"][0] != bos or rows[0]["input_ids"][1] == bos):
+        raise SystemExit(
+            f"first training row does not start with exactly one BOS (id {bos}): {rows[0]['input_ids'][:4]}"
+        )
 
 
 def latest_checkpoint(output_dir: str) -> bool:
@@ -295,11 +415,19 @@ def main(argv: list[str] | None = None) -> None:
     train_rows, d1 = build_texts(tokenizer, load_records(a.train_file), a.max_seq_length, whole, spec)
     dev_rows, d2 = build_texts(tokenizer, load_records(a.dev_file), a.max_seq_length, whole, spec)
     print(f"train={len(train_rows)} dev={len(dev_rows)} dropped_too_long={d1 + d2}")
+    if spec.completion_only:
+        check_bos(tokenizer, train_rows)
+        labelled = sum(x != -100 for r in train_rows for x in r["labels"])
+        print(f"trainable_tokens={labelled} of {sum(len(r['input_ids']) for r in train_rows)}")
 
     use_bf16 = a.bf16 and is_bfloat16_supported()
     cfg = SFTConfig(
         output_dir=a.output_dir,
-        dataset_text_field="text",
+        **(
+            {"dataset_kwargs": {"skip_prepare_dataset": True}}
+            if spec.completion_only
+            else {"dataset_text_field": "text"}
+        ),
         max_seq_length=a.max_seq_length,
         packing=a.packing,
         per_device_train_batch_size=a.batch_size,
@@ -326,16 +454,23 @@ def main(argv: list[str] | None = None) -> None:
         seed=a.seed,
         report_to="none",
     )
+    extra = {}
+    if spec.completion_only:  # rows are pre-tokenized with their own labels; pad them, keep the labels
+        from transformers import DataCollatorForSeq2Seq
+
+        extra["data_collator"] = DataCollatorForSeq2Seq(tokenizer, padding=True)
     trainer = SFTTrainer(
         model=model,
         tokenizer=tokenizer,
         train_dataset=Dataset.from_list(train_rows),
         eval_dataset=Dataset.from_list(dev_rows),
         args=cfg,
+        **extra,
     )
-    trainer = train_on_responses_only(
-        trainer, instruction_part=spec.instruction_part, response_part=spec.response_part
-    )
+    if not spec.completion_only:
+        trainer = train_on_responses_only(
+            trainer, instruction_part=spec.instruction_part, response_part=spec.response_part
+        )
     trainer.train(resume_from_checkpoint=True if latest_checkpoint(a.output_dir) else None)
 
     save_artifacts(model, loaded, tokenizer, Path(a.model_dir))
