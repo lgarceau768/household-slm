@@ -106,7 +106,8 @@ resource "aws_cloudfront_origin_request_policy" "app" {
   headers_config {
     header_behavior = "whitelist"
     headers {
-      items = ["Content-Type", "Accept", "Accept-Language", "Origin", "Referer"]
+      # X-Requested-With and Sec-Fetch-Site feed HRC's CSRF check on every POST/PATCH (apps/server/src/index.ts).
+      items = ["Content-Type", "Accept", "Accept-Language", "Origin", "Referer", "X-Requested-With", "Sec-Fetch-Site"]
     }
   }
 }
