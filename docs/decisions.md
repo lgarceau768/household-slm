@@ -67,6 +67,8 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - 2026-12-14, approving the HRC app apply + one-hour endpoint test: "exported the changes, and go for it. and ensure we just have a notice within the presentation and project that the endpoint needs to be turned on for any interactions to function. We could just use a basic cli command packaged within the repo"
 - 2026-12-14: "commit and push and ensure we merge to the default branch"
 - 2026-12-14: "ensure we record startup time needed also"
+- 2026-12-14, after testing the live app: "Alright lets iterate more we need a better model. Better data. Better output based on my intent and constraints of the final project. Go ill be back later, stay on with caffenate"
+- 2026-12-14: "Monitor costs but continue"
 
 ## Open (waiting on me)
 
