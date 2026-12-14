@@ -16,7 +16,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import figures as fg  # noqa: E402
+import figures as fg
 
 BG, INK, MUTED, LINE, GRID = "#fbfaf7", "#14213d", "#5b6478", "#d9d6cc", "#ebe8df"
 GOOD, BAD, WARN, ZONE = "#15803d", "#b42318", "#b45309", "#dff0ea"
@@ -70,11 +70,11 @@ def _lookup(pts: dict, arm: str, allow_json: bool):
 
 
 def results_vs_bars(root: Path) -> str:
-    rd = lambda p: json.loads((root / p).read_text())  # noqa: E731
+    rd = lambda p: json.loads((root / p).read_text())
     synth = fg.categorize_points(rd("results/stats_synth8k.json"))
     gold = fg.categorize_points(rd("results/private/stats_golden2.json"))
     ag = fg.agent_points(rd("results/agent_report_qwen35.json"))
-    by = lambda pts: {p["arm"]: p for p in pts}  # noqa: E731
+    by = lambda pts: {p["arm"]: p for p in pts}
     panels = [
         ("Synthetic", by(synth["points"]), 3, False),
         ("Real household", by(gold["points"]), 5, True),
@@ -94,7 +94,7 @@ def results_vs_bars(root: Path) -> str:
             out.append(line(60, cy - rh / 2, 1560, cy - rh / 2, GRID, 1.5))
     for k, (name, pts, margin, js) in enumerate(panels):
         px = x0 + k * (pw + gap)
-        X = lambda v, px=px: px + (min(max(v, lo), hi) - lo) / (hi - lo) * pw  # noqa: E731
+        X = lambda v, px=px: px + (min(max(v, lo), hi) - lo) / (hi - lo) * pw
         fr = [p["acc"] for a, p in pts.items() if fg.is_frontier(a)]
         bar = 100 * max(fr) - margin
         n = max(p["n"] for p in pts.values())
@@ -114,14 +114,32 @@ def results_vs_bars(root: Path) -> str:
                 continue
             c = fg.arm_color(arm)
             if p["ci"]:
-                out.append(line(X(100 * p["ci"][0]), cy, X(100 * p["ci"][1]), cy, c, 4, 'stroke-linecap="round"'))
+                out.append(
+                    line(X(100 * p["ci"][0]), cy, X(100 * p["ci"][1]), cy, c, 4, 'stroke-linecap="round"')
+                )
             out.append(f'<circle cx="{X(100 * p["acc"]):.1f}" cy="{cy}" r="10" fill="{c}" stroke="#fff" stroke-width="3"/>')  # fmt: skip
-            txt = f"{100 * p['acc']:.1f}" + (f' <tspan font-size="15" font-weight="600" fill="{MUTED}">{escape(tag.strip())}</tspan>' if tag else "")
+            txt = f"{100 * p['acc']:.1f}" + (
+                f' <tspan font-size="15" font-weight="600" fill="{MUTED}">{escape(tag.strip())}</tspan>'
+                if tag
+                else ""
+            )
             if not fg.is_frontier(arm):
                 ok = 100 * p["acc"] >= bar
                 txt += f' <tspan fill="{GOOD if ok else BAD}">{"✓" if ok else "✗"}</tspan>'
             tx = min(max(X(100 * p["acc"]), px + 34), px + pw - (62 if tag else 34))
-            out.append(T(tx, cy - 18, txt, 22, INK, 700, "middle", f'paint-order="stroke" stroke="{BG}" stroke-width="6"', raw=True))
+            out.append(
+                T(
+                    tx,
+                    cy - 18,
+                    txt,
+                    22,
+                    INK,
+                    700,
+                    "middle",
+                    f'paint-order="stroke" stroke="{BG}" stroke-width="6"',
+                    raw=True,
+                )
+            )
     cx = x0 + 4 * (pw + gap) + 10
     crit = ag["safety"]
     out.append(T(cx, 196, "Critical", 26, INK, 700) + T(cx, 224, "failures, bar 0", 19, MUTED))
@@ -171,25 +189,37 @@ def cost_breakeven(root: Path) -> str:
         d = cc["lanes"][lane]
         vs = d["volumes"]
         xl, xh = math.log10(vs[0]), math.log10(vs[-1])
-        X = lambda v, x0=x0, w=w, xl=xl, xh=xh: x0 + (math.log10(v) - xl) / (xh - xl) * w  # noqa: E731
-        Y = lambda v: bot - (math.log10(max(v, 1e-9)) - ylo) / (yhi - ylo) * (bot - top)  # noqa: E731
+        X = lambda v, x0=x0, w=w, xl=xl, xh=xh: x0 + (math.log10(v) - xl) / (xh - xl) * w
+        Y = lambda v: bot - (math.log10(max(v, 1e-9)) - ylo) / (yhi - ylo) * (bot - top)
         hv = d["household_volume"]
         lo_hi = cc["assumptions"]["household_volume_range"][lane]
         at = d["monthly_at_household"]
         title = "Categorize" if lane == "categorize" else "Agent"
         out.append(T(x0, 168, f"{title}: {unit} per month", 26, INK, 700))
-        fam_at = " · ".join(f"{f.title()} ${at['claude_' + f]:,.2f}" for f in ("haiku", "sonnet", "opus") if f"claude_{f}" in at)
+        fam_at = " · ".join(
+            f"{f.title()} ${at['claude_' + f]:,.2f}"
+            for f in ("haiku", "sonnet", "opus")
+            if f"claude_{f}" in at
+        )
         out.append(T(x0, 198, f"One household, {hv} {unit}/mo: {fam_at} · GPU ${at['sagemaker_always_on_qwen35']:,.0f}", 18, MUTED))  # fmt: skip
-        out.append(f'<clipPath id="c-{lane}"><rect x="{x0}" y="{top}" width="{w}" height="{bot - top}"/></clipPath>')
+        out.append(
+            f'<clipPath id="c-{lane}"><rect x="{x0}" y="{top}" width="{w}" height="{bot - top}"/></clipPath>'
+        )
         for e in range(ylo, yhi + 1):
             out.append(line(x0, Y(10.0**e), x0 + w, Y(10.0**e), GRID, 1.5))
             out.append(T(x0 - 10, Y(10.0**e) + 6, _fmt_usd_tick(10.0**e), 17, MUTED, 400, "end"))
         for e in range(1, 9):
             out.append(line(X(10.0**e), top, X(10.0**e), bot, GRID, 1.5))
             out.append(T(X(10.0**e), bot + 28, _vol(10.0**e), 18, MUTED, 400, "middle"))
-        out.append(f'<rect x="{X(lo_hi[0]):.1f}" y="{top}" width="{X(lo_hi[1]) - X(lo_hi[0]):.1f}" height="{bot - top}" fill="#e4e0d3"/>')
+        out.append(
+            f'<rect x="{X(lo_hi[0]):.1f}" y="{top}" width="{X(lo_hi[1]) - X(lo_hi[0]):.1f}" height="{bot - top}" fill="#e4e0d3"/>'
+        )
         out.append(T(X(lo_hi[1]) + 8, top + 26, "one household", 18, MUTED, 600))
-        series = [(f, f"bedrock:claude-{f}-5-5", f.title(), "") for f in ("haiku", "sonnet", "opus") if f"claude_{f}" in d["curves"]]
+        series = [
+            (f, f"bedrock:claude-{f}-5-5", f.title(), "")
+            for f in ("haiku", "sonnet", "opus")
+            if f"claude_{f}" in d["curves"]
+        ]
         labels = []
         draw = [(f"claude_{f}", fg.arm_color(a), lab, "") for f, a, lab, _ in series]
         draw += [("sagemaker_scale_to_zero", fg.arm_color("sagemaker:hrc-slm-tuned"), "GPU, scales to 0", 'stroke-dasharray="9 6"'),
@@ -212,19 +242,26 @@ def cost_breakeven(root: Path) -> str:
             col = fg.arm_color(a)
             if vol:
                 per = d["inputs"]["claude"][f]["usd_per_call"]
-                out.append(f'<circle cx="{X(vol):.1f}" cy="{Y(vol * per):.1f}" r="9" fill="{BG}" stroke="{col}" stroke-width="4"/>')
+                out.append(
+                    f'<circle cx="{X(vol):.1f}" cy="{Y(vol * per):.1f}" r="9" fill="{BG}" stroke="{col}" stroke-width="4"/>'
+                )
                 msg = f"from {_vol(vol)}/mo (about {_hh(be['households'])} households)"
             else:
                 msg = "never, checked to 100M/mo"
             out.append(f'<rect x="{x0}" y="{chip_y - 15}" width="16" height="16" rx="4" fill="{col}"/>')
-            out.append(T(x0 + 26, chip_y, f"GPU beats {lab} ", 21, INK, 700, raw=False) + T(x0 + 26 + 195, chip_y, msg, 21, INK, 400))
+            out.append(
+                T(x0 + 26, chip_y, f"GPU beats {lab} ", 21, INK, 700, raw=False)
+                + T(x0 + 26 + 195, chip_y, msg, 21, INK, 400)
+            )
             chip_y += 32
         out.append(T(x0 + w / 2, bot + 62, f"{unit} per month (log scale)", 18, MUTED, 400, "middle"))
     out.append(T(40, 440, "USD per month (log)", 18, MUTED, 400, "middle", 'transform="rotate(-90 40 440)"'))
     a = cc["assumptions"]
     out.append(T(60, 884, f"Claude: measured tokens at list price. GPU: g5.2xlarge at ${a['endpoint_usd_per_hour']:.2f}/h plus training; scale-to-zero: Qwen3-8B v2, no cold starts. "
                  "Circles: break-even. results/cost_curve.json.", 16.5, MUTED))  # fmt: skip
-    return svg("\n".join(out), "Monthly cost against volume: Claude per call versus a self-hosted GPU endpoint")
+    return svg(
+        "\n".join(out), "Monthly cost against volume: Claude per call versus a self-hosted GPU endpoint"
+    )
 
 
 # ---------- 3. architecture ----------
@@ -258,8 +295,31 @@ def architecture() -> str:
     o.append(box(570, 290, 240, 190, "ECS Fargate", ["HRC app, ARM64", "0.5 vCPU, 1 GB"], TEAL_SOFT, TEAL))
     o.append(box(570, 565, 240, 90, "EFS", ["/data, SQLite"], TEAL_SOFT, TEAL))
     o.append(box(900, 195, 190, 100, "ECR", ["app image"], "#fff", "#a9a597"))
-    o.append(box(1150, 300, 360, 200, "SageMaker endpoint", ["hrc-slm-demo", "Qwen3.5-9B, tuned LoRA", "ml.g5.2xlarge, LMI + vLLM"], DEEP, DEEP, "#fff"))
-    o.append(box(1150, 560, 360, 120, "CloudWatch alarms", ["5XX, latency, idle-billing reminder"], "#fff", "#a9a597"))
+    o.append(
+        box(
+            1150,
+            300,
+            360,
+            200,
+            "SageMaker endpoint",
+            ["hrc-slm-demo", "Qwen3.5-9B, tuned LoRA", "ml.g5.2xlarge, LMI + vLLM"],
+            DEEP,
+            DEEP,
+            "#fff",
+        )
+    )
+    o.append(
+        box(
+            1150,
+            560,
+            360,
+            120,
+            "CloudWatch alarms",
+            ["5XX, latency, idle-billing reminder"],
+            "#fff",
+            "#a9a597",
+        )
+    )
     o.append(arrow(210, 395, 316, 395))
     o.append(arrow(510, 395, 566, 395))
     o.append(line(690, 480, 690, 560, INK, 3.5))
@@ -277,22 +337,90 @@ def architecture() -> str:
     o.append(T(62, 858, "app_*.tf: network, ALB, ECS, EFS, ECR, IAM, alarms (behind create_app)", 20, INK))
     o.append(T(840, 828, "sagemaker.tf, iam.tf: execution role, invoke policy, alarms, budget", 20, INK))
     o.append(T(840, 858, "A test fails if the Terraform drifts from the boto3 deploy code", 20, MUTED))
-    return svg("\n".join(o), "Architecture: browser, ALB, ECS Fargate HRC app with EFS, SageMaker endpoint hrc-slm-demo", defs)
+    return svg(
+        "\n".join(o),
+        "Architecture: browser, ALB, ECS Fargate HRC app with EFS, SageMaker endpoint hrc-slm-demo",
+        defs,
+    )
 
 
 # ---------- 4. timeline ----------
 
 OUT = {"miss": BAD, "part": WARN, "ok": GOOD, "info": "#64718b", "block": "#8a8f9c"}
 EVENTS = [
-    ("Dec 10", "Bars set first", ["Haiku 95.5% on 8,000", "synthetic rows is the", "number to beat"], "baseline", "info"),
-    ("Dec 10-11", "Qwen3-8B v1", ["LoRA, 4.3 h, about $6.5", "Synthetic 90.4%, real", "88.5%, held-out agent", "74.0%"], "misses every bar", "miss"),
-    ("Dec 11", "Grader v2, all arms", ["Reading trajectories", "found two grader bugs;", "it helped Sonnet more", "(95.0 to 96.0% test)"], "fair to every arm", "info"),
-    ("Dec 11-12", "Encoder cascade", ["ModernBERT, local, $0.", "Alone 69.0% synthetic;", "in front of v2 91.5%,", "34.5% of rows skip GPU"], "cheaper, not better", "part"),
-    ("Dec 12", "v2: change the data", ["10.9 h, about $16.50.", "Synthetic 92.4% (-3.1),", "real 90.2%, held-out", "agent 80.3%"], "still misses bars", "miss"),
-    ("Dec 12", "External set + guard", ["Misata (2,000 rows):", "Haiku 98.5%, v2 92.2%,", "same ranking. Guard: 0", "of 600 Sonnet runs change"], "ranking holds", "info"),
-    ("Dec 13", "Qwen3.5-9B tuned", ["Synthetic 94.2%, agent", "89.7% / 88.7%, real", "90.7%, 3 critical", "failures (bar 0)"], "meets 2 of 4 bars", "part"),
-    ("Dec 12-14", "Qwen4-35B, Gemma-4", ["Qwen4: repeated GPU", "capacity failures, no", "result. Gemma-4-12B:", "not run yet"], "blocked", "block"),
-    ("Dec 14", "HRC app on AWS", ["ECS Fargate + EFS +", "ALB from Terraform,", "endpoint hrc-slm-demo", "for the live demo"], "built for the demo", "ok"),
+    (
+        "Dec 10",
+        "Bars set first",
+        ["Haiku 95.5% on 8,000", "synthetic rows is the", "number to beat"],
+        "baseline",
+        "info",
+    ),
+    (
+        "Dec 10-11",
+        "Qwen3-8B v1",
+        ["LoRA, 4.3 h, about $6.5", "Synthetic 90.4%, real", "88.5%, held-out agent", "74.0%"],
+        "misses every bar",
+        "miss",
+    ),
+    (
+        "Dec 11",
+        "Grader v2, all arms",
+        ["Reading trajectories", "found two grader bugs;", "it helped Sonnet more", "(95.0 to 96.0% test)"],
+        "fair to every arm",
+        "info",
+    ),
+    (
+        "Dec 11-12",
+        "Encoder cascade",
+        [
+            "ModernBERT, local, $0.",
+            "Alone 69.0% synthetic;",
+            "in front of v2 91.5%,",
+            "34.5% of rows skip GPU",
+        ],
+        "cheaper, not better",
+        "part",
+    ),
+    (
+        "Dec 12",
+        "v2: change the data",
+        ["10.9 h, about $16.50.", "Synthetic 92.4% (-3.1),", "real 90.2%, held-out", "agent 80.3%"],
+        "still misses bars",
+        "miss",
+    ),
+    (
+        "Dec 12",
+        "External set + guard",
+        [
+            "Misata (2,000 rows):",
+            "Haiku 98.5%, v2 92.2%,",
+            "same ranking. Guard: 0",
+            "of 600 Sonnet runs change",
+        ],
+        "ranking holds",
+        "info",
+    ),
+    (
+        "Dec 13",
+        "Qwen3.5-9B tuned",
+        ["Synthetic 94.2%, agent", "89.7% / 88.7%, real", "90.7%, 3 critical", "failures (bar 0)"],
+        "meets 2 of 4 bars",
+        "part",
+    ),
+    (
+        "Dec 12-14",
+        "Qwen4-35B, Gemma-4",
+        ["Qwen4: repeated GPU", "capacity failures, no", "result. Gemma-4-12B:", "not run yet"],
+        "blocked",
+        "block",
+    ),
+    (
+        "Dec 14",
+        "HRC app on AWS",
+        ["ECS Fargate + EFS +", "ALB from Terraform,", "endpoint hrc-slm-demo", "for the live demo"],
+        "built for the demo",
+        "ok",
+    ),
 ]
 
 
@@ -319,10 +447,26 @@ def timeline() -> str:
         o.append(T(cx + 24 + bw / 2, cy + ch + 6, badge, 17, "#fff", 700, "middle"))
         o.append(f'<circle cx="{nx}" cy="{y0}" r="15" fill="{col}" stroke="{BG}" stroke-width="5"/>')
     ly = 800
-    for i, (k, lab) in enumerate((("miss", "misses the bars"), ("part", "partly meets"), ("ok", "delivered"), ("info", "method or baseline"), ("block", "blocked"))):
+    for i, (k, lab) in enumerate(
+        (
+            ("miss", "misses the bars"),
+            ("part", "partly meets"),
+            ("ok", "delivered"),
+            ("info", "method or baseline"),
+            ("block", "blocked"),
+        )
+    ):
         lx = 60 + i * 250
         o.append(f'<circle cx="{lx}" cy="{ly}" r="9" fill="{OUT[k]}"/>' + T(lx + 18, ly + 7, lab, 19, MUTED))
-    o.append(T(60, 850, "Sources: docs/progress.md, docs/decision-log.md, results/stats_synth8k.md, results/agent_report_qwen35.md.", 17, MUTED))
+    o.append(
+        T(
+            60,
+            850,
+            "Sources: docs/progress.md, docs/decision-log.md, results/stats_synth8k.md, results/agent_report_qwen35.md.",
+            17,
+            MUTED,
+        )
+    )
     return svg("\n".join(o), "Timeline of what we tried, from baselines to the demo")
 
 

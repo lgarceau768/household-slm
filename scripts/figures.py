@@ -24,7 +24,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Reference palette (dataviz skill, light mode): blue, orange, aqua, yellow, magenta, green, violet, red.
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-FRONTIER_C, SELF_C = INK2, SERIES[0]  # Claude arms gray, self-hosted arms blue
+FRONTIER_C, SELF_C = INK2, SERIES[0]  # fallbacks only; arm_color() is the palette
+BG = "#fbfaf7"  # the deck's background
+# One colour per arm, identical in every chart and in slides/assets: Claude arms are slate (lighter = cheaper tier),
+# self-hosted tuned arms are teal (deeper = newer), the encoder side arm is amber.
+CLAUDE_SHADE = {"haiku": "#9aa4b8", "sonnet": "#64718b", "opus": "#2f3a54"}
+TUNED_V1, TUNED_V2, TUNED_Q35, ENCODER, CASCADE = "#8ccfc6", "#13988b", "#0a5f58", "#d98a00", "#efc063"
+
+
+def arm_color(arm: str) -> str:
+    low = arm.lower()
+    m = re.search(r"(haiku|sonnet|opus)", low)
+    if "claude" in low and m:
+        return CLAUDE_SHADE[m.group(1)]
+    if low.startswith("cascade:"):
+        return CASCADE
+    if low.startswith("encoder:"):
+        return ENCODER
+    name = arm.split(":", 1)[-1].split("@", 1)[0]
+    if name.endswith("qwen35"):
+        return TUNED_Q35
+    if name.endswith("-v2"):
+        return TUNED_V2
+    if name == "hrc-slm-tuned":
+        return TUNED_V1
+    return INK2
+
+
 STRATA = ("read", "write", "confirm_flow", "abstain", "composite")
 SPLITS = {"seen": "test (seen templates)", "heldout": "held-out (unseen wordings)"}
 OPTION_LABEL = {
@@ -35,7 +61,11 @@ OPTION_LABEL = {
     "local_gguf_estimate": "Local GGUF (ESTIMATE: electricity only)",
 }  # fmt: skip
 SIZE = (12, 6.75)  # 16:9; PNG at 133 dpi is about 1600 x 900 for slides
-OPTION_COLOR = {k: SERIES[i] for i, k in enumerate(OPTION_LABEL)}
+OPTION_COLOR = {
+    "claude_haiku": CLAUDE_SHADE["haiku"], "claude_sonnet": CLAUDE_SHADE["sonnet"], "claude_opus": CLAUDE_SHADE["opus"],
+    "sagemaker_always_on": TUNED_V2, "sagemaker_always_on_qwen35": TUNED_Q35, "sagemaker_scale_to_zero": TUNED_V1,
+    "local_gguf_estimate": ENCODER,
+}  # fmt: skip
 
 
 # ---------- data (pure, tested) ----------
@@ -223,7 +253,8 @@ def _plt():
     plt.rcParams.update({
         "font.family": "sans-serif", "font.size": 14, "axes.edgecolor": AXIS, "axes.labelcolor": INK2,
         "xtick.color": INK2, "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False,
-        "svg.fonttype": "none", "text.parse_math": False,
+        "svg.fonttype": "none", "text.parse_math": False, "figure.facecolor": BG, "axes.facecolor": BG,
+        "savefig.facecolor": BG,
     })  # fmt: skip
     return plt
 
@@ -266,10 +297,22 @@ def _save(fig, out: Path, name: str, data) -> list[Path]:
     return paths
 
 
-def _dot_ci(ax, pts: list[dict], xlabel: str, ref: str | None = None) -> None:
+def _bar_line(ax, bar: float | None, n: int) -> None:
+    """Pass/fail threshold as a reference line with a green zone to its right (meets the bar)."""
+    if bar is None:
+        return
+    ax.axvspan(bar, 104, color="#dff0ea", lw=0, zorder=0)
+    ax.axvline(bar, color=INK, lw=2, ls="--", zorder=1)
+    ax.annotate(
+        f"bar {bar:.1f}", (bar, n - 0.35), ha="center", va="bottom", fontsize=13, color=INK, weight="bold"
+    )
+
+
+def _dot_ci(ax, pts: list[dict], xlabel: str, ref: str | None = None, bar: float | None = None) -> None:
     ys = list(range(len(pts)))[::-1]
+    _bar_line(ax, bar, len(pts))
     for y, p in zip(ys, pts, strict=True):
-        c = FRONTIER_C if is_frontier(p["arm"]) else SELF_C
+        c = arm_color(p["arm"])
         if p["ci"]:
             ax.plot([100 * p["ci"][0], 100 * p["ci"][1]], [y, y], color=c, lw=2, solid_capstyle="round")
         ax.plot(100 * p["acc"], y, "o", ms=8, color=c, mec="white", mew=2)
@@ -288,14 +331,26 @@ def _dot_ci(ax, pts: list[dict], xlabel: str, ref: str | None = None) -> None:
     ax.set_ylim(-0.7, len(pts) - 0.3)
 
 
-def fig_accuracy(d: dict, title: str, out: Path, name: str, xlabel: str) -> list[Path]:
+def _bar_value(pts: list[dict], margin: float | None, ref: str | None = None) -> float | None:
+    """Best frontier arm (or the named reference arm) in percent, minus the allowed margin in points."""
+    if margin is None:
+        return None
+    acc = [p["acc"] for p in pts if (p["arm"] == ref if ref else is_frontier(p["arm"]))]
+    return 100 * max(acc) - margin if acc else None
+
+
+def fig_accuracy(
+    d: dict, title: str, out: Path, name: str, xlabel: str, margin: float | None = None
+) -> list[Path]:
     plt = _plt()
     fig, ax = plt.subplots(figsize=SIZE)
-    fig.subplots_adjust(left=0.33, right=0.86, bottom=0.2, top=0.9)
-    _dot_ci(ax, d["points"], xlabel, d["ref"])
-    ax.set_title(title, loc="left", color=INK, fontsize=17)
-    _note(ax, f"Gray: Claude. Blue: self-hosted. Verdict vs {d['ref_label']}: tie only when McNemar and the clustered "
-          "CI agree.")  # fmt: skip
+    fig.subplots_adjust(left=0.37, right=0.86, bottom=0.2, top=0.88)
+    _dot_ci(ax, d["points"], xlabel, d["ref"], _bar_value(d["points"], margin))
+    ax.set_title(title, loc="left", color=INK, fontsize=17, pad=30)
+    _note(ax, f"Slate: Claude. Teal: self-hosted (deeper = newer). Amber: encoder. Dashed line: bar (best Claude arm minus "
+          f"{margin:g} pts). Verdict vs {d['ref_label']}: tie only when McNemar and the clustered CI agree."
+          if margin else f"Slate: Claude. Teal: self-hosted. Amber: encoder. Verdict vs {d['ref_label']}: tie only when "
+          "McNemar and the clustered CI agree.")  # fmt: skip
     return _save(fig, out, name, d)
 
 
@@ -305,12 +360,13 @@ def fig_agent(d: dict, title: str, out: Path, name: str) -> list[Path]:
     fig, axes = plt.subplots(len(splits), 1, figsize=SIZE, squeeze=False, sharex=True)
     lo = min(100 * (p["ci"] or [p["acc"]])[0] for s in splits for p in d["splits"][s]) - 3
     for ax, s in zip(axes[:, 0], splits, strict=True):
-        _dot_ci(ax, d["splits"][s], "task success (%)" if s == splits[-1] else "", d["ref"])
+        _dot_ci(ax, d["splits"][s], "task success (%)" if s == splits[-1] else "", d["ref"],
+                _bar_value(d["splits"][s], 10, d["ref"]))  # fmt: skip
         ax.set_xlim(max(0, lo), 104)
-        ax.set_title(SPLITS[s], loc="left", color=INK, fontsize=14)
+        ax.set_title(SPLITS[s], loc="left", color=INK, fontsize=14, pad=26)
     fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=17)
-    fig.subplots_adjust(left=0.33, right=0.86, bottom=0.2, top=0.86, hspace=0.35)
-    _note(axes[-1][0], f"Gray: Claude. Blue: self-hosted. Verdict vs {d['ref_label']} (tie only when McNemar and the "
+    fig.subplots_adjust(left=0.37, right=0.86, bottom=0.2, top=0.84, hspace=0.5)
+    _note(axes[-1][0], f"Slate: Claude. Teal: self-hosted. Dashed line: bar (Sonnet minus 10 pts). Verdict vs {d['ref_label']} (tie only when McNemar and the "
           "household-clustered CI agree). All-or-nothing task success.")  # fmt: skip
     return _save(fig, out, name, d)
 
@@ -322,7 +378,7 @@ def fig_strata(d: dict, title: str, out: Path, name: str) -> list[Path]:
     fig, ax = plt.subplots(figsize=SIZE)
     w = 0.8 / max(1, len(arms))
     for i, arm in enumerate(arms):
-        color = SERIES[i % len(SERIES)] if len(arms) <= len(SERIES) else INK2
+        color = arm_color(arm)
         for j, s in enumerate(strata):
             v = d["strata"][arm].get(s)
             if not v:
@@ -337,9 +393,9 @@ def fig_strata(d: dict, title: str, out: Path, name: str) -> list[Path]:
     ax.set_ylim(0, 105)
     ax.grid(axis="y", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, fontsize=13, ncols=min(4, len(arms)), loc="lower left", bbox_to_anchor=(0, 1.0))
-    ax.set_title(title, loc="left", color=INK, fontsize=17, pad=44)
-    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.2, top=0.8)
+    ax.legend(frameon=False, fontsize=13, ncols=min(3, len(arms)), loc="lower left", bbox_to_anchor=(0, 1.0))
+    ax.set_title(title, loc="left", color=INK, fontsize=17, pad=66)
+    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.2, top=0.74)
     _note(ax, "Lines: 95% CI (households resampled). Small strata (n under 60) carry wide intervals.", 62)
     return _save(fig, out, name, d)
 
@@ -351,7 +407,7 @@ def fig_scatter(pts: list[dict], out: Path, name: str) -> list[Path]:
     for ax, lane in zip(axes[0], lanes, strict=True):
         for p in [p for p in pts if p["lane"] == lane]:
             hollow = "one household" in p["basis"]
-            c = FRONTIER_C if is_frontier(p["arm"]) else SELF_C
+            c = arm_color(p["arm"])
             x, y = p["usd_per_1k"], 100 * p["acc"]
             if p["ci"]:
                 ax.plot([x, x], [100 * p["ci"][0], 100 * p["ci"][1]], color=c, lw=1.5)
@@ -440,7 +496,9 @@ def build(root: Path, out: Path) -> tuple[list[Path], str]:
             "external": "External test (Misata)",
         }
         title = f"{names[lane]}: category accuracy by arm"
-        files.extend(fig_accuracy(d, title, out, name, "category accuracy (%)"))
+        files.extend(
+            fig_accuracy(d, title, out, name, "category accuracy (%)", {"synth": 3, "golden": 5}.get(lane))
+        )
         caps.extend(
             [f"## {name}", f"Source: {p.relative_to(root)}", "", caption_accuracy(title, d, "accuracy"), ""]
         )
