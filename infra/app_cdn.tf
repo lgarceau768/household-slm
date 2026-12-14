@@ -2,6 +2,9 @@
 # allowlist. Added 2026-12-14: the presenter's network (Zscaler) exits from a different IP on almost every request,
 # so app_allowed_cidrs could not keep the demo reachable. The ALB then accepts only CloudFront's origin-facing
 # prefix list, and forwards only requests that carry the secret origin header (anything else gets 403).
+# Residual risk, accepted for a synthetic-data demo: the CloudFront-to-ALB hop is HTTP (no domain for an ALB
+# certificate), so the origin header crosses AWS's network in cleartext. The fix is CloudFront VPC origins with an
+# internal ALB, or an ALB certificate on a custom domain.
 
 variable "app_cdn" {
   description = "Serve the app through CloudFront with HTTPS and basic auth (see app_cdn.tf). Replaces the IP allowlist as the access control."
@@ -70,10 +73,13 @@ resource "aws_cloudfront_function" "basic_auth" {
   runtime = "cloudfront-js-2.0"
   comment = "Basic auth for the HRC demo"
   publish = true
-  code    = <<-EOT
+  # Only a SHA-256 of the expected Authorization value is in the function code, never the password itself.
+  code = <<-EOT
+    var crypto = require("crypto");
+    var EXPECTED = "${sha256("Basic ${base64encode("${var.app_basic_auth_user}:${random_password.app_basic_auth[0].result}")}")}";
     function handler(event) {
       var h = event.request.headers.authorization;
-      if (h && h.value === "Basic ${base64encode("${var.app_basic_auth_user}:${random_password.app_basic_auth[0].result}")}") {
+      if (h && crypto.createHash("sha256").update(h.value).digest("hex") === EXPECTED) {
         return event.request;
       }
       return {
@@ -83,6 +89,26 @@ resource "aws_cloudfront_function" "basic_auth" {
       };
     }
   EOT
+}
+
+# Forward cookies and query strings but only the headers the app needs: the viewer's Authorization (basic-auth)
+# header never reaches the origin, so it is not sent over the CloudFront-to-ALB HTTP hop.
+resource "aws_cloudfront_origin_request_policy" "app" {
+  count   = local.app_cdn_enabled
+  name    = "${var.app_name}-origin"
+  comment = "HRC app: no Authorization header to the origin"
+  cookies_config {
+    cookie_behavior = "all"
+  }
+  query_strings_config {
+    query_string_behavior = "all"
+  }
+  headers_config {
+    header_behavior = "whitelist"
+    headers {
+      items = ["Content-Type", "Accept", "Accept-Language", "Origin", "Referer"]
+    }
+  }
 }
 
 resource "aws_cloudfront_distribution" "app" {
@@ -114,7 +140,7 @@ resource "aws_cloudfront_distribution" "app" {
     allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
     cached_methods           = ["GET", "HEAD"]
     cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" # Managed-CachingDisabled
-    origin_request_policy_id = "b689b0a8-53d0-40ab-baf2-68738e2966ac" # Managed-AllViewerExceptHostHeader
+    origin_request_policy_id = aws_cloudfront_origin_request_policy.app[0].id
     compress                 = true
 
     function_association {
