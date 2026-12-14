@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -25,6 +26,11 @@ def sm_not_found():
     return e
 
 
+@pytest.fixture(autouse=True)
+def _startup_log(monkeypatch, tmp_path):
+    monkeypatch.setattr(demo_cli, "STARTUP_LOG", tmp_path / "startup-times.jsonl")
+
+
 @pytest.fixture
 def calls(monkeypatch):
     log = []
@@ -36,11 +42,19 @@ def calls(monkeypatch):
     return log
 
 
-def test_up_deploys_with_demo_settings_and_warns(calls, monkeypatch, capsys):
+def test_up_deploys_with_demo_settings_and_warns(calls, monkeypatch, capsys, tmp_path):
     monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: False)
     monkeypatch.setattr("hrc_slm.serve.sagemaker.recorded_instance", lambda ep, record_dir=None: None)
+    log = tmp_path / "startup-times.jsonl"
+    monkeypatch.setattr(demo_cli, "STARTUP_LOG", log)
     monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "x")
     assert demo_cli.main(["up"], clients=SimpleNamespace()) == 0
+    row = json.loads(log.read_text().splitlines()[0])
+    assert (
+        row["endpoint"] == "hrc-slm-demo"
+        and row["smoke_ok"] is True
+        and row["ready_min"] >= row["in_service_min"]
+    )
     cfg = calls[0][1]
     assert (cfg.endpoint, cfg.model, cfg.instance, cfg.max_instances) == (
         "hrc-slm-demo",

@@ -9,6 +9,7 @@ import argparse
 import os
 import subprocess
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -24,6 +25,7 @@ FALLBACK_ROLE_ARN = (
     "arn:aws:iam::175921209830:role/service-role/AmazonSageMaker-ExecutionRole-20261025T231315"
 )
 ROOT = Path(__file__).resolve().parent.parent
+STARTUP_LOG = ROOT / "deploy" / "startup-times.jsonl"
 
 
 def role_arn() -> str:
@@ -73,6 +75,24 @@ def _instance_and_rate(endpoint: str) -> tuple[str, float]:
     return inst, GPU_HOURLY.get(inst, USD_PER_HOUR)
 
 
+def _record_startup(endpoint: str, instance: str, in_service_min: float, ready_min: float, ok: bool) -> None:
+    """Append one line per `up` so the demo checklist can say how early to start the endpoint."""
+    import json
+
+    row = {
+        "at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "endpoint": endpoint,
+        "model": MODEL,
+        "instance": instance,
+        "in_service_min": round(in_service_min, 1),
+        "ready_min": round(ready_min, 1),
+        "smoke_ok": ok,
+    }
+    STARTUP_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with STARTUP_LOG.open("a") as fh:
+        fh.write(json.dumps(row) + "\n")
+
+
 def cmd_status(c, a) -> int:
     if not _exists(c, a.endpoint):
         print(f"{a.endpoint}: absent (not billing). Start it with: uv run hrc-demo up")
@@ -104,11 +124,16 @@ def cmd_up(c, a) -> int:
         model=MODEL,
         max_instances=1,
     )
+    t0 = time.monotonic()
     sm.deploy(c, cfg)
+    in_service_min = (time.monotonic() - t0) / 60
     inst, rate = _instance_and_rate(a.endpoint)
     arm = SageMakerArm(a.endpoint, inst, a.region, a.profile, None, model=MODEL)
     report = run_smoke(arm)
     print(f"smoke: {'ok' if report['ok'] else 'FAILED'}")
+    ready_min = (time.monotonic() - t0) / 60
+    _record_startup(a.endpoint, inst, in_service_min, ready_min, report["ok"])
+    print(f"startup: InService after {in_service_min:.1f} min, ready (smoke) after {ready_min:.1f} min")
     print(
         f"\n*** {a.endpoint} is billing about ${rate:.2f}/h on {inst}. Run `uv run hrc-demo down` when finished. ***"
     )
