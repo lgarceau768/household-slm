@@ -808,7 +808,10 @@ def teardown(c: Clients, endpoint: str, timeout_s: int = 1800, record_dir: Path 
             done.append(label)
     rec = (record_dir or RECORD_DIR) / f"{endpoint}.json"
     models = (json.loads(rec.read_text()).get("models") if rec.exists() else None) or [n["model"]]
-    for m in dict.fromkeys([n["model"], *models]):  # pool deploys create one model per instance type
+    # Pool deploys create one model per instance type; a deploy that failed on capacity writes no record, so also try
+    # every possible pool model name.
+    pool_names = [f"{n['model']}-p{i}" for i in range(2, MAX_INSTANCE_POOLS + 1)]
+    for m in dict.fromkeys([n["model"], *models, *pool_names]):
         if _ignore_missing(sm.delete_model, ModelName=m):
             done.append("model" if m == n["model"] else f"model:{m}")
     return done

@@ -114,7 +114,8 @@ def test_teardown_deletes_every_pool_model(tmp_path):
     sm.deploy(c, pool_cfg(tmp_path))
     done = sm.teardown(c, "q4", record_dir=tmp_path)
     deleted = [kw["ModelName"] for kw in c.sagemaker.of("delete_model")]
-    assert deleted == ["q4-model", "q4-model-p2", "q4-model-p3"]
+    # every possible pool name is tried, so a capacity-failed deploy (no record) leaves no model behind
+    assert deleted == ["q4-model", "q4-model-p2", "q4-model-p3", "q4-model-p4", "q4-model-p5"]
     assert {"endpoint", "endpoint-config", "model", "model:q4-model-p2"} <= set(done)
 
 

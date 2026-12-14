@@ -226,7 +226,9 @@ def test_teardown_deletes_everything_and_tolerates_missing():
         "ep-scale-from-zero",
     ]
     assert c.sagemaker.of("delete_endpoint") == [{"EndpointName": "ep"}]
-    assert c.sagemaker.of("delete_model") == [{"ModelName": "ep-model"}]
+    assert c.sagemaker.of("delete_model") == [{"ModelName": "ep-model"}] + [
+        {"ModelName": f"ep-model-p{i}"} for i in range(2, 6)
+    ]
     assert "inference-component:ep-ic" in done  # waited until the component disappeared
 
 
