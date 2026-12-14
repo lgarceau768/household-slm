@@ -12,6 +12,12 @@ variable "app_name" {
   default     = "hrc-app"
 }
 
+variable "app_sagemaker_region" {
+  description = "Region of the endpoint the app invokes. Null uses var.region. Set it when GPU capacity forces the endpoint into another region (2026-12-14: us-west-2 had none); keep it in North America for latency."
+  type        = string
+  default     = null
+}
+
 variable "app_sagemaker_endpoint" {
   description = "Endpoint the app may invoke (and the SAGEMAKER_ENDPOINT it is configured with). Null uses var.endpoint_name. The endpoint may be deployed by the boto3 path: the app only needs its name."
   type        = string

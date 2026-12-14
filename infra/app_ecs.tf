@@ -99,7 +99,7 @@ resource "aws_ecs_task_definition" "app" {
       { name = "DATA_DIR", value = "/data" },
       { name = "LLM_PROVIDER", value = "sagemaker" },
       { name = "SAGEMAKER_ENDPOINT", value = local.app_endpoint },
-      { name = "AWS_REGION", value = var.region },
+      { name = "AWS_REGION", value = local.app_sagemaker_region },
       # The demo household has merchants held back for a live categorize: let the presenter press Refresh.
       { name = "SYNC_ON_BOOT", value = "0" },
     ]

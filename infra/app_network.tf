@@ -20,10 +20,11 @@ data "aws_subnets" "default" {
 }
 
 locals {
-  app_enabled      = var.create_app ? 1 : 0
-  app_vpc_id       = one(data.aws_vpc.default[*].id)
-  app_subnet_ids   = var.create_app ? sort(data.aws_subnets.default[0].ids) : []
-  app_endpoint     = coalesce(var.app_sagemaker_endpoint, var.endpoint_name)
-  app_endpoint_arn = "arn:${local.partition}:sagemaker:${var.region}:${local.account_id}:endpoint/${local.app_endpoint}"
-  app_https        = var.acm_certificate_arn != null
+  app_enabled          = var.create_app ? 1 : 0
+  app_vpc_id           = one(data.aws_vpc.default[*].id)
+  app_subnet_ids       = var.create_app ? sort(data.aws_subnets.default[0].ids) : []
+  app_endpoint         = coalesce(var.app_sagemaker_endpoint, var.endpoint_name)
+  app_endpoint_arn     = "arn:${local.partition}:sagemaker:${local.app_sagemaker_region}:${local.account_id}:endpoint/${local.app_endpoint}"
+  app_https            = var.acm_certificate_arn != null
+  app_sagemaker_region = coalesce(var.app_sagemaker_region, var.region)
 }
