@@ -325,3 +325,25 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 6. Offline only: the real API shape (ModelName alongside InstancePools, per-pool CurrentInstanceCount) is untested; plan and
    fallback are in docs/plans/qwen4-reference.md. Operator must check g6e.12xlarge/24xlarge endpoint quotas and the budget
    before the paid run.
+
+## 2026-12-14 (HRC app on AWS)
+
+1. **ECS Fargate (ARM64, 0.5 vCPU / 1 GB, desired 1) + EFS for `/data` + ALB in us-west-2.** SQLite means one writer, so
+   the service uses min healthy 0 / max 100 and `app_desired_count` is capped at 1. The image lives in a
+   Terraform-created ECR repo (scan on push, keep the last 5).
+2. **The ALB security group is the only access control.** The app trusts a Tailscale header that does not exist on AWS,
+   so ingress is `var.app_allowed_cidrs` (default empty), `0.0.0.0/0` is rejected unless `app_allow_public = true`,
+   HTTP by default, optional `acm_certificate_arn` adds HTTPS and a redirect.
+3. **Only the synthetic demo household goes into AWS.** Seeding is a one-off run-task with a command override against the
+   empty volume (`scripts/seed_hrc_demo.sh`). The upstream Dockerfile does not copy `seed/demo`; the fix is a proposed patch
+   (`docs/plans/hrc-dockerfile-seed.patch`) applied only inside the throwaway build worktree.
+4. **Task role: `sagemaker:InvokeEndpoint` on exactly `app_sagemaker_endpoint`** (plus mounting its one EFS access point);
+   execution role: pull the one repo, write the one log group. 14-day log retention; alarms for ALB 5XX, unhealthy
+   targets and running tasks < 1 reuse `alarm_sns_topic_arn`.
+5. **Everything behind `create_app` (default false)** in the same Terraform root, with no dependency on
+   `create_endpoint`. The default VPC is used through data sources: no VPC, no NAT gateway (cost), tasks get public IPs.
+6. **No secrets in state or tfvars.** The demo needs none. A future secret goes in SSM SecureString, referenced by ARN.
+7. **Known risk: SQLite WAL on EFS (NFS).** HRC opens its database in WAL mode. With one task (one host, one process)
+   this normally works, but it was not tested against real EFS here. If the app errors on `database is locked` or I/O
+   after the first deploy, the fallback is a `DATA_DIR` on the task's ephemeral storage reseeded at every start (the
+   demo data is synthetic).

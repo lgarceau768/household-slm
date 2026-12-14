@@ -1,0 +1,12 @@
+diff --git a/Dockerfile b/Dockerfile
+index e85d153..df210a1 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -25,6 +25,7 @@ ENV NODE_ENV=production DATA_DIR=/data PORT=8080 WEB_DIST=/app/web
+ COPY --from=deps /app/node_modules ./node_modules
+ COPY --from=deps /app/apps/server/node_modules ./apps/server/node_modules
+ COPY apps/server ./apps/server
++COPY seed/demo ./seed/demo
+ COPY --from=web /app/apps/web/dist ./web
+ VOLUME /data
+ EXPOSE 8080

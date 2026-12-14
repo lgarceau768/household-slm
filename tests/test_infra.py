@@ -30,3 +30,57 @@ def test_terraform_defaults_match_boto3():
     assert _tf_default(variables, "dlc_account") == sagemaker.DLC_ACCOUNT
     assert _tf_default(variables, "instance_type") == sagemaker.DEFAULT_INSTANCE
     assert _tf_default(variables, "max_instances") == "1"
+
+
+def _app_tf() -> str:
+    return "\n".join(p.read_text() for p in sorted(INFRA.glob("app_*.tf")))
+
+
+def test_app_is_off_by_default():
+    variables = (INFRA / "app_variables.tf").read_text()
+    assert _tf_default(variables, "create_app") == "false"
+    assert _tf_default(variables, "app_desired_count") == "1"
+    for path in INFRA.glob("app_*.tf"):
+        for block in re.split(r"^(?=resource |data )", path.read_text(), flags=re.MULTILINE):
+            if block.startswith(("resource ", "data ")):
+                assert "count " in block or "for_each " in block, (
+                    f"{path.name}: unguarded {block.splitlines()[0]}"
+                )
+
+
+def test_app_alb_is_never_open_to_the_world_by_default():
+    variables = (INFRA / "app_variables.tf").read_text()
+    m = re.search(r'variable "app_allowed_cidrs" \{.*?default\s*=\s*(\[[^\]]*\])', variables, re.DOTALL)
+    assert m and m.group(1).replace(" ", "") == "[]"
+    assert _tf_default(variables, "app_allow_public") == "false"
+    assert "0.0.0.0/0" in variables and "app_allow_public" in variables  # the validation that guards it
+    alb = (INFRA / "app_alb.tf").read_text()
+    assert "0.0.0.0/0" not in alb
+    assert "cidr_ipv4         = each.value" in alb
+
+
+def test_app_task_role_invokes_exactly_one_endpoint():
+    iam = (INFRA / "app_iam.tf").read_text()
+    m = re.search(r'actions\s*=\s*\["sagemaker:InvokeEndpoint"\]\s*resources\s*=\s*\[([^\]]*)\]', iam)
+    assert m and m.group(1).strip() == "local.app_endpoint_arn"
+    network = (INFRA / "app_network.tf").read_text()
+    assert re.search(r'app_endpoint_arn\s*=.*:endpoint/\$\{local\.app_endpoint\}"', network)
+    assert "sagemaker:*" not in iam and '"*"' not in re.search(
+        r'"InvokeAppEndpointOnly".*?\n  \}', iam, re.DOTALL
+    ).group(0)
+
+
+def test_app_runs_on_graviton_with_one_writer():
+    ecs = (INFRA / "app_ecs.tf").read_text()
+    assert 'cpu_architecture        = "ARM64"' in ecs
+    assert "deployment_minimum_healthy_percent = 0" in ecs
+    assert "deployment_maximum_percent         = 100" in ecs
+    variables = (INFRA / "app_variables.tf").read_text()
+    assert "var.app_desired_count <= 1" in variables
+
+
+def test_app_holds_no_secrets_and_logs_are_bounded():
+    text = _app_tf()
+    assert "ANTHROPIC_API_KEY" not in text.replace("ANTHROPIC_API_KEY, Teller", "")
+    assert _tf_default((INFRA / "app_variables.tf").read_text(), "app_log_retention_days") == "14"
+    assert "scan_on_push = true" in text and "countNumber = 5" in text

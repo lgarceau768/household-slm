@@ -7,3 +7,11 @@
 # budget_enabled  = true
 # budget_limit_usd = 100
 # budget_emails   = ["you@example.com"]
+
+# HRC web app on ECS Fargate (infra/README.md, "HRC web app on AWS"). Billable while it exists.
+# create_app             = false   # true = ECR, ECS, EFS, ALB, alarms
+# app_allowed_cidrs      = ["203.0.113.7/32"]   # your public IP; the app has no login of its own
+# app_sagemaker_endpoint = "hrc-slm-tuned"      # null uses endpoint_name; may be a boto3-deployed endpoint
+# app_image_tag          = "latest"             # or the HRC commit sha printed by scripts/push_hrc_image.sh
+# app_desired_count      = 0       # 0 for the first apply and while seeding, then 1
+# acm_certificate_arn    = null    # optional: HTTPS listener plus redirect
