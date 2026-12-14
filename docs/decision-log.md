@@ -300,3 +300,10 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
     then a reduced-memory g5.2xlarge retry if it fails. Same arms and sets; cost per call reported at the g6e price.
 45. **Qwen4 retries resumed 2026-12-13** (p5.4xlarge us-west-2 -> us-east-1 -> g6e.12xlarge us-west-2, looping), no
     deploy after 19:30 UTC, evals stop at 23:00 UTC, a watchdog tears down every hrc-slm endpoint after 23:30 UTC.
+
+## 2026-12-14 (qwen35-criticals)
+- Read the 3 Qwen3.5-9B critical failures against Sonnet, Haiku and tuned v2. Two grades are right (heldout-0-00032, test-0-00295);
+  test-0-00291 is a task-key ambiguity (two same-label trips, no person named). Findings and a ranked fix list are in
+  docs/plans/qwen35-criticals.md. I proposed fixes only; no grader, data or results changes.
+- Decision for the operator: whether to apply the runner-level mark_reimbursable trip guard and the one-line system prompt change to
+  every arm (changes the yardstick for the mark_reimb subset), and whether to change the grader for ambiguous-trip tasks.
