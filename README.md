@@ -1,17 +1,63 @@
-# Household finance small-model study (LLM class final project)
+<div align="center">
+
+<img src="docs/assets/hero.svg" alt="Small-model study: can a small tuned model replace a frontier model?" width="100%">
+
+<br>
+
+<img alt="Python" src="https://img.shields.io/badge/Python-uv-16181d?style=flat-square&logo=python&logoColor=white">
+<img alt="Qwen3-8B" src="https://img.shields.io/badge/model-Qwen3--8B_QLoRA-16181d?style=flat-square">
+<img alt="SageMaker" src="https://img.shields.io/badge/serving-SageMaker_vLLM-16181d?style=flat-square&logo=amazonaws&logoColor=white">
+<img alt="Baselines" src="https://img.shields.io/badge/baselines-Haiku_·_Sonnet_·_Opus_5.5-16181d?style=flat-square">
+<img alt="Status" src="https://img.shields.io/badge/status-2026--12--12-d4a84b?style=flat-square">
+
+</div>
+
+---
+
+# 🏠 Household finance small-model study (LLM class final project)
 
 **Question:** can a small open model, LoRA-tuned on one application's own data, replace a frontier model for that
 application, at a fraction of the cost?
 
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 🎯 The application
 **Application:** [household-report-card](https://github.com/lgarceau768/household-report-card) (HRC), a self-hosted
 budget app. It uses an LLM for two jobs: categorizing transactions that no rule, merchant map or issuer category can
 place, and answering the household's questions with the app's tools ("Ask").
 
+</td>
+<td width="33%" valign="top">
+
+### 🧠 The model
 **Model:** Qwen3-8B with thinking off, QLoRA-tuned with Unsloth on a SageMaker training job (one adapter for both jobs),
 served on a SageMaker real-time endpoint (LMI + vLLM, hermes tool calls, 16k context), compared on the same items with
 Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 on Bedrock.
 
-## Status (2026-12-12)
+</td>
+<td width="33%" valign="top">
+
+### 🔒 The data
+Real household data never enters git: only aggregate metrics for the real set are published. The demo uses a synthetic household.
+
+</td>
+</tr>
+</table>
+
+## 📊 Results at a glance
+
+Tuned v2 (`hrc-slm-qwen3-8b-v2e`) against the best frontier arm. It misses all three bars.
+
+| Test set | Best frontier arm | Tuned v2 |
+|---|---|---|
+| Synthetic, 8,000 rows | Haiku 95.5% | 92.4% |
+| Real, 1,237 rows | Sonnet + JSON 97.0% | 90.2% |
+| Agent test | Sonnet 95.0% | 86.3% |
+| Agent held-out | Sonnet 93.0% | 79.3% |
+
+## 🚦 Status (2026-12-12)
 
 v1 missed every bar, so v2 was trained once with data and agent fixes (`hrc-slm-qwen3-8b-v2e`). v2 is the reported
 Qwen3-8B result: it improves on v1 everywhere except the agent test set (unchanged) but still misses all three bars.
@@ -24,7 +70,7 @@ Qwen3-8B result: it improves on v1 everywhere except the agent test set (unchang
 
 Qwen3.5-9B (LoRA) and an untuned Qwen4-35B-A3B are the next candidates.
 
-## Documentation
+## 📚 Documentation
 
 | Start here | |
 |---|---|
@@ -35,7 +81,7 @@ Qwen3.5-9B (LoRA) and an untuned Qwen4-35B-A3B are the next candidates.
 | [docs/decisions.md](docs/decisions.md), [docs/decision-log.md](docs/decision-log.md) | The operator's decisions (their words) and Claude's decisions |
 | [docs/presentation-notes.md](docs/presentation-notes.md) | Slide-safe claims and wording rules |
 
-## Quick start (offline)
+## ⚡ Quick start (offline)
 
 ```bash
 uv sync
@@ -49,7 +95,10 @@ uv run final-llm status --offline   # project board
 Paid steps (Bedrock teacher and baselines, SageMaker training, deploy, eval, teardown) are in the runbook and need the
 `aws` dependency group (`uv run --group aws ...`) and an AWS profile.
 
-## Layout
+<details>
+<summary><b>🗺️ Layout</b></summary>
+
+<br>
 
 ```
 hrc_slm/
@@ -65,7 +114,9 @@ hrc_slm/
 configs/  infra/ (Terraform)  deploy/ (IAM docs, deploy records)  scripts/  tests/  docs/
 ```
 
-## Privacy
+</details>
+
+## 🔐 Privacy
 
 Real household data never enters git: `data/`, `outputs/` and `results/private/` are ignored, and only aggregate
 metrics for the real set are published. The demo uses a synthetic household.
