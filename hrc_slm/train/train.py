@@ -63,6 +63,9 @@ class TemplateSpec:
     empty_think: str = ""  # completion_only: what the generation prompt adds that history renders omit
     resume_part: str = ""  # completion_only: how a prompt ends when it resumes after a tool result
     stops: tuple[str, ...] = ()  # completion_only: how a rendered completion must end
+    # Chat template (file under hrc_slm/train/templates) that replaces the checkpoint's own before rendering and is saved
+    # with the model, for a checkpoint whose shipped template renders the training data wrongly (MiniCPM5-2B).
+    chat_template_file: str = ""
 
 
 TEMPLATES: dict[str, TemplateSpec] = {
@@ -74,6 +77,15 @@ TEMPLATES: dict[str, TemplateSpec] = {
     # Training text per assistant turn = the exact inference prompt (generation prompt included) + the turn's own
     # completion, tokenized separately so only the completion is labelled. Tool results and every earlier turn are
     # context only. The shared prefix is re-read once per turn (about 1.4x the rows of the per-query Qwen3.5 render).
+    # MiniCPM5 (docs/plans/model-bakeoff.md): ChatML, XML calls `<function name=..><param name=..>`, and a generation prompt
+    # with enable_thinking=False that ends in the same empty think block as Qwen3.5, so the same markers apply. Unlike
+    # Qwen3.5 the template puts an empty think block on EVERY assistant turn of history, which is harmless here because
+    # every SFT record is one user query (a second query would train the first one's turns twice; the count check in
+    # render_turns raises). The 2B checkpoint ships an older template that prints a list argument as a Python repr
+    # (ids=['t1']) where vLLM's parser and the newer 15B template use JSON, so the newer one is bundled.
+    "minicpm5": TemplateSpec(
+        QWEN_RESPONSE_PART, QWEN_INSTRUCTION_PART, per_query=True, chat_template_file="minicpm5.jinja"
+    ),
     "gemma4": TemplateSpec(
         GEMMA_RESPONSE_PART,
         "<|turn>user\n",
@@ -400,6 +412,10 @@ def main(argv: list[str] | None = None) -> None:
         **load_kw,
     )
     tokenizer = text_tokenizer_for_training(loaded)
+    if spec.chat_template_file:
+        tokenizer.chat_template = (Path(__file__).parent / "templates" / spec.chat_template_file).read_text(
+            "utf-8"
+        )
     model = FastLanguageModel.get_peft_model(
         model,
         r=a.r,

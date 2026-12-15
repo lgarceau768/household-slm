@@ -432,3 +432,12 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 1. **Credentials refreshed 00:48 UTC 2026-12-15, expected to last about 12 h (decision-log 31): expiry about 12:45 UTC.**
    No new endpoint deploy after 10:30 UTC; the watchdog (`scripts/runners/watchdog.sh`, now all four regions) tears down
    every hrc-slm endpoint after 11:45 UTC, an hour before expiry (operator, 2026-12-12). Training jobs finish on their own.
+
+## 2026-12-14 (MiniCPM5 reference and small-model bake-off, offline prep)
+
+1. **The untuned reference is MiniCPM5-15B-A2.5B (operator D7), served on the AWS vLLM DLC 0.35.0, not LMI 31.** The card's vLLM floor is 0.35.0 and LMI 31 carries 0.33; the DLC is the image the Gemma profile already uses. Weights come from the Hub at a pinned revision (30 GB bf16 on ml.g6e.xlarge, 48 GB). Unverified live: that the DLC has the `minicpm5` parser and takes a Hub id; BYO fallback is described, not built. Plan and commands: docs/plans/minicpm5-reference.md, estimate $5 to $6.5, cap $10.
+2. **No reasoning parser on the reference, thinking off via the existing kwargs**, as for Qwen3.5 and Gemma; add `qwen3` only if a smoke reply shows think text. The client XML fallback is left alone: this arm relies on vLLM's parser.
+3. **Recommended LoRA candidates, at most two: Qwen3.5-4B (size ablation, no new code) then MiniCPM5-2B.** LFM3-1.7B (non-Apache licence, custom architecture) and Nanbeige4.3-3B (remote-code looped transformer, unproven claims) are not recommended. Estimates are extrapolated from the 9B run: about $7 to $10 and $5.5 to $8 including deploy and eval. Not started.
+4. **MiniCPM5-2B's shipped chat template prints list arguments as Python reprs; the 15B template prints JSON.** `train.TEMPLATES["minicpm5"]` bundles the newer template and installs it before rendering, so the merged model carries it. `render_turns` still refuses a second user query (every SFT record has one).
+5. **The local MLX bake-off runner is written but produced no result.** `mlx_lm.server` aborts on this Mac (anaconda MPICH, exit 134) before loading weights; nothing was downloaded. mlx-lm has no `lfm3` or Nanbeige4.3 implementation, so those two are expected to fail even when MPI is fixed. Dev set only (`tasks_dev_v3.jsonl`); models over 5 GB are skipped by size check.
+6. **No recorded result, endpoint or existing profile was touched.** Paid steps are listed in the two plan docs; none were run.

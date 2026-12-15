@@ -1,0 +1,21 @@
+# MiniCPM5-2B (thinking off) bf16 LoRA (docs/plans/model-bakeoff.md). Same recipe as configs/qwen3.5-9b.yaml except the model and template.
+# 2.5B dense, Llama architecture, bf16 5 GB. train.TEMPLATES["minicpm5"] swaps in the newer chat template (list arguments as JSON). Keys match hrc_slm/train/train.py.
+model_name: openbmb/MiniCPM5-2B
+template: minicpm5
+max_seq_length: 16384
+drop_overlong_conversations: true
+load_in_4bit: false
+load_in_16bit: true
+r: 16
+lora_alpha: 16
+lora_dropout: 0.0
+learning_rate: 2.0e-4
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+epochs: 1
+batch_size: 1
+grad_accum: 16
+eval_steps: 200
+seed: 3407
+bf16: true
+packing: false

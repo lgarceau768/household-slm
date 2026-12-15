@@ -135,6 +135,39 @@ GEMMA4_FP8_ENV = {
     "SM_VLLM_GPU_MEMORY_UTILIZATION": "0.95",
 }
 
+# MiniCPM5 (docs/plans/minicpm5-reference.md, docs/plans/model-bakeoff.md). Tool calls are XML
+# (`<function name="f"><param name="k">v</param></function>`), parsed by vLLM's `minicpm5` tool parser, which the model
+# cards list from vLLM 0.35.0: the AWS vLLM DLC 0.35.0 (not LMI 31, vLLM 0.33). UNVERIFIED on a live container: that the
+# DLC ships the parser and loads `MiniCPM5MoEForCausalLM` (native class, no trust_remote_code). Thinking is on by
+# default; the template's enable_thinking=false (CHAT_TEMPLATE_KWARGS) ends the prompt in an empty think block, as Qwen3.5.
+# No reasoning parser, as for Qwen3.5/Gemma (the cards use `qwen3`; add SM_VLLM_REASONING_PARSER=qwen3 only if a smoke reply
+# shows think text in content).
+MINICPM5_DLC_REPO_TAG = GEMMA4_DLC_REPO_TAG
+MINICPM5_REVISION = "060a32668a2363f99451509bac436c103e7c5268"  # openbmb/MiniCPM5-15B-A2.5B, 2026-12-14
+MINICPM5_ENV = {
+    "SM_VLLM_MODEL": "/opt/ml/model",
+    "SM_VLLM_MAX_MODEL_LEN": str(sampling.MAX_CONTEXT_TOKENS),
+    "SM_VLLM_DTYPE": "bfloat16",
+    "SM_VLLM_ENABLE_AUTO_TOOL_CHOICE": "true",
+    "SM_VLLM_TOOL_CALL_PARSER": "minicpm5",
+}
+# Untuned 15B-A2.5B reference: the container pulls the weights (30 GB bf16, pinned revision) from the Hub at startup, as
+# the Qwen4 reference does. 30 GB fits the 48 GB L40S with about 13 GB left for KV cache (28 KB per token).
+MINICPM5_REF_ENV = {
+    **MINICPM5_ENV,
+    "SM_VLLM_MODEL": "openbmb/MiniCPM5-15B-A2.5B",
+    "SM_VLLM_REVISION": MINICPM5_REVISION,
+    "SM_VLLM_TOKENIZER_REVISION": MINICPM5_REVISION,
+}
+# FP8 online quantization (15 GB) for the 24 GB A10G, eager and 0.95 memory as for Qwen3.5 there. UNVERIFIED that vLLM's
+# fused-MoE path takes online FP8 on Ampere (weight-only Marlin); an FP8 score is a different model's score.
+MINICPM5_REF_FP8_ENV = {
+    **MINICPM5_REF_ENV,
+    "SM_VLLM_QUANTIZATION": "fp8",
+    "SM_VLLM_ENFORCE_EAGER": "true",
+    "SM_VLLM_GPU_MEMORY_UTILIZATION": "0.95",
+}
+
 # Reasoning effort for an eval arm, sent as chat_template_kwargs. "off" is {"enable_thinking": False}, which every
 # Qwen template here accepts (Qwen4: same as reasoning_effort="off"). The other levels are Qwen4-only and must not be
 # combined with enable_thinking=False: the Qwen4 template raises on that conflict. Thinking tokens count against
@@ -178,6 +211,31 @@ PROFILES: dict[str, ServeProfile] = {
         GEMMA4_FP8_ENV,
         "ml.g5.2xlarge",
         image_repo_tag=GEMMA4_DLC_REPO_TAG,
+        startup_timeout_s=2400,
+    ),
+    # Untuned reference, weights from the Hub (needs_model_s3=False): 30 GB bf16 download + load, hence the long budget.
+    "minicpm5-15b-a2.5b": ServeProfile(
+        "minicpm5-15b-a2.5b",
+        MINICPM5_REF_ENV,
+        "ml.g6e.xlarge",
+        image_repo_tag=MINICPM5_DLC_REPO_TAG,
+        needs_model_s3=False,
+        startup_timeout_s=3000,
+    ),
+    "minicpm5-15b-a2.5b-fp8": ServeProfile(
+        "minicpm5-15b-a2.5b-fp8",
+        MINICPM5_REF_FP8_ENV,
+        "ml.g5.2xlarge",
+        image_repo_tag=MINICPM5_DLC_REPO_TAG,
+        needs_model_s3=False,
+        startup_timeout_s=3000,
+    ),
+    # A tuned MiniCPM5-2B (merged bf16, 5 GB, Llama architecture) from S3: fits the A10G with room for the 16k context.
+    "minicpm5-2b": ServeProfile(
+        "minicpm5-2b",
+        MINICPM5_ENV,
+        "ml.g5.2xlarge",
+        image_repo_tag=MINICPM5_DLC_REPO_TAG,
         startup_timeout_s=2400,
     ),
     # 39.7 GB GPU-resident FP8 weights plus a 20.5 GB n-gram table in host RAM (recipe): one H100 80 GB, 256 GiB RAM.
