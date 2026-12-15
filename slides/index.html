@@ -562,16 +562,17 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
     <tr><td>ModernBERT encoder alone</td><td class="num">69.0% (63.1 to 74.5)</td><td class="num">85.0% (78.0 to 91.1)</td><td class="num">all</td></tr>
     <tr><td>Tuned Qwen3-8B v2 alone</td><td class="num">92.4% (88.0 to 95.9)</td><td class="num">90.2% (83.8 to 95.1)</td><td class="num">none</td></tr>
     <tr><td>Cascade: encoder at 0.98+, else v2</td><td class="num">91.5% (87.2 to 95.0)</td><td class="num">90.6% (84.3 to 95.4)</td><td class="num">34.5% / 53.0%</td></tr>
-    <tr><td>Cascade with Qwen3.5-9B</td><td class="num">{{CASCADE_QWEN35_SYNTH}}</td><td class="num">{{CASCADE_QWEN35_REAL}}</td><td class="num">not built</td></tr>
+    <tr><td>Qwen3.5-9B v3.1 alone</td><td class="num">96.8% (94.8 to 98.4)</td><td class="num">94.3% (90.5 to 97.2)</td><td class="num">none</td></tr>
+    <tr><td><b>Cascade: encoder at 0.98+, else 9B v3.1</b></td><td class="num"><b>95.1%</b> (92.7 to 97.1)</td><td class="num"><b>94.5%</b> (90.8 to 97.3)</td><td class="num">34.5% / 53.0%</td></tr>
   </table>
   <ul class="small">
     <li>ModernBERT-base (about 150M parameters), trained locally in about 37 minutes; about 31 ms per row on 2 CPU threads; $0</li>
     <li>Threshold 0.98 picked on dev only (lowest reaching 97% dev accuracy). Strong on non-merchant rows, weak on unseen brands (strict-unseen 62.9% synthetic)</li>
-    <li>Not better than v2 alone on synthetic (&minus;4.0 vs Haiku, CI &minus;8.0 to &minus;0.5), but it takes 34.5% (synthetic) to 53.0% (real) of rows off the GPU</li>
+    <li>With v3.1 it meets both categorization bars and takes 34.5% (synthetic) to 53.0% (real) of rows off the GPU. The price: 1.7 points on synthetic, none on real data</li>
   </ul>
-  <div class="footer"><span>docs/plans/encoder-arm.md, results/stats_synth8k.md, results/private/stats_golden2.md (aggregates)</span><span>Cascade merged offline from saved results</span></div>
+  <div class="footer"><span>docs/plans/encoder-arm.md, results/stats_synth8k_v31_cascade.md, results/stats_synth8k.md; real data: aggregates</span><span>Cascade merged offline from saved results</span></div>
   <aside class="notes">
-    Why it matters: the split architecture. A CPU model answers the confident rows; the GPU only sees the rest. The cascade with Qwen3.5-9B is not built; it is an offline, zero-cost merge from saved results if wanted.
+    Why it matters: the split architecture. A CPU model answers the confident rows; the GPU only sees the rest. The v3.1 cascade was merged offline from saved results at the same 0.98 threshold (picked on dev), not run live. On the synthetic rows the encoder answers, it is right 92.3% of the time against 97.2% for v3.1; on real data 98.3% against 98.0%. v2 cascade gap to Haiku on synthetic: -4.0, CI -8.0 to -0.5.
   </aside>
 </section>
 

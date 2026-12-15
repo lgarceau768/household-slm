@@ -161,3 +161,5 @@ reasons in [decision-log.md](decision-log.md), results and bar checks in [progre
 - hrc-demo default, infra model_s3_key and production.md now name v3.1. The model was copied to us-west-2. The Terraform role in AWS is still scoped to the v3 key: us-west-2 deploys of v3.1 need a terraform apply first (not run).
 
 - 19:03 UTC: D15 (live rehearsal) put on hold by the operator before anything ran. A terraform plan was made and its file deleted; no apply, no endpoint. D16 (record the rehearsal as the backup) waits with it. D17: the "$0 for months with no data" behaviour is left as is and reported.
+
+- 19:10 UTC: cascade with the 9B v3.1, merged offline from saved results ($0, encoder threshold 0.98 unchanged): synthetic 95.1% (v3.1 alone 96.8), golden 94.5% (94.3), encoder answers 34.5% / 53.0% of rows. Meets both categorization bars. results/stats_synth8k_v31_cascade.md; slide 18 updated.
