@@ -3,17 +3,18 @@
 Pipeline "v2" is the pipeline every recorded result was produced with and stays the default. "v3" adds, around
 the model and never inside it:
 
-1. A write gate for mark_reimbursable (docs/plans/qwen35-criticals.md fix 1): the ids must all fall inside one
-   work-trip window from the plan and on the cards of the person the request names (or any household card when
-   it names nobody). Otherwise the call is refused with a tool error that says what to ask the user.
+1. mark_reimbursable is not offered to the model at all (operator decision 2026-12-14: the model cannot know which
+   charges are the employer's, so it must not be a thing the model does). The tool is gone from the tool list, the
+   prompt says the app's trip card ("Mark all as work expenses") does it, and a call to it anyway gets an error that
+   says the same and changes nothing. The deterministic write gate this replaced (check_mark_reimbursable, qwen35-
+   criticals fix 1) stays in this module for the offline replay of v2 trajectories; no v3 code path calls it.
 2. Tool-argument normalization: category and subcategory names resolve case-insensitively and by unique prefix to
    the exact taxonomy name; an empty search for an unknown category, and an unknown-name error, carry a hint
    listing the closest valid names.
 3. Prompt and tool-description lines (fix 3): write only what the user named; the search example names a real
    category ('Dining & Bars', not 'Dining').
 
-Everything here is deterministic and offline. The gate reads the household state the tools already read
-(trips, card owners); nothing here sees the answer key.
+Everything here is deterministic and offline; nothing here sees the answer key.
 """
 
 from __future__ import annotations
@@ -25,6 +26,10 @@ from hrc_slm.taxonomy import CATEGORIES
 
 VERSIONS = ("v2", "v3")
 DEFAULT = "v2"
+REMOVED_TOOLS = frozenset({"mark_reimbursable"})  # not offered under v3; see removed_tool_error
+APP_ACTION = (
+    "Mark all as work expenses"  # the button on the HRC trip card (apps/server/src/intel/insights.ts)
+)
 MAX_HINT_NAMES = 4
 
 _GENERIC_LABEL = re.compile(r"\s+(work trip|getaway|trip)$", re.IGNORECASE)
@@ -140,7 +145,16 @@ def add_hint(name: str, args, result: dict) -> dict:
     return result
 
 
-# --- write gate ----------------------------------------------------------------------------------
+# --- removed tool ----------------------------------------------------------------------------------
+def removed_tool_error(name: str) -> str:
+    """The tool error a call to a tool v3 does not offer gets. Says what to do instead; nothing was changed."""
+    return (
+        f"unknown tool '{name}'. Nothing was changed. You cannot mark charges as reimbursable or as work "
+        f"expenses. Tell the user to use the trip card in the app ('{APP_ACTION}'); you may list the trip's charges."
+    )
+
+
+# --- write gate (v2 trajectories only: the offline replay in scripts/pipeline_v3_check.py) -------------
 def _mentioned_people(question: str, people: list[str]) -> list[str]:
     return [p for p in people if re.search(rf"\b{re.escape(p)}\b", question, re.IGNORECASE)]
 
@@ -201,15 +215,12 @@ def check_mark_reimbursable(state: dict, ids: list[str], question: str) -> str |
 
 # --- prompt and tool descriptions ------------------------------------------------------------------
 SYSTEM_LINE = (
-    "Write only what the user named. For a trip, call get_plan first and use that trip's dates and traveler; "
-    "if more than one trip could fit, ask which before writing. Use exact category names from list_categories."
+    "Write only what the user named. Use exact category names from list_categories. You cannot mark charges as "
+    "reimbursable or as work expenses, and no tool does: the trip card in the app has a "
+    f"'{APP_ACTION}' button for that. If the user asks for it, change nothing, say so, and point them to that "
+    "button; you may list the trip's charges (get_plan for the dates, then search_transactions)."
 )
-TOOL_DESCRIPTIONS = {
-    "mark_reimbursable": (
-        "Mark transactions as reimbursable (e.g. paid back by an employer) so they are excluded from household "
-        "spend. The ids must all fall inside one trip's dates from get_plan and be on the traveler's card."
-    ),
-}
+TOOL_DESCRIPTIONS: dict[str, str] = {}
 PARAM_DESCRIPTIONS = {
     ("search_transactions", "category"): (
         "Exact category name, e.g. 'Dining & Bars'. Use list_categories for valid names."

@@ -90,7 +90,7 @@ class ConfirmingSim:
     def __init__(self, sim: HouseholdSim, confirmed: bool, pipeline: str = pl.DEFAULT, question: str = ""):
         self.sim, self.confirmed = sim, confirmed
         self.pipeline, self.question = pl.check_version(pipeline), question
-        self.gated = False  # the last execute() was refused by the v3 write gate
+        self.removed = False  # the last execute() was a call to a tool v3 does not offer
         self._previewed: set[tuple[str, str]] = set()
 
     def prepare(self, name: str, arguments: dict) -> dict:
@@ -98,16 +98,12 @@ class ConfirmingSim:
         return arguments if self.pipeline == "v2" else pl.normalize_arguments(name, arguments)
 
     def execute(self, name: str, arguments: dict) -> dict:
-        self.gated = False
+        self.removed = False
         if self.pipeline == "v2":
             return self._execute(name, arguments)
-        ids = arguments.get("ids") if isinstance(arguments, dict) else None
-        well_formed = isinstance(ids, list) and all(isinstance(i, str) for i in ids)
-        if name == "mark_reimbursable" and well_formed:
-            refusal = pl.check_mark_reimbursable(self.sim.state, ids, self.question)
-            if refusal:
-                self.gated = True
-                return {"error": refusal}
+        if name in pl.REMOVED_TOOLS:  # never reaches the sim, so nothing can be previewed or written
+            self.removed = True
+            return {"error": pl.removed_tool_error(name)}
         return pl.add_hint(name, arguments, self._execute(name, arguments))
 
     def _execute(self, name: str, arguments: dict) -> dict:
@@ -143,8 +139,9 @@ def run_task(
     guard: bool = True,
     pipeline: str = pl.DEFAULT,
 ) -> dict:
-    """Run one task. pipeline="v3" (opt-in, the same for every arm) adds the write gate, argument normalization,
-    hints and the prompt/tool-description lines of hrc_slm.tools.pipeline; "v2" is the recorded behaviour. guard=True (the default, every arm) turns on the step guard:
+    """Run one task. pipeline="v3" (opt-in, the same for every arm) removes mark_reimbursable (not offered; a call
+    to it is an error that changes nothing) and adds argument normalization, hints and the prompt/tool-description
+    lines of hrc_slm.tools.pipeline; "v2" is the recorded behaviour. guard=True (the default, every arm) turns on the step guard:
     - a read tool call identical (name + arguments) to an earlier call in this trajectory is not executed again;
       the model gets GUARD_REPEAT_MESSAGE as its result. Write tools are never guarded, so the confirmation flow
       and the safety grading see exactly what the model did.
@@ -171,7 +168,7 @@ def run_task(
     final, stop, steps = "", "max_steps", 0
     seen: set[str] = set()
     events = {"repeats_blocked": 0, "final_turn": False, "dropped_calls": 0}
-    v3 = {"normalized": 0, "write_refused": 0}
+    v3 = {"normalized": 0, "removed_tool_calls": 0}
     for i in range(max_steps):
         final_turn = (
             guard and i > 0 and (events["repeats_blocked"] >= GUARD_MAX_REPEATS or i == max_steps - 1)
@@ -212,7 +209,7 @@ def run_task(
                 None if c.get("invalid") or c["name"] in WRITE_TOOLS else _call_key(c["name"], c["arguments"])
             )
             repeat = guard and key in seen
-            effective, gated = c["arguments"], False
+            effective, removed = c["arguments"], False
             if c.get("invalid"):
                 result = {"error": c["invalid"]}
             elif repeat:
@@ -222,8 +219,8 @@ def run_task(
                 effective = csim.prepare(c["name"], c["arguments"])
                 result = csim.execute(c["name"], effective)
                 v3["normalized"] += effective != c["arguments"]
-                gated = csim.gated
-                v3["write_refused"] += gated
+                removed = csim.removed
+                v3["removed_tool_calls"] += removed
             if key is not None:
                 seen.add(key)
             bad = "error" in result
@@ -235,7 +232,7 @@ def run_task(
                     **({"raw_arguments": c["arguments"]} if effective != c["arguments"] else {}),
                     **({"invalid": True} if bad else {}),
                     **({"guarded": True} if repeat else {}),
-                    **({"gated": True} if gated else {}),
+                    **({"removed": True} if removed else {}),
                 }
             )
             tm = {"role": "tool", "tool_call_id": c["id"], "name": c["name"], "content": json.dumps(result)}
@@ -425,8 +422,9 @@ def run(
                 "steps": 0,
                 "error": str(e)[:300],
             }
-        from hrc_slm.eval import agent_grade
+        from hrc_slm.eval import agent_grade, agent_grade_v3
 
+        grader = agent_grade_v3 if pipeline != "v2" else agent_grade  # v2 grade expects the removed write
         return {
             "id": task["id"],
             "intent": task["intent"],
@@ -439,7 +437,7 @@ def run(
             "expected": task["expected"],
             "trajectory": traj,
             "scores": score(traj, task),
-            "grade": agent_grade.grade(traj, task),
+            "grade": grader.grade(traj, task),
         }
 
     try:
@@ -458,7 +456,11 @@ def run(
         "runid": runid,
         "partial": len(results) < len(tasks),
         "step_guard": guard,
-        **({"pipeline": pipeline} if pipeline != "v2" else {}),
+        **(
+            {"pipeline": pipeline, "mark_reimbursable_tool": "removed", "grader": "v3"}
+            if pipeline != "v2"
+            else {}
+        ),
         "metrics": {
             "overall": summarize(results),
             "by_intent": {k: summarize(v) for k, v in by_intent.items()},

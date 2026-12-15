@@ -1,5 +1,5 @@
-"""Pipeline v3 (docs/plans/pipeline-v3.md): the mark_reimbursable write gate, argument normalization, hints, and
-the opt-in switch (v2 stays the default and is byte-identical). Offline, scripted arms only."""
+"""Pipeline v3 (docs/plans/pipeline-v3.md): mark_reimbursable not offered, the (v2-replay) write gate, argument
+normalization, hints, and the opt-in switch (v2 stays the default and is byte-identical). Offline, scripted arms only."""
 
 import importlib.util
 import json
@@ -186,29 +186,37 @@ def run_mark(state, question, ids, pipeline):
     return ar.run_task(arm, task_for(state, question), pipeline=pipeline), arm
 
 
-def test_v3_refuses_the_call_and_v2_runs_it_unchanged(state):
-    t1, t2 = state["settings"]["trips"]
-    ids = travel_ids(state, t1) + travel_ids(state, t2)
-    q = "Flag the travel spend from the Dallas work trip."
+def test_v3_does_not_run_the_removed_tool_and_v2_runs_it_unchanged(state):
+    t1 = state["settings"]["trips"][0]
+    ids = travel_ids(state, t1)
+    q = "Casey's employer is covering the Dallas work trip. Flag the travel charges as reimbursable."
     t3, _ = run_mark(state, q, ids, "v3")
     c = t3["tool_calls"][0]
-    assert (
-        c["gated"] and c["invalid"] and "error" in c["result"] and t3["pipeline_events"]["write_refused"] == 1
-    )
-    assert t3["pipeline"] == "v3" and "Nothing was changed" in c["result"]["error"]
+    assert c["removed"] and c["invalid"] and "marked" not in c["result"]
+    assert t3["pipeline"] == "v3" and t3["pipeline_events"]["removed_tool_calls"] == 1
+    assert "Nothing was changed" in c["result"]["error"] and pl.APP_ACTION in c["result"]["error"]
     t2_, _ = run_mark(state, q, ids, "v2")
     assert "marked" in t2_["tool_calls"][0]["result"] and "pipeline" not in t2_
 
 
-def test_v3_lets_a_correct_write_through(state):
-    ids = travel_ids(state, state["settings"]["trips"][0])
-    t, _ = run_mark(
-        state,
-        "Casey's employer is covering the Dallas work trip. Flag the travel charges as reimbursable.",
-        ids,
-        "v3",
+def test_v3_removed_tool_never_reaches_the_sim_even_when_confirmed(state):
+    sim = ar.default_sim_factory(task_for(state, "q"))
+    csim = ar.ConfirmingSim(sim, confirmed=True, pipeline="v3")
+    res = csim.execute("mark_reimbursable", {"ids": travel_ids(state, state["settings"]["trips"][0])})
+    assert csim.removed and "error" in res and sim.calls == []
+    assert not any(r["reimbursable"] for r in sim.rows if r["id"] in travel_ids(state, state["settings"]["trips"][0]))  # fmt: skip
+
+
+def test_v3_embeds_the_v3_grade_and_marks_the_run(state, tmp_path):
+    q = "Mark the Travel charges from the Dallas work trip as reimbursable."
+    task = task_for(state, q) | {"meta": {}}
+    arm = Scripted([ChatTurn("Use the trip card in the app: Mark all as work expenses.", [], "end_turn")])
+    path = ar.run(arm, [task], tmp_path, "r", pipeline="v3")
+    body = json.loads(path.read_text())
+    assert (
+        body["mark_reimbursable_tool"] == "removed" and body["results"][0]["grade"]["grader_version"] == "v3"
     )
-    assert "marked" in t["tool_calls"][0]["result"] and "gated" not in t["tool_calls"][0]
+    assert body["results"][0]["grade"]["task_success"] is True
 
 
 def test_v3_normalizes_arguments_and_records_both(state):
@@ -244,11 +252,12 @@ def test_v2_is_the_default_and_unchanged(state):
 
 def test_v3_tool_descriptions_change_only_text_and_reach_the_arm(state):
     v3 = tools_for("v3")
-    assert [t["name"] for t in v3] == [t["name"] for t in TOOLS]
-    for a, b in zip(TOOLS, v3, strict=True):
+    assert [t["name"] for t in v3] == [t["name"] for t in TOOLS if t["name"] != "mark_reimbursable"]
+    assert "mark_reimbursable" not in json.dumps(v3) and "mark_reimbursable" in json.dumps(TOOLS)
+    for a, b in zip([t for t in TOOLS if t["name"] != "mark_reimbursable"], v3, strict=True):
         assert {k: v for k, v in a.items() if k != "description"} == {k: v for k, v in b.items() if k != "description"} or a["name"] == "search_transactions"  # fmt: skip
         assert a["input_schema"]["required"] == b["input_schema"]["required"]
-    assert "Dining & Bars" in json.dumps(v3) and "get_plan" in next(t for t in v3 if t["name"] == "mark_reimbursable")["description"]  # fmt: skip
+    assert "Dining & Bars" in json.dumps(v3)
     assert "'Dining'" in json.dumps(TOOLS)  # the recorded v2 text is untouched
     arm = Scripted([ChatTurn("ok", [], "end_turn")])
     ar.run_task(arm, task_for(state, "q"), pipeline="v3")

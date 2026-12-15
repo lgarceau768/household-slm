@@ -1,0 +1,135 @@
+# Proposed HRC patch (NOT applied; the HRC repo was not edited): remove mark_reimbursable from the model's side.
+# Operator decision 2026-12-14: the model never marks charges reimbursable; the trip card ("Mark all as work expenses",
+# apps/server/src/intel/insights.ts, route POST /transactions/reimbursable) does. Mirrors llm-class-final pipeline v3
+# (hrc_slm/tools/pipeline.py): tool not offered, one prompt line in AGENT_SYSTEM, a stray call returns "unknown tool".
+# The app route and the trip-card action stay. Supersedes the mark_reimbursable gate and description hunks in
+# docs/plans/pipeline-v3-hrc.patch (its category-name normalization and hint hunks are independent of this one).
+# Apply from the HRC repo root in a throwaway worktree: git apply --check docs/.../no-reimb-tool-hrc.patch, then
+# git apply ..., then run apps/server tests (sagemaker.test.ts is updated here, not run). The schemas file is
+# generated: regenerate it from llm-class-final with tools_for('v3') (see its header) instead of keeping the hand edit.
+# Do not deploy it with a model that was never evaluated under v3 (the AGENT_SYSTEM line changes the prompt contract).
+diff --git a/apps/server/src/llm/hrc-prompts.ts b/apps/server/src/llm/hrc-prompts.ts
+--- a/apps/server/src/llm/hrc-prompts.ts
++++ b/apps/server/src/llm/hrc-prompts.ts
+@@ -82,6 +82,7 @@
+   'Sign convention in transaction lists: negative = money out. Card payments and transfers are not spending.',
+   'Format: Markdown. Short paragraphs, bullet lists and small tables are fine; no headings, no raw HTML, no images.',
+   "Changes need the user's confirmation. If the user's message already confirms the change, call the write tool. Otherwise the write tool returns a preview with needs_confirmation (nothing has changed yet): describe the change in plain words, ask the user to confirm, and stop. Do not call the write tool again until they say yes.",
++  "Write only what the user named. You cannot mark charges as reimbursable or as work expenses, and no tool does: the trip card in the app has a 'Mark all as work expenses' button for that. If the user asks for it, change nothing, say so, and point them to that button; you may list the trip's charges (get_plan for the dates, then search_transactions).",
+   'Grading: ratio = actual / prorated target; A <= 0.85, B <= 1.00 (grace 1.02), C <= 1.15, D <= 1.40, else F.',
+ ].join('\n');
+ 
+diff --git a/apps/server/src/llm/hrc-tool-schemas.ts b/apps/server/src/llm/hrc-tool-schemas.ts
+--- a/apps/server/src/llm/hrc-tool-schemas.ts
++++ b/apps/server/src/llm/hrc-tool-schemas.ts
+@@ -1,6 +1,7 @@
+-/** The 10 agent tools the household's small model was trained to call. GENERATED from llm-class-final
++/** The 9 agent tools offered under pipeline v3 (the 10 the household's small model was trained on, minus mark_reimbursable: the
++ * model never marks charges reimbursable, the trip card does; docs/plans/pipeline-v3.md in llm-class-final). GENERATED from llm-class-final
+  * hrc_slm/tools/schema.py (TOOLS); do not edit by hand. The wording is part of the training contract.
+- * Regenerate: cd llm-class-final && uv run python -c "import json; from hrc_slm.tools.schema import TOOLS; print(json.dumps(TOOLS, indent=2, ensure_ascii=False))" */
++ * Regenerate: cd llm-class-final && uv run python -c "import json; from hrc_slm.tools.schema import tools_for; print(json.dumps(tools_for('v3'), indent=2, ensure_ascii=False))" */
+ export interface HrcToolDef {
+   name: string;
+   description: string;
+@@ -221,31 +222,6 @@
+       "required": [
+         "pattern",
+         "category"
+-      ],
+-      "additionalProperties": false
+-    }
+-  },
+-  {
+-    "name": "mark_reimbursable",
+-    "description": "Mark transactions as reimbursable (e.g. paid back by an employer) so they are excluded from household spend. Confirm with the user first.",
+-    "route": "POST /transactions/reimbursable",
+-    "write": true,
+-    "input_schema": {
+-      "type": "object",
+-      "properties": {
+-        "ids": {
+-          "type": "array",
+-          "items": {
+-            "type": "string",
+-            "minLength": 1
+-          },
+-          "minItems": 1,
+-          "maxItems": 500,
+-          "description": "Transaction ids from search_transactions."
+-        }
+-      },
+-      "required": [
+-        "ids"
+       ],
+       "additionalProperties": false
+     }
+diff --git a/apps/server/src/llm/hrc-tools.ts b/apps/server/src/llm/hrc-tools.ts
+--- a/apps/server/src/llm/hrc-tools.ts
++++ b/apps/server/src/llm/hrc-tools.ts
+@@ -193,13 +193,4 @@
+       { method: 'POST', path: '/rules', body });
+   },
+ 
+-  mark_reimbursable: (a) => {
+-    const ids = [...new Set<string>((a.ids as string[]).map((i) => i.split('#')[0]!))];
+-    const q = db().query('SELECT id, amount FROM transactions WHERE id = ?');
+-    const found = ids.flatMap((id) => { const r = q.get(id) as { id: string; amount: number } | null; return r ? [r] : []; });
+-    if (!found.length) throw new ToolError('none of the given ids match a transaction');
+-    return confirm('mark_reimbursable', `Mark ${found.length} transaction(s) reimbursable (excluded from household spend)`,
+-      { ids: found.map((r) => r.id), not_found: ids.filter((i) => !found.some((r) => r.id === i)), total_amount: r2(found.reduce((s, r) => s + Math.abs(r.amount), 0)) },
+-      { method: 'POST', path: '/transactions/reimbursable', body: { ids: found.map((r) => r.id), value: true } });
+-  },
+ };
+diff --git a/apps/server/test/sagemaker.test.ts b/apps/server/test/sagemaker.test.ts
+--- a/apps/server/test/sagemaker.test.ts
++++ b/apps/server/test/sagemaker.test.ts
+@@ -173,10 +173,10 @@
+   });
+ });
+ 
+-describe('the 10 tools', () => {
+-  test('the schemas are the 10 trained tools, 6 read and 4 write, in OpenAI format', () => {
+-    expect(HRC_TOOLS.length).toBe(10);
+-    expect(HRC_TOOLS.filter((t) => t.write).map((t) => t.name)).toEqual(['set_budget_target', 'categorize_transaction', 'create_rule', 'mark_reimbursable']);
++describe('the 9 tools', () => {
++  test('the schemas are the 9 offered tools, 6 read and 3 write (mark_reimbursable is not offered), in OpenAI format', () => {
++    expect(HRC_TOOLS.length).toBe(9);
++    expect(HRC_TOOLS.filter((t) => t.write).map((t) => t.name)).toEqual(['set_budget_target', 'categorize_transaction', 'create_rule']);
+     const t = openAiTools()[0] as any;
+     expect(t.type).toBe('function');
+     expect(Object.keys(t.function)).toEqual(['name', 'description', 'parameters']);
+@@ -219,21 +219,20 @@
+     expect((db().query("SELECT target FROM budget_lines WHERE item = 'Groceries'").get() as any).target).toBe(700);
+   });
+ 
+-  test('categorize_transaction, create_rule and mark_reimbursable previews are accepted by the real routes', async () => {
++  test('categorize_transaction and create_rule previews are accepted by the real routes', async () => {
+     const calls = [
+       executeHrcTool('categorize_transaction', { id: 'g1', category: 'Dining & Bars', subcategory: 'Restaurant' }),
+       executeHrcTool('create_rule', { pattern: 'grocery', field: 'merchant', category: 'Groceries', subcategory: 'Supermarket' }),
+-      executeHrcTool('mark_reimbursable', { ids: ['g2', 'g2', 'missing'] }),
+     ];
+     for (const c of calls) {
+       if (!isNeedsConfirmation(c)) throw new Error(JSON.stringify(c));
+       const res = await api.request(c.action.request.path, { method: c.action.request.method, headers: H, body: JSON.stringify(c.action.request.body) });
+       expect(res.status).toBe(200);
+     }
+-    expect((calls[2] as any).preview).toMatchObject({ ids: ['g2'], not_found: ['missing'], total_amount: 45.5 });
++    expect(executeHrcTool('mark_reimbursable', { ids: ['g2'] })).toEqual({ error: "unknown tool 'mark_reimbursable'" });
+     expect((db().query("SELECT category FROM txn_overrides WHERE txn_id = 'g1'").get() as any).category).toBe('Dining & Bars');
+     expect(db().query('SELECT COUNT(*) AS n FROM rules').get()).toEqual({ n: 1 });
+-    expect((db().query("SELECT reimbursable FROM txn_overrides WHERE txn_id = 'g2'").get() as any).reimbursable).toBe(1);
++    expect(db().query("SELECT reimbursable FROM txn_overrides WHERE txn_id = 'g2'").get()).toBeNull();
+   });
+ });
+ 
+@@ -264,7 +263,7 @@
+     expect(c1!.body.top_p).toBe(0.9);
+     expect(c1!.body.max_tokens).toBe(1024);
+     expect(c1!.body.chat_template_kwargs).toEqual({ enable_thinking: false });
+-    expect(c1!.body.tools.length).toBe(10);
++    expect(c1!.body.tools.length).toBe(9);
+     expect(c1!.body.tool_choice).toBe('auto');
+     const last = c2!.body.messages.at(-1);
+     expect(last.role).toBe('tool');

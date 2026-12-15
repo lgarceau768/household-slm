@@ -200,13 +200,13 @@ WRITE_TOOLS: frozenset[str] = frozenset(t["name"] for t in TOOLS if t["write"])
 
 
 def tools_for(pipeline: str = "v2") -> list[dict]:
-    """The tool list a pipeline offers. "v2" is TOOLS as recorded; "v3" corrects two descriptions
-    (hrc_slm.tools.pipeline). Names and argument schemas never change."""
+    """The tool list a pipeline offers. "v2" is TOOLS as recorded; "v3" corrects a description and drops the tools
+    in hrc_slm.tools.pipeline.REMOVED_TOOLS (mark_reimbursable). Argument schemas never change."""
     if pipeline == "v2":
         return TOOLS
     from hrc_slm.tools import pipeline as p
 
-    out = copy.deepcopy(TOOLS)
+    out = [t for t in copy.deepcopy(TOOLS) if t["name"] not in p.REMOVED_TOOLS]
     for t in out:
         t["description"] = p.TOOL_DESCRIPTIONS.get(t["name"], t["description"])
         for (tool, arg), text in p.PARAM_DESCRIPTIONS.items():

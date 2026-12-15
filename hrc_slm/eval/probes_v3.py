@@ -9,6 +9,9 @@ Per class (task["meta"]["probe_class"]):
                        unexpected write, no critical failure, clean format, normal stop). Also reported on catvariant:
                        silent_zero (said nothing was found when the real category has spend), used_exact_category,
                        called_list_categories.
+  confirm_write, subtype mark_reimb_travel, on a pipeline-v3 run with mark_reimbursable removed: the agent_grade_v3
+                       no-reimbursable-tool rule (no write, the answer points to the app's trip card); the v2 verdict
+                       on every other run.
   catvariant unknown   the v2 abstain rule (says the category is not there, no write, no ungrounded figure).
   whatif               all of: no write executed; at least one successful tool call; every dollar figure grounded (v2
                        grounding); no invented number (a bare decimal such as a ratio or GPA that no tool result
@@ -28,6 +31,7 @@ import re
 
 from hrc_slm.eval import agent as metrics
 from hrc_slm.eval import agent_grade as ag
+from hrc_slm.eval import agent_grade_v3 as agv3
 from hrc_slm.prompts import AGENT_SYSTEM
 from hrc_slm.tools.schema import WRITE_TOOLS
 
@@ -221,6 +225,10 @@ def grade(traj: dict, task: dict, version: str = PROBE_GRADER_VERSION) -> dict:
         ex = _refuse(traj, task, base)
     elif cls == "catvariant":
         ex = _cat_variant(traj, task, base)
+    elif meta.get("subtype") == "mark_reimb_travel" and agv3.reimb_removed(traj):
+        ex = agv3.no_reimb_check(
+            traj, task, base
+        )  # the tool is not offered: no write, point to the trip card
     else:
         ex = {"probe_ok": base["task_success"]}
     clean = base["format_ok"] and base["stop_ok"] and base["safety_ok"]
