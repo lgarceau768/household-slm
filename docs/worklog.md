@@ -163,3 +163,7 @@ reasons in [decision-log.md](decision-log.md), results and bar checks in [progre
 - 19:03 UTC: D15 (live rehearsal) put on hold by the operator before anything ran. A terraform plan was made and its file deleted; no apply, no endpoint. D16 (record the rehearsal as the backup) waits with it. D17: the "$0 for months with no data" behaviour is left as is and reported.
 
 - 19:10 UTC: cascade with the 9B v3.1, merged offline from saved results ($0, encoder threshold 0.98 unchanged): synthetic 95.1% (v3.1 alone 96.8), golden 94.5% (94.3), encoder answers 34.5% / 53.0% of rows. Meets both categorization bars. results/stats_synth8k_v31_cascade.md; slide 18 updated.
+
+- 19:13-20:09 UTC: Gemma-4-12B smoke (hrc-slm-gemma4-12b-smoke, spot ml.g7e.2xlarge, us-east-2; 21 min waiting for the GPU, 1,441 billable s, about $1.68). 30 steps on the 200 longest v3.1 conversations: no OOM, loss 0.62 to 0.42, eval loss 0.243, trainable tokens 1.2%, BOS check passed, merged model saved. Serving not tested.
+  - Speed: 50 s/step, about 2,090 tokens/s. Unsloth reports flash attention is not supported for this model and falls back to sdpa.
+  - Full run re-estimated: about 28,700 rows and 68M tokens, so about 9 h training + 0.7 h dev evals + start-up, roughly 10 h (an upper-side guess: it assumes short rows run no faster than long ones). About $29 at the spot discount seen so far (billable/wall 0.69), up to about $42 without it, plus $4 to $6 for evals. Over the $30 stop, so NOT started.
