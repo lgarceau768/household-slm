@@ -25,7 +25,7 @@ v2 eval results, filled in when measured. Names used below: endpoint `hrc-slm-tu
 
 | Item | What the demo uses | Code / IaC | Verify |
 |---|---|---|---|
-| Model | v2 merged fp16 weights, uncompressed S3 prefix, chat template patched to thinking-off (LMI does not forward `chat_template_kwargs`) | training job output; `scripts/patch_chat_template.py` | `serve package --model-dir $MERGED` (checks `config.json`) |
+| Model | v3.1 (Qwen3.5-9B) merged fp16 weights, uncompressed S3 prefix, chat template patched to thinking-off (LMI does not forward `chat_template_kwargs`) | training job output; `scripts/patch_chat_template.py` | `serve package --model-dir $MERGED` (checks `config.json`) |
 | Container | LMI `djl-inference:0.40.0-lmi31.0.0-cu130`, vLLM, hermes tool parser, 16k context, fp16, no reasoning parser | `sagemaker.py` `CONTAINER_ENV`, `LMI_IMAGE_TAG`; `infra/sagemaker.tf` (drift-tested by `tests/test_infra.py`) | `aws sagemaker describe-model --model-name hrc-slm-tuned-demo-model` |
 | Instance | 1 x ml.g5.2xlarge (A10G 24 GB), 1800 s download / health-check timeouts | `DeployConfig`, `endpoint_config_request` | `describe-endpoint-config` |
 | Scaling | **inference component, 0..1 copies, managed instance scaling 0..1** (`--scale-to-zero --max-instances 1`): target tracking on concurrent requests per copy (4), plus a step policy on `NoCapacityInvocationFailures` to come back from zero | `configure_autoscaling` (boto3 only; Terraform has the variant mode) | `aws application-autoscaling describe-scalable-targets --service-namespace sagemaker` |
@@ -59,7 +59,7 @@ Creating for about 25 minutes), and how long after the last request target track
 cd /Users/lgarceau/Code/personal/llm-class-final
 export AWS_PROFILE=llm_class AWS_REGION=us-west-2
 EP=hrc-slm-tuned-demo
-MERGED=s3://sagemaker-us-west-2-175921209830/hrc-slm/models/hrc-slm-qwen3-8b-v2e/output/model/merged/   # check with: train status
+MERGED=s3://sagemaker-us-west-2-175921209830/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/   # check with: train status
 ROLE=$(cd infra && terraform output -raw execution_role_arn)
 
 # once: invoke-only caller (free), see deploy/iam/demo-caller.md
@@ -140,7 +140,7 @@ agent temperature 0.2, top_p 0.9, 1024 tokens; thinking off).
 
 | Time | On screen | Say |
 |---|---|---|
-| 0:00 to 0:45 | Title slide, then the HRC home page (synthetic household) | HRC has two LLM jobs: categorize transactions and answer questions with tools. Can a tuned 8B model do them instead of Claude? Everything here is a generated household. |
+| 0:00 to 0:45 | Title slide, then the HRC home page (synthetic household) | HRC has two LLM jobs: categorize transactions and answer questions with tools. Can a tuned 9B model (Qwen3.5-9B v3.1) do them instead of Claude? Everything here is a generated household. |
 | 0:45 to 2:00 | Terminal: `serve status`, `describe-inference-component` (copies), alarms table, scaling policies, the DataCaptureConfig null; then `AWS_PROFILE=hrc-demo-invoker aws sagemaker list-endpoints` -> AccessDenied | Production-like: an API endpoint, autoscaling to zero, alarms, data capture off on purpose, and the app's identity can only invoke this one endpoint. |
 | 2:00 to 3:30 | `demo.side_by_side --pause`, steps 0 and 1 | Same prompt the model was trained on, greedy decoding. Watch accuracy, latency and $ per call per arm. |
 | 3:30 to 5:00 | Steps 2 to 5 | The agent calls HRC's own tools. The write comes back as a preview and a question; only "yes" executes it. The last question has no answer in the data: it should say so instead of inventing a number. |
