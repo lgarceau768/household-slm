@@ -23,7 +23,7 @@ ACCOUNT = "175921209830"
 REGIONS = ("us-west-2", "ca-central-1", "us-east-2", "us-east-1")
 # Qwen3.5-9B v3 (data + pipeline v3), trained on spot g7e; the merged weights live in the region it was trained in.
 MODEL_REGION = "us-west-2"  # canonical copy; regional copies are made on demand
-MODEL_KEY = "hrc-slm/models/hrc-slm-qwen35-9b-v3-g7es/output/model/merged/"
+MODEL_KEY = "hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/"
 MODEL_S3 = f"s3://sagemaker-{MODEL_REGION}-{ACCOUNT}/{MODEL_KEY}"
 MODEL = "qwen3.5-9b"
 INSTANCE = "ml.g5.2xlarge"

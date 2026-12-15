@@ -52,7 +52,7 @@ def _no_instance(monkeypatch):
 
 
 def test_defaults_are_v3_and_four_regions():
-    assert "hrc-slm-qwen35-9b-v3-g7es" in demo_cli.MODEL_S3 and "v2c" not in demo_cli.MODEL_S3
+    assert "hrc-slm-qwen35-9b-v31s" in demo_cli.MODEL_S3 and "v2c" not in demo_cli.MODEL_S3
     assert demo_cli.REGIONS == ("us-west-2", "ca-central-1", "us-east-2", "us-east-1")
 
 

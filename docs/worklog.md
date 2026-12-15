@@ -154,3 +154,8 @@ reasons in [decision-log.md](decision-log.md), results and bar checks in [progre
   - Locked probes 96.4% (v3 98.2%, Sonnet 80.9%), 0 criticals.
   - Caveats: the fixes were chosen from failures on these same test and held-out sets; Sonnet and v3 ran without sum_transactions; categorization (synthetic, golden, Misata) has NOT been measured on v3.1. results/agent_report_v31.md is grader v2 (94.5% overall, v3 91.2%, Sonnet 95.0%).
   - Correction to a chat answer earlier on 2026-12-15: its probe figures (9B 77.3%, 4B 76.4%) and "what-if about a third right, no tool can re-grade" used the older saved grade. set_budget_target's preview does re-grade; under grader v3 what-if is 9B v3 100%, 4B v3 95.5%, Sonnet 45.5%, Haiku 50.0%.
+
+- 17:46-18:44 UTC: v3.1 categorization on a temporary endpoint (scripts/runners/v31_cat.sh, ml.g5.2xlarge, us-east-2; TEARDOWN OK, no hrc-slm endpoints in the four regions; about $1.5 at $1.52/h).
+  - Synthetic 8k 96.8% (v3 97.5, Haiku 95.5); golden 1,237 94.3% (v3 95.4, Haiku 96.4, Sonnet + JSON 97.0); Misata 2,000 96.0% (v3 96.0, Haiku 98.5). Reports: results/stats_synth8k_v31.md, results/external/stats_misata1_v31.md, results/private/stats_golden2_v31.md (aggregates only, not committed).
+  - So v3.1 meets all three bars with one model: synthetic within 3, golden within 5 (2.7 behind Sonnet + JSON), agent within 10 of Sonnet on both sets with 0 criticals. It gives up 0.7 points synthetic and 1.1 golden against v3.
+- hrc-demo default, infra model_s3_key and production.md now name v3.1. The model was copied to us-west-2. The Terraform role in AWS is still scoped to the v3 key: us-west-2 deploys of v3.1 need a terraform apply first (not run).

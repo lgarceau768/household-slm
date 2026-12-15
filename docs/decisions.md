@@ -78,6 +78,7 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - 2026-12-15 ~07:30 CST, on the morning briefing: "whats the hardware requirement dif for the 9B vs vs the 4B. D10: 9B v3; D11: v3.1: small create-rule data fix, retrain on spot g7e (≈$6), re-run only the agent sets; D12: Build it now; D13: Switch hrc-demo to the 9B v3 model with the 4-region pool; D14: Yes, after D11"
 
 - 2026-12-15 ~07:50 CST, on adding a sum tool (asked: in v3.1 or tested separately): "add the sum tool to v3.1, go"
+- 2026-12-15 ~11:46 CST, on running categorization for v3.1 on a temporary endpoint: "yes, run the categorization sets on v3.1"
 
 ## Open (waiting on me)
 
