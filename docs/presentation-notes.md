@@ -261,6 +261,10 @@ If running long, cut slide 4 to steps 5 and 13. Never skip the caveats on slide 
 > Before: `uv run hrc-demo up` at least 30 minutes ahead (about $1.52/h on ml.g5.2xlarge, up to $2.80/h on the fallback GPUs; v3.1 took about 14 min to start twice on 2026-12-15 in us-east-2), then run the terraform command it prints so the app points at the endpoint. Check: `uv run hrc-demo status`.
 > After: `uv run hrc-demo down`.
 
+**The app is switched off (2026-12-15, to stop billing).** Before any demo or rehearsal: set `app_paused = false` in
+`infra/terraform.tfvars` and run `terraform -chdir=infra apply`. Same address, password and data. That apply also moves
+the SageMaker role to the v3.1 model (part of D15). Resuming has not been tested yet.
+
 **Not ready yet (2026-12-15), all part of the rehearsal (D15, on hold):**
 - The AWS role can only read the v3 model, so a us-west-2 start needs `terraform -chdir=infra apply` first.
 - The app has not been tested in a browser with v3.1, and `hrc-demo up` has not been run live on it.

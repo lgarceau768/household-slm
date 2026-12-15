@@ -68,7 +68,7 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_task" {
 }
 
 resource "aws_lb" "app" {
-  count                      = local.app_enabled
+  count                      = local.app_live
   name                       = var.app_name
   load_balancer_type         = "application"
   internal                   = false
@@ -99,7 +99,7 @@ resource "aws_lb_target_group" "app" {
 }
 
 resource "aws_lb_listener" "http" {
-  count             = local.app_enabled
+  count             = local.app_live
   load_balancer_arn = aws_lb.app[0].arn
   port              = 80
   protocol          = "HTTP"
@@ -139,7 +139,7 @@ resource "aws_lb_listener" "http" {
 }
 
 resource "aws_lb_listener" "https" {
-  count             = var.create_app && local.app_https ? 1 : 0
+  count             = var.create_app && !var.app_paused && local.app_https ? 1 : 0
   load_balancer_arn = aws_lb.app[0].arn
   port              = 443
   protocol          = "HTTPS"

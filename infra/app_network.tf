@@ -21,6 +21,7 @@ data "aws_subnets" "default" {
 
 locals {
   app_enabled          = var.create_app ? 1 : 0
+  app_live             = var.create_app && !var.app_paused ? 1 : 0 # the parts that bill by the hour
   app_vpc_id           = one(data.aws_vpc.default[*].id)
   app_subnet_ids       = var.create_app ? sort(data.aws_subnets.default[0].ids) : []
   app_endpoint         = coalesce(var.app_sagemaker_endpoint, var.endpoint_name)

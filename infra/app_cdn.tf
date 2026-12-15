@@ -50,7 +50,7 @@ resource "aws_vpc_security_group_ingress_rule" "alb_from_cloudfront" {
 }
 
 resource "aws_lb_listener_rule" "from_cloudfront" {
-  count        = local.app_cdn_enabled
+  count        = var.app_paused ? 0 : local.app_cdn_enabled
   listener_arn = aws_lb_listener.http[0].arn
   priority     = 10
 
@@ -114,13 +114,13 @@ resource "aws_cloudfront_origin_request_policy" "app" {
 
 resource "aws_cloudfront_distribution" "app" {
   count       = local.app_cdn_enabled
-  enabled     = true
+  enabled     = !var.app_paused
   comment     = "HRC demo app"
   price_class = "PriceClass_100"
 
   origin {
     origin_id   = "alb"
-    domain_name = aws_lb.app[0].dns_name
+    domain_name = var.app_paused ? "${var.app_name}-paused.invalid" : aws_lb.app[0].dns_name # .invalid never resolves
     custom_origin_config {
       http_port                = 80
       https_port               = 443

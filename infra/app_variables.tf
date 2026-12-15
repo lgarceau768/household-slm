@@ -74,6 +74,12 @@ variable "app_desired_count" {
   }
 }
 
+variable "app_paused" {
+  description = "Turn the app off without losing it: no running task, no ALB, CloudFront disabled. Keeps the EFS database, image, CloudFront address and basic-auth password. Set back to false and apply to resume."
+  type        = bool
+  default     = false
+}
+
 variable "app_cpu" {
   description = "Fargate task CPU units (512 = 0.5 vCPU)."
   type        = number

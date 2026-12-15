@@ -1,6 +1,6 @@
 output "app_url" {
-  description = "Where to open the HRC app (null while create_app = false)."
-  value       = var.create_app ? "${local.app_https ? "https" : "http"}://${aws_lb.app[0].dns_name}" : null
+  description = "Where to open the HRC app (null while create_app = false or app_paused = true)."
+  value       = local.app_live == 1 ? "${local.app_https ? "https" : "http"}://${aws_lb.app[0].dns_name}" : null
 }
 
 output "app_ecr_repository_url" {

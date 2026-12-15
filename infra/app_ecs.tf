@@ -131,7 +131,7 @@ resource "aws_ecs_service" "app" {
   name            = var.app_name
   cluster         = aws_ecs_cluster.app[0].id
   task_definition = aws_ecs_task_definition.app[0].arn
-  desired_count   = var.app_desired_count
+  desired_count   = var.app_paused ? 0 : var.app_desired_count
   launch_type     = "FARGATE"
 
   # One SQLite writer: stop the old task before starting the new one (brief downtime on deploy).

@@ -117,6 +117,9 @@ terraform output app_url          # open it; the target needs about a minute to 
 # 5. Demo: bring the endpoint up (docs/demo.md), press Refresh (categorizes the held-back merchants live) and use Ask.
 #    With the endpoint down the app still loads; model calls fail until it is up.
 
+# Pause and resume (keeps the database, image, web address and password; no task or ALB billing while paused).
+#    Set app_paused = true (off) or false (on) in terraform.tfvars, then: terraform apply   (about 4 minutes to pause)
+
 # 6. Teardown, same session.
 terraform apply -var create_app=false         # or: terraform destroy
 ```
