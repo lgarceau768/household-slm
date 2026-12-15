@@ -441,3 +441,34 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 4. **MiniCPM5-2B's shipped chat template prints list arguments as Python reprs; the 15B template prints JSON.** `train.TEMPLATES["minicpm5"]` bundles the newer template and installs it before rendering, so the merged model carries it. `render_turns` still refuses a second user query (every SFT record has one).
 5. **The local MLX bake-off runner is written but produced no result.** `mlx_lm.server` aborts on this Mac (anaconda MPICH, exit 134) before loading weights; nothing was downloaded. mlx-lm has no `lfm3` or Nanbeige4.3 implementation, so those two are expected to fail even when MPI is fixed. Dev set only (`tasks_dev_v3.jsonl`); models over 5 GB are skipped by size check.
 6. **No recorded result, endpoint or existing profile was touched.** Paid steps are listed in the two plan docs; none were run.
+
+## 2026-12-14 (data-v3)
+
+1. **v3 changes the data, not the recipe.** `configs/qwen35-9b-v3.yaml` equals the v2c config, so v2c against v3
+   is a data comparison. Analysis, sizes and commands: `docs/plans/retrain-v3.md`. Teacher spend $11.41 (cap $40).
+2. **compare_months is the top agent fix, and the total comes from a tool.** `search_transactions` returns no sum,
+   but a report-card line that tracks exactly one category holds the month's total (equal to the key in all 54 such
+   test and held-out tasks). v3 teaches quoting it, with one search per month as the fallback, and drops the 521
+   v1/v2 trajectories that add rows up where a line exists or search two months at once. A `total` field in search
+   results is proposed to the pipeline owner (`docs/plans/pipeline-v3.md`), not built here.
+3. **sft_v3 is built for pipeline v3 and has no reimbursable tool** (operator, 2026-12-14). Every agent record gets
+   the v3 system prompt and tool list at build time; 760 trajectories that call the tool or belong to the mark /
+   ask-which-trip kinds are dropped (182 old, 578 from v3's own first pass); 320 new ones point to the trip card.
+   `reimb_trip` stays a read task, as grader v3 treats it.
+4. **What-if policy.** A target what-if is answered from the `set_budget_target` preview; every other what-if gets
+   current tool figures and a statement that the tools cannot re-grade it. No predicted grade, ratio or GPA is
+   allowed through the teacher filter, even where hand arithmetic could be right.
+5. **The teacher gets a one-line hint per task kind; the stored question does not carry it.** Without hints Haiku
+   reproduces the shapes v3 un-teaches (a two-month search, a search before the plan). The oracle, grounding and
+   shape filters still decide what is kept.
+6. **Golden-driven fixes use aggregates only.** Mixed-case payment and transfer wordings came from character-class
+   masks; the one merchant behind 30 of the 31 Vape & tobacco errors was not looked up, so the 81 new vape and tobacco
+   brands are a blind list and may not contain it.
+7. **17 card-payment wordings skip the oracle check** (`verified=False`): the HRC built-in rule does not know them,
+   and the label follows the taxonomy (a card inflow that thanks for a payment is a card payment).
+8. **A merchant-disjoint Misata pool slice (835 rows) is in training** (decision-log 39 allowed it once the mapping
+   held up). Cost: a v3 Misata score is no longer fully external and must be labelled so.
+9. **v1 catalog label noise is handled in the v3 builder, not by editing v1**: one grocery brand shares its parent's
+   marketplace descriptor, so those rows are not sampled and the parent gets the marketplace shapes.
+10. **Decontamination check compares with sft_v2.** Two held-out brand groups and one wording were already in v2
+    (known v1 quirks); the check reports them and fails only on anything v3 adds.

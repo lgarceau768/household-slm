@@ -10,12 +10,23 @@ from pathlib import Path
 from typing import Any
 
 from hrc_slm.oracle import Categorizer
-from hrc_slm.synth.catalog import CATALOG_V2_DIR, Brand, Catalog, load_catalog
-from hrc_slm.synth.nonmerchant import TEMPLATES, TEMPLATES_V2, V2_EXTRA, NMTemplate
+from hrc_slm.synth.catalog import CATALOG_V2_DIR, CATALOG_V3_DIR, Brand, Catalog, load_catalog
+from hrc_slm.synth.nonmerchant import (
+    TEMPLATES,
+    TEMPLATES_V2,
+    V2_EXTRA,
+    V3_EXTRA,
+    NMTemplate,
+    title_case_copies,
+)
 from hrc_slm.synth.render import FORMATS, pick_format, render_merchant, render_nonmerchant
 
 SPLITS = ("train", "dev", "test")
-VERSIONS = ("v1", "v2")  # v2: retrain-v2 data (docs/plans/retrain-v2.md); v1 stays reproducible
+VERSIONS = (
+    "v1",
+    "v2",
+    "v3",
+)  # v2 / v3: retrain data (docs/plans/retrain-v2.md, retrain-v3.md); v1 stays reproducible
 SPLIT_CUTS = (80, 90, 100)  # sha256 bucket thresholds: 80 / 10 / 10
 NONMERCHANT_SHARE = 0.15
 REFUND_SHARE = 0.04  # of credit-card merchant rows
@@ -124,10 +135,26 @@ def template_splits_v2() -> dict[str, str]:
     return out
 
 
+def templates_v3() -> tuple[dict[str, str], list[NMTemplate]]:
+    """v2 templates and splits plus the train-only v3 additions: V3_EXTRA and title-case twins of the wordings
+    v1/v2 keep in train. Refuses a v3 wording equal (letters only) to a v1 dev/test wording."""
+    out = template_splits_v2()
+    held = {_letters(t.description) for t in TEMPLATES if out[t.id] != "train"}
+    extra = V3_EXTRA + title_case_copies([t for t in TEMPLATES_V2 if out[t.id] == "train"])
+    for t in extra:
+        if _letters(t.description) in held:
+            raise ValueError(f"v3 template {t.id} repeats a v1 dev/test wording")
+        out[t.id] = "train"
+    return out, TEMPLATES_V2 + extra
+
+
 def _templates_by_split(version: str = "v1") -> dict[str, list[NMTemplate]]:
-    splits, templates = (
-        (template_splits_v2(), TEMPLATES_V2) if version == "v2" else (template_splits(), TEMPLATES)
-    )
+    if version == "v3":
+        splits, templates = templates_v3()
+    elif version == "v2":
+        splits, templates = template_splits_v2(), TEMPLATES_V2
+    else:
+        splits, templates = template_splits(), TEMPLATES
     out: dict[str, list[NMTemplate]] = {s: [] for s in SPLITS}
     for t in templates:
         out[splits[t.id]].append(t)
@@ -135,10 +162,11 @@ def _templates_by_split(version: str = "v1") -> dict[str, list[NMTemplate]]:
 
 
 def load_catalog_for(version: str = "v1") -> Catalog:
-    """v1: catalog/*.yaml. v2: plus catalog_v2/*.yaml (thin-subcategory brands)."""
+    """v1: catalog/*.yaml. v2: plus catalog_v2/*.yaml (thin-subcategory brands). v3: plus catalog_v3/*.yaml."""
     if version not in VERSIONS:
         raise ValueError(f"unknown version {version!r}")
-    return load_catalog(extra_dirs=[CATALOG_V2_DIR] if version == "v2" else None)
+    extra = {"v1": None, "v2": [CATALOG_V2_DIR], "v3": [CATALOG_V2_DIR, CATALOG_V3_DIR]}[version]
+    return load_catalog(extra_dirs=extra)
 
 
 def split_sizes(n: int) -> dict[str, int]:
@@ -157,7 +185,7 @@ def build_rows(
     catalog = catalog or load_catalog_for(version)
     brands = _brands_by_split(catalog)
     templates = _templates_by_split(version)
-    style = version
+    style = "v1" if version == "v1" else "v2"  # v3 keeps the v2 renderer; it changes brands and templates
     rows: dict[str, list[dict]] = {}
     rejected: Counter[str] = Counter()
     for split, size in split_sizes(n).items():
@@ -173,7 +201,7 @@ def build_rows(
                 tpl = rng.choice(templates[split])
                 fmt = pick_format(rng, tpl.account_kind, style)
                 inp = render_nonmerchant(tpl, fmt, rng)
-                res = check_nonmerchant(tpl, inp)
+                res = check_nonmerchant(tpl, inp) if tpl.verified else oracle(inp)
                 row = _row(rid, split, inp, tpl.target, None, fmt, tpl.id, res)
             else:
                 brand = rng.choice(brands[split][rng.choices(cats, weights)[0]])

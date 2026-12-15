@@ -136,6 +136,30 @@ items:
   rubric: II.env
   status: done
   title: Read-only AWS cost watch (live billable resources, hourly burn, idle warnings)
+- depends_on: []
+  due: '2026-12-16'
+  id: data-v3
+  lane: eval
+  links:
+  - docs/plans/retrain-v3.md
+  notes:
+  - at: '2026-12-14T18:35:48-06:00'
+    by: data-v3-agent
+    text: added
+  - at: '2026-12-14T18:35:48-06:00'
+    by: data-v3-agent
+    text: status todo -> doing
+  - at: '2026-12-14T18:54:45-06:00'
+    by: data-v3-agent
+    text: sft_v3 built and checked (18,597 train / 914 dev records; pipeline v3, no reimbursable tool); configs/qwen35-9b-v3.yaml; teacher spend 11.41 USD; training NOT launched; plan and commands in docs/plans/retrain-v3.md
+  - at: '2026-12-14T18:54:45-06:00'
+    by: data-v3-agent
+    text: status doing -> done
+  owner: agent
+  priority: 1
+  rubric: I.model
+  status: done
+  title: 'v3 training data: sft_v3 + configs/qwen35-9b-v3.yaml for one more Qwen3.5-9B LoRA run (training launched by the main session)'
 - depends_on:
   - demo-sagemaker
   due: '2026-12-23'
@@ -428,6 +452,24 @@ items:
   rubric: II.pipeline
   status: todo
   title: 'Inference pipeline v3: mark_reimbursable write gate, name normalization, hints (opt-in, all arms)'
+- depends_on: []
+  due: null
+  id: probes-v3
+  lane: eval
+  links:
+  - docs/plans/probes-v3.md
+  notes:
+  - at: '2026-12-14T18:05:06-06:00'
+    by: probes-v3
+    text: added
+  - at: '2026-12-14T18:05:06-06:00'
+    by: probes-v3
+    text: status todo -> doing
+  owner: agent
+  priority: 2
+  rubric: I.model
+  status: doing
+  title: probes-v3 eval set (live-test failure classes, 150 tasks, dev slice 40)
 - depends_on:
   - retrain-v2
   due: '2026-12-20'

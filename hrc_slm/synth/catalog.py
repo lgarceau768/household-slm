@@ -21,7 +21,8 @@ import yaml
 from hrc_slm.taxonomy import CATEGORIES
 
 CATALOG_DIR = Path(__file__).parent / "catalog"
-CATALOG_V2_DIR = Path(__file__).parent / "catalog_v2"  # retrain-v2 additions, loaded only for version v2
+CATALOG_V2_DIR = Path(__file__).parent / "catalog_v2"  # retrain-v2 additions, loaded for versions v2 and v3
+CATALOG_V3_DIR = Path(__file__).parent / "catalog_v3"  # retrain-v3 additions, loaded only for version v3
 PLACEHOLDERS = frozenset({"city", "state", "store"})
 PROCESSORS = frozenset({"none", "square", "toast", "paypal", "clover", "stripe", "google", "apple"})
 GENERIC_SUBCATEGORIES = frozenset({"General merchandise", "Online retail"})

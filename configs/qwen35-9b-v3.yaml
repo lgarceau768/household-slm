@@ -1,0 +1,22 @@
+# Qwen3.5-9B (thinking off) bf16 LoRA on the v3 SFT data (data/sft_v3): docs/plans/retrain-v3.md.
+# Every hyperparameter equals configs/qwen3.5-9b.yaml (the hrc-slm-qwen35-9b-v2c run), so a difference between
+# the v2c and v3 results is the data. Keys match hrc_slm/train/train.py.
+model_name: unsloth/Qwen3.5-9B     # bf16 transformers checkpoint (VLM; text-only training)
+template: qwen3_5                  # XML tool calls; one training text per user query (train.TEMPLATES)
+max_seq_length: 16384
+drop_overlong_conversations: true
+load_in_4bit: false                # Unsloth: QLoRA not recommended for Qwen3.5 (quantization error)
+load_in_16bit: true                # bf16 LoRA: use a 48 GB L40S (ml.g6e.2xlarge), as v2c did
+r: 16
+lora_alpha: 16
+lora_dropout: 0.0
+learning_rate: 2.0e-4
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+epochs: 1
+batch_size: 1
+grad_accum: 16
+eval_steps: 200
+seed: 3407
+bf16: true
+packing: false

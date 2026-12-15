@@ -8,7 +8,7 @@ row has no honest taxonomy label other than Uncategorized, which is not an allow
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 CARD_PAYMENT = ("Card payment", "Transfers & Payments", "Card payment", "payment")
 TRANSFER = ("Transfer", "Transfers & Payments", "Internal transfer", "transfer")
@@ -29,6 +29,9 @@ class NMTemplate:
     issuer: dict[str, str] = field(default_factory=dict)  # capitalone / chase / truist / sofi hints
     payee: str | None = None  # SimpleFIN counterparty, depository only
     savings_ok: bool = False
+    verified: bool = (
+        True  # False (v3 only): the HRC built-in rule does not know this wording; no oracle check
+    )
 
     @property
     def target(self) -> dict[str, str]:
@@ -284,3 +287,93 @@ V2_EXTRA: list[NMTemplate] = _build_v2_extra()
 TEMPLATES_V2: list[NMTemplate] = TEMPLATES + V2_EXTRA
 if len({t.id for t in TEMPLATES_V2}) != len(TEMPLATES_V2):
     raise RuntimeError("duplicate v2 non-merchant template ids")
+
+
+def _build_v3_extra() -> list[NMTemplate]:
+    """Retrain-v3 additions (docs/plans/retrain-v3.md). Train-only: build.template_splits_v3 pins them to train.
+
+    Qwen3.5-9B's real-data non-merchant errors are card payments and own-account transfers written in mixed case
+    (it reads them as cash back or a paycheck); every v1/v2 wording of those families is upper case. From aggregate
+    character-class masks and keyword counts only, never a real string:
+    - sentence-case and title-case card-payment wordings, some cut short the way a 25-character statement field
+      cuts them. Wordings the HRC built-in rule does not know carry verified=False: their label (a card inflow that
+      thanks for a payment is a card payment) is the taxonomy's, not the oracle's, so the oracle check is skipped.
+    - own-account transfers with an account product name and a masked account number, in mixed case.
+    - a title-case copy of every upper-case v1/v2 card-payment, cash-back, pay-card and transfer wording that v1
+      keeps in train (the oracle is case-insensitive, so these stay verified).
+    """
+    out: list[NMTemplate] = []
+    g, c, s, k = CARD_PAYMENT
+    pay_issuer = {"capitalone": "Payment/Credit", "chase": "Payment"}
+    for d, verified in [
+        ("Mobile payment - thank you", True),
+        ("Autopay payment. Thank you", True),
+        ("Automatic Payment - Thank You", True),
+        ("Payment received. Thank you", False),
+        ("Payment received. Thank y", False),
+        ("Payment Received - Thank You", False),
+        ("Payment received, thank you", False),
+        ("Payment posted. Thank you", False),
+        ("Payment posted. Thank y", False),
+        ("Electronic payment. Thank you", False),
+        ("Electronic Payment Received", False),
+        ("Internet Payment - Thank You", False),
+        ("INTERNET PAYMENT - THANK YOU", False),
+        ("Thank you for your payment", False),
+        ("Payment Received", False),
+        ("PAYMENT RECEIVED -- THANK YOU", False),
+        ("ACH Payment Received. Thank you", False),
+        ("Directpay Full Balance", False),
+        ("Payment From Chk {n}", False),
+        ("Online Banking Payment From Chk {n}", False),
+    ]:
+        out.append(
+            NMTemplate(
+                f"card_payment_v3:{_slug(d)}", "credit", d, (25, 2500), 1, g, c, s, k,
+                issuer=pay_issuer, verified=verified,
+            )
+        )  # fmt: skip
+    g, c, s, k = TRANSFER
+    for d, sign in [
+        ("Deposit from 360 Performance Savings XXXXXXX{n}", 1),
+        ("Deposit from 360 Checking XXXXXXX{n}", 1),
+        ("Withdrawal to 360 Performance Savings XXXXXXX{n}", -1),
+        ("Withdrawal to 360 Checking XXXXXXX{n}", -1),
+        ("Deposit from Savings ...{n}", 1),
+        ("Deposit from High Yield Savings XX{n}", 1),
+        ("Deposit from Rewards Checking XX{n}", 1),
+        ("Withdrawal to Money Market Savings XX{n}", -1),
+        ("Transfer from Savings XXXX{n}", 1),
+        ("Transfer to Savings XXXX{n}", -1),
+        ("Transfer from Checking XXXX{n}", 1),
+        ("Transfer to Checking XXXX{n}", -1),
+        ("Online Transfer from Savings Ref {n}", 1),
+        ("Online Transfer to Checking Ref {n}", -1),
+        ("Deposit from Online Savings - {n}", 1),
+        ("Withdrawal to Joint Checking - {n}", -1),
+    ]:
+        out.append(
+            NMTemplate(
+                f"transfer_v3:{_slug(d)}", "depository", d, (50, 5000), sign, g, c, s, k,
+                issuer={"truist": "Transfers", "sofi": "Transfer"}, savings_ok=True,
+            )
+        )  # fmt: skip
+    return out
+
+
+def title_case_copies(templates: list[NMTemplate]) -> list[NMTemplate]:
+    """Title-case twins of upper-case card-payment, cash-back, pay-card and transfer wordings (v3, train-only)."""
+    out = []
+    for t in templates:
+        family = t.id.split(":")[0]
+        if (
+            family not in ("card_payment", "cashback", "pay_card", "transfer")
+            or t.description != t.description.upper()
+        ):
+            continue
+        d = t.description.title().replace("{N}", "{n}").replace("{N10}", "{n10}").replace("Ppd Id", "PPD ID")
+        out.append(replace(t, id=f"{family}_v3case:{t.id.split(':', 1)[1]}", description=d))
+    return out
+
+
+V3_EXTRA: list[NMTemplate] = _build_v3_extra()

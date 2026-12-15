@@ -16,7 +16,10 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--seed", type=int, default=7)
     b.add_argument("--out", default="data/synth/")
     b.add_argument(
-        "--version", choices=["v1", "v2"], default="v1", help="v2: retrain-v2 catalog, templates, shapes"
+        "--version",
+        choices=["v1", "v2", "v3"],
+        default="v1",
+        help="v2 / v3: retrain catalog, templates, shapes",
     )
     b.add_argument(
         "--sample",
@@ -24,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
         help="also write a 50-row sample JSONL (e.g. tests/fixtures/synth_sample.jsonl)",
     )
     c = sub.add_parser("catalog", help="validate the brand catalog and print counts")
-    c.add_argument("--version", choices=["v1", "v2"], default="v1")
+    c.add_argument("--version", choices=["v1", "v2", "v3"], default="v1")
     args = p.parse_args(argv)
     if args.cmd == "catalog":
         print(json.dumps(load_catalog_for(args.version).summary(), indent=2, ensure_ascii=False))
