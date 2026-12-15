@@ -358,10 +358,16 @@ items:
   - at: '2026-12-11T13:45:12-05:00'
     by: main-session
     text: 'added: Operator 2026-12-11: HRC must run in the AWS env alongside the LLM serving to represent a production-level project; not now, slated.'
+  - at: '2026-12-14T19:42:51-06:00'
+    by: cli
+    text: 'Live 12-14: ECS Fargate+ALB+EFS+CloudFront/basic-auth in us-west-2 (infra/app_*.tf, app_cdn.tf), synthetic household only, endpoint cross-region via app_sagemaker_region. docs/worklog.md'
+  - at: '2026-12-14T19:42:52-06:00'
+    by: cli
+    text: status todo -> done
   owner: agent
   priority: 1
   rubric: II.env
-  status: todo
+  status: done
   title: 'Deploy the HRC app in AWS alongside the SageMaker endpoint (production-like: app hosting, private networking/IAM to the endpoint, secrets, synthetic-household DB only, teardown)'
 - depends_on:
   - infra-iac
@@ -447,10 +453,13 @@ items:
   - at: '2026-12-14T18:03:47-06:00'
     by: pipeline-v3-agent
     text: 'added: Code, tests, offline replay and HRC patch done; paid evals (Qwen3.5 demo endpoint, Sonnet, Haiku) pending, commands in docs/plans/pipeline-v3.md'
+  - at: '2026-12-14T19:42:52-06:00'
+    by: cli
+    text: status todo -> done
   owner: agent
   priority: 1
   rubric: II.pipeline
-  status: todo
+  status: done
   title: 'Inference pipeline v3: mark_reimbursable write gate, name normalization, hints (opt-in, all arms)'
 - depends_on: []
   due: null
@@ -465,10 +474,13 @@ items:
   - at: '2026-12-14T18:05:06-06:00'
     by: probes-v3
     text: status todo -> doing
+  - at: '2026-12-14T19:42:52-06:00'
+    by: cli
+    text: status doing -> done
   owner: agent
   priority: 2
   rubric: I.model
-  status: doing
+  status: done
   title: probes-v3 eval set (live-test failure classes, 150 tasks, dev slice 40)
 - depends_on:
   - retrain-v2
