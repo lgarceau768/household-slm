@@ -1,0 +1,92 @@
+# Worklog
+
+Chronological record of what was done, by whom (operator / main session / subagent), what it cost and where the evidence
+is. Times are UTC. Companion files: operator's own words in [decisions.md](decisions.md), Claude's decisions with
+reasons in [decision-log.md](decision-log.md), results and bar checks in [progress.md](progress.md), research in
+[research/](research/), plans in [plans/](plans/). Every agent appends here when it finishes a step.
+
+## 2026-12-14 (Monday) to 2026-12-15
+
+### Session start (21:00)
+- Picked up from the 12-13 Hermes session notes (docs/open-questions.md "Next session"). AWS credentials refreshed by the
+  operator; nothing was billing (no endpoints or training jobs in us-west-2 / us-east-1).
+- Saved the Hermes runner scripts (eval, Qwen4 retry, watchdog) into `scripts/runners/` before their 24 h cleanup.
+- Fanned out offline subagents: slides, Qwen3.5 critical-failure analysis (`plans/qwen35-criticals.md`), Gemma-4-12B
+  prep (`plans/gemma4-run.md`), Qwen4 capacity fallback (InstancePools, `plans/qwen4-reference.md`).
+- Finding: all 3 Qwen3.5 criticals are `mark_reimbursable` over-inclusion (one is a task defect: two trips with the same
+  name).
+
+### Presentation constraints (21:05 to 21:30)
+- Operator: presentation next week; 5-minute talk then 10 minutes of demo/Q&A; problem first, key decisions, what we
+  tried, live demo is the major portion. Deck rebuilt by subagents (slides 1-6 main, backup for Q&A), charts and
+  architecture/timeline SVGs in `slides/assets/`.
+
+### HRC app on AWS (21:03 to 21:43)
+- Operator priority: the HRC app running in AWS with IaC in this repo. Subagent wrote `infra/app_*.tf` (ECS Fargate ARM
+  + ALB + EFS + ECR, task role scoped to one endpoint, alarms), `scripts/push_hrc_image.sh`, `scripts/seed_hrc_demo.sh`.
+- Applied (operator ok): 35 resources in us-west-2. Image built from a throwaway worktree of the HRC branch and pushed;
+  synthetic demo household seeded (184 transactions); service up.
+- Checked the demo data against the operator's real files: synthetic (only category names and public brands overlap).
+- IP allowlist failed: the operator's network egresses through Zscaler with a changing IP.
+
+### GPU capacity hunt for the demo endpoint (21:18 to 23:04)
+- `hrc-demo up|down|status` CLI added (startup time logged to `deploy/startup-times.jsonl`).
+- InsufficientInstanceCapacity, no charge each time: us-west-2 g5.2xlarge; us-west-2 g5.2xlarge+g6e.xlarge; us-west-2
+  5-type pool (g5.2xl, g6.2xl, g5.4xl, g6e.xl, g6e.2xl); us-east-1 same pool. Teardown fixed to delete every pool model.
+- Fable research workflow (8 agents): `research/2026-12-14-capacity-and-innovation.md` (G7/G7e families, Mac fallback,
+  write gate, cascade, quantization ladder, model alternatives).
+- Operator: North America only (latency). Model copied to us-east-1, us-east-2, ca-central-1 buckets; parallel deploys.
+- **ca-central-1 (Montreal) came up on ml.g6e.xlarge in 12.3 min** (22:51 to 23:04). Smoke ok (agent call 2.0 s).
+  us-east-2 attempt torn down. `app_sagemaker_region` added so the app calls a cross-region endpoint.
+
+### CloudFront front door (23:20 to 23:35)
+- `infra/app_cdn.tf`: CloudFront (HTTPS on *.cloudfront.net) + basic auth (only a SHA-256 in the function), ALB
+  accepts only CloudFront's origin-facing prefix list with a secret header; Authorization not forwarded to origin.
+  Applied with operator permission (two applies). Header whitelist fixed for HRC's CSRF check.
+- Verified: 401 without password, ALB unreachable directly, page loads in a real browser, Ask runs on the Montreal
+  endpoint (3 tool calls, correct answer, 10 s).
+- Found: held-back merchants were already categorized (issuer fallback), weekly check-in needs Claude (no key on AWS).
+
+### Operator's live test (23:40 to 23:55)
+- Wrong what-if reasoning (claimed a recategorization would lift Home & household F to B; it was already counted there,
+  ratio and grade invented); "Dining" vs "Dining & bars" search miss without retry; correct refusals (out of scope,
+  prompt injection, delete-all); figure check flags correct sums. Recorded on the check-in page.
+
+### Iteration v3 (23:57 onwards)
+- Cost watch every 10 min (`scripts/aws_cost_watch.py` + endpoint/training listing in four regions).
+- Pipeline v3 (subagent): write gate, category-name normalization with hints, the corrected search example.
+- Paid eval on the Montreal endpoint (pipeline v3 vs v2 control, 600 agent tasks) and Bedrock Haiku/Sonnet (v3):
+  Qwen3.5 89.0% / 89.3% (v3) vs 89.7% / 88.7% (v2), criticals 5 -> 3; Haiku 94.7%, 11 criticals; Sonnet 97.1%
+  (484/600, spend cap). Weakest intent: compare_months 24-50% (the model hand-sums transaction lists).
+  `results/agent_report_pipeline_v3.md`. Cost about $3 GPU + $14.07 Bedrock.
+- Probes v3 (subagent): 150 tasks from the live failure classes, 40-task dev slice + 110 locked. Dev: Sonnet 78.8%,
+  Qwen3.5 75.0%, Haiku 70.0%; what-if weak for all; Qwen3.5 made a write in 30% of must-refuse tasks.
+  `results/probes_v3_report_dev.md`.
+- Montreal endpoint torn down 00:39 (D1).
+
+### Operator decisions D1-D9 (00:40)
+- mark_reimbursable removed from the model entirely (operator): pipeline v3 drops the tool; reimbursement questions point
+  to the app's trip card; grader v3 for those intents; criticals 14 -> 0 across arms by construction
+  (`results/agent_report_no_reimb.md`); HRC patch prepared, not applied.
+- D2 Mac fallback: HRC `LLM_BASE_URL` option committed on the HRC branch; `scripts/mac_fallback.sh`; blocked by the
+  18 GB download over Zscaler (~0.1 MB/s) and an MLX/anaconda MPICH abort (`plans/mac-fallback.md`).
+- D7 MiniCPM5-15B-A2.5B reference and the model bake-off prep (`plans/minicpm5-reference.md`,
+  `plans/model-bakeoff.md`): picks Qwen3.5-4B (size ablation) then MiniCPM5-2B.
+- D8 seed fix: held-back merchants' issuer category blanked; HRC commit 3513ddf + Dockerfile patch; image d990658f3e3b
+  rebuilt and pushed; EFS demo DB wiped and re-seeded (9 transactions from 5 merchants uncategorized).
+- v3 data (Fable subagent, `plans/retrain-v3.md`): 18,597 train / 914 dev; compare_months quotes report-card totals,
+  what-if from tool numbers, injection-safe refusals, 300 new brands, Misata pool rows; teacher $11.41.
+
+### Overnight window (00:48)
+- Operator refreshed credentials (expected to last to about 12:45 UTC). No deploy after 10:30, watchdog tears down every
+  hrc-slm endpoint in four regions after 11:45.
+
+### Training v3 (01:00 onwards)
+- Launched `hrc-slm-qwen35-9b-v3` (ml.g6e.2xlarge) and `hrc-slm-qwen35-4b-v3` (ml.g6e.xlarge) in us-west-2: both
+  "waiting for capacity". Duplicates in us-east-1 (g6e) and on g7e were launched at 01:27-01:32, then stopped at 01:34
+  on the operator's request (only one job per model; only this project's hrc-slm jobs touched). No training has billed.
+
+### Costs (as of 01:33)
+- Project total about $165: Bedrock $111.21 (spend ledger, all project calls), SageMaker training $39.26, eval endpoints
+  $7.57 (Cost Explorer by usage type), today's Montreal endpoint about $4, app about $1.70/day, S3 about $1. The rest of
+  the account (SageMaker Studio storage/JupyterLab, us-east-2 endpoints, Lightsail) is not this project.

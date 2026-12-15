@@ -5,7 +5,7 @@
 - The HRC source lives at `$HRC_REPO` (default /Users/lgarceau/Code/personal/household-report-card). Read it, never edit it from this repo.
 - Real household data (`/Users/lgarceau/Code/personal/money`) is private: never copy it into the repo, tests or fixtures. `data/` is gitignored.
 - Heavy deps (unsloth, trl, torch, boto3, sagemaker) are imported inside functions, never at module level.
-- docs/decisions.md is only for the HITL operator's own words.
+- docs/decisions.md is only for the HITL operator's own words. Append what you did (step, result, cost, evidence path) to docs/worklog.md and your decisions with reasons to docs/decision-log.md.
 - Keep it simple: no speculative abstractions.
 
 ## Working with the board
