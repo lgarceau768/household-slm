@@ -155,11 +155,19 @@ class FakeS3:
     def __init__(self, keys=()):
         self.keys = list(keys)
         self.copied = []
+        self.owner_checks = []
+
+    def head_bucket(self, Bucket, ExpectedBucketOwner):
+        self.owner_checks.append((Bucket, ExpectedBucketOwner))
 
     def list_objects_v2(self, Bucket, Prefix, MaxKeys=None, **kw):
         return {"Contents": [{"Key": k} for k in self.keys if k.startswith(Prefix)]}
 
-    def copy(self, src, bucket, key, SourceClient=None):
+    def copy(self, src, bucket, key, SourceClient=None, ExtraArgs=None):
+        assert ExtraArgs == {
+            "ExpectedBucketOwner": demo_cli.ACCOUNT,
+            "ExpectedSourceBucketOwner": demo_cli.ACCOUNT,
+        }
         self.copied.append((src["Key"], bucket, key))
         self.keys.append(key)
 
@@ -175,6 +183,10 @@ def test_ensure_model_copies_when_missing_and_skips_when_present():
     ]
     assert demo_cli.ensure_model(src, dst, f"s3://sb/{k}", f"s3://db/{k}") is False
     assert len(dst.s3.copied) == 2
+    assert dst.s3.owner_checks[0] == ("db", demo_cli.ACCOUNT) and src.s3.owner_checks[0] == (
+        "sb",
+        demo_cli.ACCOUNT,
+    )
     assert demo_cli.ensure_model(src, dst, f"s3://sb/{k}", f"s3://sb/{k}") is False
 
 

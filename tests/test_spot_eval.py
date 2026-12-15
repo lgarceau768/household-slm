@@ -558,6 +558,15 @@ def test_fetch_downloads_results_keeps_existing_and_reads_summary(tmp_path, monk
     assert (dest / "v3/agent_sagemaker-v31_test_v3.json").read_text() == "A"
 
 
+def test_fetch_refuses_a_key_that_escapes_dest(tmp_path, monkeypatch):
+    base = "hrc-slm/eval-models/j/output/model/"
+    s3 = FakeS3({base + "results/../../../evil.json": "x"})
+    monkeypatch.setattr(spot_eval.sj, "_session", lambda p, r: FakeSession(FakeSM(existing=["j"]), s3))
+    with pytest.raises(ValueError, match="refusing"):
+        spot_eval.fetch("j", tmp_path / "results")
+    assert not (tmp_path / "evil.json").exists() and not (tmp_path.parent / "evil.json").exists()
+
+
 def test_fetch_from_checkpoints_for_a_failed_job(tmp_path, monkeypatch):
     s3 = FakeS3({"hrc-slm/eval-checkpoints/j/results/agent_sagemaker-v31_probes-v3-locked-v3.json": "C"})
     monkeypatch.setattr(spot_eval.sj, "_session", lambda p, r: FakeSession(FakeSM(existing=["j"]), s3))

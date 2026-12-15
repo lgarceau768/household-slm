@@ -259,13 +259,16 @@ def fetch(
     key = key.rstrip("/") + "/"
     s3 = sess.client("s3")
     dest = Path(dest)
+    root = dest.resolve()
     got, skipped = [], []
     for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=key + "results/"):
         for obj in page.get("Contents", []):
             rel = obj["Key"].removeprefix(key + "results/")
             if not rel or rel.endswith("/") or obj["Size"] == 0:
                 continue
-            target = dest / rel
+            target = (root / rel).resolve()
+            if not target.is_relative_to(root) or target.suffix not in {".json", ".jsonl", ".txt", ".md"}:
+                raise ValueError(f"refusing unexpected result key {obj['Key']!r}")
             if target.exists() and not force:
                 skipped.append(str(target))
                 continue

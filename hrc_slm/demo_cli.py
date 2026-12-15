@@ -150,21 +150,32 @@ def ensure_model(src_c, dst_c, src_s3: str, dst_s3: str) -> bool:
 
     if src_s3 == dst_s3:
         return False
+    sb, sk = sm.parse_s3_uri(sm.as_prefix(src_s3))
+    db, dk = sm.parse_s3_uri(sm.as_prefix(dst_s3))
+    for c, b in ((src_c, sb), (dst_c, db)):
+        c.s3.head_bucket(Bucket=b, ExpectedBucketOwner=ACCOUNT)  # raises if the bucket is not ours
     try:
         sm.check_model_prefix(dst_c, dst_s3)
         return False
     except ValueError:
         pass
-    sb, sk = sm.parse_s3_uri(sm.as_prefix(src_s3))
-    db, dk = sm.parse_s3_uri(sm.as_prefix(dst_s3))
     token = None
     n = 0
     while True:
-        kw = {"Bucket": sb, "Prefix": sk, **({"ContinuationToken": token} if token else {})}
+        kw = {
+            "Bucket": sb,
+            "Prefix": sk,
+            "ExpectedBucketOwner": ACCOUNT,
+            **({"ContinuationToken": token} if token else {}),
+        }
         page = src_c.s3.list_objects_v2(**kw)
         for obj in page.get("Contents", []):
             dst_c.s3.copy(
-                {"Bucket": sb, "Key": obj["Key"]}, db, dk + obj["Key"][len(sk) :], SourceClient=src_c.s3
+                {"Bucket": sb, "Key": obj["Key"]},
+                db,
+                dk + obj["Key"][len(sk) :],
+                SourceClient=src_c.s3,
+                ExtraArgs={"ExpectedBucketOwner": ACCOUNT, "ExpectedSourceBucketOwner": ACCOUNT},
             )
             n += 1
         token = page.get("NextContinuationToken")
