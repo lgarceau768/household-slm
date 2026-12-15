@@ -255,7 +255,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
     <div class="tl-item tkk"><div class="tl-dot">7</div><div class="tl-badge">KEPT</div><h3>Pipeline v3</h3><p>exact category names; agent alone flat: 89.0% / 89.3%</p></div>
     <div class="tl-item tn"><div class="tl-dot">8</div><div class="tl-badge">OPERATOR</div><h3>No mark_reimbursable</h3><p>14 criticals on mark requests to 0 by construction</p></div>
     <div class="tl-item tkk"><div class="tl-dot">9</div><div class="tl-badge">KEPT</div><h3>New probe set</h3><p>150 tasks from live failures; 9B 75.0% on dev</p></div>
-    <div class="tl-item td"><div class="tl-dot">10</div><div class="tl-badge">HUNT</div><h3>GPU capacity</h3><p>6 failed attempts; Montreal up in 12.3 min</p></div>
+    <div class="tl-item td"><div class="tl-dot">10</div><div class="tl-badge">HUNT</div><h3>GPU capacity</h3><p>4 failed attempts; Montreal up in 12.3 min</p></div>
     <div class="tl-item tp"><div class="tl-dot">11</div><div class="tl-badge">RUNNING</div><h3>v3 data + retrain</h3><p>9B {{V3_9B_RESULT}} &middot; 4B {{V3_4B_RESULT}}</p></div>
     <div class="tl-item tp"><div class="tl-dot">12</div><div class="tl-badge">PLANNED</div><h3>MiniCPM5 reference</h3><p>untuned 15B-A2.5B; no result yet</p></div>
 
@@ -438,7 +438,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
       </ul>
     </div>
     <div>
-      <div class="card"><h3>GPU capacity hunt</h3><p>6 failed endpoint attempts across us-west-2 and us-east-1 (the 5-type pool, no capacity in any); us-east-2 was still waiting when ca-central-1 came up in 12.3 min on ml.g6e.xlarge. Training waits for capacity too: earlier runs sat 17 to 20 min with no charge, then moved instance type.</p></div>
+      <div class="card"><h3>GPU capacity hunt</h3><p>4 failed endpoint attempts across us-west-2 and us-east-1 (the 5-type pool, no capacity in any); us-east-2 was still waiting when ca-central-1 came up in 12.3 min on ml.g6e.xlarge. Training waits for capacity too: earlier runs sat 17 to 20 min with no charge, then moved instance type.</p></div>
       <div class="card" style="margin-top:.6em"><h3>Planned, nothing run</h3><p>MiniCPM5-15B-A2.5B untuned reference (replaces Qwen4; vLLM DLC 0.35.0; estimate $5 to $6.5, cap $10): {{MINICPM5_RESULT}}. LoRA candidates: Qwen3.5-4B ($7 to $10), then MiniCPM5-2B ($5.5 to $8), estimates only. Mac fallback: model download failed, so no speed or quality number.</p></div>
     </div>
   </div>
