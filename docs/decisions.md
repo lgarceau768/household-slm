@@ -73,6 +73,7 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - 2026-12-14 18:48 CST, after asking whether the credentials expire before the overnight runs: "creds refreshed continue"
 - 2026-12-14: "use subagents to keep the presentation updated also"
 - 2026-12-14 ~19:45 CST: "go, keep going overnight"
+- 2026-12-14 ~20:50 CST: "alright lets not wait longer and try something different." then, choosing spot training: "Lets do A then can we do that overnight and expect results in the morning?"
 
 ## Open (waiting on me)
 

@@ -3,16 +3,16 @@
 # usage: overnight_v3.sh JOB ENDPOINT    env: DEPLOY_CUTOFF HARD_STOP (UTC yyyymmddHHMM)
 set -u
 cd /Users/lgarceau/Code/personal/llm-class-final
-JOB=$1; EP=$2
+JOB=$1; EP=$2; JR=${JOB_REGION:-us-west-2}
 export AWS_PROFILE=llm_class; unset AWS_BEARER_TOKEN_BEDROCK
 : "${DEPLOY_CUTOFF:?}" "${HARD_STOP:?}"
 ROLE=arn:aws:iam::175921209830:role/service-role/AmazonSageMaker-ExecutionRole-20261025T231315
 POOL=ml.g5.2xlarge,ml.g6e.xlarge,ml.g6.2xlarge,ml.g5.4xlarge,ml.g6e.2xlarge
-SRC=s3://sagemaker-us-west-2-175921209830/hrc-slm/models/$JOB/output/model/merged/
+SRC=s3://sagemaker-$JR-175921209830/hrc-slm/models/$JOB/output/model/merged/
 ts(){ date -u +%H:%M:%S; }; now(){ date -u +%Y%m%d%H%M; }
 echo "[$(ts)] waiting for $JOB"
 while true; do
-  S=$(aws sagemaker describe-training-job --training-job-name $JOB --region us-west-2 --query TrainingJobStatus --output text 2>/dev/null)
+  S=$(aws sagemaker describe-training-job --training-job-name $JOB --region $JR --query TrainingJobStatus --output text 2>/dev/null)
   case "$S" in Completed) break;; Failed|Stopped) echo "[$(ts)] $JOB $S; giving up"; exit 1;; esac
   sleep 300
 done
@@ -21,10 +21,10 @@ uv run python scripts/patch_chat_template.py $SRC || { echo "[$(ts)] PATCH FAILE
 RG=""
 teardown(){ [ -n "$RG" ] || return 0; for i in $(seq 1 60); do echo "[$(ts)] teardown $EP $RG ($i)"; AWS_REGION=$RG uv run --group aws python -m hrc_slm.serve teardown --endpoint $EP --region $RG; aws sagemaker describe-endpoint --endpoint-name $EP --region $RG >/dev/null 2>&1 || { echo "[$(ts)] TEARDOWN OK"; return 0; }; sleep 60; done; echo "[$(ts)] TEARDOWN FAILED"; }
 trap teardown EXIT
-for R in us-west-2 ca-central-1 us-east-2 us-east-1; do
+for R in $JR $(echo us-west-2 ca-central-1 us-east-2 us-east-1 | tr " " "\n" | grep -v "^$JR$"); do
   [ "$(now)" -gt "$DEPLOY_CUTOFF" ] && { echo "[$(ts)] past deploy cutoff"; exit 3; }
   M=$SRC
-  if [ $R != us-west-2 ]; then M=s3://sagemaker-$R-175921209830/hrc-slm/models/$JOB/output/model/merged/; aws s3 sync $SRC $M --source-region us-west-2 --region $R --only-show-errors; fi
+  if [ $R != $JR ]; then M=s3://sagemaker-$R-175921209830/hrc-slm/models/$JOB/output/model/merged/; aws s3 sync $SRC $M --source-region $JR --region $R --only-show-errors; fi
   echo "[$(ts)] deploy $EP in $R"
   if AWS_REGION=$R uv run --group aws python -m hrc_slm.serve deploy --endpoint $EP --region $R --model qwen3.5-9b --model-s3 $M --instance-pool $POOL --role-arn $ROLE --max-instances 1; then RG=$R; break; fi
   echo "[$(ts)] deploy failed in $R; cleaning up"; AWS_REGION=$R uv run --group aws python -m hrc_slm.serve teardown --endpoint $EP --region $R >/dev/null 2>&1

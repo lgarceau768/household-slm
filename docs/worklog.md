@@ -95,3 +95,11 @@ reasons in [decision-log.md](decision-log.md), results and bar checks in [progre
 - Brought `docs/tech/` up to date: new `pipeline-v3.md` (pipeline v3 without the mark_reimbursable tool, category normalization, step guard, grader v3, probes v3 and dev results) and `production.md` (CloudFront + basic auth, ALB, Fargate + EFS, SageMaker in any North-American region via InstancePools, `hrc-demo up|down|status`, startup-time log, running cost, Mac fallback status).
 - Extended `api.md` (HRC app contract: body, sampling per lane, tools by pipeline, `LLM_BASE_URL`), `data.md` (v3 data recipe), `model.md` (Qwen3.5-9B, v3 jobs, 4B, MiniCPM5), `costs.md` (method and v3 spend), `sampling.md`, `deployment.md`, `inference-pipeline.md`, the tech index and a root README section.
 - Numbers come from existing results files and plans only; v3 9B/4B, MiniCPM5, locked probes and Mac fallback results are `{{PLACEHOLDER}}`s (`grep -rn "{{" docs/tech`). No model, endpoint or AWS call; nothing billed.
+
+### Training capacity (01:00 to 02:55)
+- On-demand v3 jobs waited for capacity: us-west-2 g6e.2xlarge / g6e.xlarge (1h45m), g7e.2xlarge (4B, 30 min),
+  then ca-central-1 g7e.2xlarge (9B) and us-east-1 g7e.2xlarge (4B). All stopped while pending ($0).
+- Operator (02:50): switch to **managed spot training**. Launched `hrc-slm-qwen35-9b-v3-spot` (g6e.2xlarge) and
+  `hrc-slm-qwen35-4b-v3-spot` (g6e.xlarge) in us-west-2, max runtime 5 h, max wait 10 h, checkpoints to S3 so an
+  interruption resumes. `scripts/runners/overnight_v3.sh` (JOB_REGION aware) deploys, evaluates and tears down each.
+- Sonnet pipeline-v3 held-out completed as runid test_heldout_v3full (300/300, $7.10).
