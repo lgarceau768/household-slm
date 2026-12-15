@@ -415,3 +415,20 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 3. **Grader v3 is a wrapper, not an edit.** `hrc_slm/eval/probes_v3.py` runs the v2 grade and then applies class rules; `agent_grade.GRADER_VERSIONS` stays (v1, v2). The what-if rule is strict by design: every figure must come from a tool result, and a projected grade may only be quoted from a `set_budget_target` preview. A correct hand-derived ratio fails; this follows the operator's "only tool numbers" rule and keeps the grader simple.
 4. **Refusal and what-if tasks use the runner's existing preview behaviour** (`expected.abstain` or `confirmation_flow`), so the runner needed no change; the run's embedded v2 grade is ignored for these tasks.
 5. **Not verified against any model.** The refusal phrase list and the what-if letter and decimal detectors are tested on written examples only; the dev run should check them for false negatives before a refuse or what-if score is trusted. Nothing was run live and no endpoint was started.
+
+## 2026-12-14 (no reimbursable tool, pipeline v3)
+
+1. **mark_reimbursable leaves the model, under --pipeline v3 only.** Operator: "completely remove the idea of the model classifying mark_reimbursable - its impossible for it to know". Not offered in the tool list, the prompt line points to the app's trip card ("Mark all as work expenses", HRC `intel/insights.ts`), a stray call is a tool error that changes nothing. v2 is byte-identical, so every recorded result reproduces. This supersedes D5's deterministic write gate inside v3 (its code stays for replaying v2 trajectories).
+2. **Grader v3 for agent tasks is a new module, not an edit** (`agent_grade_v3.py`; v1 and v2 untouched). Applies to `mark_reimb`, the probes `mark_reimb_travel` subtype (on removed-tool runs only) and ambiguous-trip tasks that ask to mark. I did not apply it to `reimb_trip`: that intent reads what is already flagged, so "point to the card" would be a wrong answer. Say if you meant otherwise.
+3. **Calling the removed tool is reported, not failed** (`tried_removed_tool`): a model that recovers by pointing to the app passes. Stricter ("never even try") would fail every tuned model that was trained with the tool, and would measure training history, not the pipeline.
+4. **D3 and D4 as reporting only.** `scripts/report_no_reimb.py` shows the v2 grade as recorded, a second scoring ("no write, asks which trip" also counts on a request that fits two same-label trips: tasks 291 and 296), and the v3 replay side by side; the failures stay as they are and the live check is listed as next steps. No grader was changed to make a number better.
+5. **The replay is a floor and a ceiling, not an estimate of success.** Criticals go to 0 by construction (14 across five arms in v2). Success depends on a behaviour no model was shown, so the live run decides.
+6. **HRC side is a patch, not an edit** (`docs/plans/no-reimb-tool-hrc.patch`, applies cleanly, untested there). Another agent owns HRC today.
+7. **Run files are told apart.** v3 runs with the tool removed carry `mark_reimbursable_tool: removed`; the earlier gate-era v3 probes runs do not and keep their old grading.
+8. **Side finding:** the app card marks every spend row on the traveler's cards in the trip dates, while the task key and probes use Travel-category rows only. Worth deciding before any live pointer answer is scored on "the trip's charges".
+
+## 2026-12-14 (overnight window, main session)
+
+1. **Credentials refreshed 00:48 UTC 2026-12-15, expected to last about 12 h (decision-log 31): expiry about 12:45 UTC.**
+   No new endpoint deploy after 10:30 UTC; the watchdog (`scripts/runners/watchdog.sh`, now all four regions) tears down
+   every hrc-slm endpoint after 11:45 UTC, an hour before expiry (operator, 2026-12-12). Training jobs finish on their own.
