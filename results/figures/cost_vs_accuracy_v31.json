@@ -1,0 +1,98 @@
+[
+  {
+    "lane": "categorize",
+    "arm": "bedrock:claude-haiku-5-5",
+    "label": "Claude Haiku 5.5",
+    "n": 8000,
+    "acc": 0.955125,
+    "ci": [
+      0.9270543615676359,
+      0.9761125257669455
+    ],
+    "usd_per_1k": 0.1438013125
+  },
+  {
+    "lane": "categorize",
+    "arm": "sagemaker:hrc-slm-tuned-v2",
+    "label": "Tuned Qwen3-8B (v2)",
+    "n": 8000,
+    "acc": 0.924125,
+    "ci": [
+      0.879927149733316,
+      0.9587604290822408
+    ],
+    "usd_per_1k": 0.5030124037970944
+  },
+  {
+    "lane": "categorize",
+    "arm": "sagemaker:hrc-slm-tuned-qwen35-v3",
+    "label": "Tuned Qwen3.5-9B (v3)",
+    "n": 8000,
+    "acc": 0.97525,
+    "ci": [
+      0.9586686174103877,
+      0.9886906257853733
+    ],
+    "usd_per_1k": 0.6194857510040671
+  },
+  {
+    "lane": "categorize",
+    "arm": "sagemaker:hrc-slm-qwen35-9b-v31s",
+    "label": "Tuned Qwen3.5-9B (v3.1)",
+    "n": 8000,
+    "acc": 0.968125,
+    "ci": [
+      0.9484432118996596,
+      0.9837495519177919
+    ],
+    "usd_per_1k": 0.7719684213251684
+  },
+  {
+    "lane": "agent",
+    "arm": "bedrock:claude-haiku-5-5",
+    "label": "Claude Haiku 5.5",
+    "n": 600,
+    "acc": 0.9533333333333334,
+    "ci": [
+      0.9365609348914858,
+      0.9680672268907563
+    ],
+    "usd_per_1k": 1.2413565
+  },
+  {
+    "lane": "agent",
+    "arm": "bedrock:claude-sonnet-5-5",
+    "label": "Claude Sonnet 5.5",
+    "n": 600,
+    "acc": 0.9866666666666667,
+    "ci": [
+      0.9773095623987034,
+      0.9949409780775716
+    ],
+    "usd_per_1k": 22.844346666666663
+  },
+  {
+    "lane": "agent",
+    "arm": "sagemaker:hrc-slm-tuned-qwen35-v3",
+    "label": "Tuned Qwen3.5-9B (v3)",
+    "n": 600,
+    "acc": 0.9483333333333334,
+    "ci": [
+      0.9307958477508651,
+      0.9644859813084112
+    ],
+    "usd_per_1k": 4.512325653126183
+  },
+  {
+    "lane": "agent",
+    "arm": "sagemaker:hrc-slm-qwen35-9b-v31s",
+    "label": "Tuned Qwen3.5-9B (v3.1)",
+    "n": 600,
+    "acc": 0.9833333333333333,
+    "ci": [
+      0.9711375212224108,
+      0.993431855500821
+    ],
+    "usd_per_1k": 4.299143795307264
+  }
+]

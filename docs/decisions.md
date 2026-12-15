@@ -82,6 +82,7 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - 2026-12-15 ~13:00 CST, on the v3.1 check-in page: "D15: Rehearse now: apply the Terraform role change, bring v3.1 up, test in a browser, tear down; D16: Record the rehearsal as the backup; D17: Leave it and report it"
 - 2026-12-15 ~13:03 CST, right after those picks: "Well actually lets wait on D15"
 - 2026-12-15 ~13:13 CST, on Gemma-4-12B (asked: smoke test now, then the full run only if it passes, stopping at $30 total): "yes, start the gemma smoke test first."
+- 2026-12-15 ~14:12 CST, after the Gemma smoke result (options: stop, half the data, full run): "Now lets doa detailed update on our presentation also. and lets stop here. Should be good enough for the final"
 
 ## Open (waiting on me)
 

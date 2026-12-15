@@ -31,6 +31,12 @@ BG = "#fbfaf7"  # the deck's background
 CLAUDE_SHADE = {"haiku": "#9aa4b8", "sonnet": "#64718b", "opus": "#2f3a54"}
 TUNED_V1, TUNED_V2, TUNED_Q35, ENCODER, CASCADE = "#8ccfc6", "#13988b", "#0a5f58", "#d98a00", "#efc063"
 
+V3_LABEL = {
+    "hrc-slm-tuned-qwen35-v3": "Tuned Qwen3.5-9B (v3)",
+    "hrc-slm-tuned-qwen35-4b-v3": "Tuned Qwen3.5-4B (v3)",
+    "hrc-slm-qwen35-9b-v31s": "Tuned Qwen3.5-9B (v3.1)",
+}
+
 
 def arm_color(arm: str) -> str:
     low = arm.lower()
@@ -42,7 +48,7 @@ def arm_color(arm: str) -> str:
     if low.startswith("encoder:"):
         return ENCODER
     name = arm.split(":", 1)[-1].split("@", 1)[0]
-    if name.endswith("qwen35"):
+    if name.endswith("qwen35") or name in V3_LABEL:
         return TUNED_Q35
     if name.endswith("-v2"):
         return TUNED_V2
@@ -77,6 +83,8 @@ def label(arm: str) -> str:
     if m:
         s = f"Claude {m.group(1).title()} {m.group(2)}.{m.group(3)}"
         return s + (" + JSON" if re.search(r"[+?-]json", arm) else "")
+    if arm.startswith("cascade:") and "v31s" in arm:
+        return "Encoder + 9B v3.1 cascade"
     if arm.startswith("cascade:"):
         return "Encoder + v2 cascade" if arm.endswith("-v2") else "Encoder + v1 cascade"
     name = arm.split(":", 1)[-1].split("@", 1)[0]
@@ -86,6 +94,8 @@ def label(arm: str) -> str:
         return "Tuned Qwen3-8B (v2)"
     if name == "hrc-slm-tuned-qwen35":
         return "Tuned Qwen3.5-9B"
+    if name in V3_LABEL:
+        return V3_LABEL[name]
     if arm.startswith("encoder:"):
         return "ModernBERT encoder"
     return name

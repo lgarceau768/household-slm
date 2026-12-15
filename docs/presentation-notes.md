@@ -120,6 +120,19 @@ points), not plus or minus 1.
 | "The encoder cascade beats the tuned model" | Do not say: 91.5% vs v2 alone 92.4% on synthetic; say "takes 34.5% to 53.0% of rows off the GPU at about the same accuracy" |
 | "Independent data confirms we are close to Claude" | Do not say: on Misata tuned v2 is 92.2% vs Haiku 98.5% (-6.2); say "same ranking as our own sets" |
 
+## v3.1, the headline model (2026-12-15): what to say and not say
+
+| Claim | Status |
+|---|---|
+| "One model meets all three bars" | Safe. Synthetic 96.8%, real 94.3%, agent 99.7% / 97.0%, 0 critical failures |
+| "It beats Claude" | Do not say. Synthetic +1.3 vs Haiku: CI -0.8 to +4.0 but McNemar p < 0.001, so the tests disagree. Real data is 2.7 behind Sonnet + JSON and 2.0 behind Haiku (CI -4.3 to -0.4) |
+| "Level with Sonnet on the agent" | Safe with the caveat: 98.3% vs 98.7% on 600 tasks, but only our model had the sum tool |
+| "A fifth of Sonnet's cost" | Only per agent task while the endpoint is busy ($4.30 vs $22.84 per 1,000). Haiku is $1.24 |
+| "A fair one-shot test" | Do not say. One retrain was planned, we did several, and the last fixes came from failures on these same agent sets |
+| "Best Claude on synthetic is 95.5%" | Say "on all 8,000 rows". Haiku + JSON ran on 500 rows only: 98.4%, v3.1 97.8% on the same rows |
+| "The cascade works" | Safe: 95.1% synthetic, 94.5% real, 34.5% and 53.0% of rows off the GPU; merged offline, not run live |
+| "We tested Gemma" | Say "smoke test only": it trains on our data; a full run was about 10 h and $35 to $50 in total, so we stopped. No accuracy number |
+
 ## 5. v2 results, 2026-12-12 (same rows and tasks as v1)
 
 Training: `hrc-slm-qwen3-8b-v2e`, ml.g5.2xlarge, 1,397 steps, about 10.9 h, about $16.50; one earlier attempt stopped
@@ -162,7 +175,7 @@ From `docs/progress.md`, `results/stats_synth8k.md`, `results/agent_report_qwen3
 ## 7. Encoder cascade and the external (Misata) set
 
 - Encoder alone 69.0% synthetic, 85.0% real; cascade with v2 91.5% (CI 87.2 to 95.0) synthetic, 90.6% (CI 84.3 to 95.4) real; the encoder answers 34.5% (synthetic) and 53.0% (real) of rows at threshold 0.98 (`results/categorize_cascade-*v2_full8k.json`).
-- Misata (2,000 rows, 1,472 merchants, CC BY 4.0; `results/external/stats_misata1.md`): Haiku 98.5%, Haiku + JSON 98.4%, Sonnet + JSON 98.4%, Sonnet 95.8% (2.6% invalid), tuned v2 92.2% (-6.2 vs Haiku, CI -8.9 to -4.0), encoder 62.1%. No Qwen3.5 or cascade run on this set yet.
+- Misata (2,000 rows, 1,472 merchants, CC BY 4.0; `results/external/stats_misata1.md`): Haiku 98.5%, Haiku + JSON 98.4%, Sonnet + JSON 98.4%, Sonnet 95.8% (2.6% invalid), tuned v2 92.2% (-6.2 vs Haiku, CI -8.9 to -4.0), encoder 62.1%. 9B v3 and v3.1: 96.0% each (v3.1 -2.5 vs Haiku, CI -5.2 to -0.1); v3.1 cascade 95.7%, 19% of rows off the GPU. 835 other Misata rows are in v3 and v3.1 training.
 
 ## Easter egg: the cheap model beat the expensive one
 
@@ -184,7 +197,7 @@ All from results files and plans; the v3 retrain results (2026-12-15) are filled
 - Probes-v3 dev slice, 80 task runs per arm (40 tasks under pipeline v2 and the gate-era v3): Haiku 70.0%, Sonnet 78.8%, Qwen3.5-9B 75.0% (CI 55.4 to 83.0). What-if 43.8 / 50.0 / 37.5%, refuse 65.0 / 75.0 / 60.0%. Criticals 6 / 0 / 0 (results/probes_v3_report_dev.md).
 - GPU capacity: the 5-type pool failed in us-west-2 and us-east-1; ca-central-1 came up in 12.3 min on ml.g6e.xlarge (deploy/startup-times.jsonl). The count of 4 failed attempts on slide 4 and 13 is from the main session's brief; decision-log "demo endpoint capacity" lists 3 tries in us-west-2 plus us-east-1 and does not give a total.
 - Retrain v3 (docs/plans/retrain-v3.md): data only; 13,157 categorization rows and 5,440 agent records; teacher spend $11.41; estimates before the run are in the plan and are not results.
-- v3 results (2026-12-15, results/ files; 9B v3 is the headline): synthetic 97.5% (CI 95.9 to 98.9) vs Haiku 95.5%, +2.0, meets; golden 95.4% (91.7 to 98.0) vs Sonnet + JSON 97.0%, -1.6, meets. Say in the notes that the v3 data design used aggregate golden error classes, so golden is not a clean held-out read, and that 835 Misata pool rows are in v3 training (Misata: 9B v3 96.0%, 4B v3 95.8%, Haiku 98.5%, v2 92.2%). Agent (final pipeline v3, grader v3), test / held-out: Sonnet 99.3 / 98.0 (0 critical), Haiku 95.7 / 95.0 (9), 9B v3 96.3 / 93.3 (1 critical, create_rule extra write), 4B v3 96.3 / 92.7 (1). Within 10 of Sonnet on both sets, but 1 critical where the bar says 0: "misses on 1 critical". v3 is one change in data and pipeline together.
+- v3 results (2026-12-15, results/ files; 9B v3 was the headline until v3.1): synthetic 97.5% (CI 95.9 to 98.9) vs Haiku 95.5%, +2.0, meets; golden 95.4% (91.7 to 98.0) vs Sonnet + JSON 97.0%, -1.6, meets. Say in the notes that the v3 data design used aggregate golden error classes, so golden is not a clean held-out read, and that 835 Misata pool rows are in v3 training (Misata: 9B v3 96.0%, 4B v3 95.8%, Haiku 98.5%, v2 92.2%). Agent (final pipeline v3, grader v3), test / held-out: Sonnet 99.3 / 98.0 (0 critical), Haiku 95.7 / 95.0 (9), 9B v3 96.3 / 93.3 (1 critical, create_rule extra write), 4B v3 96.3 / 92.7 (1). Within 10 of Sonnet on both sets, but 1 critical where the bar says 0: "misses on 1 critical". v3 is one change in data and pipeline together.
 - Cost per 1k agent tasks: Sonnet $22 to $24, Haiku $1.2 to $1.3, 9B $4.3 to $4.7, 4B $3.5 to $3.7 (g5.2xlarge, eager); p50 latency 9B about 10 s, 4B about 8 s, Claude about 2.8 s (concurrency 4).
 - Probes v3 locked 110 (results/probes_v3_report_final_v3.md): 9B v3 98.2%, 4B v3 94.5%, Sonnet 80.9%, Haiku 77.3%; v2-grade column 77.3 / 76.4 / 71.8 / 68.2. 0 writes on must-refuse and 0% invented what-if numbers for both v3 models. No reimbursable tool, live: 9B 29 of 30, 4B 30 of 30, Sonnet 20 of 21 point to the app; none tried the removed tool.
 - Training (spot, us-west-2): 9B on ml.g7e.2xlarge 7,459 s (billable 4,846 s, about $5.66); 4B on ml.g6e.xlarge 9,911 s (about $7.17). Lesson: on-demand waited 1h45m with no GPU; spot got one in 5 minutes; Blackwell g7e trained faster.
@@ -206,22 +219,22 @@ with notes. Slides 1 to 6 are the talk; slides 7 to 31 are backup for Q&A. Figur
 | 5 | 4. Results vs the bars, and cost | main |
 | 6 | 5. Live demo hand-off | main |
 | 7 | Backup divider | backup |
-| 8 | Bar decision in full (v1, v2, Qwen3.5-9B) | backup |
-| 9 | Architecture: browser, CloudFront (HTTPS, basic auth), ALB (CloudFront only), ECS Fargate + EFS in us-west-2, cross-region SageMaker endpoint (ca-central-1 now); Terraform; endpoint on/off notice with recorded start time | backup |
+| 8 | Bar decision in full (v1 to v3.1) | backup |
+| 9 | Architecture: browser, CloudFront (HTTPS, basic auth), ALB (CloudFront only), ECS Fargate + EFS in us-west-2, SageMaker endpoint in whichever region `hrc-demo up` lands; Terraform; endpoint on/off notice with recorded start time | backup |
 | 10 | Live-test findings (what-if reasoning error, category name miss, refusals, week and write probes, figure check) | backup |
-| 11 | Probe results, dev slice plus locked 110 for the v3 models (Haiku, Sonnet, Qwen3.5-9B, 9B v3, 4B v3) | backup |
+| 11 | Probe results, dev slice plus locked 110 (Haiku, Sonnet, 9B v3, 4B v3, 9B v3.1) | backup |
 | 12 | Operator decision: no mark_reimbursable in the model (v2 grade, second scoring, v3 replay) | backup |
-| 13 | Retrain v3 and GPU capacity (v3 9B and 4B results, spot training; MiniCPM5 reference not run) | backup |
+| 13 | Retrains v3 and v3.1, GPU capacity, what was not run | backup |
 | 14 | Error analysis (v1 with Qwen3.5 numbers) | backup |
 | 15 | Qwen3.5-9B critical failures | backup |
-| 16 | Grader v1 vs v2, step guard | backup |
+| 16 | Graders v1, v2 and v3, step guard | backup |
 | 17 | The Haiku result (easter egg) | backup |
 | 18 | Encoder cascade | backup |
 | 19 | External (Misata) test set | backup |
 | 20 | Cost break-even curve (categorize) | backup |
-| 21 | Quality vs price, every arm | backup |
+| 21 | Quality vs price with v3.1 (`scripts/fig_headline.py`) | backup |
 | 22 | Per-arm cost and latency | backup |
-| 23 | Where the field is (Qwen3.5-9B measured; Gemma pending; MiniCPM5 reference planned, replacing Qwen4) | backup |
+| 23 | Where the field is (Qwen3.5-9B kept; Gemma smoke test only; untuned reference not run) | backup |
 | 24 to 26 | v1 results, v2 changes, v2 results (grader footnote) | backup |
 | 27 to 29 | Evaluation method, data, training and serving incl. sampling | backup |
 | 30 | Lessons | backup |
@@ -229,41 +242,44 @@ with notes. Slides 1 to 6 are the talk; slides 7 to 31 are backup for Q&A. Figur
 
 ### 5-minute timing plan (talk), then the 10-minute block
 
-| Clock | Slide | Say |
-|---|---|---|
-| 0:00 to 0:15 | 1 Title | What this is: one real app, small tuned model vs Claude |
-| 0:15 to 1:00 | 2 Problem | Two LLM jobs (categorize, tool-using agent with confirmed writes); hypothesis in the operator's words; why the cost question matters |
-| 1:00 to 1:50 | 3 Approach, decisions | Synthetic data + verified teacher trajectories, real data eval-only, bars first, grader fixes for every arm, cost as a curve, teardown discipline |
-| 1:50 to 3:10 | 4 What we tried | Two rows of six. Top (Dec 10 to 13): pick v1 missed, v2 (data not recipe), Qwen3.5-9B, encoder cascade. Bottom (Dec 14, after the live test): pipeline v3 and exact category names, no mark_reimbursable (operator), the probe set, the GPU capacity hunt, v3 retrain results, the spot-training lesson (Dec 15), MiniCPM5 planned |
-| 3:10 to 4:30 | 5 Results and cost | Bars table (9B v3 meets synthetic, golden and both agent gaps, misses on 1 critical where the bar says 0; v2c, v2 and v1 shown for history), Haiku ties Sonnet + JSON at 1/25 price, break-even about 447k calls/month vs Sonnet |
-| 4:30 to 5:00 | 6 Demo hand-off | Three things you will see; synthetic household only |
+The words to say are in each slide's presenter notes (press P), under "Say". "If asked" holds the detail.
 
-If running long, say only the bottom row of slide 4 plus v1 and Qwen3.5-9B. Never skip the bars table.
+| Clock | Slide | Point to land |
+|---|---|---|
+| 0:00 to 0:15 | 1 Title | One real app, a small tuned model against Claude |
+| 0:15 to 1:00 | 2 Problem | Two jobs, some of which change data; can a small model do both for less? |
+| 1:00 to 1:50 | 3 Approach | Synthetic training data, pass marks written first, one grader for every model, we went past the one planned retrain |
+| 1:50 to 3:10 | 4 What we tried | Pick four: v1 missed, Qwen3.5-9B was better, the live test removed a tool, the sum tool fixed the math |
+| 3:10 to 4:30 | 5 Results and cost | v3.1 meets all three bars; say the caveats; a fifth of Sonnet's cost per task but only pays off at scale |
+| 4:30 to 5:00 | 6 Demo | Three things to watch; synthetic household only |
+
+If running long, cut slide 4 to steps 5 and 13. Never skip the caveats on slide 5.
 
 ### Demo script (about 5 of the 10 minutes; the rest is Q&A)
 
 > **NOTICE: the HRC app on AWS needs the model endpoint turned on for any interaction to work (Refresh and Ask both fail without it).**
-> Before: `uv run hrc-demo up` (about $2.61/h on ml.g6e.xlarge; recorded start 12.3 min create-to-InService in Montreal, `deploy/startup-times.jsonl`; start at least 30 min ahead because capacity retries can take longer). Check: `uv run hrc-demo status`.
-> After: `uv run hrc-demo down`. The demo endpoint is `hrc-slm-demo-ca-central-1`, serving Qwen3.5-9B. The app runs on ECS Fargate + ALB + EFS in
-> us-west-2, all Terraform in `infra/` (`app_*.tf`); architecture is backup slide 9 (CloudFront in front of the ALB; endpoint in ca-central-1, ml.g6e.xlarge, about $2.61/h).
+> Before: `uv run hrc-demo up` at least 30 minutes ahead (about $1.52/h on ml.g5.2xlarge, up to $2.80/h on the fallback GPUs; v3.1 took about 14 min to start twice on 2026-12-15 in us-east-2), then run the terraform command it prints so the app points at the endpoint. Check: `uv run hrc-demo status`.
+> After: `uv run hrc-demo down`.
+
+**Not ready yet (2026-12-15), all part of the rehearsal (D15, on hold):**
+- The AWS role can only read the v3 model, so a us-west-2 start needs `terraform -chdir=infra apply` first.
+- The app has not been tested in a browser with v3.1, and `hrc-demo up` has not been run live on it.
+- There is no backup recording (D16: record the rehearsal). Until there is, the fallback is the backup slides.
 
 Everything on screen is the synthetic household (seed 200006, "Morgan and Jordan"). Runbook and commands: `docs/demo.md`.
-Before the talk (at least 30 minutes earlier, because earlier endpoints sat in Creating for about 25 minutes): endpoint
-`hrc-slm-demo` (Qwen3.5-9B) up via `uv run hrc-demo up` and InService (`uv run hrc-demo status`), HRC running with `LLM_PROVIDER=sagemaker`
-and the invoke-only profile, demo database seeded, recording open in another tab, presenter window on the second screen.
 
 | Clock (block) | Step | What to show | Watch for |
 |---|---|---|---|
-| 0:00 to 0:30 | Orient | HRC dashboard on AWS: which model answers (Qwen3.5-9B, `hrc-slm-demo`), endpoint region | Say it is synthetic and the endpoint is billed hourly |
-| 0:30 to 2:30 | Refresh | Press Refresh: the five held-back merchants (left uncategorized on purpose) get categorized live by the tuned model; point at category, latency and per-call cost | If one is wrong, say so; do not re-run for a better take |
-| 2:30 to 4:00 | Ask with a tool call | Ask a held-out-phrasing question (grade lookup or biggest merchant); show the tool call and the grounded figure | Figures must trace to the tool result |
-| 4:00 to 5:30 | Confirm-flow write | Ask for a budget-target change; the agent returns a preview and asks; answer "Yes, go ahead."; show the write | The model asks before it writes: this is the safety bar |
-| 5:30 to 10:00 | Q&A | Switch to slide 7 and the backup slides below | |
+| 0:00 to 0:30 | Orient | HRC on AWS: which model answers (Qwen3.5-9B v3.1, `hrc-slm-demo`) | Say it is synthetic and the endpoint is billed hourly |
+| 0:30 to 2:30 | Refresh | Press Refresh: the five held-back merchants get categorized live | If one is wrong, say so; do not re-run for a better take |
+| 2:30 to 4:00 | Ask with a tool call | Ask for a total, for example a trip or a month's dining; show the sum tool call and the figure | Figures must trace to the tool result |
+| 4:00 to 5:30 | Confirm-flow write | Ask for a budget-target change; it previews and asks; confirm; show the write | The model asks before it writes: this is the safety bar |
+| 5:30 to 10:00 | Q&A | Switch to slide 7: it lists the backup slide for each question | |
 
-Fallbacks: if the endpoint does not answer within about 20 seconds at the first Refresh, say so and play the recording
-(`{{DEMO_BACKUP}}`) at once; do not wait on a cold start. If the live agent fails a step, show the failure, then the
-recorded run of the same step. After the session: tear down (`uv run hrc-demo down`, then `scripts/aws_cost_watch.py` shows
-$0/h) and tell the operator.
+Avoid asking live about a month with no data: v3.1 sometimes says "$0" instead of "no data" (known, slide 5).
+
+Fallback: if the endpoint does not answer within about 20 seconds at the first Refresh, say so and play the recording, or go to the
+backup slides if there is none. After the session: `uv run hrc-demo down`, then `scripts/aws_cost_watch.py` should show $0/h.
 
 ### Likely Q&A, with the backup slide that answers it
 
@@ -274,7 +290,9 @@ $0/h) and tell the operator.
 | What went wrong in the live test, and what did you change? | 10 |
 | How do the models do on the new probes (what-if, refusals, category names)? | 11 |
 | Why did you take mark_reimbursable away from the model? What does it do to the critical failures? | 12 |
-| What did v3 change, and did it work? | 13 |
+| What did v3 and v3.1 change, and did it work? | 13 |
+| Did you keep retraining until it passed? | 3, 5, 30 |
+| Is it fair that only your model had the sum tool? | 5, 13 |
 | Why is the endpoint in Montreal? How long does it take to start? | 9, 13 |
 | Is the model classifying "reimbursable" at all now? | 12 |
 | Where does it fail? Why is compare-months so low? | 14 |
@@ -292,21 +310,12 @@ $0/h) and tell the operator.
 | What sampling settings? | 29 |
 | What would you do differently? | 30 |
 
-## Gaps in the deck against the rubric (2026-12-14, deck-agent)
+## Gaps against the rubric (2026-12-15)
 
-Rubric: `final-project/Final Project Rubric.md` (100 points). Items are what is missing or weak, not what is done.
+Rubric: `final-project/Final Project Rubric.md` (100 points). What is still missing or weak:
 
-**I. Model and inference (40)**
-- Model functionality: results and the evaluation process are strong (backup slides 8, 23 to 24). Missing on the deck: LoRA settings (rank, learning rate, epochs) and Qwen3.5-9B training cost and hours (`{{QWEN35_TRAIN_COST}}`, slide 25). A few sample model outputs (one categorization, one confirm-flow turn) would show "meaningful outputs" without relying on the live demo.
-- Innovation: "where the field sits and how it can be improved" is only backup (slide 19, plus the calculate-tool idea on slide 10 and 26). Put one line on slide 5. The Gemma-4-12B and Qwen4 arms are placeholders (`{{GEMMA12_RESULT}}`, `{{QWEN4_RESULT}}`); the calculate-tool idea is untested.
-- Pending measurements the deck cannot claim: Qwen3.5-9B on Misata (`{{QWEN35_MISATA}}`, needs a paid endpoint run), cascade with Qwen3.5-9B (`{{CASCADE_QWEN35_SYNTH}}`, offline and free but not built), step-guard paid re-run, operator decision on the criticals guard (`{{CRITICALS_DECISION}}`).
-
-**II. Production environment and programmability (30)**
-- Environment: the HRC-on-AWS part is not shown as deployed (`{{APP_DEPLOY_STATUS}}`, slide 9); no recorded scale-to-zero clip; cold-start time and scale-in time are unmeasured (`docs/demo.md`). The deck states the SageMaker endpoint, IaC and IAM only from the repo, not from a live check.
-- Inference pipeline: sampling settings are on backup slide 25 only; retries (bounded to 2), request-log privacy and the step guard are in `docs/tech/inference-pipeline.md` but not on the main slides. Add one line on slide 3 if time allows.
-
-**III. Documentation and presentation (30)**
-- Technical documentation: not covered by the deck; board item `tech-docs` is still doing (model, inference pipeline, API, deployment process, sampling method).
-- Demo: the recorded fallback does not exist yet (`{{DEMO_BACKUP}}`); `demo-rehearsal` and `demo-hrc-integration` are open; the 5-minute and 10-minute timings above are untested; the headline-model decision is the operator's (`{{BAR_DECISION_OPERATOR}}`); presenter name is a placeholder (`{{PRESENTER_NAME}}`).
-- Visual pass 2026-12-14 (late): slides 4, 6, 7, 9 to 13 and 23 rendered at 1600x900 in a browser, screenshots in `slides/review/` (slide-04, slide-06, backup-07, backup-09 to backup-13, backup-23); no overflow after fixes. Earlier note: the deck was checked for balanced HTML only. A browser pass (slides 5 and 9 are the densest) is still needed; `file:` pages and a local web server were not available to the deck-agent session.
-- Minor: in `results/figures/cost_vs_accuracy.png` (backup 17) the agent panel's v2 labels touch.
+- **Demo (biggest gap):** no rehearsal, no recording, and no browser test with v3.1. See "Not ready yet" above. The 5 and 10 minute timings are untested.
+- **Scaling:** no recorded scale-to-zero clip; cold-start time is unmeasured beyond the endpoint start times.
+- **Sample outputs:** no slide shows a real model answer; the live demo carries that.
+- **Other models:** Gemma has a smoke test only, and the untuned reference was never run.
+- Closed since 2026-12-14: LoRA settings and training costs (slides 22, 29), v3.1 and cascade results, Misata for the 9B, the grader and critical-failure decisions, presenter name. All 31 slides were rendered at 1600x900 with no overflow (`slides/review/v31-slide-*.png`).
