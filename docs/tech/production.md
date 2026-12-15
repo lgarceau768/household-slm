@@ -90,4 +90,4 @@ Method for the per-call and break-even figures: [costs.md](costs.md).
 
 HRC's sagemaker provider also accepts `LLM_BASE_URL` (an OpenAI-compatible server such as mlx-lm or llama-server on the presenter's Mac), see
 [api.md](api.md#hrc-app-contract). The Mac fallback is scripted (`scripts/mac_fallback.sh`) but **not measured**: the 18 GB model download from the
-current network stalled and MLX aborted on an MPICH conflict ([../plans/mac-fallback.md](../plans/mac-fallback.md)). No tokens/s or 4-bit quality exists yet: `{{MAC_FALLBACK_TOKENS_PER_S}}`.
+current network stalled and MLX aborted on an MPICH conflict ([../plans/mac-fallback.md](../plans/mac-fallback.md)). No tokens/s or 4-bit quality has been measured.

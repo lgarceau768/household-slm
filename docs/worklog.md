@@ -115,3 +115,8 @@ reasons in [decision-log.md](decision-log.md), results and bar checks in [progre
 - Clean-up: no hrc-slm endpoints/configs/models/training in four regions; deleted stale us-east-2 alarms, stopped jobs'
   S3 data/code, regional model copies, the ca-central-1 bucket created on 12-14. App scale-to-zero left for the
   operator (needed a permission prompt).
+
+### v3 results into deck and docs (2026-12-15)
+- Filled the v3 placeholders from `results/` (synthetic, golden aggregates, Misata, `results/v3/` agent runs, locked probes, no-reimbursable live, training times): `slides/index.html` (slides 4, 5, 8, 11, 12, 13), `docs/tech/` (costs, model, pipeline-v3, production, README), `docs/presentation-notes.md`, `docs/progress.md` (new "2026-12-15 (v3)" section and bar rows). MiniCPM5 left as "not run".
+- Slide 5 headline is Qwen3.5-9B v3: meets synthetic (+2.0 vs Haiku), golden (-1.6 vs Sonnet + JSON, design caveat in notes) and both agent gaps, "misses on 1 critical"; v1, v2, v2c kept as history. Timeline gained the spot-training lesson (13 steps, 7 columns).
+- Rendered with headless Chrome through a short-timeout static server (stopped by task id); screenshots `slides/review/v3-slide-{04,05,08,11,12,13}.png`. No AWS, model or endpoint calls; nothing billed.

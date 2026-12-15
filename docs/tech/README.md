@@ -2,7 +2,7 @@
 
 The system documentation for the household-slm project: a LoRA-tuned Qwen3-8B, then Qwen3.5-9B (thinking off, the demo model), that tries to do the two
 LLM jobs of household-report-card (HRC) as well as Claude, for less money. Every command below was checked against the
-code's `--help` on 2026-12-11. Numbers marked `{{LIKE_THIS}}` are not measured yet (the v3 Qwen3.5-9B and 4B runs, MiniCPM5, the locked probes and the Mac fallback). The main session fills them in; `grep -rn "{{" docs/tech` lists them.
+code's `--help` on 2026-12-11. The v3 Qwen3.5-9B and 4B results (2026-12-15) are filled in from `results/`. Numbers marked `{{LIKE_THIS}}` are not measured yet (the Mac fallback and a few older items; MiniCPM5 is not run). The main session fills them in; `grep -rn "{{" docs/tech` lists them.
 
 | Doc | What it covers |
 |---|---|

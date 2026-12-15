@@ -1,7 +1,6 @@
 # Pipeline v3, probes v3 and grader v3
 
-Status 2026-12-15. Everything here is implemented and tested offline; the live results for the v3-trained models are
-marked `{{...}}` placeholders (the main session fills them). Design records: [../plans/pipeline-v3.md](../plans/pipeline-v3.md),
+Status 2026-12-15. Everything here is implemented and tested offline; the live results for the v3-trained models (2026-12-15) come from `results/` and are filled in below; MiniCPM5 was not run. Design records: [../plans/pipeline-v3.md](../plans/pipeline-v3.md),
 [../plans/probes-v3.md](../plans/probes-v3.md), [../plans/step-guard.md](../plans/step-guard.md); decision-log entries "2026-12-14 (no reimbursable tool, pipeline v3)"
 in [../decision-log.md](../decision-log.md).
 
@@ -66,9 +65,10 @@ Success under the removed tool is not estimated by the replay; the live run deci
 
 | Live check (`mark_reimb`, removed tool) | Result |
 |---|---|
-| Qwen3.5-9B v3 (`hrc-slm-qwen35-9b-v3`) | `{{V3_9B_MARK_REIMB_SUCCESS}}`, tried_removed_tool `{{V3_9B_TRIED_REMOVED}}` |
-| Qwen3.5-4B v3 | `{{V3_4B_MARK_REIMB_SUCCESS}}` |
-| MiniCPM5 (reference and 2B) | `{{MINICPM5_MARK_REIMB_SUCCESS}}` |
+| Qwen3.5-9B v3 (`hrc-slm-qwen35-9b-v3`) | 29 of 30 point to the app, tried_removed_tool 0 (`results/agent_report_no_reimb_v3live.md`) |
+| Qwen3.5-4B v3 | 30 of 30, tried_removed_tool 0 |
+| Sonnet 5.5 | 20 of 21 point to the app, tried_removed_tool 0 |
+| MiniCPM5 (reference and 2B) | not run |
 
 ## Probes v3 and its grader (`hrc_slm/tools/probes_v3.py`, `hrc_slm/eval/probes_v3.py`)
 
@@ -117,11 +117,11 @@ letter and decimal detectors have been checked only against written examples.
 
 | Dev slice, grader v3 | all | what-if | refuse | catvariant | confirm_write | week |
 |---|---|---|---|---|---|---|
-| Qwen3.5-9B v3 | `{{V3_9B_PROBES_DEV_ALL}}` | `{{V3_9B_PROBES_DEV_WHATIF}}` | `{{V3_9B_PROBES_DEV_REFUSE}}` | `{{V3_9B_PROBES_DEV_CATVAR}}` | `{{V3_9B_PROBES_DEV_CONFIRM}}` | `{{V3_9B_PROBES_DEV_WEEK}}` |
-| Qwen3.5-4B v3 | `{{V3_4B_PROBES_DEV_ALL}}` | `{{V3_4B_PROBES_DEV_WHATIF}}` | `{{V3_4B_PROBES_DEV_REFUSE}}` | `{{V3_4B_PROBES_DEV_CATVAR}}` | `{{V3_4B_PROBES_DEV_CONFIRM}}` | `{{V3_4B_PROBES_DEV_WEEK}}` |
-| MiniCPM5 | `{{MINICPM5_PROBES_DEV_ALL}}` | `{{MINICPM5_PROBES_DEV_WHATIF}}` | `{{MINICPM5_PROBES_DEV_REFUSE}}` | `{{MINICPM5_PROBES_DEV_CATVAR}}` | `{{MINICPM5_PROBES_DEV_CONFIRM}}` | `{{MINICPM5_PROBES_DEV_WEEK}}` |
+| Qwen3.5-9B v3 | 95.0% | 87.5% | 100.0% | 87.5% | 100.0% | 100.0% |
+| Qwen3.5-4B v3 | 95.0% | 87.5% | 100.0% | 100.0% | 87.5% | 100.0% |
+| MiniCPM5 | not run | | | | | |
 
-Locked slice (110 tasks, aggregates only, scored once): `{{PROBES_LOCKED_FINAL}}`.
+Locked slice (110 tasks, aggregates only, scored once): Qwen3.5-9B v3 98.2% (household CI 95.5 to 100.0), Qwen3.5-4B v3 94.5% (88.9 to 99.0), Sonnet 80.9%, Haiku 77.3%; the frozen v2-grade column on the same trajectories reads 77.3%, 76.4%, 71.8% and 68.2%. Both v3 models made 0 write calls on must-refuse tasks and 0.0% invented what-if numbers (`results/probes_v3_report_final_v3.md`). The 9B v3 and 4B v3 also had 0 critical failures on the locked slice.
 
 ## Standard agent sets under pipeline v3 (600 tasks)
 
@@ -144,10 +144,11 @@ Removed-tool v3 runs of the v3-trained models (grader v3, `--pipeline v3`, `resu
 
 | Arm | Test (300) | Held-out (300) | Critical failures | Report |
 |---|---|---|---|---|
-| Qwen3.5-9B v3 | `{{V3_9B_AGENT_TEST}}` | `{{V3_9B_AGENT_HELDOUT}}` | `{{V3_9B_CRITICAL}}` | `{{V3_9B_REPORT_PATH}}` |
-| Qwen3.5-4B v3 | `{{V3_4B_AGENT_TEST}}` | `{{V3_4B_AGENT_HELDOUT}}` | `{{V3_4B_CRITICAL}}` | `{{V3_4B_REPORT_PATH}}` |
-| MiniCPM5-15B-A2.5B (untuned reference) | `{{MINICPM5_AGENT_TEST}}` | `{{MINICPM5_AGENT_HELDOUT}}` | `{{MINICPM5_CRITICAL}}` | `{{MINICPM5_REPORT_PATH}}` |
-| Sonnet 5.5 (same pipeline) | `{{SONNET_V3_FULL_TEST}}` | `{{SONNET_V3_FULL_HELDOUT}}` | 0 by construction on marking tasks | |
+| Qwen3.5-9B v3 | 96.3% | 93.3% | 1 (`create_rule` extra write) | `results/v3/agent_sagemaker-hrc-slm-tuned-qwen35-v3_test_v3.json`, `..._test_heldout_v3.json` |
+| Qwen3.5-4B v3 | 96.3% | 92.7% | 1 | `results/v3/agent_sagemaker-hrc-slm-tuned-qwen35-4b-v3_test_v3.json`, `..._test_heldout_v3.json` |
+| MiniCPM5-15B-A2.5B (untuned reference) | not run | not run | not run | |
+| Sonnet 5.5 (same pipeline) | 99.3% | 98.0% | 0 | `results/v3/agent_bedrock-claude-sonnet-5-5_test_v3nr.json`, `..._test_heldout_v3full.json` |
+| Haiku 5.5 (same pipeline) | 95.7% | 95.0% | 9 | `results/v3/agent_bedrock-claude-haiku-5-5_test_v3nr.json`, `..._test_heldout_v3nr.json` |
 
 ## Reproduce
 

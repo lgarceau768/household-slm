@@ -45,8 +45,8 @@ Gaps: Haiku 5.5 price confidence is medium; scale-to-zero cold starts are not pr
 | Teacher trajectories for sft_v3 (Bedrock) | $11.41 | [../plans/retrain-v3.md](../plans/retrain-v3.md) |
 | Pipeline-v3 agent eval: Bedrock Haiku and Sonnet | $14.07 | [../worklog.md](../worklog.md) |
 | Pipeline-v3 agent eval: Montreal endpoint (`ml.g6e.xlarge`, $2.6054/h) | about $3 | worklog |
-| Training v3 (`hrc-slm-qwen35-9b-v3`, `hrc-slm-qwen35-4b-v3`) | not billed as of 01:33; both were waiting for capacity. Estimate $10 to $13 for the 9B ([../plans/retrain-v3.md](../plans/retrain-v3.md)); `{{V3_9B_TRAIN_COST}}` `{{V3_4B_TRAIN_COST}}` | |
-| MiniCPM5 reference endpoint | estimate $5 to $6.5, cap $10 (not run); `{{MINICPM5_EVAL_COST}}` | [../plans/minicpm5-reference.md](../plans/minicpm5-reference.md) |
+| Training v3 (`hrc-slm-qwen35-9b-v3`, `hrc-slm-qwen35-4b-v3`) | Managed spot, us-west-2. 9B on `ml.g7e.2xlarge`: 7,459 s total, billable 4,846 s, about $5.66 (estimate was $10 to $13, [../plans/retrain-v3.md](../plans/retrain-v3.md)). 4B on `ml.g6e.xlarge`: 9,911 s, about $7.17 | worklog, `deploy/records/` |
+| MiniCPM5 reference endpoint | estimate $5 to $6.5, cap $10 (not run, nothing billed) | [../plans/minicpm5-reference.md](../plans/minicpm5-reference.md) |
 | HRC app on AWS | about $1.70/day | [production.md](production.md) |
 | Project total as of 2026-12-15 01:33 | about $165 (Bedrock $111.21, training $39.26, eval endpoints $7.57) | worklog |
 
@@ -65,7 +65,7 @@ The self-hosted figure is GPU $/hour x measured seconds per call (`serve/arm.py`
 with 8 concurrent requests; it falls with load and excludes idle time. The Claude figures are list price per token.
 
 Qwen3.5-9B v2c: measured at 1.52 s latency per categorize call at concurrency 8 and 10.19 s per agent task serially (`results/cost_curve.md`), $0.0047 per agent task on the g5.2xlarge price (`results/agent_report_qwen35.md`);
-pipeline-v3 Montreal runs cost $0.0041 per task at the g6e.xlarge price (`results/agent_report_pipeline_v3.md`). v3 models: `{{V3_9B_COST_PER_TASK}}`, `{{V3_4B_COST_PER_TASK}}`, `{{MINICPM5_COST_PER_TASK}}`.
+pipeline-v3 Montreal runs cost $0.0041 per task at the g6e.xlarge price (`results/agent_report_pipeline_v3.md`). Final pipeline v3, grader v3 (`results/v3/`), per 1k tasks: Sonnet $22 to $24, Haiku $1.2 to $1.3, Qwen3.5-9B v3 $4.3 to $4.7, Qwen3.5-4B v3 $3.5 to $3.7 (g5.2xlarge, eager mode). That is $0.0043 to $0.0047 per task for the 9B and $0.0035 to $0.0037 for the 4B. Median latency (concurrency 4): 9B about 10 s, 4B about 8 s, Claude about 2.8 s. MiniCPM5: not run.
 
 ## Break-even
 

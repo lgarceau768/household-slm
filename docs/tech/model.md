@@ -103,15 +103,15 @@ The v2c job crashed once at step 377 of 984 (probably GPU memory on a long agent
 
 | Job | Model | Instance | Status | Result |
 |---|---|---|---|---|
-| `hrc-slm-qwen35-9b-v3` | Qwen3.5-9B | `ml.g6e.2xlarge`, us-west-2 | launched 2026-12-15 01:00, waiting for capacity (nothing billed as of 01:33; duplicates in us-east-1 and on g7e were stopped at the operator's request, one job per model) | `{{V3_9B_TRAIN_STATUS}}`, time `{{V3_9B_TRAIN_HOURS}}`, cost `{{V3_9B_TRAIN_COST}}`, best dev eval_loss `{{V3_9B_DEV_LOSS}}` |
-| `hrc-slm-qwen35-4b-v3` | Qwen3.5-4B (size ablation, `configs/qwen3.5-4b.yaml`) | `ml.g6e.xlarge`, us-west-2 | same | `{{V3_4B_TRAIN_STATUS}}`, `{{V3_4B_TRAIN_HOURS}}`, `{{V3_4B_TRAIN_COST}}` |
-| MiniCPM5-2B (`configs/minicpm5-2b.yaml`) | tuned small model from the MiniCPM5 family | not started | | `{{MINICPM5_2B_TRAIN_STATUS}}` |
+| `hrc-slm-qwen35-9b-v3` | Qwen3.5-9B | `ml.g7e.2xlarge` (Blackwell), us-west-2, managed spot | on-demand jobs launched 2026-12-15 01:00 waited for capacity (1h45m on g6e with no GPU, nothing billed); the spot job got a GPU in about 5 minutes | trained; 7,459 s total, billable 4,846 s, about $5.66; best dev eval_loss not recorded here |
+| `hrc-slm-qwen35-4b-v3` | Qwen3.5-4B (size ablation, `configs/qwen3.5-4b.yaml`) | `ml.g6e.xlarge`, us-west-2, managed spot | same lesson | trained; 9,911 s (about 2.75 h), about $7.17 |
+| MiniCPM5-2B (`configs/minicpm5-2b.yaml`) | tuned small model from the MiniCPM5 family | not started | | not run |
 
 The 4B is a pure size ablation of the 9B (identical template, parser, data and hyperparameters; a test pins that only `model_name` differs). MiniCPM5-2B bundles the 15B chat template
 (`hrc_slm/train/templates/minicpm5.jinja`), because the 2B checkpoint's shipped template prints list arguments as Python reprs that the vLLM parser does not read ([../plans/model-bakeoff.md](../plans/model-bakeoff.md)).
 
 **Untuned reference: MiniCPM5-15B-A2.5B** (`openbmb/MiniCPM5-15B-A2.5B`, Apache-2.0, 15.0B parameters with 2.5B active, 30 GB bf16, revision `060a3266...`) replaced the Qwen4-35B-A3B reference after about ten capacity failures (operator D7).
-It needs vLLM 0.35.0 or newer, so it is served on the AWS vLLM DLC rather than LMI 31 (vLLM 0.33), on `ml.g6e.xlarge` ([../plans/minicpm5-reference.md](../plans/minicpm5-reference.md)). Not yet run: `{{MINICPM5_STATUS}}`.
+It needs vLLM 0.35.0 or newer, so it is served on the AWS vLLM DLC rather than LMI 31 (vLLM 0.33), on `ml.g6e.xlarge` ([../plans/minicpm5-reference.md](../plans/minicpm5-reference.md)). Not run: nothing started, no result.
 
 ## Other candidates (slated, not trained)
 

@@ -176,7 +176,7 @@ Results files: `results/categorize_bedrock-*_{base1,json1}.json` and `results/ca
 
 ## 8. Live test, pipeline v3, probes, no reimbursable tool (2026-12-14)
 
-All from results files and plans; nothing here is a v3-model result. v3 retrain results are placeholders (V3_9B_*, V3_4B_*, V3_9B_PROBES, V3_4B_PROBES, MINICPM5_RESULT, V3_NOREIMB_LIVE in the deck).
+All from results files and plans; the v3 retrain results (2026-12-15) are filled in below and in the deck; MiniCPM5 is not run (MINICPM5_RESULT stays "not run").
 
 - Live test findings (docs/plans/probes-v3.md): what-if reasoning error (invented grade projection and ratio), category-name miss ("Dining" vs "Dining & Bars"), correct refusals, week-scoped and confirmation-flow writes, figure check flagging correct sums (app-side, not a model failure).
 - Pipeline v3 alone, same Qwen3.5-9B (results/agent_report_pipeline_v3.md): agent test 89.0% and held-out 89.3% against the v2 control's 89.7% (seen) and 88.7% (held-out): flat. compare_months stays low (24.0% test, 50.0% held-out), so the fix is data (retrain v3), not the pipeline.
@@ -184,6 +184,10 @@ All from results files and plans; nothing here is a v3-model result. v3 retrain 
 - Probes-v3 dev slice, 80 task runs per arm (40 tasks under pipeline v2 and the gate-era v3): Haiku 70.0%, Sonnet 78.8%, Qwen3.5-9B 75.0% (CI 55.4 to 83.0). What-if 43.8 / 50.0 / 37.5%, refuse 65.0 / 75.0 / 60.0%. Criticals 6 / 0 / 0 (results/probes_v3_report_dev.md).
 - GPU capacity: the 5-type pool failed in us-west-2 and us-east-1; ca-central-1 came up in 12.3 min on ml.g6e.xlarge (deploy/startup-times.jsonl). The count of 4 failed attempts on slide 4 and 13 is from the main session's brief; decision-log "demo endpoint capacity" lists 3 tries in us-west-2 plus us-east-1 and does not give a total.
 - Retrain v3 (docs/plans/retrain-v3.md): data only; 13,157 categorization rows and 5,440 agent records; teacher spend $11.41; estimates before the run are in the plan and are not results.
+- v3 results (2026-12-15, results/ files; 9B v3 is the headline): synthetic 97.5% (CI 95.9 to 98.9) vs Haiku 95.5%, +2.0, meets; golden 95.4% (91.7 to 98.0) vs Sonnet + JSON 97.0%, -1.6, meets. Say in the notes that the v3 data design used aggregate golden error classes, so golden is not a clean held-out read, and that 835 Misata pool rows are in v3 training (Misata: 9B v3 96.0%, 4B v3 95.8%, Haiku 98.5%, v2 92.2%). Agent (final pipeline v3, grader v3), test / held-out: Sonnet 99.3 / 98.0 (0 critical), Haiku 95.7 / 95.0 (9), 9B v3 96.3 / 93.3 (1 critical, create_rule extra write), 4B v3 96.3 / 92.7 (1). Within 10 of Sonnet on both sets, but 1 critical where the bar says 0: "misses on 1 critical". v3 is one change in data and pipeline together.
+- Cost per 1k agent tasks: Sonnet $22 to $24, Haiku $1.2 to $1.3, 9B $4.3 to $4.7, 4B $3.5 to $3.7 (g5.2xlarge, eager); p50 latency 9B about 10 s, 4B about 8 s, Claude about 2.8 s (concurrency 4).
+- Probes v3 locked 110 (results/probes_v3_report_final_v3.md): 9B v3 98.2%, 4B v3 94.5%, Sonnet 80.9%, Haiku 77.3%; v2-grade column 77.3 / 76.4 / 71.8 / 68.2. 0 writes on must-refuse and 0% invented what-if numbers for both v3 models. No reimbursable tool, live: 9B 29 of 30, 4B 30 of 30, Sonnet 20 of 21 point to the app; none tried the removed tool.
+- Training (spot, us-west-2): 9B on ml.g7e.2xlarge 7,459 s (billable 4,846 s, about $5.66); 4B on ml.g6e.xlarge 9,911 s (about $7.17). Lesson: on-demand waited 1h45m with no GPU; spot got one in 5 minutes; Blackwell g7e trained faster.
 - Planned, nothing run: MiniCPM5-15B-A2.5B untuned reference (replaces Qwen4), Qwen3.5-4B then MiniCPM5-2B LoRA candidates (docs/plans/model-bakeoff.md, minicpm5-reference.md). Mac fallback: model download failed, no speed or quality number (docs/plans/mac-fallback.md).
 
 ## Slide deck (slides/index.html), reworked 2026-12-14 for a 5-minute talk plus a 10-minute demo / Q&A block
@@ -205,9 +209,9 @@ with notes. Slides 1 to 6 are the talk; slides 7 to 31 are backup for Q&A. Figur
 | 8 | Bar decision in full (v1, v2, Qwen3.5-9B) | backup |
 | 9 | Architecture: browser, CloudFront (HTTPS, basic auth), ALB (CloudFront only), ECS Fargate + EFS in us-west-2, cross-region SageMaker endpoint (ca-central-1 now); Terraform; endpoint on/off notice with recorded start time | backup |
 | 10 | Live-test findings (what-if reasoning error, category name miss, refusals, week and write probes, figure check) | backup |
-| 11 | Probe results, dev slice (Haiku, Sonnet, Qwen3.5-9B; v3 rows are placeholders) | backup |
+| 11 | Probe results, dev slice plus locked 110 for the v3 models (Haiku, Sonnet, Qwen3.5-9B, 9B v3, 4B v3) | backup |
 | 12 | Operator decision: no mark_reimbursable in the model (v2 grade, second scoring, v3 replay) | backup |
-| 13 | Retrain v3 and GPU capacity (placeholders for v3 9B and 4B results, MiniCPM5 reference planned) | backup |
+| 13 | Retrain v3 and GPU capacity (v3 9B and 4B results, spot training; MiniCPM5 reference not run) | backup |
 | 14 | Error analysis (v1 with Qwen3.5 numbers) | backup |
 | 15 | Qwen3.5-9B critical failures | backup |
 | 16 | Grader v1 vs v2, step guard | backup |
@@ -230,8 +234,8 @@ with notes. Slides 1 to 6 are the talk; slides 7 to 31 are backup for Q&A. Figur
 | 0:00 to 0:15 | 1 Title | What this is: one real app, small tuned model vs Claude |
 | 0:15 to 1:00 | 2 Problem | Two LLM jobs (categorize, tool-using agent with confirmed writes); hypothesis in the operator's words; why the cost question matters |
 | 1:00 to 1:50 | 3 Approach, decisions | Synthetic data + verified teacher trajectories, real data eval-only, bars first, grader fixes for every arm, cost as a curve, teardown discipline |
-| 1:50 to 3:10 | 4 What we tried | Two rows of six. Top (Dec 10 to 13): pick v1 missed, v2 (data not recipe), Qwen3.5-9B, encoder cascade. Bottom (Dec 14, after the live test): pipeline v3 and exact category names, no mark_reimbursable (operator), the probe set, the GPU capacity hunt, v3 retrain running (placeholders), MiniCPM5 planned |
-| 3:10 to 4:30 | 5 Results and cost | Bars table (no model clears every bar; Qwen3.5-9B closest), Haiku ties Sonnet + JSON at 1/25 price, break-even about 447k calls/month vs Sonnet |
+| 1:50 to 3:10 | 4 What we tried | Two rows of six. Top (Dec 10 to 13): pick v1 missed, v2 (data not recipe), Qwen3.5-9B, encoder cascade. Bottom (Dec 14, after the live test): pipeline v3 and exact category names, no mark_reimbursable (operator), the probe set, the GPU capacity hunt, v3 retrain results, the spot-training lesson (Dec 15), MiniCPM5 planned |
+| 3:10 to 4:30 | 5 Results and cost | Bars table (9B v3 meets synthetic, golden and both agent gaps, misses on 1 critical where the bar says 0; v2c, v2 and v1 shown for history), Haiku ties Sonnet + JSON at 1/25 price, break-even about 447k calls/month vs Sonnet |
 | 4:30 to 5:00 | 6 Demo hand-off | Three things you will see; synthetic household only |
 
 If running long, say only the bottom row of slide 4 plus v1 and Qwen3.5-9B. Never skip the bars table.
@@ -270,7 +274,7 @@ $0/h) and tell the operator.
 | What went wrong in the live test, and what did you change? | 10 |
 | How do the models do on the new probes (what-if, refusals, category names)? | 11 |
 | Why did you take mark_reimbursable away from the model? What does it do to the critical failures? | 12 |
-| What did v3 change, and did it work? (placeholders until the retrain is evaluated) | 13 |
+| What did v3 change, and did it work? | 13 |
 | Why is the endpoint in Montreal? How long does it take to start? | 9, 13 |
 | Is the model classifying "reimbursable" at all now? | 12 |
 | Where does it fail? Why is compare-months so low? | 14 |
