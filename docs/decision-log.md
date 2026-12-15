@@ -477,3 +477,14 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
 
 1. **D8 done.** `demo.hrc_fixture` now blanks `issuer_category` for the held-back merchants (8 rows); seed regenerated in HRC. A local seed into a temp DATA_DIR plus `recategorize` leaves exactly the 5 merchants (9 rows) uncategorized; HRC tests green (310 plus 2 new). The Dockerfile now copies `seed/demo` (docs/plans/hrc-dockerfile-seed.patch applied). Note: HRC's ISSUER_FALLBACK never contained those issuer values ("Merchandise", "Airfare", "Gas/Automotive"), so they were not categorized before either; the blanking removes the dependency.
 2. **D2 partly done.** HRC got `LLM_BASE_URL` for the sagemaker provider; `scripts/mac_fallback.sh` and docs/plans/mac-fallback.md written. The model download failed on this network (resets, about 0.1 MB/s), so no conversion, tokens/s, latency or 4-bit eval exists. The eval will use the existing `openai-compat:` arm. Nothing was started that is still running.
+
+## 2026-12-15 (overnight v3, main session)
+
+1. **Spot training is the default from now on**, with Blackwell g7e first, then g6e. On-demand found no capacity for
+   1h45m across two regions; spot got a GPU in 5 minutes. Checkpoints already sync to S3, so interruptions resume.
+2. **The probe locked slice was run once, after both v3 models were frozen**, for every arm (the plan's "one scored
+   comparison"). The dev slice had guided the v3 data design, so only the locked numbers are headline.
+3. **Haiku and Sonnet were re-run on the final pipeline v3** (after the mark_reimbursable removal) so all agent
+   comparisons use one pipeline and one grader; the earlier v3 runs stay as recorded.
+4. **Golden and Misata caveats are reported next to the numbers** (aggregate golden error classes informed the v3 data
+   design; 835 Misata pool rows are in v3 training).

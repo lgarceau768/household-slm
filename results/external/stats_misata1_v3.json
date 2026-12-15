@@ -1,0 +1,286 @@
+{
+  "ref": "bedrock:claude-haiku-5-5",
+  "reps": 2000,
+  "seed": 0,
+  "arms": {
+    "bedrock:claude-haiku-5-5+json": {
+      "n": 2000,
+      "accuracy": 0.9835,
+      "ci95": [
+        0.9758408337280909,
+        0.9897076986414162
+      ],
+      "merchant_macro_accuracy": 0.9828597203428057,
+      "n_clusters": 1478,
+      "strata": {
+        "seen": {
+          "n": 63,
+          "accuracy": 0.9841269841269841
+        },
+        "strict_unseen": {
+          "n": 1766,
+          "accuracy": 0.9824462061155153
+        },
+        "non_merchant": {
+          "n": 171,
+          "accuracy": 0.9941520467836257
+        }
+      },
+      "invalid_rate": 0.0
+    },
+    "bedrock:claude-haiku-5-5": {
+      "n": 2000,
+      "accuracy": 0.9845,
+      "ci95": [
+        0.9779448621553885,
+        0.9900575614861329
+      ],
+      "merchant_macro_accuracy": 0.98484921708873,
+      "n_clusters": 1478,
+      "strata": {
+        "seen": {
+          "n": 63,
+          "accuracy": 0.9841269841269841
+        },
+        "strict_unseen": {
+          "n": 1766,
+          "accuracy": 0.9830124575311439
+        },
+        "non_merchant": {
+          "n": 171,
+          "accuracy": 1.0
+        }
+      },
+      "invalid_rate": 0.001
+    },
+    "bedrock:claude-sonnet-5-5+json": {
+      "n": 2000,
+      "accuracy": 0.984,
+      "ci95": [
+        0.9775280898876404,
+        0.9902491874322861
+      ],
+      "merchant_macro_accuracy": 0.9832987261443702,
+      "n_clusters": 1478,
+      "strata": {
+        "seen": {
+          "n": 63,
+          "accuracy": 0.9841269841269841
+        },
+        "strict_unseen": {
+          "n": 1766,
+          "accuracy": 0.9824462061155153
+        },
+        "non_merchant": {
+          "n": 171,
+          "accuracy": 1.0
+        }
+      },
+      "invalid_rate": 0.0
+    },
+    "bedrock:claude-sonnet-5-5": {
+      "n": 2000,
+      "accuracy": 0.9575,
+      "ci95": [
+        0.941747572815534,
+        0.9697570649479424
+      ],
+      "merchant_macro_accuracy": 0.9618417373190623,
+      "n_clusters": 1478,
+      "strata": {
+        "seen": {
+          "n": 63,
+          "accuracy": 0.9841269841269841
+        },
+        "strict_unseen": {
+          "n": 1766,
+          "accuracy": 0.9552661381653454
+        },
+        "non_merchant": {
+          "n": 171,
+          "accuracy": 0.9707602339181286
+        }
+      },
+      "invalid_rate": 0.026
+    },
+    "encoder:modernbert-base-v2": {
+      "n": 2000,
+      "accuracy": 0.621,
+      "ci95": [
+        0.5825663237682729,
+        0.659444182760245
+      ],
+      "merchant_macro_accuracy": 0.6406919209013099,
+      "n_clusters": 1478,
+      "strata": {
+        "seen": {
+          "n": 63,
+          "accuracy": 0.5396825396825397
+        },
+        "strict_unseen": {
+          "n": 1766,
+          "accuracy": 0.6036240090600227
+        },
+        "non_merchant": {
+          "n": 171,
+          "accuracy": 0.8304093567251462
+        }
+      },
+      "invalid_rate": 0.0
+    },
+    "sagemaker:hrc-slm-tuned-qwen35-4b-v3": {
+      "n": 2000,
+      "accuracy": 0.958,
+      "ci95": [
+        0.9327969711310933,
+        0.9780748663101604
+      ],
+      "merchant_macro_accuracy": 0.9755732142116629,
+      "n_clusters": 1478,
+      "strata": {
+        "seen": {
+          "n": 63,
+          "accuracy": 0.9841269841269841
+        },
+        "strict_unseen": {
+          "n": 1766,
+          "accuracy": 0.9586636466591166
+        },
+        "non_merchant": {
+          "n": 171,
+          "accuracy": 0.9415204678362573
+        }
+      },
+      "invalid_rate": 0.0
+    },
+    "sagemaker:hrc-slm-tuned-qwen35-v3": {
+      "n": 2000,
+      "accuracy": 0.9595,
+      "ci95": [
+        0.9351351351351351,
+        0.9768457841852337
+      ],
+      "merchant_macro_accuracy": 0.9748423291880165,
+      "n_clusters": 1478,
+      "strata": {
+        "seen": {
+          "n": 63,
+          "accuracy": 0.7142857142857143
+        },
+        "strict_unseen": {
+          "n": 1766,
+          "accuracy": 0.9665911664779162
+        },
+        "non_merchant": {
+          "n": 171,
+          "accuracy": 0.9766081871345029
+        }
+      },
+      "invalid_rate": 0.0
+    },
+    "sagemaker:hrc-slm-tuned-v2": {
+      "n": 2000,
+      "accuracy": 0.9225,
+      "ci95": [
+        0.8957934990439771,
+        0.944361649279682
+      ],
+      "merchant_macro_accuracy": 0.9405192386254505,
+      "n_clusters": 1478,
+      "strata": {
+        "seen": {
+          "n": 63,
+          "accuracy": 0.7301587301587301
+        },
+        "strict_unseen": {
+          "n": 1766,
+          "accuracy": 0.928652321630804
+        },
+        "non_merchant": {
+          "n": 171,
+          "accuracy": 0.9298245614035088
+        }
+      },
+      "invalid_rate": 0.0
+    }
+  },
+  "vs_ref": {
+    "bedrock:claude-haiku-5-5+json": {
+      "n": 2000,
+      "a_only_correct": 9,
+      "b_only_correct": 11,
+      "diff": -0.001,
+      "diff_ci": [
+        -0.0053106744556558685,
+        0.0033407572383073497
+      ],
+      "mcnemar_p": 0.8238029479980469
+    },
+    "bedrock:claude-sonnet-5-5+json": {
+      "n": 2000,
+      "a_only_correct": 20,
+      "b_only_correct": 21,
+      "diff": -0.0005,
+      "diff_ci": [
+        -0.007458710708577517,
+        0.007187350263536177
+      ],
+      "mcnemar_p": 1.0
+    },
+    "bedrock:claude-sonnet-5-5": {
+      "n": 2000,
+      "a_only_correct": 15,
+      "b_only_correct": 69,
+      "diff": -0.027,
+      "diff_ci": [
+        -0.04187946884576098,
+        -0.014854111405835544
+      ],
+      "mcnemar_p": 1.938192405161976e-09
+    },
+    "encoder:modernbert-base-v2": {
+      "n": 2000,
+      "a_only_correct": 9,
+      "b_only_correct": 736,
+      "diff": -0.3635,
+      "diff_ci": [
+        -0.40128968253968256,
+        -0.3259118900994789
+      ],
+      "mcnemar_p": 2.030434625572932e-204
+    },
+    "sagemaker:hrc-slm-tuned-qwen35-4b-v3": {
+      "n": 2000,
+      "a_only_correct": 24,
+      "b_only_correct": 77,
+      "diff": -0.0265,
+      "diff_ci": [
+        -0.05227743271221532,
+        -0.005420054200542005
+      ],
+      "mcnemar_p": 1.1806803494439654e-07
+    },
+    "sagemaker:hrc-slm-tuned-qwen35-v3": {
+      "n": 2000,
+      "a_only_correct": 27,
+      "b_only_correct": 77,
+      "diff": -0.025,
+      "diff_ci": [
+        -0.050505050505050504,
+        -0.006941230911614993
+      ],
+      "mcnemar_p": 9.701730804528467e-07
+    },
+    "sagemaker:hrc-slm-tuned-v2": {
+      "n": 2000,
+      "a_only_correct": 19,
+      "b_only_correct": 143,
+      "diff": -0.062,
+      "diff_ci": [
+        -0.08933129147524248,
+        -0.039495337356006584
+      ],
+      "mcnemar_p": 1.0322666531873826e-24
+    }
+  }
+}

@@ -103,3 +103,15 @@ reasons in [decision-log.md](decision-log.md), results and bar checks in [progre
   `hrc-slm-qwen35-4b-v3-spot` (g6e.xlarge) in us-west-2, max runtime 5 h, max wait 10 h, checkpoints to S3 so an
   interruption resumes. `scripts/runners/overnight_v3.sh` (JOB_REGION aware) deploys, evaluates and tears down each.
 - Sonnet pipeline-v3 held-out completed as runid test_heldout_v3full (300/300, $7.10).
+
+### Overnight results and clean-up (02:57 to 09:30)
+- 4B v3 trained on spot g6e.xlarge (9,911 s); 9B spot g6e.2xlarge and g6e.4xlarge hit EC2 capacity errors, 9B moved to
+  spot **g7e.2xlarge** and trained at about 5.4 s/step (7,459 s, 35% spot saving).
+- Runners deployed with the region/GPU fallback: 4B came up in ca-central-1 on g5.2xlarge, 9B in us-east-2 on
+  g5.2xlarge (us-west-2 had none; ca-central-1 quota taken by the 4B). Agent, probes (dev + locked), golden, synthetic,
+  Misata evals; both endpoints torn down (TEARDOWN OK).
+- Bedrock re-runs on the final pipeline: Sonnet test, Haiku test and held-out (`*_v3nr`); Sonnet held-out `_v3full`.
+- Results and caveats: [handoff-2026-12-15.md](handoff-2026-12-15.md).
+- Clean-up: no hrc-slm endpoints/configs/models/training in four regions; deleted stale us-east-2 alarms, stopped jobs'
+  S3 data/code, regional model copies, the ca-central-1 bucket created on 12-14. App scale-to-zero left for the
+  operator (needed a permission prompt).
