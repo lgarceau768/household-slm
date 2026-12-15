@@ -194,14 +194,38 @@ TOOLS: list[dict] = [
     ),
 ]
 
-TOOLS_BY_NAME: dict[str, dict] = {t["name"]: t for t in TOOLS}
-READ_TOOLS: frozenset[str] = frozenset(t["name"] for t in TOOLS if not t["write"])
-WRITE_TOOLS: frozenset[str] = frozenset(t["name"] for t in TOOLS if t["write"])
+# Offered only by pipeline v3 (tools_for("v3")); never part of TOOLS, so what pipeline v2 sends is unchanged. The
+# route is a pseudo-route: the sum runs in the simulator / the app's own code, not on an HRC endpoint.
+SUM_TOOL: dict = _tool(
+    "sum_transactions",
+    "Add up transactions by id and return the exact total. Use it whenever an answer needs a total over two or more "
+    "charges (a trip, a merchant, a date range, a month's category) instead of adding amounts yourself, and quote its "
+    "total.",
+    {
+        "ids": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "Transaction ids from search_transactions.",
+        },
+    },
+    ["ids"],
+    "LOCAL sum",
+    False,
+)
+V3_EXTRA_TOOLS: list[dict] = [SUM_TOOL]
+V3_ONLY_TOOLS: frozenset[str] = frozenset(t["name"] for t in V3_EXTRA_TOOLS)
+
+TOOLS_BY_NAME: dict[str, dict] = {t["name"]: t for t in [*TOOLS, *V3_EXTRA_TOOLS]}
+READ_TOOLS: frozenset[str] = frozenset(n for n, t in TOOLS_BY_NAME.items() if not t["write"])
+WRITE_TOOLS: frozenset[str] = frozenset(n for n, t in TOOLS_BY_NAME.items() if t["write"])
 
 
 def tools_for(pipeline: str = "v2") -> list[dict]:
-    """The tool list a pipeline offers. "v2" is TOOLS as recorded; "v3" corrects a description and drops the tools
-    in hrc_slm.tools.pipeline.REMOVED_TOOLS (mark_reimbursable). Argument schemas never change."""
+    """The tool list a pipeline offers. "v2" is TOOLS as recorded; "v3" corrects descriptions, drops the tools in
+    hrc_slm.tools.pipeline.REMOVED_TOOLS (mark_reimbursable) and appends V3_EXTRA_TOOLS (sum_transactions). The
+    argument schemas of the ten recorded tools never change."""
     if pipeline == "v2":
         return TOOLS
     from hrc_slm.tools import pipeline as p
@@ -212,7 +236,7 @@ def tools_for(pipeline: str = "v2") -> list[dict]:
         for (tool, arg), text in p.PARAM_DESCRIPTIONS.items():
             if tool == t["name"]:
                 t["input_schema"]["properties"][arg]["description"] = text
-    return out
+    return out + copy.deepcopy(V3_EXTRA_TOOLS)
 
 
 def to_anthropic_tools(pipeline: str = "v2") -> list[dict]:

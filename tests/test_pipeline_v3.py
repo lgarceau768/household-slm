@@ -252,13 +252,19 @@ def test_v2_is_the_default_and_unchanged(state):
 
 def test_v3_tool_descriptions_change_only_text_and_reach_the_arm(state):
     v3 = tools_for("v3")
-    assert [t["name"] for t in v3] == [t["name"] for t in TOOLS if t["name"] != "mark_reimbursable"]
+    recorded = [t for t in TOOLS if t["name"] != "mark_reimbursable"]
+    assert [t["name"] for t in v3] == [t["name"] for t in recorded] + ["sum_transactions"]
+    v3 = v3[:-1]  # sum_transactions is v3's only new tool; the ten recorded ones keep their schemas
     assert "mark_reimbursable" not in json.dumps(v3) and "mark_reimbursable" in json.dumps(TOOLS)
-    for a, b in zip([t for t in TOOLS if t["name"] != "mark_reimbursable"], v3, strict=True):
+    for a, b in zip(recorded, v3, strict=True):
         assert {k: v for k, v in a.items() if k != "description"} == {k: v for k, v in b.items() if k != "description"} or a["name"] == "search_transactions"  # fmt: skip
         assert a["input_schema"]["required"] == b["input_schema"]["required"]
     assert "Dining & Bars" in json.dumps(v3)
     assert "'Dining'" in json.dumps(TOOLS)  # the recorded v2 text is untouched
+    assert "sum the returned amounts yourself" in json.dumps(TOOLS) and "sum_transactions" not in json.dumps(
+        TOOLS
+    )
+    assert "sum the returned amounts yourself" not in json.dumps(v3)
     arm = Scripted([ChatTurn("ok", [], "end_turn")])
     ar.run_task(arm, task_for(state, "q"), pipeline="v3")
     assert arm.tool_pipeline == "v3"

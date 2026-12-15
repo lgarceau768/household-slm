@@ -1,7 +1,8 @@
-# Retrain v3.1: the create_rule fix (operator decision D11)
+# Retrain v3.1: the create_rule fix (operator decision D11) and the sum tool
 
 Status 2026-12-15: data, checks, tests and the runner are built and tested offline. **Nothing was launched** (AWS
-credentials were expired; no AWS, Bedrock or network call was made).
+credentials were expired; no AWS, Bedrock or network call was made). The first v3.1 run (create_rule only, job
+`hrc-slm-qwen35-9b-v31`) was stopped; v3.1 now includes the sum tool of section 6, and the job is `hrc-slm-qwen35-9b-v31s`.
 
 ## 1. What fails (evidence, results/v3/)
 
@@ -69,8 +70,81 @@ the training job if the script exits early; `KEEP_JOB=1` prevents that). Env: `J
 
 ## 5. Not covered
 
-- Probes, golden, synthetic and Misata are not re-run: the categorization rows are identical to v3, but the model
-  weights change, so those v3 numbers describe the v3 model, not v3.1. Re-run them only if v3.1 becomes the headline.
+- Golden, synthetic and Misata are not re-run: the categorization rows are identical to v3, but the model weights change,
+  so those v3 numbers describe the v3 model, not v3.1. Re-run them only if v3.1 becomes the headline. (The locked probes
+  are now re-run, section 6.)
 - The 4B was not retrained (D11 names the 9B).
 - Two failures (Oscar Health, Kate Spade) are not extra writes but a count mismatch from the same default-field cause;
   the same data change should fix them. If a critical remains after v3.1, read its trace before another data pass.
+
+## 6. The sum tool (operator, 2026-12-15: "add the sum tool to v3.1")
+
+**What fails.** The v3 9B and 4B models add long lists of amounts themselves: reimb_trip trip totals 16/23 and 11/23,
+compare_months, composite, probe_week date-range sums. Claude gets about 97% on the same tasks. A model should pick the
+charges and code should add them (principle: models propose, code verifies).
+
+**The tool.** `sum_transactions`, read-only (`hrc_slm/tools/schema.py` `SUM_TOOL`, pseudo-route `LOCAL sum`):
+
+- description: "Add up transactions by id and return the exact total. Use it whenever an answer needs a total over two or
+  more charges (a trip, a merchant, a date range, a month's category) instead of adding amounts yourself, and quote its
+  total."
+- input `{ids: string[]}`, 1 to 200 ids from search_transactions; result `{count, total, missing_ids, items[{id, date,
+  merchant, amount}]}`. `total` is the sum of `amount` rounded to cents with the sign of the search amounts (spending
+  is negative). Unknown ids (and ids dated after today, which search never shows) go to `missing_ids` and are not summed;
+  a repeated id counts once.
+- Pipeline: offered by `tools_for("v3")` (appended last), never by v2: `TOOLS`, `to_openai_tools()` and what v2 sends are
+  byte-identical to the recorded runs, and a v2 call to it is an unknown-tool error. v3's search_transactions description
+  now ends "...; to total two or more of the returned charges, pass their ids to sum_transactions instead of adding amounts
+  yourself." (the v2 text, "sum the returned amounts yourself", is untouched). The system prompt is unchanged.
+- Grader v3 / step guard / format checks: a read tool, so no write, no critical, no unexpected write; its total grounds a
+  figure in the answer (its item amounts are exact-only, like a single charge); the guard only blocks an identical repeat.
+
+**Data** (`scripts/make_sum_v31.py`, deterministic, no teacher call, no cost; `build_sft_v3.py build --v31`):
+
+(a) Transform of existing v3 trajectories (legacy, v3 teacher and retry demos): where the final answer states a total that
+    is the sum of two or more amounts from earlier search results (and not a number a tool returned, a single amount, or a
+    difference), an assistant turn with `sum_transactions` (ids of those rows) and its simulated result is inserted before
+    the final answer; two totals in one answer give one parallel turn. A whole-dollar figure that disagrees with the tool
+    total by rounding is rewritten to the tool total. More than 200 ids, or rows without ids: record dropped. Trajectories
+    with a create_rule are left alone (v3.1 allows no call after an executed rule).
+(b) Template trajectories on train households (seeds from 97,000), each produced by `run_task` (pipeline v3) with a
+    scripted arm and the teacher filter: trip totals (the reimbursable total of a work trip, the way reimb_trip asks, and
+    the spend total of any trip: get_plan, search the trip dates, sum), merchant totals over a month, category totals over a
+    date range (Monday through today, since Monday, last 7 or 14 days, between two dates), and month-versus-month category
+    differences (two one-month searches, two sums, the answer quotes both tool totals and the one subtraction; skipped when a
+    budget line tracks the category, where v3 teaches the report card).
+
+**Counts** (`data/sft_v31`, rebuilt 2026-12-15):
+
+| | train | dev |
+|---|---|---|
+| records | 19,154 (v3.1 create_rule only: 18,754; v3: 18,597) | 982 |
+| agent records | 5,997 | 353 |
+| existing trajectories transformed / left unchanged / dropped | 782 / 4,495 / 0 | 38 / 245 / 0 |
+| sum templates: trip / merchant / range / compare | 100 / 100 / 100 / 100 | 10 / 10 / 10 / 10 |
+| create_rule: legacy dropped / templates | 163 / 320 | 2 / 30 |
+| records with a sum_transactions call | 1,182 (251 with two parallel sums) | 78 |
+
+**Checks** (`build_sft_v3.py check --v31`, exit 0): everything in section 3, plus `check_sums`: every sum call's result equals
+the sum of the rows it names (count, signed total to the cent, no missing id), its ids all come from an earlier search of
+the same record, every v3.1 agent record offers the tool, the final answer quotes the tool total, at least 300 train
+records use it, and no template record uses a test, held-out or probe merchant (88 excluded) or question (576 excluded);
+template households are train seeds (the general check covers the seed range). The 47 conversations over the 16k-token
+estimate are unchanged in kind from v3 (training drops their long final turns).
+
+## 7. Run it (changed)
+
+`scripts/runners/v31.sh` (job `hrc-slm-qwen35-9b-v31s`, same g7e spot config): after test and held-out it runs the locked
+probes set (`--tasks data/agent/tasks_probes_v3_locked.jsonl --runid probes-v3-locked-v31`, results in `results/`) because
+probe_week depends on sums, then `report_agent.py` (9B v3.1 against 9B v3 and Sonnet) and `report_probes_v3.py --final`
+over every saved locked run. Security fix: before a regional `aws s3 sync` to `sagemaker-$R-$ACCOUNT` it runs
+`aws s3api head-bucket --bucket ... --expected-bucket-owner $ACCOUNT --region $R`, and skips the region when the check or the
+sync fails. `DRY_RUN=1` still prints the plan without credentials.
+
+## 8. Caveats
+
+- v3's tool list and the search description changed, so the earlier v3 runs (no sum tool) are not byte-reproducible under
+  the new pipeline v3; v2 is. Compare v3.1 with the recorded v3 numbers as a before/after of model plus tool, not of the
+  model alone.
+- The HRC app's tool schema (`apps/server/src/llm/hrc-tool-schemas.ts`) must get the same sum_transactions tool and the
+  same search_transactions sentence before this model is used there.

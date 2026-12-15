@@ -1,4 +1,4 @@
-"""Executes the 10 agent tools against a synthetic household state (see household.py).
+"""Executes the 10 agent tools (and v3's sum_transactions) against a synthetic household state (see household.py).
 
 HouseholdSim(state, today=None).execute(tool_name, arguments) returns a JSON-serializable dict. Errors (unknown
 tool, arguments that violate the tool's JSON schema, unknown ids or categories) come back as {"error": "..."}.
@@ -75,6 +75,25 @@ def validate(value: Any, schema: dict, path: str = "arguments") -> str | None:
             if "items" in schema and (err := validate(v, schema["items"], f"{path}[{i}]")):
                 return err
     return None
+
+
+def sum_result(lookup: dict[str, dict], ids: list[str]) -> dict:
+    """The sum_transactions result for ids. lookup maps a transaction id to {id, date, merchant, amount}. Unknown ids
+    go to missing_ids and are not summed; a repeated id counts once. total keeps the sign of the amounts
+    (spending is negative), rounded to cents."""
+    items, missing = [], []
+    for i in dict.fromkeys(ids):
+        row = lookup.get(i)
+        if row is None:
+            missing.append(i)
+        else:
+            items.append({"id": i, "date": row["date"], "merchant": row["merchant"], "amount": row["amount"]})
+    return {
+        "count": len(items),
+        "total": r2(sum(x["amount"] for x in items)),
+        "missing_ids": missing,
+        "items": items,
+    }
 
 
 class HouseholdSim:
@@ -269,6 +288,19 @@ class HouseholdSim:
                 for r in shown
             ],
         }
+
+    def _sum_transactions(self, ids: list[str]) -> dict:
+        lookup = {
+            r["id"]: {
+                "id": r["id"],
+                "date": r["date"],
+                "merchant": r["merchant_group"],
+                "amount": r["amount"],
+            }
+            for r in self.rows
+            if r["date"] <= self.today  # search never shows future rows, so neither does the sum
+        }
+        return sum_result(lookup, ids)
 
     def _get_budget(self) -> dict:
         keys = ("item", "kind", "target", "prorated", "match", "expected_day", "donor", "relief_recipient", "personal_funded_by", "subtotal_of")  # fmt: skip

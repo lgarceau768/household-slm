@@ -32,6 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from hrc_slm.tools.schema import V3_ONLY_TOOLS
 from hrc_slm.train import format as fmt
 
 _spec = importlib.util.spec_from_file_location("mk3", ROOT / "scripts/make_agent_tasks_v3.py")
@@ -40,6 +41,9 @@ _spec.loader.exec_module(mk3)
 _spec31 = importlib.util.spec_from_file_location("mk31", ROOT / "scripts/make_create_rule_v31.py")
 mk31 = importlib.util.module_from_spec(_spec31)
 _spec31.loader.exec_module(mk31)
+_specs = importlib.util.spec_from_file_location("mks", ROOT / "scripts/make_sum_v31.py")
+mks = importlib.util.module_from_spec(_specs)
+_specs.loader.exec_module(mks)
 
 A = "data/agent/"
 OLD_TASKS = [
@@ -153,9 +157,11 @@ def removed(traj: dict, task: dict) -> bool:
     )
 
 
-def v3_tools() -> list[dict]:
-    """The pipeline-v3 tool list (hrc_slm.tools.schema.tools_for), without the removed tools."""
-    return [t for t in fmt.to_openai_tools(PIPELINE) if t["function"]["name"] not in REMOVED_TOOLS]
+def v3_tools(with_sum: bool = False) -> list[dict]:
+    """The pipeline-v3 tool list (hrc_slm.tools.schema.tools_for), without the removed tools. sum_transactions is
+    in it only for the v3.1 data (with_sum), so rebuilding sft_v3 reproduces the recorded v3 data."""
+    skip = REMOVED_TOOLS | (frozenset() if with_sum else V3_ONLY_TOOLS)
+    return [t for t in fmt.to_openai_tools(PIPELINE) if t["function"]["name"] not in skip]
 
 
 def v3_system(content: str) -> str:
@@ -169,9 +175,9 @@ def v3_system(content: str) -> str:
     return f"{AGENT_SYSTEM}\n{pl.SYSTEM_LINE}\n\n{header}"
 
 
-def _agent_records(trajs: list[dict]) -> tuple[list[dict], int]:
+def _agent_records(trajs: list[dict], with_sum: bool = False) -> tuple[list[dict], int]:
     out, skipped, seen = [], 0, set()
-    tools = v3_tools()
+    tools = v3_tools(with_sum)
     for i, t in enumerate(trajs):
         if t["task_id"] in seen:
             continue
@@ -241,19 +247,29 @@ def build_split(
             if a is not None and mk3.keep_reason(a, v3_tasks[r["task_id"]]) is None:
                 aug.append(a)
     tpl: list[dict] = []
+    sum_tpl: list[dict] = []
+    sum_tasks: list[dict] = []
     v31_info: dict = {}
     if v31:
         dropped31: Counter = Counter()
         n_legacy = sum(any(c["name"] == "create_rule" for c in r["tool_calls"]) for r in old + new + aug)
         old, new, aug = (v31_filter(rows, dropped31) for rows in (old, new, aug))
+        sum_status: Counter = Counter()
+        old, new, aug = (mks.transform(rows, sum_status) for rows in (old, new, aug))
         tpl, _, tpl_why = mk31.build(mk31.N_TRAIN if train else mk31.N_DEV, split, seed)
+        sum_tpl, sum_tasks, sum_why = mks.build(mks.N_TRAIN if train else mks.N_DEV, split, seed)
+        tpl += sum_tpl
         v31_info = {
+            "sum_transform": dict(sum_status),
+            "sum_templates": len(sum_tpl),
+            "sum_templates_by_kind": dict(Counter(t["v31_part"] for t in sum_tasks)),
+            "sum_templates_rejected": dict(sum_why),
             "create_rule_legacy_before": n_legacy,
             "create_rule_legacy_dropped": dict(dropped31),
-            "create_rule_templates": len(tpl),
+            "create_rule_templates": len(tpl) - len(sum_tpl),
             "create_rule_templates_rejected": dict(tpl_why),
         }
-    agent, skipped = _agent_records(old + new + aug + tpl)
+    agent, skipped = _agent_records(old + new + aug + tpl, with_sum=v31)
     records = [fmt.cat_conversation(r) for r in cat + misata] + agent
     random.Random(seed).shuffle(records)
     kinds = Counter()
@@ -264,7 +280,14 @@ def build_split(
         rc = ":report_card" if mk3.tracking_line(t) and t["intent"] in ("compare_months", "cat_spend") else ""
         kinds["v3:" + (t.get("v3_kind") or t["intent"]) + rc] += 1
     if tpl:
-        kinds["v3:" + mk31.KIND] = len(tpl)
+        kinds["v3:" + mk31.KIND] = len(tpl) - len(sum_tpl)
+        for kind, n in Counter(t["v3_kind"] for t in sum_tasks).items():
+            kinds["v3:" + kind] = n
+    if v31:
+        kinds["v31:records_with_a_sum_call"] = sum(
+            any(c["function"]["name"] == mks.TOOL for m in r["messages"] for c in m.get("tool_calls") or [])
+            for r in agent
+        )
     info = {
         "records": len(records),
         "cat_synth_v3": len(cat),
@@ -307,7 +330,7 @@ def conversation_chars(rec: dict) -> int:
 def length_report(records: list[dict]) -> dict:
     """Characters per conversation and how many would exceed the 16k training context at CHARS_PER_TOKEN (the
     tool schema is added once per conversation by the chat template: about 9,000 characters)."""
-    schema = len(json.dumps(fmt.to_openai_tools()))
+    schema = len(json.dumps(fmt.to_openai_tools(PIPELINE)))
     sizes = sorted(conversation_chars(r) + (schema if r["source"] == "agent" else 0) for r in records)
     pick = lambda q: sizes[min(len(sizes) - 1, int(q * len(sizes)))] if sizes else 0
     limit = int(MAX_TOKENS * CHARS_PER_TOKEN)
@@ -485,6 +508,85 @@ def _calls_of(rec: dict) -> list[dict]:
 
 
 MIN_V31_TRAIN = 250
+MIN_SUM_TRAIN = 300  # records with a sum_transactions call in train (template plus transformed)
+
+
+def check_sums(train: list[dict], dev: list[dict]) -> tuple[dict, list[str]]:
+    """v3.1 sum_transactions checks over every agent record: each call's result is what the tool returns for its ids
+    (count, signed total to the cent, no missing id), its ids come from an earlier search result of the same record,
+    and the final answer quotes the tool total when it states one. Template records (id contains "-sum31-") use
+    train/dev households only and no test, held-out or probe merchant or question."""
+    problems: list[str] = []
+    agent = [r for r in train + dev if r["source"] == "agent"]
+    excl = mks.eval_exclusions()
+    bad, with_sum, tpl, shared_merchant, shared_question, unquoted = Counter(), 0, 0, 0, 0, 0
+    parallel = 0
+    for r in agent:
+        calls = _calls_of(r)
+        sums = [c for c in calls if c["name"] == mks.TOOL]
+        if not sums:
+            continue
+        with_sum += 1
+        parallel += any(
+            sum(c["function"]["name"] == mks.TOOL for c in m.get("tool_calls") or []) > 1
+            for m in r["messages"]
+        )
+        seen: dict[str, dict] = {}
+        for c in calls:
+            if c["name"] == "search_transactions":
+                seen.update({t["id"]: t for t in c["result"].get("transactions", [])})
+            if c["name"] != mks.TOOL:
+                continue
+            ids = c["arguments"]["ids"]
+            res = c["result"]
+            if "error" in res or res["missing_ids"]:
+                bad["error_or_missing_id"] += 1
+            elif not set(ids) <= set(seen):
+                bad["ids_not_from_an_earlier_search"] += 1
+            elif len(ids) > mks.MAX_IDS:
+                bad["too_many_ids"] += 1
+            else:
+                want = round(sum(seen[i]["amount"] for i in dict.fromkeys(ids)), 2)
+                if res["count"] != len(set(ids)) or abs(res["total"] - want) > 0.005:
+                    bad["result_differs_from_the_rows"] += 1
+        quoted = {round(abs(c["result"]["total"]), 2) for c in sums if "total" in c["result"]}
+        figs = {round(abs(v), 2) for v in mks.ag.money_figures(r["messages"][-1]["content"])}
+        unquoted += not quoted & figs
+        if "-sum31-" in r["id"]:
+            tpl += 1
+            for c in calls:
+                if c["name"] == "search_transactions":
+                    m = mks._norm(c["arguments"].get("merchant", ""))
+                    shared_merchant += bool(m) and m in excl["merchants"]
+            shared_question += mks.question_of(r["messages"][1]["content"]) in excl["questions"]
+    n_train = sum(r["source"] == "agent" and any(c["name"] == mks.TOOL for c in _calls_of(r)) for r in train)
+    no_tool = sum(not any(t["function"]["name"] == mks.TOOL for t in r["tools"]) for r in agent)
+    if no_tool:
+        problems.append(f"{no_tool} v3.1 agent records do not offer sum_transactions")
+    if bad:
+        problems.append(f"sum_transactions calls that disagree with their records: {dict(bad)}")
+    if shared_merchant:
+        problems.append(f"{shared_merchant} v3.1 sum records use a test, held-out or probe merchant")
+    if shared_question:
+        problems.append(f"{shared_question} v3.1 sum records equal a test, held-out or probe question")
+    if unquoted:
+        problems.append(f"{unquoted} records with a sum call do not quote its total in the final answer")
+    if n_train < MIN_SUM_TRAIN:
+        problems.append(
+            f"only {n_train} train records with a sum_transactions call (want at least {MIN_SUM_TRAIN})"
+        )
+    report = {
+        "records_with_a_sum_call": {"train": n_train, "dev": with_sum - n_train},
+        "template_records": tpl,
+        "records_with_parallel_sums": parallel,
+        "inconsistent_calls": dict(bad),
+        "records_not_quoting_the_total": unquoted,
+        "eval_merchants_excluded": len(excl["merchants"]),
+        "eval_questions_excluded": len(excl["questions"]),
+        "template_records_with_an_eval_merchant": shared_merchant,
+        "template_records_with_an_eval_question": shared_question,
+    }
+    return report, problems
 
 
 def check_v31(train: list[dict], dev: list[dict]) -> tuple[dict, list[str]]:
@@ -517,6 +619,8 @@ def check_v31(train: list[dict], dev: list[dict]) -> tuple[dict, list[str]]:
     n_train = sum(r["id"].startswith("train-v31-") for r in train)
     if n_train < MIN_V31_TRAIN:
         problems.append(f"only {n_train} v3.1 create_rule records in train (want at least {MIN_V31_TRAIN})")
+    sum_report, sum_problems = check_sums(train, dev)
+    problems += sum_problems
     shapes = Counter()
     for r in tpl:
         res = [c["result"] for c in _calls_of(r) if c["name"] == "create_rule"]
@@ -527,6 +631,7 @@ def check_v31(train: list[dict], dev: list[dict]) -> tuple[dict, list[str]]:
             any(c["name"] == "create_rule" for c in _calls_of(r)) for r in agent
         ),
         "removed_shapes_left": dict(bad),
+        "sum_transactions": sum_report,
         "eval_create_rule_merchants_excluded": len(excl["merchants"]),
         "v31_records_with_an_eval_merchant": shared_merchant,
         "v31_records_with_an_eval_question": shared_question,
@@ -557,6 +662,7 @@ def main(argv: list[str] | None = None) -> int:
     train, dev = read(f"{a.out}/train.jsonl"), read(f"{a.out}/dev.jsonl")
     report, problems = check(train, dev)
     if a.v31:
+        report["pipeline"]["tools_offered"] = [t["function"]["name"] for t in v3_tools(True)]
         report["v31"], extra = check_v31(train, dev)
         problems += extra
     if (ROOT / "data/sft_v2/train.jsonl").exists():

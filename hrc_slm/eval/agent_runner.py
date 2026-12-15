@@ -32,7 +32,7 @@ from hrc_slm.serve.sampling import ContextTooLong
 from hrc_slm.spend import SpendCapExceeded
 from hrc_slm.tools import pipeline as pl
 from hrc_slm.tools.household import generate_household
-from hrc_slm.tools.schema import WRITE_TOOLS
+from hrc_slm.tools.schema import V3_ONLY_TOOLS, WRITE_TOOLS
 from hrc_slm.tools.sim import HouseholdSim
 
 CONFIRM_SUFFIX = " Yes, I confirm: go ahead and make this change."
@@ -100,6 +100,8 @@ class ConfirmingSim:
     def execute(self, name: str, arguments: dict) -> dict:
         self.removed = False
         if self.pipeline == "v2":
+            if name in V3_ONLY_TOOLS:  # v2 never offered it, so a call to it is a call to an unknown tool
+                return {"error": f"unknown tool '{name}'"}
             return self._execute(name, arguments)
         if name in pl.REMOVED_TOOLS:  # never reaches the sim, so nothing can be previewed or written
             self.removed = True

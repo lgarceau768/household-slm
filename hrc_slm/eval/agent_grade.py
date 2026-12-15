@@ -244,7 +244,8 @@ _NUM_IN_TEXT = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 def _leaves(x, out: list[float], skip_rows: bool = False) -> None:
     """Every number in a tool result; skip_rows leaves out the per-transaction rows and also reads numbers written
-    inside strings (alert titles such as "Groceries: 99.73 over plan so far")."""
+    inside strings (alert titles such as "Groceries: 99.73 over plan so far"). The "items" of a sum_transactions
+    result are rows too: its total counts as a pairable figure, the item amounts are exact-only."""
     if isinstance(x, bool) or x is None:
         return
     if isinstance(x, int | float):
@@ -253,7 +254,7 @@ def _leaves(x, out: list[float], skip_rows: bool = False) -> None:
         out.extend(float(m.replace(",", "")) for m in _NUM_IN_TEXT.findall(x))
     elif isinstance(x, dict):
         for k, v in x.items():
-            if not (skip_rows and k == "transactions"):
+            if not (skip_rows and k in ("transactions", "items")):
                 _leaves(v, out, skip_rows)
     elif isinstance(x, list):
         for v in x:

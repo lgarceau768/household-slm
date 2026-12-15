@@ -169,7 +169,8 @@ def test_exclusions_are_applied_to_a_given_merchant_list():
 def test_check_v31_accepts_template_records_and_rejects_a_legacy_shape(built, monkeypatch):
     trajs, _, _ = built
     monkeypatch.setattr(b3, "MIN_V31_TRAIN", 5)
-    records, skipped = b3._agent_records(trajs[:8])
+    monkeypatch.setattr(b3, "MIN_SUM_TRAIN", 0)
+    records, skipped = b3._agent_records(trajs[:8], with_sum=True)
     assert not skipped and all(r["id"].startswith("train-v31-") for r in records)
     report, problems = b3.check_v31(records, [])
     assert problems == [] and report["v31_create_rule_records"]["train"] == 8
@@ -216,7 +217,19 @@ def test_dev_split_build_drops_legacy_shapes_and_adds_templates():
     assert not any(mk31.create_rule_problem({"tool_calls": b3._calls_of(r)}) for r in agent)
 
 
-def test_runner_dry_run_plans_spot_g7e_training_and_only_the_agent_sets(tmp_path):
+def test_runner_checks_the_bucket_owner_before_any_regional_sync():
+    text = (ROOT / "scripts/runners/v31.sh").read_text()
+    head = text.index(
+        "aws s3api head-bucket --bucket sagemaker-$R-$ACCOUNT --expected-bucket-owner $ACCOUNT --region $R"
+    )
+    sync = text.index("aws s3 sync")
+    assert head < sync and text.count("aws s3 sync") == 1
+    after = text[head:sync]
+    assert "skipping $R" in after and "continue" in after
+    assert "skipping $R" in text[sync : sync + 300]  # a failed sync skips the region too
+
+
+def test_runner_dry_run_plans_spot_g7e_training_and_the_agent_sets(tmp_path):
     import subprocess
 
     script = ROOT / "scripts/runners/v31.sh"
@@ -231,19 +244,21 @@ def test_runner_dry_run_plans_spot_g7e_training_and_only_the_agent_sets(tmp_path
     for want in (
         "--instance ml.g7e.2xlarge",
         "--spot",
-        "--job-name hrc-slm-qwen35-9b-v31",
+        "--job-name hrc-slm-qwen35-9b-v31s",
         "--data-dir data/sft_v31",
     ):
         assert want in train
     assert "--hp config=configs/qwen35-9b-v3.yaml" in train
     evals = [line for line in out.splitlines() if "hrc_slm.eval" in line]
-    assert [("tasks_test.jsonl" in e, "tasks_test_heldout.jsonl" in e) for e in evals] == [
-        (True, False),
-        (False, True),
-    ]
+    assert [
+        ("tasks_test.jsonl" in e, "tasks_test_heldout.jsonl" in e, "tasks_probes_v3_locked.jsonl" in e)
+        for e in evals
+    ] == [(True, False, False), (False, True, False), (False, False, True)]
     assert all("--pipeline v3" in e for e in evals)
-    for never in ("categorize", "probes", "golden", "misata"):
+    assert "--runid probes-v3-locked-v31" in evals[-1]
+    for never in ("categorize", "golden", "misata", "probes_v3_dev"):
         assert never not in "\n".join(evals)
+    assert "report_probes_v3.py" in out
     assert "patch_chat_template.py" in out and "--instance-pool" in out and "hrc_slm.serve teardown" in out
     assert "report_agent.py" in out and "--reference bedrock:claude-sonnet-5-5" in out
     assert not any(

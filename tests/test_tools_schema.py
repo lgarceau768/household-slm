@@ -2,14 +2,17 @@ from hrc_slm.tools import schema as s
 
 
 def test_ten_tools_partitioned():
-    assert len(s.TOOLS) == 10
+    assert (
+        len(s.TOOLS) == 10
+    )  # what pipeline v2 sends; v3 adds sum_transactions (tests/test_sum_transactions.py)
     assert s.READ_TOOLS | s.WRITE_TOOLS == set(s.TOOLS_BY_NAME)
     assert not (s.READ_TOOLS & s.WRITE_TOOLS)
-    assert len(s.READ_TOOLS) == 6 and len(s.WRITE_TOOLS) == 4
+    assert len(s.READ_TOOLS) == 7 and len(s.WRITE_TOOLS) == 4
+    assert s.READ_TOOLS - {t["name"] for t in s.TOOLS} == {"sum_transactions"}
 
 
 def test_schemas_strict():
-    for t in s.TOOLS:
+    for t in [*s.TOOLS, *s.V3_EXTRA_TOOLS]:
         sch = t["input_schema"]
         assert sch["additionalProperties"] is False
         assert set(sch["required"]) <= set(sch["properties"])

@@ -1,22 +1,25 @@
 #!/bin/bash
-# v3.1 (operator decision D11): retrain the 9B on data/sft_v31 (create_rule fix) on managed SPOT g7e, then re-run ONLY
-# the agent sets (test + held-out) with pipeline v3 and grader v3, write the report, tear everything down.
+# v3.1 (operator decision D11 + the sum tool): retrain the 9B on data/sft_v31 (create_rule fix and sum_transactions) on
+# managed SPOT g7e, then re-run the agent sets (test + held-out) and the locked probes with pipeline v3 (which offers
+# sum_transactions) and grader v3, write the reports, tear everything down.
 #
-#   scripts/runners/v31.sh            run it (billed: spot training about $6, eval endpoint about $2)
+#   scripts/runners/v31.sh            run it (billed: spot training about $6, eval endpoint about $3)
 #   DRY_RUN=1 scripts/runners/v31.sh  print every command it would run; touches nothing, needs no credentials
 #
 # Steps: 0 offline checks (data/sft_v31 built and passing check --v31)  1 launch the spot job (skipped when it exists)
-# 2 wait  3 patch the chat template (thinking off)  4 deploy with the capacity pool, region by region  5 smoke
-# 6 agent test + held-out only  7 report (results/agent_report_v31.md)  8 teardown (trap, also on error or Ctrl-C).
-# Not run here: probes, golden, synthetic, Misata (the data change touches create_rule only; the categorization rows
-# are byte-identical to v3, so those v3 numbers stand until someone decides to re-run them).
+# 2 wait  3 patch the chat template (thinking off)  4 deploy with the capacity pool, region by region (a model copy into
+# another region first checks that this account owns the bucket)  5 smoke  6 agent test + held-out, then the locked
+# probes (probe_week depends on sums)  7 reports (results/agent_report_v31.md, results/probes_v3_report_v31.md)
+# 8 teardown (trap, also on error or Ctrl-C).
+# Not run here: golden, synthetic, Misata (the data change touches agent records only; the categorization rows are
+# byte-identical to v3, so those v3 numbers stand until someone decides to re-run them).
 #
-# env (defaults): JOB=hrc-slm-qwen35-9b-v31  TRAIN_REGION=us-east-2  TRAIN_INSTANCE=ml.g7e.2xlarge  MAX_RUNTIME=18000
+# env (defaults): JOB=hrc-slm-qwen35-9b-v31s  TRAIN_REGION=us-east-2  TRAIN_INSTANCE=ml.g7e.2xlarge  MAX_RUNTIME=18000
 #   DEPLOY_CUTOFF / HARD_STOP as UTC yyyymmddHHMM (no deploy after the first, no new eval after the second; unset = off)
 #   KEEP_JOB=1  do not stop a still-running training job when this script exits early
 set -u
 cd /Users/lgarceau/Code/personal/llm-class-final
-JOB=${JOB:-hrc-slm-qwen35-9b-v31}
+JOB=${JOB:-hrc-slm-qwen35-9b-v31s}
 TR=${TRAIN_REGION:-us-east-2}
 INSTANCE=${TRAIN_INSTANCE:-ml.g7e.2xlarge}
 MAX_RUNTIME=${MAX_RUNTIME:-18000}
@@ -107,7 +110,13 @@ for R in $(echo $REGIONS | tr " " "\n" | awk '!seen[$0]++'); do
   M=$SRC
   if [ $R != $TR ]; then
     M=s3://sagemaker-$R-$ACCOUNT/hrc-slm/models/$JOB/output/model/merged/
-    x aws s3 sync $SRC $M --source-region $TR --region $R --only-show-errors
+    # Only copy into a bucket this account owns (a squatted sagemaker-<region>-<account> name would receive the model).
+    if ! x aws s3api head-bucket --bucket sagemaker-$R-$ACCOUNT --expected-bucket-owner $ACCOUNT --region $R; then
+      echo "[$(ts)] bucket sagemaker-$R-$ACCOUNT is not owned by $ACCOUNT or not reachable; skipping $R"; continue
+    fi
+    if ! x aws s3 sync $SRC $M --source-region $TR --region $R --only-show-errors; then
+      echo "[$(ts)] model copy to $R failed; skipping $R"; continue
+    fi
   fi
   echo "[$(ts)] deploy $EP in $R"
   if AWS_REGION=$R x uv run --group aws python -m hrc_slm.serve deploy --endpoint $EP --region $R --model qwen3.5-9b --model-s3 $M --instance-pool $POOL --role-arn $ROLE --max-instances 1; then RG=$R; break; fi
@@ -121,7 +130,7 @@ ARM="sagemaker:$EP?region=$RG&instance=$INST&model=qwen3.5-9b"
 echo "[$(ts)] up in $RG on $INST; smoke"
 AWS_REGION=$RG x uv run --group aws python -m hrc_slm.serve smoke --endpoint $EP --region $RG --model qwen3.5-9b || { echo "[$(ts)] SMOKE FAILED"; exit 2; }
 
-# --- 6. ONLY the agent test and held-out sets: pipeline v3, which also selects grader v3 --------------------
+# --- 6. agent test and held-out, then the locked probes: pipeline v3 (offers sum_transactions), grader v3 -------
 export AWS_REGION=$RG
 for s in test test_heldout; do
   [ -n "${HARD_STOP:-}" ] && [ "$(now)" -gt "$HARD_STOP" ] && { echo "[$(ts)] hard stop"; exit 0; }
@@ -129,6 +138,12 @@ for s in test test_heldout; do
   xl $OUT/log_${s}.txt uv run --group aws python -m hrc_slm.eval agent --arm "$ARM" --pipeline v3 --tasks data/agent/tasks_$s.jsonl --out-dir $OUT --runid ${s}_v31 --concurrency 4
   echo "[$(ts)] agent $s exit $?"
 done
+# The locked probes (probe_week sums date ranges). Written to results/ like the v3 runs, so the probes report can
+# put the v3.1 arm next to the v3 9B, 4B, Sonnet and Haiku locked runs.
+[ -n "${HARD_STOP:-}" ] && [ "$(now)" -gt "$HARD_STOP" ] && { echo "[$(ts)] hard stop"; exit 0; }
+echo "[$(ts)] agent probes (locked)"
+xl $OUT/log_probes_locked.txt uv run --group aws python -m hrc_slm.eval agent --arm "$ARM" --pipeline v3 --tasks data/agent/tasks_probes_v3_locked.jsonl --out-dir results --runid probes-v3-locked-v31 --concurrency 4
+echo "[$(ts)] agent probes exit $?"
 
 # --- 7. report: 9B v31 against 9B v3 and Sonnet on the same pipeline and grader --------------------------------
 X=$OUT/agent_sagemaker-$EP
@@ -137,9 +152,11 @@ x uv run python scripts/report_agent.py ${X}_test_v31.json ${X}_test_heldout_v31
   $V3/agent_sagemaker-hrc-slm-tuned-qwen35-v3_test_v3.json $V3/agent_sagemaker-hrc-slm-tuned-qwen35-v3_test_heldout_v3.json \
   $V3/agent_bedrock-claude-sonnet-5-5_test_v3nr.json $V3/agent_bedrock-claude-sonnet-5-5_test_heldout_v3full.json \
   --reference bedrock:claude-sonnet-5-5 --stem v31
+# probes: every saved locked run (v3.1 and v3), one scored comparison; aggregates only, as the probes plan requires
+x uv run python scripts/report_probes_v3.py --glob 'results/agent_*_probes-v3-locked-v3*.json' --stem v31 --final
 if [ "$DRY" != 1 ]; then
-  for f in ${X}_test_v31.json ${X}_test_heldout_v31.json; do
+  for f in ${X}_test_v31.json ${X}_test_heldout_v31.json results/agent_sagemaker-${EP}_probes-v3-locked-v31.json; do
     python3 -c "import json,sys;d=json.load(open(sys.argv[1]));assert d['pipeline']=='v3' and d['grader']=='v3';print(sys.argv[1],'n',d['metrics']['overall']['n'],'task_success',round(d['metrics']['overall']['task_success'],3))" $f || exit 1
   done
 fi
-echo "[$(ts)] ALL DONE: results/agent_report_v31.md"
+echo "[$(ts)] ALL DONE: results/agent_report_v31.md results/probes_v3_report_v31.md"

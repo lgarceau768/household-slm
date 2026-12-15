@@ -27,6 +27,7 @@ from hrc_slm.taxonomy import CATEGORIES
 VERSIONS = ("v2", "v3")
 DEFAULT = "v2"
 REMOVED_TOOLS = frozenset({"mark_reimbursable"})  # not offered under v3; see removed_tool_error
+V3_ONLY_TOOLS = frozenset({"sum_transactions"})  # offered under v3 only (hrc_slm.tools.schema.SUM_TOOL)
 APP_ACTION = (
     "Mark all as work expenses"  # the button on the HRC trip card (apps/server/src/intel/insights.ts)
 )
@@ -220,7 +221,16 @@ SYSTEM_LINE = (
     f"'{APP_ACTION}' button for that. If the user asks for it, change nothing, say so, and point them to that "
     "button; you may list the trip's charges (get_plan for the dates, then search_transactions)."
 )
-TOOL_DESCRIPTIONS: dict[str, str] = {}
+# v3 search description: the recorded v2 text says "sum the returned amounts yourself"; v3 offers sum_transactions.
+# The HRC app's tool schema (apps/server/src/llm/hrc-tool-schemas.ts) must carry the same text.
+TOOL_DESCRIPTIONS: dict[str, str] = {
+    "search_transactions": (
+        "Search transactions, newest first. All filters are optional and combine with AND. Amounts are signed: "
+        "spending is negative, refunds and income positive. Use to answer questions about specific purchases, "
+        "merchants, or category totals; to total two or more of the returned charges, pass their ids to "
+        "sum_transactions instead of adding amounts yourself."
+    ),
+}
 PARAM_DESCRIPTIONS = {
     ("search_transactions", "category"): (
         "Exact category name, e.g. 'Dining & Bars'. Use list_categories for valid names."
