@@ -79,6 +79,8 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 
 - 2026-12-15 ~07:50 CST, on adding a sum tool (asked: in v3.1 or tested separately): "add the sum tool to v3.1, go"
 - 2026-12-15 ~11:46 CST, on running categorization for v3.1 on a temporary endpoint: "yes, run the categorization sets on v3.1"
+- 2026-12-15 ~13:00 CST, on the v3.1 check-in page: "D15: Rehearse now: apply the Terraform role change, bring v3.1 up, test in a browser, tear down; D16: Record the rehearsal as the backup; D17: Leave it and report it"
+- 2026-12-15 ~13:03 CST, right after those picks: "Well actually lets wait on D15"
 
 ## Open (waiting on me)
 

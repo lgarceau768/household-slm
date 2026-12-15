@@ -159,3 +159,5 @@ reasons in [decision-log.md](decision-log.md), results and bar checks in [progre
   - Synthetic 8k 96.8% (v3 97.5, Haiku 95.5); golden 1,237 94.3% (v3 95.4, Haiku 96.4, Sonnet + JSON 97.0); Misata 2,000 96.0% (v3 96.0, Haiku 98.5). Reports: results/stats_synth8k_v31.md, results/external/stats_misata1_v31.md, results/private/stats_golden2_v31.md (aggregates only, not committed).
   - So v3.1 meets all three bars with one model: synthetic within 3, golden within 5 (2.7 behind Sonnet + JSON), agent within 10 of Sonnet on both sets with 0 criticals. It gives up 0.7 points synthetic and 1.1 golden against v3.
 - hrc-demo default, infra model_s3_key and production.md now name v3.1. The model was copied to us-west-2. The Terraform role in AWS is still scoped to the v3 key: us-west-2 deploys of v3.1 need a terraform apply first (not run).
+
+- 19:03 UTC: D15 (live rehearsal) put on hold by the operator before anything ran. A terraform plan was made and its file deleted; no apply, no endpoint. D16 (record the rehearsal as the backup) waits with it. D17: the "$0 for months with no data" behaviour is left as is and reported.
