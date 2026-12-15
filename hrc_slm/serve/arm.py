@@ -76,7 +76,7 @@ class SageMakerArm:
         t0 = time.perf_counter()
         data = self.client.chat(
             to_openai_messages(system, messages),
-            tools=to_openai_tools(),
+            tools=to_openai_tools(getattr(self, "tool_pipeline", "v2")),
             **self.agent_params.kwargs(),
             **self._extra,
         )

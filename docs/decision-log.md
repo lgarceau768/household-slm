@@ -378,6 +378,22 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    grounded in the Qwen3.5 resumed job (about 8.5 s/step) and its 71 min eval.
 
 
+## 2026-12-14 (pipeline v3, pipeline-v3 agent)
+
+1. **v3 is an opt-in pipeline version, default v2.** `--pipeline v3` on `hrc_slm.eval agent` and `run_task(pipeline=)`; v2 sends
+   byte-identical prompts, tools and results, so recorded runs reproduce. v3 results go to their own `--out-dir` and are reported next to v2 (same rule as the step guard).
+2. **The write gate is deterministic and reads only the household state and the user's question**, never the key: ids inside one work trip's
+   dates, on the named person's cards (any household card if nobody is named). It also asks which trip when the question names none and the plan has two or more.
+   It does not pick between two same-label trips for an unnamed question: that is the arbitrary-key problem (fix 4), an operator and grader decision.
+3. **A refusal is a tool error, not a preview**, so it works in the confirmation flow too, grades as an invalid call, and tells the model to ask the user.
+   Offline replay (no recovery assumed): Qwen3.5's 3 criticals go to 0, tuned v2 4 to 1, Haiku 16 to 13, Sonnet 3 to 2; no gate firing on a passing template task.
+4. **Normalization records both argument sets** (`arguments` executed, `raw_arguments` the model's) so grading sees what ran and the model's turn stays as it wrote it.
+   Only exact, case-insensitive or unique-prefix matches resolve; anything ambiguous is left for the tool's error, which now lists the closest names.
+5. **The tool-description fix is the root cause of the live miss**: v2 tells the model `category` is e.g. 'Dining', which is not a taxonomy name. v3 says 'Dining & Bars'.
+   Tuned models were trained on the v2 text, so v3 needs a live run per arm before it replaces v2 anywhere; the offline numbers cover the gate only.
+6. **HRC mirror is a proposed patch** (`docs/plans/pipeline-v3-hrc.patch`, applies cleanly, not type-checked, HRC untouched). What-if grade reasoning and the figure check are app-side and not covered here.
+7. **Paid commands are in docs/plans/pipeline-v3.md**; none were run.
+
 ## 2026-12-14 (demo endpoint capacity, main session)
 
 1. **The demo endpoint runs in ca-central-1 (Montreal) on ml.g6e.xlarge.** InsufficientInstanceCapacity for every type in

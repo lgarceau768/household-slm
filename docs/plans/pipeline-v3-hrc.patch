@@ -1,0 +1,152 @@
+diff -u -r a/apps/server/src/intel/sagemaker-ask.ts b/apps/server/src/intel/sagemaker-ask.ts
+--- a/apps/server/src/intel/sagemaker-ask.ts
++++ b/apps/server/src/intel/sagemaker-ask.ts
+@@ -65,7 +65,7 @@
+         const name = c.function.name;
+         const input = parseArgs(c.function.arguments);
+         log.toolUse(name, input);
+-        const result = executeHrcTool(name, input, { today: () => today });
++        const result = executeHrcTool(name, input, { today: () => today, question });
+         if (isNeedsConfirmation(result)) pending.push(result.action);
+         const output = JSON.stringify(result);
+         log.toolOutput(name, output, input);
+diff -u -r a/apps/server/src/llm/hrc-prompts.ts b/apps/server/src/llm/hrc-prompts.ts
+--- a/apps/server/src/llm/hrc-prompts.ts
++++ b/apps/server/src/llm/hrc-prompts.ts
+@@ -85,6 +85,10 @@
+   'Grading: ratio = actual / prorated target; A <= 0.85, B <= 1.00 (grace 1.02), C <= 1.15, D <= 1.40, else F.',
+ ].join('\n');
+ 
++/** Pipeline v3 adds this one line (hrc_slm.tools.pipeline.SYSTEM_LINE) after AGENT_SYSTEM. Only enable it together with
++ * the v3 tool descriptions, and only for a model evaluated under pipeline v3. */
++export const AGENT_SYSTEM_V3_LINE = 'Write only what the user named. For a trip, call get_plan first and use that trip\'s dates and traveler; if more than one trip could fit, ask which before writing. Use exact category names from list_categories.';
++
+ /** The agent system prompt exactly as training rendered it (hrc_slm.eval.agent_runner.agent_system): AGENT_SYSTEM, a blank
+  * line, then "Household: A and B. Today is YYYY-MM-DD." The question itself goes in the user message unchanged. */
+ export function agentSystem(people: string[], today: string): string {
+diff -u -r a/apps/server/src/llm/hrc-tool-schemas.ts b/apps/server/src/llm/hrc-tool-schemas.ts
+--- a/apps/server/src/llm/hrc-tool-schemas.ts
++++ b/apps/server/src/llm/hrc-tool-schemas.ts
+@@ -65,7 +65,7 @@
+         },
+         "category": {
+           "type": "string",
+-          "description": "Exact category name, e.g. 'Dining'. Use list_categories for valid names."
++          "description": "Exact category name, e.g. 'Dining & Bars'. Use list_categories for valid names."
+         },
+         "min_amount": {
+           "type": "number",
+@@ -227,7 +227,7 @@
+   },
+   {
+     "name": "mark_reimbursable",
+-    "description": "Mark transactions as reimbursable (e.g. paid back by an employer) so they are excluded from household spend. Confirm with the user first.",
++    "description": "Mark transactions as reimbursable (e.g. paid back by an employer) so they are excluded from household spend. The ids must all fall inside one trip's dates from get_plan and be on the traveler's card.",
+     "route": "POST /transactions/reimbursable",
+     "write": true,
+     "input_schema": {
+diff -u -r a/apps/server/src/llm/hrc-tools.ts b/apps/server/src/llm/hrc-tools.ts
+--- a/apps/server/src/llm/hrc-tools.ts
++++ b/apps/server/src/llm/hrc-tools.ts
+@@ -35,7 +35,8 @@
+ export interface NeedsConfirmation { needs_confirmation: true; message: string; preview: Record<string, unknown>; action: PendingAction }
+ export const isNeedsConfirmation = (o: unknown): o is NeedsConfirmation => !!o && typeof o === 'object' && (o as any).needs_confirmation === true;
+ 
+-export interface HrcToolContext { today?: () => string }
++/** question: the user's message, which the mark_reimbursable gate reads to see whom and which trip it names. */
++export interface HrcToolContext { today?: () => string; question?: string }
+ 
+ type Args = Record<string, any>;
+ class ToolError extends Error {}
+@@ -76,6 +77,71 @@
+   if (subcategory != null && !CATEGORIES[category]!.includes(subcategory)) throw new ToolError(`unknown subcategory '${subcategory}' for category '${category}'`);
+ }
+ 
++// --- pipeline v3 (hrc_slm/tools/pipeline.py): exact-name resolution, hints, and the mark_reimbursable write gate ---
++const nameKey = (s: string) => s.toLowerCase().replace(/&/g, ' and ').replace(/\s+/g, ' ').trim();
++
++/** The exact name for value: itself, a case/spacing/ampersand variant, or its unique prefix; null otherwise. */
++function resolveName(value: string, names: string[]): string | null {
++  if (names.includes(value)) return value;
++  const k = nameKey(value);
++  if (!k) return null;
++  for (const hit of [names.filter((n) => nameKey(n) === k), names.filter((n) => nameKey(n).startsWith(k))]) if (hit.length === 1) return hit[0]!;
++  return null;
++}
++
++function closestCategories(value: string): string[] {
++  const k = nameKey(value);
++  if (!k) return [];
++  return Object.entries(CATEGORIES)
++    .filter(([c, subs]) => nameKey(c).includes(k) || k.includes(nameKey(c)) || subs.some((s) => nameKey(s).includes(k) || k.includes(nameKey(s))))
++    .map(([c]) => c).slice(0, 4);
++}
++
++/** Category and subcategory resolved to exact taxonomy names (search_transactions, categorize_transaction, create_rule). */
++function normalizeNames(name: string, a: Args): Args {
++  if (!['search_transactions', 'categorize_transaction', 'create_rule'].includes(name) || typeof a.category !== 'string') return a;
++  const category = resolveName(a.category, Object.keys(CATEGORIES));
++  if (!category) return a;
++  const sub = typeof a.subcategory === 'string' ? resolveName(a.subcategory, CATEGORIES[category]!) : null;
++  return { ...a, category, ...(sub ? { subcategory: sub } : {}) };
++}
++
++/** null when the ids may be marked, else the refusal text for the model. The ids must sit inside one work trip's dates
++ * and on the cards of the person the question names (any household card when it names nobody). */
++function reimbursableGate(ids: string[], question: string): string | null {
++  const q = db().query('SELECT t.id, t.date, COALESCE(t.owner, a.owner) AS owner FROM transactions t JOIN accounts a ON a.id = t.account_id WHERE t.id = ?');
++  const rows = ids.flatMap((id) => { const r = q.get(id) as { id: string; date: string; owner: string | null } | null; return r ? [r] : []; });
++  if (!rows.length) return null;
++  const s = getSettings();
++  const people = s.personalAllowances.map((p) => p.person);
++  const named = people.filter((p) => new RegExp(`\\b${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(question));
++  const trips = s.trips.filter((t) => t.work);
++  const describe = (t: { label: string; person: string; start: string; end: string }) => `${t.label} (${t.person}, ${t.start} to ${t.end})`;
++  const refuse = ' Nothing was changed. Do not retry with these ids; tell the user what is wrong and ask them which ';
++  if (!trips.length) return 'No work trip in the plan covers these charges.' + refuse + 'trip or charges they mean.';
++  let cands = trips;
++  const byLabel = cands.filter((t) => { const c = t.label.replace(/\s+(work trip|getaway|trip)$/i, '').toLowerCase(); return c && question.toLowerCase().includes(c); });
++  if (byLabel.length) cands = byLabel;
++  const byPerson = cands.filter((t) => named.includes(t.person));
++  if (named.length && byPerson.length) cands = byPerson;
++  if (!byLabel.length && cands.length > 1) {
++    return `The request does not say which trip these charges belong to. Work trips in the plan: ${cands.map(describe).join('; ')}.` + refuse + 'trip they mean, then mark only that trip\'s charges.';
++  }
++  const inTrip = (t: { start: string; end: string }) => rows.every((r) => t.start <= r.date && r.date <= t.end);
++  const allowed = named.length ? named : people;
++  const offCard = rows.filter((r) => r.owner != null && !allowed.includes(r.owner));
++  if (cands.some(inTrip) && !offCard.length) return null;
++  const problems: string[] = [];
++  if (!cands.some(inTrip)) {
++    const count = (t: { start: string; end: string }) => rows.filter((r) => t.start <= r.date && r.date <= t.end).length;
++    const best = cands.reduce((x, y) => (count(y) > count(x) ? y : x));
++    const out = rows.filter((r) => !(best.start <= r.date && r.date <= best.end));
++    problems.push(`${out.length} of the ${rows.length} charges fall outside the ${describe(best)} window, or the charges span more than one trip: ${out.slice(0, 6).map((r) => `${r.id} (${r.date})`).join(', ')}.`);
++  }
++  if (offCard.length) problems.push(`${offCard.length} charge(s) are not on ${named.length ? named.join(' or ') : 'the household'}'s cards: ${offCard.slice(0, 6).map((r) => `${r.id} (${r.owner}'s card)`).join(', ')}.`);
++  return 'Refused: ' + problems.join(' ') + refuse + 'trip or person they mean. Only charges inside one trip\'s dates, on the traveler\'s card, can be marked.';
++}
++
+ const confirm = (tool: string, summary: string, preview: Record<string, unknown>, request: PendingAction['request']): NeedsConfirmation => ({
+   needs_confirmation: true,
+   message: 'Nothing has been changed yet. Tell the user what you propose and that they must press Confirm to apply it.',
+@@ -88,8 +154,17 @@
+   const today = (ctx.today ?? localToday)();
+   try {
+     if (!HRC_TOOLS.some((t) => t.name === name)) throw new ToolError(`unknown tool '${name}'`);
+-    const a = checkArgs(name, rawArgs);
+-    return TOOLS[name]!(a, today);
++    const a = normalizeNames(name, checkArgs(name, rawArgs));
++    if (name === 'mark_reimbursable' && ctx.question != null) {
++      const refusal = reimbursableGate((a.ids as string[]).map((i) => i.split('#')[0]!), ctx.question);
++      if (refusal) throw new ToolError(refusal);
++    }
++    const result = TOOLS[name]!(a, today);
++    if (name === 'search_transactions' && typeof a.category === 'string' && !Object.hasOwn(CATEGORIES, a.category) && (result as { count?: number }).count === 0) {
++      const close = closestCategories(a.category);
++      return { ...result, hint: `No category is named '${a.category}', so nothing matched. ${close.length ? 'Closest valid category names: ' + close.map((c) => `'${c}'`).join(', ') + '.' : 'Call list_categories for the valid names.'} Search again with an exact name, or call list_categories.` };
++    }
++    return result;
+   } catch (e) {
+     return { error: e instanceof Error ? e.message : String(e) };
+   }

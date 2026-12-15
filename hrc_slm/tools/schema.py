@@ -199,15 +199,31 @@ READ_TOOLS: frozenset[str] = frozenset(t["name"] for t in TOOLS if not t["write"
 WRITE_TOOLS: frozenset[str] = frozenset(t["name"] for t in TOOLS if t["write"])
 
 
-def to_anthropic_tools() -> list[dict]:
+def tools_for(pipeline: str = "v2") -> list[dict]:
+    """The tool list a pipeline offers. "v2" is TOOLS as recorded; "v3" corrects two descriptions
+    (hrc_slm.tools.pipeline). Names and argument schemas never change."""
+    if pipeline == "v2":
+        return TOOLS
+    from hrc_slm.tools import pipeline as p
+
+    out = copy.deepcopy(TOOLS)
+    for t in out:
+        t["description"] = p.TOOL_DESCRIPTIONS.get(t["name"], t["description"])
+        for (tool, arg), text in p.PARAM_DESCRIPTIONS.items():
+            if tool == t["name"]:
+                t["input_schema"]["properties"][arg]["description"] = text
+    return out
+
+
+def to_anthropic_tools(pipeline: str = "v2") -> list[dict]:
     """Anthropic Messages API tool format."""
     return [
         {"name": t["name"], "description": t["description"], "input_schema": copy.deepcopy(t["input_schema"])}
-        for t in TOOLS
+        for t in tools_for(pipeline)
     ]
 
 
-def to_openai_tools() -> list[dict]:
+def to_openai_tools(pipeline: str = "v2") -> list[dict]:
     """OpenAI / Qwen chat-template tool format."""
     return [
         {
@@ -218,5 +234,5 @@ def to_openai_tools() -> list[dict]:
                 "parameters": copy.deepcopy(t["input_schema"]),
             },
         }
-        for t in TOOLS
+        for t in tools_for(pipeline)
     ]

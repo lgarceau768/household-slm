@@ -413,6 +413,21 @@ items:
   rubric: I.model
   status: done
   title: Operator label review of ~25 disputed merchant groups + 9 conflicting groups (private; aggregates only)
+- depends_on: []
+  due: null
+  id: pipeline-v3
+  lane: agent
+  links:
+  - docs/plans/pipeline-v3.md
+  notes:
+  - at: '2026-12-14T18:03:47-06:00'
+    by: pipeline-v3-agent
+    text: 'added: Code, tests, offline replay and HRC patch done; paid evals (Qwen3.5 demo endpoint, Sonnet, Haiku) pending, commands in docs/plans/pipeline-v3.md'
+  owner: agent
+  priority: 1
+  rubric: II.pipeline
+  status: todo
+  title: 'Inference pipeline v3: mark_reimbursable write gate, name normalization, hints (opt-in, all arms)'
 - depends_on:
   - retrain-v2
   due: '2026-12-20'

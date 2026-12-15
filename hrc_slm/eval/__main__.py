@@ -6,6 +6,7 @@ import json
 from hrc_slm.eval import agent_runner, categorize
 from hrc_slm.eval.arms import make_arm
 from hrc_slm.spend import SpendGuard
+from hrc_slm.tools import pipeline
 
 CLAUDE_KINDS = ("claude", "bedrock", "anthropic")
 
@@ -50,6 +51,13 @@ def main(argv: list[str] | None = None) -> None:
     g.add_argument("--tasks", required=True)
     g.add_argument("--max-steps", type=int, default=8)
     g.add_argument("--concurrency", type=int, default=1)
+    g.add_argument(
+        "--pipeline",
+        choices=pipeline.VERSIONS,
+        default=pipeline.DEFAULT,
+        help="inference pipeline: v2 reproduces the recorded results; v3 adds the mark_reimbursable write gate, "
+        "category-name normalization and hints (docs/plans/pipeline-v3.md). Write v3 runs to their own --out-dir.",
+    )
     _common(g)
     a = ap.parse_args(argv)
     if a.cmd == "categorize":
@@ -59,7 +67,9 @@ def main(argv: list[str] | None = None) -> None:
         with open(a.tasks) as f:
             tasks = [json.loads(line) for line in f if line.strip()]
         tasks = tasks[: a.limit] if a.limit else tasks
-        path = agent_runner.run(_arm(a), tasks, a.out_dir, a.runid, a.max_steps, concurrency=a.concurrency)
+        path = agent_runner.run(
+            _arm(a), tasks, a.out_dir, a.runid, a.max_steps, concurrency=a.concurrency, pipeline=a.pipeline
+        )
     print(path)
 
 

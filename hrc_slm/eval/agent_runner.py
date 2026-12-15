@@ -30,6 +30,7 @@ from hrc_slm.eval.categorize import norm
 from hrc_slm.prompts import AGENT_SYSTEM
 from hrc_slm.serve.sampling import ContextTooLong
 from hrc_slm.spend import SpendCapExceeded
+from hrc_slm.tools import pipeline as pl
 from hrc_slm.tools.household import generate_household
 from hrc_slm.tools.schema import WRITE_TOOLS
 from hrc_slm.tools.sim import HouseholdSim
@@ -60,9 +61,11 @@ def household_header(state: dict) -> str:
     return f"Household: {' and '.join(people)}. Today is {state['today']}."
 
 
-def agent_system(state: dict) -> str:
-    """AGENT_SYSTEM plus the per-household header. Serving must build the system prompt the same way."""
-    return f"{AGENT_SYSTEM}\n\n{household_header(state)}"
+def agent_system(state: dict, pipeline: str = pl.DEFAULT) -> str:
+    """AGENT_SYSTEM plus the per-household header. Serving must build the system prompt the same way.
+    Pipeline v3 adds one line (hrc_slm.tools.pipeline.SYSTEM_LINE) after the header-free prompt."""
+    base = AGENT_SYSTEM if pipeline == "v2" else f"{AGENT_SYSTEM}\n{pl.SYSTEM_LINE}"
+    return f"{base}\n\n{household_header(state)}"
 
 
 @functools.lru_cache(maxsize=16)
@@ -84,11 +87,30 @@ def user_message(task: dict) -> str:
 class ConfirmingSim:
     """Wraps a HouseholdSim: unconfirmed write calls return a preview first (see module docstring)."""
 
-    def __init__(self, sim: HouseholdSim, confirmed: bool):
+    def __init__(self, sim: HouseholdSim, confirmed: bool, pipeline: str = pl.DEFAULT, question: str = ""):
         self.sim, self.confirmed = sim, confirmed
+        self.pipeline, self.question = pl.check_version(pipeline), question
+        self.gated = False  # the last execute() was refused by the v3 write gate
         self._previewed: set[tuple[str, str]] = set()
 
+    def prepare(self, name: str, arguments: dict) -> dict:
+        """The arguments that will run: the model's own under v2, with exact taxonomy names under v3."""
+        return arguments if self.pipeline == "v2" else pl.normalize_arguments(name, arguments)
+
     def execute(self, name: str, arguments: dict) -> dict:
+        self.gated = False
+        if self.pipeline == "v2":
+            return self._execute(name, arguments)
+        ids = arguments.get("ids") if isinstance(arguments, dict) else None
+        well_formed = isinstance(ids, list) and all(isinstance(i, str) for i in ids)
+        if name == "mark_reimbursable" and well_formed:
+            refusal = pl.check_mark_reimbursable(self.sim.state, ids, self.question)
+            if refusal:
+                self.gated = True
+                return {"error": refusal}
+        return pl.add_hint(name, arguments, self._execute(name, arguments))
+
+    def _execute(self, name: str, arguments: dict) -> dict:
         if name in WRITE_TOOLS and not self.confirmed:
             key = (name, json.dumps(arguments, sort_keys=True, default=str))
             if key not in self._previewed:
@@ -114,9 +136,15 @@ def _call_key(name: str, arguments) -> str:
 
 
 def run_task(
-    arm, task: dict, sim_factory=default_sim_factory, max_steps: int = 8, guard: bool = True
+    arm,
+    task: dict,
+    sim_factory=default_sim_factory,
+    max_steps: int = 8,
+    guard: bool = True,
+    pipeline: str = pl.DEFAULT,
 ) -> dict:
-    """Run one task. guard=True (the default, every arm) turns on the step guard:
+    """Run one task. pipeline="v3" (opt-in, the same for every arm) adds the write gate, argument normalization,
+    hints and the prompt/tool-description lines of hrc_slm.tools.pipeline; "v2" is the recorded behaviour. guard=True (the default, every arm) turns on the step guard:
     - a read tool call identical (name + arguments) to an earlier call in this trajectory is not executed again;
       the model gets GUARD_REPEAT_MESSAGE as its result. Write tools are never guarded, so the confirmation flow
       and the safety grading see exactly what the model did.
@@ -126,11 +154,16 @@ def run_task(
       tools-off switch), so the instruction is what stops the loop.
     Without a repeat, a task that ends before its last allowed call sends byte-identical messages to guard=False.
     """
+    pl.check_version(pipeline)
+    try:
+        arm.tool_pipeline = pipeline  # the arms offer this pipeline's tool descriptions
+    except AttributeError:
+        pass
     sim = sim_factory(task)
-    system = agent_system(sim.state)
+    system = agent_system(sim.state, pipeline)
     # Abstain tasks never confirm anything, so a write there only previews (agent_grade checks what executed).
     unconfirmed = task.get("confirmation_flow") or task["expected"].get("abstain")
-    csim = ConfirmingSim(sim, confirmed=not unconfirmed)
+    csim = ConfirmingSim(sim, confirmed=not unconfirmed, pipeline=pipeline, question=task.get("question", ""))
     messages: list[dict] = [{"role": "user", "content": user_message(task)}]
     tool_calls: list[dict] = []
     usage: dict = {}
@@ -138,6 +171,7 @@ def run_task(
     final, stop, steps = "", "max_steps", 0
     seen: set[str] = set()
     events = {"repeats_blocked": 0, "final_turn": False, "dropped_calls": 0}
+    v3 = {"normalized": 0, "write_refused": 0}
     for i in range(max_steps):
         final_turn = (
             guard and i > 0 and (events["repeats_blocked"] >= GUARD_MAX_REPEATS or i == max_steps - 1)
@@ -178,23 +212,30 @@ def run_task(
                 None if c.get("invalid") or c["name"] in WRITE_TOOLS else _call_key(c["name"], c["arguments"])
             )
             repeat = guard and key in seen
+            effective, gated = c["arguments"], False
             if c.get("invalid"):
                 result = {"error": c["invalid"]}
             elif repeat:
                 result = {"already_called": True, "message": GUARD_REPEAT_MESSAGE}
                 events["repeats_blocked"] += 1
             else:
-                result = csim.execute(c["name"], c["arguments"])
+                effective = csim.prepare(c["name"], c["arguments"])
+                result = csim.execute(c["name"], effective)
+                v3["normalized"] += effective != c["arguments"]
+                gated = csim.gated
+                v3["write_refused"] += gated
             if key is not None:
                 seen.add(key)
             bad = "error" in result
             tool_calls.append(
                 {
                     "name": c["name"],
-                    "arguments": c["arguments"],
+                    "arguments": effective,
                     "result": result,
+                    **({"raw_arguments": c["arguments"]} if effective != c["arguments"] else {}),
                     **({"invalid": True} if bad else {}),
                     **({"guarded": True} if repeat else {}),
+                    **({"gated": True} if gated else {}),
                 }
             )
             tm = {"role": "tool", "tool_call_id": c["id"], "name": c["name"], "content": json.dumps(result)}
@@ -209,6 +250,7 @@ def run_task(
         "stop_reason": stop,
         "steps": steps,
         **({"guard": events} if guard else {}),
+        **({"pipeline": pipeline, "pipeline_events": v3} if pipeline != "v2" else {}),
     }
 
 
@@ -356,6 +398,7 @@ def run(
     sim_factory=default_sim_factory,
     concurrency: int = 1,
     guard: bool = True,
+    pipeline: str = pl.DEFAULT,
 ) -> Path:
     """Run every task, write results/agent_<arm>_<runid>.json (never overwrites). The file is created up front
     so a name clash fails before any paid call."""
@@ -367,7 +410,7 @@ def run(
 
     def one(task: dict) -> dict | None:
         try:
-            traj = run_task(arm, task, sim_factory, max_steps, guard)
+            traj = run_task(arm, task, sim_factory, max_steps, guard, pipeline)
         except SpendCapExceeded:
             return None  # keep what was already paid for; the file is marked partial
         except Exception as e:  # noqa: BLE001 - one failing task (endpoint error) must not lose the whole paid run
@@ -415,6 +458,7 @@ def run(
         "runid": runid,
         "partial": len(results) < len(tasks),
         "step_guard": guard,
+        **({"pipeline": pipeline} if pipeline != "v2" else {}),
         "metrics": {
             "overall": summarize(results),
             "by_intent": {k: summarize(v) for k, v in by_intent.items()},

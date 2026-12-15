@@ -201,7 +201,7 @@ class ClaudeArm:
             max_tokens=self.agent_max_tokens,
             system=system,
             messages=to_anthropic_messages(messages),
-            tools=to_anthropic_tools(),
+            tools=to_anthropic_tools(getattr(self, "tool_pipeline", "v2")),
         )
         text, calls = [], []
         for b in resp.content:
@@ -344,7 +344,7 @@ class OpenAICompatArm:
         payload = {
             "model": self.model,
             "messages": to_openai_messages(system, messages),
-            "tools": to_openai_tools(),
+            "tools": to_openai_tools(getattr(self, "tool_pipeline", "v2")),
             "temperature": 0.2,
             "top_p": 0.9,
             "max_tokens": max(self.max_tokens, 1024),
