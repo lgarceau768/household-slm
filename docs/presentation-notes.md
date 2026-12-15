@@ -174,11 +174,23 @@ because it sometimes answers in prose. The story for the tuned model is therefor
 Results files: `results/categorize_bedrock-*_{base1,json1}.json` and `results/categorize_*_full8k.json`
 (synthetic), `results/private/` (real data, gitignored). Enforced JSON: `--arm 'bedrock:<model>?json'`.
 
+## 8. Live test, pipeline v3, probes, no reimbursable tool (2026-12-14)
+
+All from results files and plans; nothing here is a v3-model result. v3 retrain results are placeholders (V3_9B_*, V3_4B_*, V3_9B_PROBES, V3_4B_PROBES, MINICPM5_RESULT, V3_NOREIMB_LIVE in the deck).
+
+- Live test findings (docs/plans/probes-v3.md): what-if reasoning error (invented grade projection and ratio), category-name miss ("Dining" vs "Dining & Bars"), correct refusals, week-scoped and confirmation-flow writes, figure check flagging correct sums (app-side, not a model failure).
+- Pipeline v3 alone, same Qwen3.5-9B (results/agent_report_pipeline_v3.md): agent test 89.0% and held-out 89.3% against the v2 control's 89.7% (seen) and 88.7% (held-out): flat. compare_months stays low (24.0% test, 50.0% held-out), so the fix is data (retrain v3), not the pipeline.
+- No reimbursable tool (operator): 14 critical failures across 150 mark requests in the recorded runs (30 per arm, five arms) become 0 by construction; the v3 replay is a floor, the live run decides (results/agent_report_no_reimb.md).
+- Probes-v3 dev slice, 80 task runs per arm (40 tasks under pipeline v2 and the gate-era v3): Haiku 70.0%, Sonnet 78.8%, Qwen3.5-9B 75.0% (CI 55.4 to 83.0). What-if 43.8 / 50.0 / 37.5%, refuse 65.0 / 75.0 / 60.0%. Criticals 6 / 0 / 0 (results/probes_v3_report_dev.md).
+- GPU capacity: the 5-type pool failed in us-west-2 and us-east-1; ca-central-1 came up in 12.3 min on ml.g6e.xlarge (deploy/startup-times.jsonl). The count of 6 failed attempts on slide 4 and 13 is from the main session's brief; decision-log "demo endpoint capacity" lists 3 tries in us-west-2 plus us-east-1 and does not give a total.
+- Retrain v3 (docs/plans/retrain-v3.md): data only; 13,157 categorization rows and 5,440 agent records; teacher spend $11.41; estimates before the run are in the plan and are not results.
+- Planned, nothing run: MiniCPM5-15B-A2.5B untuned reference (replaces Qwen4), Qwen3.5-4B then MiniCPM5-2B LoRA candidates (docs/plans/model-bakeoff.md, minicpm5-reference.md). Mac fallback: model download failed, no speed or quality number (docs/plans/mac-fallback.md).
+
 ## Slide deck (slides/index.html), reworked 2026-12-14 for a 5-minute talk plus a 10-minute demo / Q&A block
 
 Self-contained HTML, works offline: open `slides/index.html` in a browser. Keys: arrows / space, N notes, P presenter
 window (notes, next slide, timer), F fullscreen; the URL hash (#8) jumps to a slide; print gives one slide per page
-with notes. Slides 1 to 6 are the talk; slides 7 to 27 are backup for Q&A. Figures come from `scripts/figures.py`
+with notes. Slides 1 to 6 are the talk; slides 7 to 31 are backup for Q&A. Figures come from `scripts/figures.py`
 (`uv run python scripts/cost_curve.py && uv run --with matplotlib python scripts/figures.py`).
 
 | # | Slide | Kind |
@@ -191,21 +203,25 @@ with notes. Slides 1 to 6 are the talk; slides 7 to 27 are backup for Q&A. Figur
 | 6 | 5. Live demo hand-off | main |
 | 7 | Backup divider | backup |
 | 8 | Bar decision in full (v1, v2, Qwen3.5-9B) | backup |
-| 9 | Architecture: HRC on ECS Fargate + ALB + EFS calling the SageMaker endpoint, Terraform; endpoint on/off notice | backup |
-| 10 | Error analysis (v1 with Qwen3.5 numbers) | backup |
-| 11 | Qwen3.5-9B critical failures | backup |
-| 12 | Grader v1 vs v2, step guard | backup |
-| 13 | The Haiku result (easter egg) | backup |
-| 14 | Encoder cascade | backup |
-| 15 | External (Misata) test set | backup |
-| 16 | Cost break-even curve (categorize) | backup |
-| 17 | Quality vs price, every arm | backup |
-| 18 | Per-arm cost and latency | backup |
-| 19 | Where the field is (Qwen3.5-9B measured; Gemma, Qwen4 pending) | backup |
-| 20 to 22 | v1 results, v2 changes, v2 results (grader footnote) | backup |
-| 23 to 25 | Evaluation method, data, training and serving incl. sampling | backup |
-| 26 | Lessons | backup |
-| 27 | Monthly cost curves, both lanes | backup |
+| 9 | Architecture: browser, CloudFront (HTTPS, basic auth), ALB (CloudFront only), ECS Fargate + EFS in us-west-2, cross-region SageMaker endpoint (ca-central-1 now); Terraform; endpoint on/off notice with recorded start time | backup |
+| 10 | Live-test findings (what-if reasoning error, category name miss, refusals, week and write probes, figure check) | backup |
+| 11 | Probe results, dev slice (Haiku, Sonnet, Qwen3.5-9B; v3 rows are placeholders) | backup |
+| 12 | Operator decision: no mark_reimbursable in the model (v2 grade, second scoring, v3 replay) | backup |
+| 13 | Retrain v3 and GPU capacity (placeholders for v3 9B and 4B results, MiniCPM5 reference planned) | backup |
+| 14 | Error analysis (v1 with Qwen3.5 numbers) | backup |
+| 15 | Qwen3.5-9B critical failures | backup |
+| 16 | Grader v1 vs v2, step guard | backup |
+| 17 | The Haiku result (easter egg) | backup |
+| 18 | Encoder cascade | backup |
+| 19 | External (Misata) test set | backup |
+| 20 | Cost break-even curve (categorize) | backup |
+| 21 | Quality vs price, every arm | backup |
+| 22 | Per-arm cost and latency | backup |
+| 23 | Where the field is (Qwen3.5-9B measured; Gemma pending; MiniCPM5 reference planned, replacing Qwen4) | backup |
+| 24 to 26 | v1 results, v2 changes, v2 results (grader footnote) | backup |
+| 27 to 29 | Evaluation method, data, training and serving incl. sampling | backup |
+| 30 | Lessons | backup |
+| 31 | Monthly cost curves, both lanes | backup |
 
 ### 5-minute timing plan (talk), then the 10-minute block
 
@@ -214,18 +230,18 @@ with notes. Slides 1 to 6 are the talk; slides 7 to 27 are backup for Q&A. Figur
 | 0:00 to 0:15 | 1 Title | What this is: one real app, small tuned model vs Claude |
 | 0:15 to 1:00 | 2 Problem | Two LLM jobs (categorize, tool-using agent with confirmed writes); hypothesis in the operator's words; why the cost question matters |
 | 1:00 to 1:50 | 3 Approach, decisions | Synthetic data + verified teacher trajectories, real data eval-only, bars first, grader fixes for every arm, cost as a curve, teardown discipline |
-| 1:50 to 3:10 | 4 What we tried | Pick four rows: v1 missed, v2 (data not recipe), Qwen3.5-9B, encoder cascade; one line each on Misata, step guard, Qwen4 capacity |
+| 1:50 to 3:10 | 4 What we tried | Two rows of six. Top (Dec 10 to 13): pick v1 missed, v2 (data not recipe), Qwen3.5-9B, encoder cascade. Bottom (Dec 14, after the live test): pipeline v3 and exact category names, no mark_reimbursable (operator), the probe set, the GPU capacity hunt, v3 retrain running (placeholders), MiniCPM5 planned |
 | 3:10 to 4:30 | 5 Results and cost | Bars table (no model clears every bar; Qwen3.5-9B closest), Haiku ties Sonnet + JSON at 1/25 price, break-even about 447k calls/month vs Sonnet |
 | 4:30 to 5:00 | 6 Demo hand-off | Three things you will see; synthetic household only |
 
-If running long, cut slide 4 to two rows (v1, Qwen3.5-9B). Never skip the bars table.
+If running long, say only the bottom row of slide 4 plus v1 and Qwen3.5-9B. Never skip the bars table.
 
 ### Demo script (about 5 of the 10 minutes; the rest is Q&A)
 
 > **NOTICE: the HRC app on AWS needs the model endpoint turned on for any interaction to work (Refresh and Ask both fail without it).**
-> Before: `uv run hrc-demo up` (about $1.52/h; allow time, earlier endpoints took about 25 minutes). Check: `uv run hrc-demo status`.
-> After: `uv run hrc-demo down`. The demo endpoint is `hrc-slm-demo`, serving Qwen3.5-9B. The app runs on ECS Fargate + ALB + EFS in
-> us-west-2, all Terraform in `infra/` (`app_*.tf`); architecture is backup slide 9.
+> Before: `uv run hrc-demo up` (about $2.61/h on ml.g6e.xlarge; recorded start 12.3 min create-to-InService in Montreal, `deploy/startup-times.jsonl`; start at least 30 min ahead because capacity retries can take longer). Check: `uv run hrc-demo status`.
+> After: `uv run hrc-demo down`. The demo endpoint is `hrc-slm-demo-ca-central-1`, serving Qwen3.5-9B. The app runs on ECS Fargate + ALB + EFS in
+> us-west-2, all Terraform in `infra/` (`app_*.tf`); architecture is backup slide 9 (CloudFront in front of the ALB; endpoint in ca-central-1, ml.g6e.xlarge, about $2.61/h).
 
 Everything on screen is the synthetic household (seed 200006, "Morgan and Jordan"). Runbook and commands: `docs/demo.md`.
 Before the talk (at least 30 minutes earlier, because earlier endpoints sat in Creating for about 25 minutes): endpoint
@@ -250,21 +266,27 @@ $0/h) and tell the operator.
 | Question | Slide |
 |---|---|
 | Did the tuned model pass the bars? Numbers for each lane? | 8 |
-| Is the production environment really production-like (IaC, scaling, alarms, IAM)? | 9 |
-| Where does it fail? Why is compare-months so low? | 10 |
-| Why does Qwen3.5-9B still have 3 critical failures? | 11 |
-| Did you move the goalposts with grader v2 or the step guard? | 12 |
-| Why not just use Haiku? | 13, 16 |
-| Does a cheap local classifier help? | 14 |
-| Is your synthetic data too friendly? Any independent data? | 15 |
-| At what volume does self-hosting pay off? | 16, 27 |
-| What did all this cost? | 18 |
-| What about newer or other-family models (Gemma, Qwen4)? | 19 |
-| How was v2 different from v1? How many rows, what context? | 20 to 22, 25 |
-| How do you evaluate? What are clustered intervals? | 23 |
-| What data did you train on? Real data used? | 24 |
-| What sampling settings? | 25 |
-| What would you do differently? | 26 |
+| Is the production environment really production-like (IaC, scaling, alarms, IAM)? How is the app protected? | 9 |
+| What went wrong in the live test, and what did you change? | 10 |
+| How do the models do on the new probes (what-if, refusals, category names)? | 11 |
+| Why did you take mark_reimbursable away from the model? What does it do to the critical failures? | 12 |
+| What did v3 change, and did it work? (placeholders until the retrain is evaluated) | 13 |
+| Why is the endpoint in Montreal? How long does it take to start? | 9, 13 |
+| Is the model classifying "reimbursable" at all now? | 12 |
+| Where does it fail? Why is compare-months so low? | 14 |
+| Why does Qwen3.5-9B still have 3 critical failures? | 15, 12 |
+| Did you move the goalposts with grader v2 or the step guard? | 16 |
+| Why not just use Haiku? | 17, 20 |
+| Does a cheap local classifier help? | 18 |
+| Is your synthetic data too friendly? Any independent data? | 19 |
+| At what volume does self-hosting pay off? | 20, 31 |
+| What did all this cost? | 22, 13 |
+| What about newer or other-family models (Gemma, Qwen4, MiniCPM5)? | 23, 13 |
+| How was v2 different from v1? How many rows, what context? | 24 to 26, 29 |
+| How do you evaluate? What are clustered intervals? | 27 |
+| What data did you train on? Real data used? | 28 |
+| What sampling settings? | 29 |
+| What would you do differently? | 30 |
 
 ## Gaps in the deck against the rubric (2026-12-14, deck-agent)
 
@@ -282,5 +304,5 @@ Rubric: `final-project/Final Project Rubric.md` (100 points). Items are what is 
 **III. Documentation and presentation (30)**
 - Technical documentation: not covered by the deck; board item `tech-docs` is still doing (model, inference pipeline, API, deployment process, sampling method).
 - Demo: the recorded fallback does not exist yet (`{{DEMO_BACKUP}}`); `demo-rehearsal` and `demo-hrc-integration` are open; the 5-minute and 10-minute timings above are untested; the headline-model decision is the operator's (`{{BAR_DECISION_OPERATOR}}`); presenter name is a placeholder (`{{PRESENTER_NAME}}`).
-- Not verified visually: the deck was checked for balanced HTML only. A browser pass (slides 5 and 9 are the densest) is still needed; `file:` pages and a local web server were not available to the deck-agent session.
+- Visual pass 2026-12-14 (late): slides 4, 6, 7, 9 to 13 and 23 rendered at 1600x900 in a browser, screenshots in `slides/review/` (slide-04, slide-06, backup-07, backup-09 to backup-13, backup-23); no overflow after fixes. Earlier note: the deck was checked for balanced HTML only. A browser pass (slides 5 and 9 are the densest) is still needed; `file:` pages and a local web server were not available to the deck-agent session.
 - Minor: in `results/figures/cost_vs_accuracy.png` (backup 17) the agent panel's v2 labels touch.

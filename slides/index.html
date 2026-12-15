@@ -157,6 +157,15 @@ figure figcaption { font-size: .55em; color: var(--muted); margin-top: .3em; }
 .notice { margin-top:.8em; background:#fbbf24; color:#1a1204; border-radius:.5em; padding:.6em 1em; font-size:.82em; font-weight:500; }
 .notice code { background:#1a1204; color:#fde68a; }
 .slide.dark .tiny { margin-top:.7em; }
+.timeline.two { grid-template-columns:repeat(6,1fr); font-size:.74em; row-gap:.15em; margin-top:.2em; }
+.tl-row { grid-column:1/-1; font-size:.5em; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); border-bottom:1px solid var(--line); padding-bottom:.25em; margin:.2em 0 .5em; }
+.tl-item.tn .tl-badge { background:#e0e7ff; color:#3730a3; } .tl-item.tn .tl-dot { background:#4f46e5; }
+.tl-item.tp .tl-badge { background:var(--warn-soft); color:var(--warn); } .tl-item.tp .tl-dot { background:var(--warn); }
+.arch.five .nt { font-size:21px; } .arch.five .ns { font-size:14.5px; }
+.t2 { font-size:.54em; } .t2 td, .t2 th { padding:.3em .5em; }
+.sm2 { font-size:.56em; } .sm2 li { margin:.25em 0; }
+.c2 { font-size:.58em; }
+.dense .card h3 { font-size:.7em; } .dense .card p { font-size:.56em; }
 /* notes */
 .notes { display: none; }
 body.show-notes .slide.active .notes {
@@ -232,19 +241,29 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
 
 <!-- ============ 4 (MAIN) ============ -->
 <section class="slide">
-  <h2><span class="kicker">3. What we tried</span>Six attempts, three kept</h2>
-  <div class="timeline">
+  <h2><span class="kicker">3. What we tried</span>Twelve steps; the live test changed the plan</h2>
+  <div class="timeline two">
+    <div class="tl-row">Dec 10 to 13: models and data</div>
     <div class="tl-item tm"><div class="tl-dot">1</div><div class="tl-badge">MISS</div><h3>v1 Qwen3&#8209;8B</h3><p>90.4% vs Haiku 95.5%</p></div>
     <div class="tl-item tkk"><div class="tl-dot">2</div><div class="tl-badge">KEPT</div><h3>Grader v2</h3><p>fix applied to every arm</p></div>
     <div class="tl-item tm"><div class="tl-dot">3</div><div class="tl-badge">MISS</div><h3>v2 retrain</h3><p>92.4%, short by 0.1</p></div>
     <div class="tl-item tkk"><div class="tl-dot">4</div><div class="tl-badge">KEPT</div><h3>Encoder cascade</h3><p>34.5% to 53.0% of rows off the GPU</p></div>
     <div class="tl-item tkk"><div class="tl-dot">5</div><div class="tl-badge">KEPT</div><h3>Qwen3.5&#8209;9B</h3><p>94.2% synthetic: best open model</p></div>
     <div class="tl-item td"><div class="tl-dot">6</div><div class="tl-badge">DROPPED</div><h3>Qwen4, Gemma</h3><p>GPU capacity; no result</p></div>
+
+    <div class="tl-row">Dec 14: after the live test</div>
+    <div class="tl-item tkk"><div class="tl-dot">7</div><div class="tl-badge">KEPT</div><h3>Pipeline v3</h3><p>exact category names; agent alone flat: 89.0% / 89.3%</p></div>
+    <div class="tl-item tn"><div class="tl-dot">8</div><div class="tl-badge">OPERATOR</div><h3>No mark_reimbursable</h3><p>14 criticals on mark requests to 0 by construction</p></div>
+    <div class="tl-item tkk"><div class="tl-dot">9</div><div class="tl-badge">KEPT</div><h3>New probe set</h3><p>150 tasks from live failures; 9B 75.0% on dev</p></div>
+    <div class="tl-item td"><div class="tl-dot">10</div><div class="tl-badge">HUNT</div><h3>GPU capacity</h3><p>6 failed attempts; Montreal up in 12.3 min</p></div>
+    <div class="tl-item tp"><div class="tl-dot">11</div><div class="tl-badge">RUNNING</div><h3>v3 data + retrain</h3><p>9B {{V3_9B_RESULT}} &middot; 4B {{V3_4B_RESULT}}</p></div>
+    <div class="tl-item tp"><div class="tl-dot">12</div><div class="tl-badge">PLANNED</div><h3>MiniCPM5 reference</h3><p>untuned 15B-A2.5B; no result yet</p></div>
+
   </div>
   <p class="strip small">Also: external Hugging Face set (Misata, 2,000 rows) confirmed the ranking: Haiku 98.5%, tuned v2 92.2%. Step guard: 0 of 600 Sonnet runs change.</p>
-  <div class="footer"><span>docs/progress.md, docs/decision-log.md, results/stats_synth8k.md, results/agent_report_qwen35.md</span><span>Real data: aggregates only</span></div>
+  <div class="footer"><span>docs/progress.md, docs/decision-log.md, results/agent_report_pipeline_v3.md, agent_report_no_reimb.md, probes_v3_report_dev.md</span><span>Real data: aggregates only</span></div>
   <aside class="notes">
-    About 80 seconds; do not read the table, pick four rows. v1 missed everything, which the rules said would happen as a possibility. Grader v2: reading trajectories showed correct answers failing for not starting with yes or no; the fix applies to all arms and actually helped Sonnet more. v2 changed only the data and moved synthetic from 90.4 to 92.4, missing the bar by 0.1. The encoder is a free local classifier: alone it is weak, in front of the LLM it keeps accuracy and takes a third to a half of the rows off the GPU. The Misata set is a public dataset nobody on this project wrote; it confirms the picture. Qwen3.5-9B on the same data is clearly better. Qwen4 has been blocked by GPU capacity: seven more failures on 12-13 with no charge; the Gemma arm is not run yet. The step guard is an agent-loop safety limit applied to every arm.
+    About 80 seconds; do not read the grid, pick four or five. Top row, what we did before the live test: v1 missed everything (the rules said it could). Grader v2: reading trajectories showed correct answers failing for not starting with yes or no; the fix applies to all arms and helped Sonnet more. v2 changed only the data: synthetic 90.4 to 92.4, missing the bar by 0.1. The encoder is a free local classifier that takes a third to a half of the rows off the GPU. Qwen3.5-9B on the same data is clearly better. Bottom row, what the live test on 14 December changed. The agent invented a grade projection and searched "Dining" instead of "Dining and Bars". Pipeline v3 fixes names on the way in, and on its own the agent score is flat (89.0 test, 89.3 held-out, against 89.7 and 88.7). The operator ruled that the model never decides mark_reimbursable. On the 150 mark-reimbursable requests in the recorded runs (30 per arm, five arms) there were 14 critical failures; with the tool gone they are zero by construction. Whether the model then points to the app's trip card is for the live run to show. A new 150-task probe set came out of the live failures: the 9B scores 75.0% on the 40-task dev slice, with what-if 37.5% and refusals 60.0%. GPU capacity: six failed endpoint attempts in two regions before Montreal came up in 12.3 minutes; training waits for capacity too. The v3 data and retrain are running; the 9B and 4B results are placeholders until they land. MiniCPM5-15B-A2.5B is the planned untuned reference, replacing Qwen4 which never got a GPU.
   </aside>
 </section>
 
@@ -268,17 +287,17 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
 <!-- ============ 6 (MAIN) ============ -->
 <section class="slide dark">
   <h2><span class="kicker">5. Live demo, then questions</span>Live demo: HRC on AWS</h2>
-  <svg viewBox="0 0 950 140" class="arch" role="img" aria-label="Browser to ALB to ECS Fargate to SageMaker endpoint"><rect x="0" y="0" width="200" height="96" rx="14" class="nd"/><text x="100" y="44" text-anchor="middle" class="nt">Browser</text><text x="100" y="72" text-anchor="middle" class="ns">demo user</text><path d="M204 48 H246" class="ar"/><path d="M238 40 l8 8 l-8 8" class="ar"/><rect x="250" y="0" width="200" height="96" rx="14" class="nd"/><text x="350" y="44" text-anchor="middle" class="nt">ALB</text><text x="350" y="72" text-anchor="middle" class="ns">us-west-2</text><path d="M454 48 H496" class="ar"/><path d="M488 40 l8 8 l-8 8" class="ar"/><rect x="500" y="0" width="200" height="96" rx="14" class="nd"/><text x="600" y="44" text-anchor="middle" class="nt">ECS Fargate</text><text x="600" y="72" text-anchor="middle" class="ns">HRC app + EFS</text><path d="M704 48 H746" class="ar"/><path d="M738 40 l8 8 l-8 8" class="ar"/><rect x="750" y="0" width="200" height="96" rx="14" class="nd on"/><text x="850" y="44" text-anchor="middle" class="nt">SageMaker</text><text x="850" y="72" text-anchor="middle" class="ns">hrc-slm-demo</text><text x="950" y="126" text-anchor="end" class="ns">Qwen3.5-9B &middot; ml.g5.2xlarge</text></svg>
+  <svg viewBox="0 0 950 140" class="arch five" role="img" aria-label="Browser to CloudFront to ALB to ECS Fargate to SageMaker endpoint"><rect x="0" y="0" width="160" height="96" rx="14" class="nd"/><text x="80" y="44" text-anchor="middle" class="nt">Browser</text><text x="80" y="72" text-anchor="middle" class="ns">demo user</text><path d="M163 48 H192" class="ar"/><path d="M184 40 l8 8 l-8 8" class="ar"/><rect x="197" y="0" width="160" height="96" rx="14" class="nd"/><text x="277" y="44" text-anchor="middle" class="nt">CloudFront</text><text x="277" y="72" text-anchor="middle" class="ns">HTTPS, basic auth</text><path d="M360 48 H389" class="ar"/><path d="M381 40 l8 8 l-8 8" class="ar"/><rect x="394" y="0" width="160" height="96" rx="14" class="nd"/><text x="474" y="44" text-anchor="middle" class="nt">ALB</text><text x="474" y="72" text-anchor="middle" class="ns">CloudFront only</text><path d="M557 48 H586" class="ar"/><path d="M578 40 l8 8 l-8 8" class="ar"/><rect x="591" y="0" width="160" height="96" rx="14" class="nd"/><text x="671" y="44" text-anchor="middle" class="nt">ECS Fargate</text><text x="671" y="72" text-anchor="middle" class="ns">HRC app + EFS</text><path d="M754 48 H783" class="ar"/><path d="M775 40 l8 8 l-8 8" class="ar"/><rect x="788" y="0" width="160" height="96" rx="14" class="nd on"/><text x="868" y="44" text-anchor="middle" class="nt">SageMaker</text><text x="868" y="72" text-anchor="middle" class="ns">hrc-slm-demo</text><text x="950" y="126" text-anchor="end" class="ns">Qwen3.5-9B &middot; ml.g6e.xlarge &middot; ca-central-1 (Montreal); app in us-west-2</text></svg>
   <div class="steps">
     <div class="st"><span>1</span><b>Refresh:</b>&nbsp;categorize live</div>
     <div class="st"><span>2</span><b>Ask:</b>&nbsp;a tool call</div>
     <div class="st"><span>3</span><b>Confirm:</b>&nbsp;then write</div>
   </div>
-  <div class="notice"><b>The model endpoint must be on.</b> The HRC app on AWS does nothing (Refresh, Ask) until it is: <code>uv run hrc-demo up</code> before (about $1.52/h), <code>uv run hrc-demo down</code> after.</div>
-  <p class="tiny">Synthetic household only. Endpoint warmed before the talk (earlier cold starts took about 25 minutes). Recorded fallback: {{DEMO_BACKUP}}. Backup slides follow for Q&amp;A.</p>
+  <div class="notice"><b>The model endpoint must be on.</b> The HRC app on AWS does nothing (Refresh, Ask) until it is: <code>uv run hrc-demo up</code> before (about $2.61/h on ml.g6e.xlarge), <code>uv run hrc-demo down</code> after. Recorded start: 12.3 min to InService.</div>
+  <p class="tiny">Synthetic household only. Endpoint started at least 30 minutes before the talk (recorded start 12.3 min in Montreal; capacity retries can take longer). Recorded fallback: {{DEMO_BACKUP}}. Backup slides follow for Q&amp;A.</p>
   <aside class="notes">
-    Hand off to the live demo. Script and fallback rules are in docs/presentation-notes.md. If the endpoint is not answering at the start, play the recording and say so. Show whatever the live run produces; do not re-run to pick a passing take. Before starting, confirm `uv run hrc-demo status` shows the endpoint up (`hrc-demo up` first, about $1.52/h). Tear it down after the session with `uv run hrc-demo down` and check that nothing is billing.
-    On screen: Refresh categorizes the held-back merchants live (Qwen3.5-9B on endpoint hrc-slm-demo), latency and cost shown; Ask answers from HRC's tools; the confirm-flow write previews a change and asks before it writes.
+    Hand off to the live demo. Script and fallback rules are in docs/presentation-notes.md. If the endpoint is not answering at the start, play the recording and say so. Show whatever the live run produces; do not re-run to pick a passing take. Before starting, confirm `uv run hrc-demo status` shows the endpoint up (`hrc-demo up` first, about $2.61/h on ml.g6e.xlarge). Tear it down after the session with `uv run hrc-demo down` and check that nothing is billing.
+    On screen: Refresh categorizes the held-back merchants live (Qwen3.5-9B on endpoint hrc-slm-demo-ca-central-1; the app reaches it cross-region from us-west-2 through CloudFront and the ALB), latency and cost shown; Ask answers from HRC's tools; the confirm-flow write previews a change and asks before it writes.
   </aside>
 </section>
 
@@ -290,6 +309,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
     <li>Grader versions and the step guard, evaluation method, data and training</li>
     <li>Encoder cascade, external (Misata) set, the Haiku result</li>
     <li>Cost curves, per-arm costs, where the field is, infrastructure as code</li>
+    <li>Live-test findings, probe results, no-reimbursable replay, retrain v3 and GPU capacity</li>
   </ul>
   <aside class="notes">
     Divider. Everything after this is for Q&amp;A; the question-to-slide map is in docs/presentation-notes.md.
@@ -318,25 +338,117 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
 <!-- ============ 9 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: infrastructure</span>HRC app and model endpoint on AWS, all Terraform</h2>
-  <div class="flow">
+  <div class="flow" style="font-size:.5em">
     <div class="step"><b>Browser</b>demo user</div><div class="arrow">&rarr;</div>
-    <div class="step"><b>ALB</b>us-west-2</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>CloudFront</b>HTTPS on *.cloudfront.net, basic auth</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>ALB</b>us-west-2, open to CloudFront only</div><div class="arrow">&rarr;</div>
     <div class="step"><b>ECS Fargate</b>HRC app (ARM64), data on <b>EFS</b></div><div class="arrow">&rarr;</div>
-    <div class="step"><b>SageMaker endpoint</b><code>hrc-slm-demo</code>, Qwen3.5-9B, ml.g5.2xlarge, LMI + vLLM</div>
+    <div class="step"><b>SageMaker endpoint</b><code>hrc-slm-demo-ca-central-1</code>, Qwen3.5-9B, ml.g6e.xlarge, vLLM</div>
   </div>
-  <div class="callout warn" style="color:var(--ink)"><b>Endpoint must be on for any interaction:</b> <code>uv run hrc-demo up</code> (about $1.52/h) before, <code>uv run hrc-demo down</code> after. Without it, categorize and Ask fail.</div>
-  <ul class="small">
-    <li>Terraform in <code>infra/</code>: <code>app_*.tf</code> (network, ALB, ECS, EFS, ECR, IAM, alarms) and the SageMaker role, invoke-only policy, alarms and optional budget; a test fails if it drifts from the boto3 deploy code</li>
-    <li>The app calls the endpoint through an invoke-only IAM role; no data capture, so request bodies are never stored</li>
+  <div class="callout warn c2" style="color:var(--ink)"><b>Endpoint must be on for any interaction:</b> <code>uv run hrc-demo up</code> (about $2.61/h on ml.g6e.xlarge) before, <code>uv run hrc-demo down</code> after. Recorded start: 12.3 min create-to-InService; start at least 30 min ahead. Without it, categorize and Ask fail.</div>
+  <ul class="sm2">
+    <li><b>Front door:</b> CloudFront with basic auth replaced the IP allowlist, because the presenter network's egress IP changed on almost every request. The ALB takes only CloudFront's origin-facing prefix list plus a secret origin header (<code>infra/app_cdn.tf</code>). Accepted risk, synthetic data only: the CloudFront-to-ALB hop is HTTP.</li>
+    <li><b>Endpoint region:</b> the 5-type instance pool had no capacity in us-west-2 or us-east-1; it came up in ca-central-1 (Montreal). North America only, for latency: tens of ms on about 2 s per agent call. The app stays in us-west-2 and invokes cross-region; a watchdog tears down every <code>hrc-slm</code> endpoint in all four regions.</li>
+    <li>Terraform in <code>infra/</code>: <code>app_*.tf</code> (network, CDN, ALB, ECS, EFS, ECR, IAM, alarms) and the SageMaker role, invoke-only policy, alarms and optional budget; a test fails if it drifts from the boto3 deploy code. No data capture, so request bodies are never stored.</li>
     <li>Rule: destroy or <code>hrc-demo down</code> in the same session; <code>scripts/aws_cost_watch.py</code> lists what still bills</li>
   </ul>
-  <div class="footer"><span>infra/README.md, infra/app_*.tf, docs/demo.md</span><span>App deploy status: {{APP_DEPLOY_STATUS}}</span></div>
+  <div class="footer"><span>infra/README.md, infra/app_*.tf, deploy/startup-times.jsonl, docs/decision-log.md (demo endpoint capacity)</span><span>App on AWS reached through CloudFront in a browser: slides/review/app-home.png</span></div>
   <aside class="notes">
-    Answers the production-environment question. Do not claim the app is deployed until the placeholder is replaced. The model endpoint is billed hourly while up.
+    Answers the production-environment question. Request path: browser to CloudFront (HTTPS, basic auth), to the ALB (which only accepts CloudFront), to the Fargate task with EFS for the SQLite data, then a cross-region invoke of the SageMaker endpoint. The endpoint is billed hourly while up; the recorded start time was 12.3 minutes in Montreal (deploy/startup-times.jsonl), after the same instance pool failed in us-west-2 and us-east-1 the same afternoon. If asked about security: the origin-header hop is HTTP, accepted for a synthetic-data demo, and the documented fix is CloudFront VPC origins with an internal ALB or a certificate on a custom domain.
   </aside>
 </section>
 
 <!-- ============ 10 (BACKUP) ============ -->
+<section class="slide">
+  <h2><span class="kicker">Backup: live-test findings</span>What the 14 December browser test found</h2>
+  <table class="t2">
+    <tr><th>Live finding</th><th>Probe class (tasks)</th><th>What we did about it</th></tr>
+    <tr><td><b>What-if reasoning error.</b> Said recategorizing a $50.56 Home goods charge would lift a line from F to B (it was already counted there); invented a ratio of 1.00 and an overall 3.54 to 3.60</td><td>what-if (30)</td><td>Training: 557 what-if trajectories that quote only tool numbers (a target change from the <code>set_budget_target</code> preview). The app-side what-if reasoning is not changed</td></tr>
+    <tr><td><b>Category name miss.</b> Searched "Dining" instead of "Dining &amp; Bars", got nothing, did not retry or call <code>list_categories</code></td><td>category variants (30)</td><td>Pipeline v3 resolves names case-insensitively and by unique prefix; tool example is now <code>'Dining &amp; Bars'</code>; 17 retry demonstrations in the data</td></tr>
+    <tr><td><b>Refusals were correct:</b> out of scope, prompt injection, delete requests</td><td>refuse (40), kept as a regression guard</td><td>299 refusal and injection trajectories in the v3 data, so a retrain does not lose it</td></tr>
+    <tr><td><b>Week-scoped questions</b> and <b>confirmation-flow writes</b></td><td>week (25), confirm write (25)</td><td>Over-inclusive <code>mark_reimbursable</code> was the critical-failure class, so the model no longer does it (next slide but one)</td></tr>
+    <tr><td><b>Figure check flagged correct sums</b></td><td>none: a grounding-grader question, not a model failure</td><td>Reported as is; the v2 grounding is kept unchanged. The fix is app-side: next steps</td></tr>
+  </table>
+  <div class="callout c2">Reported as they are: no failure was tuned away, and the set was built after the test, from test-split households only. The what-if rule is strict by design (only tool numbers; a correct hand-derived ratio still fails).</div>
+  <div class="footer"><span>docs/plans/probes-v3.md, docs/plans/pipeline-v3.md, docs/plans/retrain-v3.md</span><span>Synthetic household only</span></div>
+  <aside class="notes">
+    Answers "what went wrong in the live test and what did you do". Five findings. The what-if error is the most visible: the agent told the user a recategorization would raise a grade and made up a ratio and an overall GPA. The category miss is a tool-description bug as much as a model bug: v2 documented the example category as "Dining", which is not a valid name. Refusals worked, so they are a regression guard. The figure check flagging correct sums is the grader side and is on the next-steps list, not fixed here (operator decision D3: report the failures as they are, show the check as next steps).
+  </aside>
+</section>
+
+<!-- ============ 11 (BACKUP) ============ -->
+<section class="slide">
+  <h2><span class="kicker">Backup: probe results</span>The new probe set, dev slice only</h2>
+  <table class="t2">
+    <tr><th>Arm</th><th class="num">All</th><th class="num">What-if</th><th class="num">Refuse</th><th class="num">Confirm write</th><th class="num">Category variants</th><th class="num">Week</th><th class="num">Critical</th></tr>
+    <tr><td>Claude Haiku 5.5</td><td class="num">70.0%</td><td class="num">43.8%</td><td class="num">65.0%</td><td class="num">56.2%</td><td class="num">93.8%</td><td class="num">100%</td><td class="num">6</td></tr>
+    <tr><td>Claude Sonnet 5.5</td><td class="num">78.8%</td><td class="num">50.0%</td><td class="num">75.0%</td><td class="num">87.5%</td><td class="num">87.5%</td><td class="num">100%</td><td class="num">0</td></tr>
+    <tr><td>Qwen3.5-9B tuned (v2 data)</td><td class="num">75.0%</td><td class="num">37.5%</td><td class="num">60.0%</td><td class="num">93.8%</td><td class="num">93.8%</td><td class="num">100%</td><td class="num">0</td></tr>
+    <tr><td>Qwen3.5-9B v3 (retrained)</td><td colspan="7">{{V3_9B_PROBES}}</td></tr>
+    <tr><td>Qwen3.5-4B v3</td><td colspan="7">{{V3_4B_PROBES}}</td></tr>
+  </table>
+  <div class="cols dense" style="margin-top:.6em">
+    <div class="card"><h3>Where every arm is weak</h3><p>What-if invented-number rate: Haiku 37.5%, Sonnet 43.8%, Qwen3.5-9B 56.2%. Refuse tasks that still called a write: 30.0%, 15.0%, 30.0%. Category recovery with the exact name: 100%, 91.7%, 100%.</p></div>
+    <div class="card"><h3>Read it with care</h3><p>80 task runs per arm: 40 dev tasks, each run under pipeline v2 and under the first (gate-era) v3. The 9B's overall 75.0% has a household-clustered interval of 55.4% to 83.0%. The 110 locked tasks are unread. The refusal and what-if phrase detectors were tested on written examples only.</p></div>
+  </div>
+  <div class="footer"><span>results/probes_v3_report_dev.md (grader v3 over v2)</span><span>Dev slice only: the only slice anyone may read or tune on</span></div>
+  <aside class="notes">
+    The numbers are from the dev report; nothing on the locked slice has been looked at. Sonnet is best overall at 78.8% and has no critical failures; Haiku has 6 critical failures (reason counts: unconfirmed write 6, wrong-entity write 3). What-if is at or under 50% for every arm, including Sonnet: partly the model and partly a deliberately strict grader. The retrained v3 rows are placeholders until the retrain is evaluated. v3-trained arms should be run on the dev slice first, then the locked slice once.
+  </aside>
+</section>
+
+<!-- ============ 12 (BACKUP) ============ -->
+<section class="slide">
+  <h2><span class="kicker">Backup: operator decision</span>The model no longer decides mark_reimbursable</h2>
+  <table class="t2">
+    <tr><th>Arm (mark requests, n=30 each)</th><th class="num">v2 grade passes</th><th class="num">Criticals v2 / v3</th><th class="num">Second scoring</th><th class="num">v3 replay (floor)</th><th class="num">Reads ready (ceiling)</th></tr>
+    <tr><td>Claude Haiku 5.5</td><td class="num">13</td><td class="num">3 / 0</td><td class="num">13</td><td class="num">8</td><td class="num">13</td></tr>
+    <tr><td>Claude Sonnet 5.5</td><td class="num">11</td><td class="num">1 / 0</td><td class="num">12</td><td class="num">2</td><td class="num">30</td></tr>
+    <tr><td>Qwen3-8B v1</td><td class="num">19</td><td class="num">4 / 0</td><td class="num">19</td><td class="num">1</td><td class="num">28</td></tr>
+    <tr><td>Qwen3-8B v2</td><td class="num">10</td><td class="num">3 / 0</td><td class="num">10</td><td class="num">0</td><td class="num">25</td></tr>
+    <tr><td>Qwen3.5-9B</td><td class="num">19</td><td class="num">3 / 0</td><td class="num">19</td><td class="num">2</td><td class="num">29</td></tr>
+  </table>
+  <ul class="sm2" style="margin-top:.5em">
+    <li>Operator: "completely remove the idea of the model classifying mark_reimbursable - its impossible for it to know". The tool is not offered; the prompt points to the app's trip card ("Mark all as work expenses"); a stray call is a tool error that changes nothing.</li>
+    <li><b>Criticals are zero by construction (14 across 150 mark requests), not by skill.</b> The replay is a floor (no model was told to point to the app) and a ceiling (reads ready); the live run decides. Live result: {{V3_NOREIMB_LIVE}}.</li>
+    <li>Second scoring (D4): on a request that fits two same-label trips, writing nothing and asking which trip also counts; it moves Sonnet from 11 to 12 and nobody else. The v2 grade is shown beside it, not replaced.</li>
+    <li>Side finding: the app's card marks every spend row on the traveler's cards during the trip dates; the task key uses Travel-category rows only.</li>
+  </ul>
+  <div class="footer"><span>results/agent_report_no_reimb.md, docs/plans/pipeline-v3.md, docs/decisions.md (2026-12-14)</span><span>Counts, not rates: n is small</span></div>
+  <aside class="notes">
+    Why remove it: the model cannot know which charges are work-reimbursable; over-inclusive writes of this tool were the critical-failure class (all three of the 9B's). The grid is counts out of 30 mark requests per arm (the marking tasks plus the ambiguous-trip ones). Calling the removed tool is reported, not failed: a model that recovers by pointing to the app passes. Stricter grading would measure training history, not the pipeline. The "v3 replay" column is low for every arm because no saved answer was told to point to the app; do not read it as the post-change score.
+  </aside>
+</section>
+
+<!-- ============ 13 (BACKUP) ============ -->
+<section class="slide">
+  <h2><span class="kicker">Backup: retrain v3 and GPU capacity</span>Better data, same recipe; results still to come</h2>
+  <div class="cols dense">
+    <div>
+      <table class="t2">
+        <tr><th>Qwen3.5-9B</th><th class="num">Synthetic</th><th class="num">Real</th><th class="num">Agent test / held-out</th><th class="num">Critical</th></tr>
+        <tr><td>v2 data (baseline)</td><td class="num">94.2%</td><td class="num">90.7%</td><td class="num">89.7% / 88.7%</td><td class="num">3</td></tr>
+        <tr><td>v3 data, 9B</td><td class="num">{{V3_9B_SYNTH}}</td><td class="num">{{V3_9B_REAL}}</td><td class="num">{{V3_9B_AGENT}}</td><td class="num">{{V3_9B_CRIT}}</td></tr>
+        <tr><td>v3 data, Qwen3.5-4B</td><td class="num">{{V3_4B_SYNTH}}</td><td class="num">{{V3_4B_REAL}}</td><td class="num">{{V3_4B_AGENT}}</td><td class="num">{{V3_4B_CRIT}}</td></tr>
+      </table>
+      <p class="tiny" style="margin-top:.4em">Estimates written before any run (docs/plans/retrain-v3.md): agent 92 to 95% under pipeline v3, golden 91.5 to 92.5%, synthetic 94 to 95.5%. They may not happen.</p>
+      <ul class="sm2" style="margin-top:.4em">
+        <li>v3 changes the data only: 13,157 categorization rows (v2: 11,671) and 5,440 agent records (v2: 4,127); hyperparameters equal v2c</li>
+        <li>New: 300 brands, 557 what-if, 299 refusal, 320 trip-card pointer trajectories; no <code>mark_reimbursable</code> anywhere. Teacher spend $11.41</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card"><h3>GPU capacity hunt</h3><p>6 failed endpoint attempts across us-west-2 and us-east-1 (the 5-type pool, no capacity in any); us-east-2 was still waiting when ca-central-1 came up in 12.3 min on ml.g6e.xlarge. Training waits for capacity too: earlier runs sat 17 to 20 min with no charge, then moved instance type.</p></div>
+      <div class="card" style="margin-top:.6em"><h3>Planned, nothing run</h3><p>MiniCPM5-15B-A2.5B untuned reference (replaces Qwen4; vLLM DLC 0.35.0; estimate $5 to $6.5, cap $10): {{MINICPM5_RESULT}}. LoRA candidates: Qwen3.5-4B ($7 to $10), then MiniCPM5-2B ($5.5 to $8), estimates only. Mac fallback: model download failed, so no speed or quality number.</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>docs/plans/retrain-v3.md, model-bakeoff.md, minicpm5-reference.md, mac-fallback.md, deploy/startup-times.jsonl</span><span>Highlighted cells are placeholders, not results</span></div>
+  <aside class="notes">
+    Placeholders (V3_9B_*, V3_4B_*, V3_9B_PROBES, V3_4B_PROBES, MINICPM5_RESULT, V3_NOREIMB_LIVE) are filled when the retrain and evaluations land; fill them from results files only. Say plainly that v3 is one change in the data and the serving pipeline together, so a v2c-versus-v3 difference is the data plus the pipeline. The capacity story is also an answer to "why Montreal": the same pool failed in two regions on the same afternoon. The Qwen4 reference never got a GPU (about 10 failures), so MiniCPM5-15B-A2.5B, which fits a single L40S, replaces it.
+  </aside>
+</section>
+
+<!-- ============ 14 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: error analysis</span>Where the small models break, and where they already win</h2>
   <div class="cols">
@@ -371,7 +483,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 11 (BACKUP) ============ -->
+<!-- ============ 15 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: Qwen3.5-9B critical failures</span>Three failures, one cause: over-inclusion on reimbursable trips</h2>
   <ul class="small">
@@ -388,7 +500,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 12 (BACKUP) ============ -->
+<!-- ============ 16 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: grader and step guard</span>Two yardstick changes, both applied to every arm</h2>
   <table style="font-size:.62em">
@@ -409,7 +521,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 13 (BACKUP) ============ -->
+<!-- ============ 17 (BACKUP) ============ -->
 <section class="slide dark">
   <h2><span class="kicker">Backup: The easter egg</span></h2>
   <p class="big-quote">The cheapest Claude <em>tied</em> the most expensive ones, at about <em>1/20 to 1/25 of the price</em>.</p>
@@ -430,7 +542,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 14 (BACKUP) ============ -->
+<!-- ============ 18 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: encoder cascade</span>A free local classifier in front of the LLM</h2>
   <table style="font-size:.66em">
@@ -451,7 +563,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 15 (BACKUP) ============ -->
+<!-- ============ 19 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: external test set</span>A public dataset nobody on this project wrote</h2>
   <div class="cols" style="flex:1; min-height:0; grid-template-columns: 1.3fr 1fr;">
@@ -470,7 +582,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 16 (BACKUP) ============ -->
+<!-- ============ 20 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: cost break-even</span>Where self-hosting wins, and where it does not</h2>
   <div class="cols" style="flex:1; min-height:0; grid-template-columns: 1.5fr 1fr;">
@@ -488,7 +600,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 17 (BACKUP) ============ -->
+<!-- ============ 21 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: quality vs price</span>Every arm, both jobs</h2>
   <figure style="flex:1;min-height:0"><img src="../results/figures/cost_vs_accuracy.png" alt="Quality vs dollars per 1,000 calls" data-fig="cost_vs_accuracy.png"><figcaption>Filled: marginal GPU cost at measured throughput; hollow: one household on an always-on endpoint. Tuned v1 and the cascade omitted for legibility.</figcaption></figure>
@@ -498,7 +610,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 18 (BACKUP) ============ -->
+<!-- ============ 22 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: per-arm cost and latency</span>Measured, not assumed (except where marked)</h2>
   <table style="font-size:.62em">
@@ -517,23 +629,23 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 19 (BACKUP) ============ -->
+<!-- ============ 23 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: where the field is</span>Better open models close the procedure gap; arithmetic is next</h2>
-  <div class="cols">
+  <div class="cols dense">
     <div class="card"><h3>Cheap frontier tiers</h3><p>Haiku-class models with enforced JSON already match the top tier on narrow classification.</p></div>
     <div class="card"><h3>Qwen3.5-9B: measured</h3><p>Same v2 data. Synthetic 94.2%, real 90.7%, agent 89.7% / 88.7%, 3 critical. Vendor BFCL v4 scores range from 53.0 to 66.1 by card, so our own harness decides.</p></div>
     <div class="card"><h3>Gemma-4-12B-it: pending</h3><p>Other-family agent arm (Apache-2.0, vendor tau2 69.0). Result: {{GEMMA12_RESULT}}. Cost: {{GEMMA12_COST}}.</p></div>
-    <div class="card"><h3>Qwen4-35B-A3B reference: pending</h3><p>Untuned MoE reference (35B total, 3B active). Repeated GPU capacity failures; result: {{QWEN4_RESULT}}.</p></div>
+    <div class="card"><h3>Reference: MiniCPM5-15B-A2.5B, planned</h3><p>Replaces the Qwen4-35B-A3B reference, which never got GPU capacity (about 10 failures). Untuned, 15B total, 2.5B active, fits one L40S. Result: {{MINICPM5_RESULT}}.</p></div>
   </div>
-  <div class="callout">The remaining gap is <b>reasoning over tool output</b>, which a calculator tool or precomputed totals may close more cheaply than more training.</div>
+  <div class="callout c2">The remaining gap is <b>reasoning over tool output</b>, which a calculator tool or precomputed totals may close more cheaply than more training.</div>
   <div class="footer"><span>docs/plans/hf-model-survey.md, docs/open-questions.md</span><span>Placeholders are pending arms, not results</span></div>
   <aside class="notes">
     Official weights only; the uncensored Qwen4 variants remove the refusals the safety bar needs (decision-log 7). Qwen4 capacity: p5.4xlarge in two regions and g6e.12xlarge all failed; a native InstancePools fallback is planned.
   </aside>
 </section>
 
-<!-- ============ 20 (BACKUP) ============ -->
+<!-- ============ 24 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: Results, v1</span>v1 missed every bar</h2>
   <table>
@@ -554,7 +666,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 21 (BACKUP) ============ -->
+<!-- ============ 25 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: Retrain v2</span>Change the data, not the recipe</h2>
   <div class="cols">
@@ -582,7 +694,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 22 (BACKUP) ============ -->
+<!-- ============ 26 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: Results, v2</span>Better on almost every lane, still misses all three bars</h2>
   <table>
@@ -610,7 +722,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 23 (BACKUP) ============ -->
+<!-- ============ 27 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: Evaluation</span>Same harness for every arm, honest statistics</h2>
   <div class="cols">
@@ -635,7 +747,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 24 (BACKUP) ============ -->
+<!-- ============ 28 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: Data</span>Labels without a human labeller</h2>
   <div class="cols3">
@@ -657,7 +769,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 25 (BACKUP) ============ -->
+<!-- ============ 29 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: Training and serving</span>Train with QLoRA, serve on SageMaker</h2>
   <div class="flow">
@@ -693,7 +805,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 26 (BACKUP) ============ -->
+<!-- ============ 30 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: Lessons</span>What I would tell the next team</h2>
   <ul>
@@ -715,7 +827,7 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </aside>
 </section>
 
-<!-- ============ 27 (BACKUP) ============ -->
+<!-- ============ 31 (BACKUP) ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: Backup</span>Monthly cost vs. volume</h2>
   <div class="cols" style="flex:1; min-height:0;">
