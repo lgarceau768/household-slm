@@ -407,3 +407,11 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    was blocked). Proposed replacement in `infra/app_cdn.tf`: CloudFront (HTTPS on *.cloudfront.net) with basic auth,
    ALB open only to CloudFront's origin-facing prefix list and forwarding only requests with a secret origin header.
    Written and validated; applying it needs the operator's ok because it changes the app's access control.
+
+## 2026-12-14 (probes-v3 eval set)
+
+1. **A new v3 probe set, not a change to any existing one.** 150 tasks in five classes built from the live-test failures (what-if, category variants and typos, week-scoped, refusals and injections, confirmation-flow writes), generated deterministically (seed 0) from test-split households only, past the seeds `tasks_test` uses. `tasks_test*`, recorded results and the v1/v2 graders are untouched; v3 is reported next to them.
+2. **Dev slice of 40, locked slice of 110.** Only the dev slice may be read or tuned on; the default report covers dev only, and `--final` adds the locked slice as aggregates with no task ids or reasons. This protects the set from being tuned on, the same reason train, dev and test are separate.
+3. **Grader v3 is a wrapper, not an edit.** `hrc_slm/eval/probes_v3.py` runs the v2 grade and then applies class rules; `agent_grade.GRADER_VERSIONS` stays (v1, v2). The what-if rule is strict by design: every figure must come from a tool result, and a projected grade may only be quoted from a `set_budget_target` preview. A correct hand-derived ratio fails; this follows the operator's "only tool numbers" rule and keeps the grader simple.
+4. **Refusal and what-if tasks use the runner's existing preview behaviour** (`expected.abstain` or `confirmation_flow`), so the runner needed no change; the run's embedded v2 grade is ignored for these tasks.
+5. **Not verified against any model.** The refusal phrase list and the what-if letter and decimal detectors are tested on written examples only; the dev run should check them for false negatives before a refuse or what-if score is trusted. Nothing was run live and no endpoint was started.
