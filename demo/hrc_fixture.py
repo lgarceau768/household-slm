@@ -5,7 +5,7 @@
 The HRC side (apps/server/src/seed/demo.ts on branch feature/llm-provider-sagemaker) loads it into an empty database:
 accounts, transactions, settings, budget, and a category map built from the generator's labels, so the app shows a
 graded household. The merchants of the demo's categorization step (demo.side_by_side.demo_transactions) are held
-back (no label), so a Refresh in HRC sends exactly those merchants to the model live. The loader shifts every date
+back (no label and no issuer category, which HRC's categorizer would otherwise use as a fallback), so a Refresh in HRC sends exactly those merchants to the model live. The loader shifts every date
 by whole months so the household's "today" lands in the real current month.
 """
 
@@ -44,7 +44,7 @@ def build_fixture(seed: int = DEMO_SEED, hold_back: int = 5) -> dict:
             "date": r["date"],
             "description": r["description"],
             "counterparty": r["counterparty"],
-            "issuer_category": r["issuer_category"],
+            "issuer_category": None if r["merchant_group"] in held else r["issuer_category"],
             "card_last4": credit.get(r["account_id"]),
             "amount": r["amount"],
             "one_off": r["one_off"],
