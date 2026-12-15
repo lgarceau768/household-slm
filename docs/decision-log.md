@@ -472,3 +472,8 @@ Claude makes while carrying them out, with the reason, so they can be reviewed o
    marketplace descriptor, so those rows are not sampled and the parent gets the marketplace shapes.
 10. **Decontamination check compares with sft_v2.** Two held-out brand groups and one wording were already in v2
     (known v1 quirks); the check reports them and fails only on anything v3 adds.
+
+## 2026-12-14 (D2 Mac fallback, D8 seed)
+
+1. **D8 done.** `demo.hrc_fixture` now blanks `issuer_category` for the held-back merchants (8 rows); seed regenerated in HRC. A local seed into a temp DATA_DIR plus `recategorize` leaves exactly the 5 merchants (9 rows) uncategorized; HRC tests green (310 plus 2 new). The Dockerfile now copies `seed/demo` (docs/plans/hrc-dockerfile-seed.patch applied). Note: HRC's ISSUER_FALLBACK never contained those issuer values ("Merchandise", "Airfare", "Gas/Automotive"), so they were not categorized before either; the blanking removes the dependency.
+2. **D2 partly done.** HRC got `LLM_BASE_URL` for the sagemaker provider; `scripts/mac_fallback.sh` and docs/plans/mac-fallback.md written. The model download failed on this network (resets, about 0.1 MB/s), so no conversion, tokens/s, latency or 4-bit eval exists. The eval will use the existing `openai-compat:` arm. Nothing was started that is still running.
