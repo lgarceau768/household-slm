@@ -16,6 +16,7 @@ code's `--help` on 2026-12-11. The v3 Qwen3.5-9B and 4B results (2026-12-15) are
 | [sampling.md](sampling.md) | Short summary of the sampling settings, with the reasons |
 | [costs.md](costs.md) | The cost method, what was spent, cost per call, and the break-even model |
 | [pipeline-v3.md](pipeline-v3.md) | Pipeline v3 (no `mark_reimbursable` tool, category normalization, step guard), grader v3, probes v3, v3 results (placeholders) |
+| [spot-eval.md](spot-eval.md) | Evaluating inside a managed-spot training job instead of an endpoint: command, image choice, how results land, cost per run |
 | [production.md](production.md) | The AWS deployment: CloudFront + basic auth, ALB, ECS Fargate + EFS, SageMaker in any North-American region via InstancePools, `hrc-demo`, startup-time log, running cost |
 
 Other docs: operator commands in order are in [../RUNBOOK.md](../RUNBOOK.md); the original plan in [../plan.md](../plan.md);

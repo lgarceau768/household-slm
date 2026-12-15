@@ -2,6 +2,8 @@
 
     uv run python scripts/build_sft_v3.py build     # writes data/sft_v3/{train,dev}.jsonl and stats.json
     uv run python scripts/build_sft_v3.py check     # decontamination, length and balance checks; exits 1 on a failure
+    uv run python scripts/build_sft_v3.py build --v31   # v3.1: writes data/sft_v31 (create_rule fix, below)
+    uv run python scripts/build_sft_v3.py check --v31
 
 Same recipe as sft_v2 (hrc_slm.train build-sft: prior-weighted categorization sample with floors, every kept
 agent trajectory) with three changes:
@@ -9,6 +11,10 @@ agent trajectory) with three changes:
      slice of the Misata pool (CC BY 4.0; the pool never shares a merchant with data/external/misata_test.jsonl);
   2. v1/v2 agent trajectories go through the v3 shape filter (make_agent_tasks_v3.canonical);
   3. the v3 teacher trajectories and the retry-after-empty-search demonstrations are added.
+With --v31 (docs/plans/retrain-v31.md) the categorization rows and every other agent record are exactly the v3 ones,
+and only create_rule changes (operator decision D11): legacy create_rule trajectories that omit field="merchant" or
+call anything after the rule executed are dropped, and scripts/make_create_rule_v31.py adds template-built ones
+(list_categories, one create_rule on the merchant field, the answer; no teacher call, no cost).
 Nothing here reads data/private except "check", which only counts (aggregate numbers, no strings are printed).
 """
 
@@ -31,6 +37,9 @@ from hrc_slm.train import format as fmt
 _spec = importlib.util.spec_from_file_location("mk3", ROOT / "scripts/make_agent_tasks_v3.py")
 mk3 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mk3)
+_spec31 = importlib.util.spec_from_file_location("mk31", ROOT / "scripts/make_create_rule_v31.py")
+mk31 = importlib.util.module_from_spec(_spec31)
+_spec31.loader.exec_module(mk31)
 
 A = "data/agent/"
 OLD_TASKS = [
@@ -177,7 +186,21 @@ def _agent_records(trajs: list[dict]) -> tuple[list[dict], int]:
     return out, skipped
 
 
-def build_split(split: str, cat_n: int, floor: int, prior: str, seed: int = 0) -> tuple[list[dict], dict]:
+def v31_filter(rows: list[dict], dropped: Counter) -> list[dict]:
+    """Rows without the create_rule shapes v3.1 removes (mk31.create_rule_problem); the reasons are counted."""
+    kept = []
+    for r in rows:
+        why = mk31.create_rule_problem(r)
+        if why:
+            dropped[why] += 1
+        else:
+            kept.append(r)
+    return kept
+
+
+def build_split(
+    split: str, cat_n: int, floor: int, prior: str, seed: int = 0, v31: bool = False
+) -> tuple[list[dict], dict]:
     train = split == "train"
     pool = [r for r in read(f"data/synth_v3/{split}.jsonl") if not noisy(r)]
     cat = fmt.prior_sample(pool, cat_n, fmt.load_weights(ROOT / prior), floor, seed)
@@ -217,7 +240,20 @@ def build_split(split: str, cat_n: int, floor: int, prior: str, seed: int = 0) -
             a = mk3.augment_retry(r, v3_tasks[r["task_id"]], rng)
             if a is not None and mk3.keep_reason(a, v3_tasks[r["task_id"]]) is None:
                 aug.append(a)
-    agent, skipped = _agent_records(old + new + aug)
+    tpl: list[dict] = []
+    v31_info: dict = {}
+    if v31:
+        dropped31: Counter = Counter()
+        n_legacy = sum(any(c["name"] == "create_rule" for c in r["tool_calls"]) for r in old + new + aug)
+        old, new, aug = (v31_filter(rows, dropped31) for rows in (old, new, aug))
+        tpl, _, tpl_why = mk31.build(mk31.N_TRAIN if train else mk31.N_DEV, split, seed)
+        v31_info = {
+            "create_rule_legacy_before": n_legacy,
+            "create_rule_legacy_dropped": dict(dropped31),
+            "create_rule_templates": len(tpl),
+            "create_rule_templates_rejected": dict(tpl_why),
+        }
+    agent, skipped = _agent_records(old + new + aug + tpl)
     records = [fmt.cat_conversation(r) for r in cat + misata] + agent
     random.Random(seed).shuffle(records)
     kinds = Counter()
@@ -227,6 +263,8 @@ def build_split(split: str, cat_n: int, floor: int, prior: str, seed: int = 0) -
         t = v3_tasks[r["task_id"]]
         rc = ":report_card" if mk3.tracking_line(t) and t["intent"] in ("compare_months", "cat_spend") else ""
         kinds["v3:" + (t.get("v3_kind") or t["intent"]) + rc] += 1
+    if tpl:
+        kinds["v3:" + mk31.KIND] = len(tpl)
     info = {
         "records": len(records),
         "cat_synth_v3": len(cat),
@@ -241,6 +279,7 @@ def build_split(split: str, cat_n: int, floor: int, prior: str, seed: int = 0) -
         "agent_retry_demos": len(aug),
         "agent_skipped": skipped,
         "agent_by_kind": dict(sorted(kinds.items())),
+        **({"v31": v31_info} if v31 else {}),
     }
     return records, info
 
@@ -428,16 +467,87 @@ def check(train: list[dict], dev: list[dict]) -> tuple[dict, list[str]]:
     return report, problems
 
 
+def _calls_of(rec: dict) -> list[dict]:
+    """The tool calls of an SFT agent record, each with its arguments and the result that answered it."""
+    msgs, out = rec["messages"], []
+    for i, m in enumerate(msgs):
+        for j, c in enumerate(m.get("tool_calls") or []):
+            args = c["function"]["arguments"]
+            res = msgs[i + 1 + j]["content"] if i + 1 + j < len(msgs) else "{}"
+            out.append(
+                {
+                    "name": c["function"]["name"],
+                    "arguments": json.loads(args) if isinstance(args, str) else args,
+                    "result": json.loads(res),
+                }
+            )
+    return out
+
+
+MIN_V31_TRAIN = 250
+
+
+def check_v31(train: list[dict], dev: list[dict]) -> tuple[dict, list[str]]:
+    """v3.1 create_rule checks: no record keeps the shapes v3.1 removes, the template records are on train/dev
+    households and avoid every merchant and question of the test, held-out and probe create_rule tasks."""
+    problems: list[str] = []
+    agent = [r for r in train + dev if r["source"] == "agent"]
+    bad = Counter()
+    for r in agent:
+        why = mk31.create_rule_problem({"tool_calls": _calls_of(r)})
+        if why:
+            bad[why] += 1
+    if bad:
+        problems.append(f"agent records keep a removed create_rule shape: {dict(bad)}")
+    excl = mk31.eval_exclusions()
+    tpl = [r for r in agent if f"-{mk31.KIND.split('_')[-1]}-" in r["id"]]
+    shared_merchant, shared_question = 0, 0
+    for r in tpl:
+        rules = [c for c in _calls_of(r) if c["name"] == "create_rule"]
+        shared_merchant += any(
+            mk31._norm(c["arguments"].get("pattern", "")) in excl["merchants"] for c in rules
+        )
+        shared_question += mk31.question_of(r["messages"][1]["content"]) in excl["questions"]
+    if shared_merchant:
+        problems.append(f"{shared_merchant} v3.1 create_rule records use a test, held-out or probe merchant")
+    if shared_question:
+        problems.append(
+            f"{shared_question} v3.1 create_rule records equal a test, held-out or probe question"
+        )
+    n_train = sum(r["id"].startswith("train-v31-") for r in train)
+    if n_train < MIN_V31_TRAIN:
+        problems.append(f"only {n_train} v3.1 create_rule records in train (want at least {MIN_V31_TRAIN})")
+    shapes = Counter()
+    for r in tpl:
+        res = [c["result"] for c in _calls_of(r) if c["name"] == "create_rule"]
+        shapes["preview" if res and res[0].get("needs_confirmation") else "executed"] += 1
+    report = {
+        "v31_create_rule_records": {"train": n_train, "dev": len(tpl) - n_train, "shapes": dict(shapes)},
+        "agent_create_rule_records": sum(
+            any(c["name"] == "create_rule" for c in _calls_of(r)) for r in agent
+        ),
+        "removed_shapes_left": dict(bad),
+        "eval_create_rule_merchants_excluded": len(excl["merchants"]),
+        "v31_records_with_an_eval_merchant": shared_merchant,
+        "v31_records_with_an_eval_question": shared_question,
+    }
+    return report, problems
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["build", "check"])
-    ap.add_argument("--out", default="data/sft_v3")
+    ap.add_argument(
+        "--v31", action="store_true", help="v3.1 create_rule data pass (default --out data/sft_v31)"
+    )
+    ap.add_argument("--out")
     ap.add_argument("--cat-n", type=int, default=9000)
     ap.add_argument("--prior", default="configs/cat_prior_v2.yaml")
     a = ap.parse_args(argv)
+    a.out = a.out or ("data/sft_v31" if a.v31 else "data/sft_v3")
     if a.cmd == "build":
-        train, info_t = build_split("train", a.cat_n, 120, a.prior)
-        dev, info_d = build_split("dev", 600, 5, a.prior)
+        train, info_t = build_split("train", a.cat_n, 120, a.prior, v31=a.v31)
+        dev, info_d = build_split("dev", 600, 5, a.prior, v31=a.v31)
         write(f"{a.out}/train.jsonl", train)
         write(f"{a.out}/dev.jsonl", dev)
         stats = {"train": info_t, "dev": info_d}
@@ -446,6 +556,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     train, dev = read(f"{a.out}/train.jsonl"), read(f"{a.out}/dev.jsonl")
     report, problems = check(train, dev)
+    if a.v31:
+        report["v31"], extra = check_v31(train, dev)
+        problems += extra
     if (ROOT / "data/sft_v2/train.jsonl").exists():
         v2 = read("data/sft_v2/train.jsonl")
         report["sft_v2_for_comparison"] = {"length": length_report(v2), "balance": balance_report(v2)}

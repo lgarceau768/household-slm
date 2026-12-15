@@ -295,11 +295,11 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
     <div class="st"><span>2</span><b>Ask:</b>&nbsp;a tool call</div>
     <div class="st"><span>3</span><b>Confirm:</b>&nbsp;then write</div>
   </div>
-  <div class="notice"><b>The model endpoint must be on.</b> The HRC app on AWS does nothing (Refresh, Ask) until it is: <code>uv run hrc-demo up</code> before (about $2.61/h on ml.g6e.xlarge), <code>uv run hrc-demo down</code> after. Recorded start: 12.3 min to InService.</div>
+  <div class="notice"><b>The model endpoint must be on.</b> The HRC app on AWS does nothing (Refresh, Ask) until it is: <code>uv run hrc-demo up</code> before (Qwen3.5-9B v3; about $1.52/h on ml.g5.2xlarge, up to $2.80/h on the fallback GPUs; tries us-west-2, ca-central-1, us-east-2, us-east-1 in order), <code>uv run hrc-demo down</code> after. Last recorded start: 12.3 min to InService (v2c weights, Montreal).</div>
   <p class="tiny">Synthetic household only. Endpoint started at least 30 minutes before the talk (recorded start 12.3 min in Montreal; capacity retries can take longer). Recorded fallback: {{DEMO_BACKUP}}. Backup slides follow for Q&amp;A.</p>
   <aside class="notes">
-    Hand off to the live demo. Script and fallback rules are in docs/presentation-notes.md. If the endpoint is not answering at the start, play the recording and say so. Show whatever the live run produces; do not re-run to pick a passing take. Before starting, confirm `uv run hrc-demo status` shows the endpoint up (`hrc-demo up` first, about $2.61/h on ml.g6e.xlarge). Tear it down after the session with `uv run hrc-demo down` and check that nothing is billing.
-    On screen: Refresh categorizes the held-back merchants live (Qwen3.5-9B on endpoint hrc-slm-demo-ca-central-1; the app reaches it cross-region from us-west-2 through CloudFront and the ALB), latency and cost shown; Ask answers from HRC's tools; the confirm-flow write previews a change and asks before it writes.
+    Hand off to the live demo. Script and fallback rules are in docs/presentation-notes.md. If the endpoint is not answering at the start, play the recording and say so. Show whatever the live run produces; do not re-run to pick a passing take. Before starting, confirm `uv run hrc-demo status` shows the endpoint up (`hrc-demo up` first, about $1.52/h on ml.g5.2xlarge, up to $2.80/h on fallback GPUs; it prints the terraform command that points the app at the region it landed in). Tear it down after the session with `uv run hrc-demo down` and check that nothing is billing.
+    On screen: Refresh categorizes the held-back merchants live (Qwen3.5-9B v3 on endpoint hrc-slm-demo, in whichever North American region `hrc-demo up` landed; the app reaches it cross-region from us-west-2 through CloudFront and the ALB), latency and cost shown; Ask answers from HRC's tools; the confirm-flow write previews a change and asks before it writes.
   </aside>
 </section>
 
@@ -345,9 +345,9 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
     <div class="step"><b>CloudFront</b>HTTPS on *.cloudfront.net, basic auth</div><div class="arrow">&rarr;</div>
     <div class="step"><b>ALB</b>us-west-2, open to CloudFront only</div><div class="arrow">&rarr;</div>
     <div class="step"><b>ECS Fargate</b>HRC app (ARM64), data on <b>EFS</b></div><div class="arrow">&rarr;</div>
-    <div class="step"><b>SageMaker endpoint</b><code>hrc-slm-demo-ca-central-1</code>, Qwen3.5-9B, ml.g6e.xlarge, vLLM</div>
+    <div class="step"><b>SageMaker endpoint</b><code>hrc-slm-demo</code>, Qwen3.5-9B v3, region and GPU chosen by <code>hrc-demo up</code> (pool fallback), vLLM</div>
   </div>
-  <div class="callout warn c2" style="color:var(--ink)"><b>Endpoint must be on for any interaction:</b> <code>uv run hrc-demo up</code> (about $2.61/h on ml.g6e.xlarge) before, <code>uv run hrc-demo down</code> after. Recorded start: 12.3 min create-to-InService; start at least 30 min ahead. Without it, categorize and Ask fail.</div>
+  <div class="callout warn c2" style="color:var(--ink)"><b>Endpoint must be on for any interaction:</b> <code>uv run hrc-demo up</code> (about $1.52/h on ml.g5.2xlarge, up to $2.80/h on fallback GPUs) before, <code>uv run hrc-demo down</code> after. Last recorded start: 12.3 min create-to-InService (v2c, Montreal); start at least 30 min ahead. Without it, categorize and Ask fail.</div>
   <ul class="sm2">
     <li><b>Front door:</b> CloudFront with basic auth replaced the IP allowlist, because the presenter network's egress IP changed on almost every request. The ALB takes only CloudFront's origin-facing prefix list plus a secret origin header (<code>infra/app_cdn.tf</code>). Accepted risk, synthetic data only: the CloudFront-to-ALB hop is HTTP.</li>
     <li><b>Endpoint region:</b> the 5-type instance pool had no capacity in us-west-2 or us-east-1; it came up in ca-central-1 (Montreal). North America only, for latency: tens of ms on about 2 s per agent call. The app stays in us-west-2 and invokes cross-region; a watchdog tears down every <code>hrc-slm</code> endpoint in all four regions.</li>

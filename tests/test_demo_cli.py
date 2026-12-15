@@ -42,9 +42,24 @@ def calls(monkeypatch):
     return log
 
 
+@pytest.fixture(autouse=True)
+def _record_dir(monkeypatch, tmp_path):
+    monkeypatch.setattr(sm, "RECORD_DIR", tmp_path / "records")
+
+
+def _no_instance(monkeypatch):
+    monkeypatch.setattr("hrc_slm.serve.sagemaker.recorded_instance", lambda ep, record_dir=None: None)
+
+
+def test_defaults_are_v3_and_four_regions():
+    assert "hrc-slm-qwen35-9b-v3-g7es" in demo_cli.MODEL_S3 and "v2c" not in demo_cli.MODEL_S3
+    assert demo_cli.REGIONS == ("us-west-2", "ca-central-1", "us-east-2", "us-east-1")
+
+
 def test_up_deploys_with_demo_settings_and_warns(calls, monkeypatch, capsys, tmp_path):
     monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: False)
-    monkeypatch.setattr("hrc_slm.serve.sagemaker.recorded_instance", lambda ep, record_dir=None: None)
+    monkeypatch.setattr(demo_cli, "ensure_model", lambda *a: True)
+    _no_instance(monkeypatch)
     log = tmp_path / "startup-times.jsonl"
     monkeypatch.setattr(demo_cli, "STARTUP_LOG", log)
     monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "x")
@@ -67,9 +82,55 @@ def test_up_deploys_with_demo_settings_and_warns(calls, monkeypatch, capsys, tmp
 
     assert all(i in GPU_HOURLY for i in cfg.instance_pool)
     cfg.validate_pool()
-    assert cfg.region == "us-west-2" and cfg.model_s3 == demo_cli.MODEL_S3
+    assert cfg.region == "us-west-2" and cfg.model_s3.startswith("s3://sagemaker-us-west-2-")
+    assert cfg.model_s3.endswith(demo_cli.MODEL_KEY)
     assert "AWS_BEARER_TOKEN_BEDROCK" not in os.environ
-    assert "hrc-demo down" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "hrc-demo down" in out
+    assert "app_sagemaker_endpoint=hrc-slm-demo" in out and "app_sagemaker_region=us-west-2" in out
+    assert "terraform -chdir=infra apply" in out
+
+
+def test_up_falls_back_through_regions_in_order(monkeypatch, tmp_path, capsys):
+    tried, torn = [], []
+
+    def deploy(c, cfg, wait=True):
+        tried.append((cfg.region, cfg.model_s3, cfg.role_arn))
+        if cfg.region in ("us-west-2", "ca-central-1"):
+            raise RuntimeError("InsufficientInstanceCapacity")
+        return {}
+
+    monkeypatch.setattr(sm, "deploy", deploy)
+    monkeypatch.setattr(sm, "teardown", lambda c, ep: torn.append(ep) or ["endpoint"])
+    monkeypatch.setattr(demo_cli, "role_arn", lambda: "arn:aws:iam::1:role/tf")
+    monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: False)
+    monkeypatch.setattr(demo_cli, "ensure_model", lambda *a: True)
+    _no_instance(monkeypatch)
+    monkeypatch.setattr("hrc_slm.serve.__main__.run_smoke", lambda arm: {"ok": True})
+    seen = []
+    monkeypatch.setattr("hrc_slm.serve.arm.SageMakerArm", lambda *a, **k: seen.append(a) or SimpleNamespace())
+    assert demo_cli.main(["up"], clients=SimpleNamespace()) == 0
+    assert [t[0] for t in tried] == ["us-west-2", "ca-central-1", "us-east-2"]
+    assert tried[0][2] == "arn:aws:iam::1:role/tf" and tried[1][2] == demo_cli.FALLBACK_ROLE_ARN
+    assert (
+        tried[2][1] != demo_cli.MODEL_S3 and "us-east-2" in tried[2][1]
+    )  # regional copy, not the us-west-2 source
+    assert torn == ["hrc-slm-demo", "hrc-slm-demo"]
+    assert seen[0][2] == "us-east-2"
+    out = capsys.readouterr().out
+    assert "landed in us-east-2" in out and "app_sagemaker_region=us-east-2" in out
+
+
+def test_up_no_capacity_anywhere(monkeypatch, capsys):
+    def boom(c, cfg, wait=True):
+        raise RuntimeError("no capacity")
+
+    monkeypatch.setattr(sm, "deploy", boom)
+    monkeypatch.setattr(sm, "teardown", lambda c, ep: [])
+    monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: False)
+    monkeypatch.setattr(demo_cli, "ensure_model", lambda *a: False)
+    assert demo_cli.main(["up"], clients=SimpleNamespace()) == 3
+    assert "nothing is billing" in capsys.readouterr().err
 
 
 def test_up_refuses_existing(calls, monkeypatch):
@@ -85,23 +146,104 @@ def test_up_overrides_and_failed_smoke(calls, monkeypatch):
         ["up", "--endpoint", "e2", "--region", "us-east-1", "--model-s3", "s3://b/m/"],
         clients=SimpleNamespace(),
     )
-    assert rc == 1 and calls[0][1].endpoint == "e2" and calls[0][1].model_s3 == "s3://b/m/"
+    assert rc == 1 and len(calls) == 1  # pinned region: no fallback
+    assert calls[0][1].endpoint == "e2" and calls[0][1].model_s3 == "s3://b/m/"
+    assert calls[0][1].region == "us-east-1"
 
 
-def test_down_verifies_gone(calls, monkeypatch):
-    seq = iter([False])
-    monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: next(seq))
+class FakeS3:
+    def __init__(self, keys=()):
+        self.keys = list(keys)
+        self.copied = []
+
+    def list_objects_v2(self, Bucket, Prefix, MaxKeys=None, **kw):
+        return {"Contents": [{"Key": k} for k in self.keys if k.startswith(Prefix)]}
+
+    def copy(self, src, bucket, key, SourceClient=None):
+        self.copied.append((src["Key"], bucket, key))
+        self.keys.append(key)
+
+
+def test_ensure_model_copies_when_missing_and_skips_when_present():
+    k = "hrc-slm/models/j/output/model/merged/"
+    src = SimpleNamespace(s3=FakeS3([k + "config.json", k + "w.safetensors"]))
+    dst = SimpleNamespace(s3=FakeS3())
+    assert demo_cli.ensure_model(src, dst, f"s3://sb/{k}", f"s3://db/{k}") is True
+    assert dst.s3.copied == [
+        (k + "config.json", "db", k + "config.json"),
+        (k + "w.safetensors", "db", k + "w.safetensors"),
+    ]
+    assert demo_cli.ensure_model(src, dst, f"s3://sb/{k}", f"s3://db/{k}") is False
+    assert len(dst.s3.copied) == 2
+    assert demo_cli.ensure_model(src, dst, f"s3://sb/{k}", f"s3://sb/{k}") is False
+
+
+def test_ensure_model_empty_source_raises():
+    with pytest.raises(ValueError):
+        demo_cli.ensure_model(
+            SimpleNamespace(s3=FakeS3()), SimpleNamespace(s3=FakeS3()), "s3://a/m/", "s3://b/m/"
+        )
+
+
+def _record(tmp_path, region):
+    d = tmp_path / "records"
+    d.mkdir(exist_ok=True)
+    (d / "hrc-slm-demo.json").write_text(json.dumps({"endpoint": "hrc-slm-demo", "region": region}))
+
+
+def test_down_uses_recorded_region(calls, monkeypatch, tmp_path, capsys):
+    _record(tmp_path, "ca-central-1")
+    made = []
+    monkeypatch.setattr(demo_cli, "_make_clients", lambda a, r: made.append(r) or SimpleNamespace())
+    monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: False)
+    assert demo_cli.main(["down"]) == 0
+    assert made == ["ca-central-1"] and calls == [("teardown", "hrc-slm-demo")]
+    assert "ca-central-1" in capsys.readouterr().out
+
+
+def test_down_without_record_sweeps_all_regions(calls, monkeypatch):
+    made = []
+    monkeypatch.setattr(demo_cli, "_make_clients", lambda a, r: made.append(r) or SimpleNamespace())
+    monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: False)
+    assert demo_cli.main(["down"]) == 0
+    assert tuple(made) == demo_cli.REGIONS
+
+
+def test_down_verifies_gone(calls, monkeypatch, tmp_path):
+    _record(tmp_path, "us-east-2")
+    monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: False)
     assert demo_cli.main(["down"], clients=SimpleNamespace()) == 0
     monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: True)
     assert demo_cli.main(["down"], clients=SimpleNamespace()) == 1
 
 
-def test_status(monkeypatch, capsys):
+def test_teardown_deletes_pool_models(tmp_path):
+    deleted = []
+    ok = lambda **kw: {}
+    smc = SimpleNamespace(
+        delete_inference_component=ok,
+        delete_endpoint=ok,
+        delete_endpoint_config=ok,
+        delete_model=lambda ModelName: deleted.append(ModelName),
+    )
+    aas = SimpleNamespace(describe_scaling_policies=lambda **kw: {}, deregister_scalable_target=ok)
+    cw = SimpleNamespace(delete_alarms=ok)
+    c = sm.Clients(smc, None, cw, aas, sleep=lambda s: None)
+    smc.describe_inference_component = lambda InferenceComponentName: (_ for _ in ()).throw(sm_not_found())
+    sm.teardown(c, "hrc-slm-demo", record_dir=tmp_path)
+    assert {f"hrc-slm-demo-model-p{i}" for i in range(2, 6)} <= set(
+        deleted
+    ) and "hrc-slm-demo-model" in deleted
+
+
+def test_status_finds_recorded_region(monkeypatch, capsys, tmp_path):
+    _record(tmp_path, "us-east-2")
+    _no_instance(monkeypatch)
     monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: True)
     c = SimpleNamespace(sagemaker=FakeSM(True))
     assert demo_cli.main(["status"], clients=c) == 0
     out = capsys.readouterr().out
-    assert "InService" in out and "uptime 2.0" in out and "$3.0" in out
+    assert "InService" in out and "region us-east-2" in out and "uptime 2.0" in out and "$3.0" in out
     monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: False)
     demo_cli.main(["status"], clients=c)
     assert "absent" in capsys.readouterr().out

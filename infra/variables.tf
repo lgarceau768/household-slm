@@ -25,7 +25,7 @@ variable "artifact_bucket" {
 variable "model_s3_key" {
   description = "Key prefix (no bucket, trailing slash) of the uncompressed merged HF model. The execution role may read only this prefix."
   type        = string
-  default     = "hrc-slm/models/hrc-slm-qwen35-9b-v2c/output/model/merged/"
+  default     = "hrc-slm/models/hrc-slm-qwen35-9b-v3-g7es/output/model/merged/"
 
   validation {
     condition     = endswith(var.model_s3_key, "/") && !startswith(var.model_s3_key, "/") && !startswith(var.model_s3_key, "s3://")

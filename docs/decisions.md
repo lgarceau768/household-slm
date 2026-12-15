@@ -75,6 +75,7 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - 2026-12-14 ~19:45 CST: "go, keep going overnight"
 - 2026-12-14 ~20:50 CST: "alright lets not wait longer and try something different." then, choosing spot training: "Lets do A then can we do that overnight and expect results in the morning?"
 - 2026-12-14 ~21:15 CST: "why didn't we do spot from the start :( can does that open any options? Put that in a morning brieifng and stop once these night runs complete and prepare a morning handoff document for me."
+- 2026-12-15 ~07:30 CST, on the morning briefing: "whats the hardware requirement dif for the 9B vs vs the 4B. D10: 9B v3; D11: v3.1: small create-rule data fix, retrain on spot g7e (≈$6), re-run only the agent sets; D12: Build it now; D13: Switch hrc-demo to the 9B v3 model with the 4-region pool; D14: Yes, after D11"
 
 ## Open (waiting on me)
 

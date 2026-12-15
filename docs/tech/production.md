@@ -65,7 +65,7 @@ uv run hrc-demo up --region ca-central-1 --endpoint hrc-slm-demo-ca-central-1 \
 uv run hrc-demo down                        # delete scaling, alarms, every pool model, config, endpoint; confirms it is gone
 ```
 
-Defaults: endpoint `hrc-slm-demo`, us-west-2, model profile `qwen3.5-9b`, the v2c merged weights. `up` refuses an existing endpoint. A notice that
+Defaults: endpoint `hrc-slm-demo`, model profile `qwen3.5-9b`, the v3 merged weights (`hrc-slm-qwen35-9b-v3-g7es`, D13). `up` tries us-west-2, ca-central-1, us-east-2, us-east-1 in order (InstancePools in each, model copied into the region's `sagemaker-<region>-<account>` bucket when missing), records the region in `deploy/records/<endpoint>.json` so `status` and `down` find it, and prints the `terraform apply -var app_sagemaker_endpoint=... -var app_sagemaker_region=...` command to point the app at it (it never runs terraform). `--region R` pins one region. `up` refuses an existing endpoint in any region. A notice that
 **the endpoint must be on for categorize and Ask to work** is at the top of the root README and infra/README (operator request, decisions.md 2026-12-14).
 
 **Startup time log.** Each `hrc-demo up` appends one JSON line to `deploy/startup-times.jsonl`: timestamp, endpoint, region (manual rows), model, instance,
