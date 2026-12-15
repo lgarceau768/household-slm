@@ -120,6 +120,41 @@ a Confirm button):
 (The real preview also carries `gpa_adjusted` / `grade_adjusted`.) The expected model behaviour is to describe the
 change, ask the user to confirm, and stop.
 
+## HRC app contract
+
+What the HRC app (TypeScript, branch `feature/llm-provider-sagemaker`, [../hrc-integration.md](../hrc-integration.md)) sends and expects. It is the same
+OpenAI chat-completions body as above, whichever transport carries it.
+
+**Transport (pick one with env vars):**
+
+| Setting | Meaning |
+|---|---|
+| `LLM_PROVIDER=sagemaker` | Use the household model; `anthropic` (default) keeps Claude. The weekly check-in stays on Claude. |
+| `SAGEMAKER_ENDPOINT`, `SAGEMAKER_INFERENCE_COMPONENT` (optional), `AWS_REGION` | SigV4 `InvokeEndpoint` through `@aws-sdk/client-sagemaker-runtime`. On AWS the region is the endpoint's, which can differ from the app's ([production.md](production.md)). |
+| `LLM_BASE_URL=http://127.0.0.1:8080/v1` | Instead of SageMaker, POST the same body to `<base>/chat/completions` on an OpenAI-compatible server (mlx-lm, llama-server, vLLM). No AWS credentials. HRC commit d990658; tested offline with a fake fetch. The local server must apply the chat template with thinking off (mlx-lm: `--chat-template-args '{"enable_thinking":false}'`) and parse tool calls ([../plans/mac-fallback.md](../plans/mac-fallback.md)); the Python eval reaches such a server with `--arm openai-compat:http://127.0.0.1:8080`. |
+
+**Body, per lane** (one source: `hrc_slm/serve/sampling.py`, mirrored by hand in HRC's TypeScript; change both or neither):
+
+| Lane | Sent fields |
+|---|---|
+| categorize | `messages` (system + user from `prompts.py`), `temperature: 0.0`, `max_tokens: 128`, `chat_template_kwargs: {"enable_thinking": false}`; no tools, no `top_p` |
+| agent | `messages`, `tools`, `tool_choice: "auto"`, `temperature: 0.2`, `top_p: 0.9`, `max_tokens: 1024`, `chat_template_kwargs: {"enable_thinking": false}` |
+
+Why those values, and what is not used (no n > 1, best-of, retries, grammar decoding): [sampling.md](sampling.md).
+
+**Tools.** Under pipeline v2 the app offers 10 tools; under pipeline v3 it offers 9: `mark_reimbursable` is not a model tool, the system prompt tells the
+model the app's trip card ("Mark all as work expenses") does it, and a stray call returns an error saying nothing changed ([pipeline-v3.md](pipeline-v3.md)).
+The v3 prompt and tool list must only be used with a model that was trained and evaluated under v3 (`docs/plans/no-reimb-tool-hrc.patch` is not applied to HRC yet).
+The route behind `mark_reimbursable` (`POST /transactions/reimbursable`) stays in the app for the trip card.
+
+**Tool-call format by model.** The Qwen3 family emits Hermes JSON blocks (vLLM `hermes` parser); Qwen3.5 emits XML (`<tool_call><function=NAME><parameter=KEY>VALUE</parameter></function></tool_call>`, vLLM
+`qwen3_coder` parser, `OPTION_TOOL_CALL_PARSER=qwen3_coder` in `deploy/records/hrc-slm-demo-ca-central-1.json`). In both cases the caller sees OpenAI `tool_calls`, so the
+HRC loop is model-independent. Caller loop: execute each tool call, append `{"role": "tool", "tool_call_id", "content"}`, call again; stop on a reply without tool calls or after 8 model calls.
+Write tools never execute in HRC: they return `{needs_confirmation, preview, action}` and the UI shows a Confirm button that calls the existing route.
+
+**Output handling.** Strip any `<think>...</think>`; categorize replies go through the strict parser (no repair, no retry); answers run through HRC's figure check.
+The response may carry `usage`; HRC stores latency in `llm_usage.latency_ms` with cost 0 for self-hosted rows.
+
 ## Errors
 
 | Case | Where | What happens |

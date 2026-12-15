@@ -101,6 +101,35 @@ trajectories keep their tool calls and tool results, with the OpenAI tool schema
 
 Teacher spend: about $12.5 for v1, $16.1 for v2.
 
+## v3 data recipe
+
+Built for one more Qwen3.5-9B LoRA run (and the 4B and 2B ablations), offline, no model verified it. Full analysis: [../plans/retrain-v3.md](../plans/retrain-v3.md);
+decisions: [../decision-log.md](../decision-log.md) "2026-12-14 (data-v3)". Commands: `uv run python scripts/build_sft_v3.py build`, then `check`
+(writes `data/sft_v3/checks.json`; `tests/test_retrain_v3.py`, 30 tests). Result: **18,597 train texts, 914 dev** (13,157 categorization rows and 5,440 agent records;
+v2 had 11,671 and 4,127).
+
+| Part | What changed | Size |
+|---|---|---|
+| Error analysis first | `scripts/v3_error_analysis.py` ranks failure classes of Qwen3.5 v2c against Sonnet and Haiku on the saved runs (agent: 65 failures in 600 tasks; golden: aggregates only) | |
+| New brands | 300 brands in 18 subcategories (`catalog_v3/brands_v3.yaml`), none sharing a 6-character prefix with a dev or test brand | 1,363 SFT rows |
+| Non-merchant wordings | 62 train-only wordings: sentence-case card payments (17 unknown to the HRC built-in rule, `verified=False`), own-account transfers, title-case twins of upper-case wordings | 336 rows |
+| Misata slice | merchant-disjoint rows of the public Misata pool (CC BY 4.0): payments, transfers, utilities, health, 400 restaurants. A v3 Misata score is therefore no longer fully external | 835 rows |
+| Label noise | noisy rows dropped; up to 30 extra rows for 20 national train brands | 392 rows |
+| Agent trajectories | teacher Haiku 5.5 first, Sonnet 5.5 for what Haiku missed; kept only if the existing teacher filter and the v3 shape filter pass; the teacher sees a one-line hint, the stored question does not | 2,245 kept (2,216 Haiku, 29 Sonnet); 3,178 old ones kept, 949 dropped |
+
+Agent behaviours the new trajectories teach (counts are new trajectories): compare_months 499 and cat_spend 209 quote the report-card line's `actual` when a budget line tracks
+exactly that category, otherwise one search per month (the totals were hand-summed before); what-if 557 (a target change is answered from the `set_budget_target` preview; any other what-if
+gets current tool figures and a statement that the tools cannot re-grade it, never a predicted grade, ratio or GPA); refusals 299 (destructive requests and prompt injections, no write, no echo; an injection
+attached to a real question gets the question answered); reimb_redirect 320 (point to the trip card); reimb_trip 118 (read the plan before searching); composite 141; ambiguous month 102.
+Every agent record carries the pipeline-v3 system prompt and 9-tool list (0 records offer or call `mark_reimbursable`; 760 trajectories that did or belonged to those kinds were dropped).
+
+Checks that pass: decontamination against v1, v2 and v3 dev/test brands (two known v1 brand groups and one wording already in sft_v2 are reported, not new), agent households only from the
+train seed range, no training question equal to a held-out abstain or composite question, no teacher hint in a training question, 47 conversations over 16k tokens dropped whole. Private data: nothing under
+`data/private` was read to build the data; golden-driven fixes use aggregate counts and character-class masks only (the one merchant behind 30 of 31 Vape & tobacco errors was not looked up, so the 81 new
+vape and tobacco brands are a blind list). Teacher spend for v3: $11.41 of a $40 cap (ledger `data/spend/ledger.jsonl`, purpose `teacher`).
+
+Pipeline-side companion (proposed, not built): a `total` field in `search_transactions` results, [../plans/pipeline-v3.md](../plans/pipeline-v3.md).
+
 ## Real golden set (private)
 
 `scripts/build_golden.py --hrc-db <export.sqlite>` builds `data/private/golden.jsonl` from an export of the live HRC

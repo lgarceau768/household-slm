@@ -85,6 +85,34 @@ was stopped at step 389 because it would have hit its runtime limit before the m
 attempts (`-v2b`, `-v2c`) stalled on capacity and a third (`-v2d`) was stopped before it started, all at no charge;
 `-v2e` on the v1 instance type finished (decision log 13, 14, 23, 25, 27). Every training job now syncs checkpoints to S3.
 
+## Qwen3.5-9B (the demo model) and the v3 candidates
+
+The model served in the demo is **Qwen3.5-9B** (`unsloth/Qwen3.5-9B`), LoRA-tuned on the v2 data as `hrc-slm-qwen35-9b-v2c` (`configs/qwen3.5-9b.yaml`; same recipe as Qwen3-8B except as listed).
+Results (synthetic 94.2%, real 90.7%, agent 89.7% / 88.7% with 3 critical failures): [evaluation.md](evaluation.md) and [../progress.md](../progress.md).
+
+| Setting | Qwen3.5-9B | Why it differs |
+|---|---|---|
+| Precision | `load_in_16bit: true`, no 4-bit | Unsloth advises against QLoRA for Qwen3.5 (quantization error); bf16 LoRA needs about 22 GB at short context, so a 48 GB L40S (`ml.g6e`) |
+| Template | `qwen3_5`, XML tool calls | one training text per user query (`train.TEMPLATES`); served with vLLM's `qwen3_coder` parser, `OPTION_DTYPE=bf16`, `OPTION_LANGUAGE_MODEL_ONLY=true` |
+| Thinking | off (`enable_thinking=false`, same kwargs) | same as Qwen3 |
+| Serving memory | `ml.g5.2xlarge` needs vLLM eager mode at 0.95 GPU utilization (cudagraph profiling ran out of memory); `ml.g6e.xlarge` fits | [../progress.md](../progress.md) 2026-12-13 |
+
+The v2c job crashed once at step 377 of 984 (probably GPU memory on a long agent text at 16k) and was resumed from checkpoint-200 with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` and `UNSLOTH_GC_KEEP_LAYERS=0` (decision-log 41).
+
+**v3 runs** (data: [data.md](data.md#v3-data-recipe); same hyperparameters, `configs/qwen35-9b-v3.yaml` equals the v2c config, so v2c against v3 is a data comparison plus the v3 pipeline):
+
+| Job | Model | Instance | Status | Result |
+|---|---|---|---|---|
+| `hrc-slm-qwen35-9b-v3` | Qwen3.5-9B | `ml.g6e.2xlarge`, us-west-2 | launched 2026-12-15 01:00, waiting for capacity (nothing billed as of 01:33; duplicates in us-east-1 and on g7e were stopped at the operator's request, one job per model) | `{{V3_9B_TRAIN_STATUS}}`, time `{{V3_9B_TRAIN_HOURS}}`, cost `{{V3_9B_TRAIN_COST}}`, best dev eval_loss `{{V3_9B_DEV_LOSS}}` |
+| `hrc-slm-qwen35-4b-v3` | Qwen3.5-4B (size ablation, `configs/qwen3.5-4b.yaml`) | `ml.g6e.xlarge`, us-west-2 | same | `{{V3_4B_TRAIN_STATUS}}`, `{{V3_4B_TRAIN_HOURS}}`, `{{V3_4B_TRAIN_COST}}` |
+| MiniCPM5-2B (`configs/minicpm5-2b.yaml`) | tuned small model from the MiniCPM5 family | not started | | `{{MINICPM5_2B_TRAIN_STATUS}}` |
+
+The 4B is a pure size ablation of the 9B (identical template, parser, data and hyperparameters; a test pins that only `model_name` differs). MiniCPM5-2B bundles the 15B chat template
+(`hrc_slm/train/templates/minicpm5.jinja`), because the 2B checkpoint's shipped template prints list arguments as Python reprs that the vLLM parser does not read ([../plans/model-bakeoff.md](../plans/model-bakeoff.md)).
+
+**Untuned reference: MiniCPM5-15B-A2.5B** (`openbmb/MiniCPM5-15B-A2.5B`, Apache-2.0, 15.0B parameters with 2.5B active, 30 GB bf16, revision `060a3266...`) replaced the Qwen4-35B-A3B reference after about ten capacity failures (operator D7).
+It needs vLLM 0.35.0 or newer, so it is served on the AWS vLLM DLC rather than LMI 31 (vLLM 0.33), on `ml.g6e.xlarge` ([../plans/minicpm5-reference.md](../plans/minicpm5-reference.md)). Not yet run: `{{MINICPM5_STATUS}}`.
+
 ## Other candidates (slated, not trained)
 
 - **Qwen3.5-9B** (thinking off), on the same v2 data: needs bf16 LoRA instead of QLoRA (likely a 48 GB GPU or shorter

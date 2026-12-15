@@ -1,20 +1,22 @@
 # Technical documentation
 
-The system documentation for the household-slm project: a LoRA-tuned Qwen3-8B (thinking off) that tries to do the two
+The system documentation for the household-slm project: a LoRA-tuned Qwen3-8B, then Qwen3.5-9B (thinking off, the demo model), that tries to do the two
 LLM jobs of household-report-card (HRC) as well as Claude, for less money. Every command below was checked against the
-code's `--help` on 2026-12-11. Numbers marked `{{LIKE_THIS}}` are not measured yet (the extra candidates and the cost break-even).
+code's `--help` on 2026-12-11. Numbers marked `{{LIKE_THIS}}` are not measured yet (the v3 Qwen3.5-9B and 4B runs, MiniCPM5, the locked probes and the Mac fallback). The main session fills them in; `grep -rn "{{" docs/tech` lists them.
 
 | Doc | What it covers |
 |---|---|
 | [overview.md](overview.md) | Problem, hypothesis, the two lanes, success bars, current status |
-| [data.md](data.md) | Taxonomy, HRC oracle port, synthetic generator, splits, agent tasks and households, teacher distillation and filters, private golden set, v1 vs v2 data |
-| [model.md](model.md) | Qwen3-8B, QLoRA config, chat template with thinking off, per-turn rendering, training jobs (v1, v2) |
+| [data.md](data.md) | Taxonomy, HRC oracle port, synthetic generator, splits, agent tasks and households, teacher distillation and filters, private golden set, v1 vs v2 data, the v3 data recipe |
+| [model.md](model.md) | Qwen3-8B, QLoRA config, chat template with thinking off, per-turn rendering, training jobs (v1, v2), Qwen3.5-9B and the v3 / reference candidates |
 | [evaluation.md](evaluation.md) | Arms, categorization metrics, agent grading (`agent_grade`), clustered CIs, McNemar, bars, results |
-| [api.md](api.md) | Request/response JSON for both lanes, the 10 tool schemas, tool results, error cases |
+| [api.md](api.md) | Request/response JSON for both lanes, the 10 tool schemas (9 under pipeline v3), tool results, the HRC app contract (sampling per lane, `LLM_BASE_URL`), error cases |
 | [deployment.md](deployment.md) | SageMaker LMI/vLLM endpoint, 16k context, autoscaling, alarms, Terraform, teardown, cost watch |
 | [inference-pipeline.md](inference-pipeline.md) | The request path end to end, including the sampling method (written by the inference-pipeline work item) |
 | [sampling.md](sampling.md) | Short summary of the sampling settings, with the reasons |
-| [costs.md](costs.md) | What was spent, cost per call, and the break-even model |
+| [costs.md](costs.md) | The cost method, what was spent, cost per call, and the break-even model |
+| [pipeline-v3.md](pipeline-v3.md) | Pipeline v3 (no `mark_reimbursable` tool, category normalization, step guard), grader v3, probes v3, v3 results (placeholders) |
+| [production.md](production.md) | The AWS deployment: CloudFront + basic auth, ALB, ECS Fargate + EFS, SageMaker in any North-American region via InstancePools, `hrc-demo`, startup-time log, running cost |
 
 Other docs: operator commands in order are in [../RUNBOOK.md](../RUNBOOK.md); the original plan in [../plan.md](../plan.md);
 measured progress in [../progress.md](../progress.md); the data audit in [../dataset-audit.md](../dataset-audit.md); AWS

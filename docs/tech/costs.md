@@ -4,6 +4,18 @@ Method and formulas: [../cost-method.md](../cost-method.md) (`hrc_slm/cost.py`, 
 and their confidence: [../aws-facts.md](../aws-facts.md) and `hrc_slm/pricing.py`. Bedrock figures are list-price
 estimates from token usage; reconcile against the AWS bill.
 
+## Method in brief
+
+Detail and formulas: [../cost-method.md](../cost-method.md) (`hrc_slm/cost.py`, `scripts/cost_curve.py`, assumptions in `configs/cost.yaml`). Every cost in this project is derived, not read from a bill, unless it says otherwise:
+
+1. **Claude arms**: tokens measured in each result file (`predictions[].usage`, summed over all turns of an agent task) times list price per 1M tokens (`hrc_slm/pricing.py`). Bedrock spend is also logged call by call in `data/spend/ledger.jsonl` (no prompt text), which enforces the per-purpose `--cap`.
+2. **Self-hosted arms**: GPU $/hour of the instance that actually came up (the deploy record) times measured seconds per call; with concurrency, latency divided by concurrency. Idle time is not in this figure, it is in the break-even curve.
+3. **Training**: job hours times the instance rate, from the job's billable time.
+4. **Break-even**: a per-lane curve (x = calls or tasks per month, y = USD per month) comparing Claude per-call cost against an always-on or scale-to-zero endpoint with a target utilization and amortized training, answering "at what volume does self-hosting win". Result with the recorded runs: one household costs about $0.02 a month on Haiku against about $1,110 for an always-on g5.2xlarge, so self-hosting wins only at scale or on hardware already owned (`results/cost_curve.md`).
+5. **Reconcile** against AWS Cost Explorer, which is what the project totals below use for endpoints. The cost watch (`scripts/aws_cost_watch.py`) lists live burn.
+
+Gaps: Haiku 5.5 price confidence is medium; scale-to-zero cold starts are not priced; the local GGUF line is an electricity-only estimate.
+
 ## Prices used
 
 | Item | Price | Confidence |
@@ -26,6 +38,18 @@ estimates from token usage; reconcile against the AWS bill.
 | Frontier baselines (Bedrock) | see the spend ledger `data/spend/ledger.jsonl` (purpose `baseline`) |
 | v2 eval endpoint, about 1.1 h on ml.g5.2xlarge (created 06:30, torn down 07:33 UTC 2026-12-12) | about $1.60 |
 
+## v3 iteration spend (2026-12-14 to 2026-12-15)
+
+| Item | Cost | Source |
+|---|---|---|
+| Teacher trajectories for sft_v3 (Bedrock) | $11.41 | [../plans/retrain-v3.md](../plans/retrain-v3.md) |
+| Pipeline-v3 agent eval: Bedrock Haiku and Sonnet | $14.07 | [../worklog.md](../worklog.md) |
+| Pipeline-v3 agent eval: Montreal endpoint (`ml.g6e.xlarge`, $2.6054/h) | about $3 | worklog |
+| Training v3 (`hrc-slm-qwen35-9b-v3`, `hrc-slm-qwen35-4b-v3`) | not billed as of 01:33; both were waiting for capacity. Estimate $10 to $13 for the 9B ([../plans/retrain-v3.md](../plans/retrain-v3.md)); `{{V3_9B_TRAIN_COST}}` `{{V3_4B_TRAIN_COST}}` | |
+| MiniCPM5 reference endpoint | estimate $5 to $6.5, cap $10 (not run); `{{MINICPM5_EVAL_COST}}` | [../plans/minicpm5-reference.md](../plans/minicpm5-reference.md) |
+| HRC app on AWS | about $1.70/day | [production.md](production.md) |
+| Project total as of 2026-12-15 01:33 | about $165 (Bedrock $111.21, training $39.26, eval endpoints $7.57) | worklog |
+
 ## Cost per call
 
 | Arm | Categorize, $ / 1k calls (synthetic) | Agent, $ / task |
@@ -39,6 +63,9 @@ estimates from token usage; reconcile against the AWS bill.
 
 The self-hosted figure is GPU $/hour x measured seconds per call (`serve/arm.py`), measured on one ml.g5.2xlarge
 with 8 concurrent requests; it falls with load and excludes idle time. The Claude figures are list price per token.
+
+Qwen3.5-9B v2c: measured at 1.52 s latency per categorize call at concurrency 8 and 10.19 s per agent task serially (`results/cost_curve.md`), $0.0047 per agent task on the g5.2xlarge price (`results/agent_report_qwen35.md`);
+pipeline-v3 Montreal runs cost $0.0041 per task at the g6e.xlarge price (`results/agent_report_pipeline_v3.md`). v3 models: `{{V3_9B_COST_PER_TASK}}`, `{{V3_4B_COST_PER_TASK}}`, `{{MINICPM5_COST_PER_TASK}}`.
 
 ## Break-even
 

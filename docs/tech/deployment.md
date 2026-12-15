@@ -5,6 +5,8 @@ container with the vLLM backend. Two equivalent ways to create it: the boto3 CLI
 for every eval so far) and Terraform (`infra/`). Step-by-step operator commands: [../RUNBOOK.md](../RUNBOOK.md) steps 8,
 9 and 11. Sources and confidence for every AWS fact: [../aws-facts.md](../aws-facts.md).
 
+> The demo runs as a full stack (CloudFront, ALB, Fargate, EFS in front of this endpoint, endpoint in any North-American region through InstancePools): [production.md](production.md). This page covers the endpoint itself. The current demo model is Qwen3.5-9B (`--model qwen3.5-9b`, vLLM `qwen3_coder` parser, bf16); the container table below shows the Qwen3-8B defaults.
+
 ## What gets created
 
 | Piece | Value | Source |

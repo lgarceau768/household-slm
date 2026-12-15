@@ -96,6 +96,10 @@ point of the study is what the tuned model does on its own; a malformed answer i
 - Agent loop: at most 8 model calls per task (eval and HRC), with the step guard below.
 - SageMaker real-time invocations must answer within 60 s.
 
+## Pipeline v3 (opt-in, agent lane)
+
+`--pipeline v3` removes `mark_reimbursable` from the model's tools, normalizes category names, hints on empty searches and adds one prompt line; the default `v2` is unchanged. See [pipeline-v3.md](pipeline-v3.md).
+
 ## Step guard (agent loop)
 
 `hrc_slm/eval/agent_runner.run_task` guards every arm (Claude and Qwen alike) against tool loops, a sampling

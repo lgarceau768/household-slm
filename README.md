@@ -83,6 +83,19 @@ Qwen3.5-9B (LoRA) and an untuned Qwen4-35B-A3B are the next candidates.
 | [docs/decisions.md](docs/decisions.md), [docs/decision-log.md](docs/decision-log.md) | The operator's decisions (their words) and Claude's decisions |
 | [docs/presentation-notes.md](docs/presentation-notes.md) | Slide-safe claims and wording rules |
 
+## Technical documentation (rubric III)
+
+| Rubric item | Where |
+|---|---|
+| Model | [docs/tech/model.md](docs/tech/model.md), data in [docs/tech/data.md](docs/tech/data.md) |
+| Inference pipeline | [docs/tech/inference-pipeline.md](docs/tech/inference-pipeline.md), [docs/tech/pipeline-v3.md](docs/tech/pipeline-v3.md) (v3 rules, grader v3, probes v3) |
+| API | [docs/tech/api.md](docs/tech/api.md) (OpenAI chat-completions body, tool calling, the HRC app contract, `LLM_BASE_URL`) |
+| Deployment process | [docs/tech/production.md](docs/tech/production.md) (CloudFront, ALB, Fargate, EFS, SageMaker in any North-American region), [docs/tech/deployment.md](docs/tech/deployment.md), [infra/README.md](infra/README.md) |
+| Sampling method | [docs/tech/sampling.md](docs/tech/sampling.md) (per lane, with the reasons) |
+| Evaluation and cost | [docs/tech/evaluation.md](docs/tech/evaluation.md), [docs/tech/costs.md](docs/tech/costs.md) |
+
+Index with the architecture diagram: [docs/tech/README.md](docs/tech/README.md). Results for the v3 models and MiniCPM5 are marked `{{PLACEHOLDER}}` until they are measured.
+
 ## ⚡ Quick start (offline)
 
 ```bash

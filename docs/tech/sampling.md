@@ -8,6 +8,8 @@ The values live in one place, `hrc_slm/serve/sampling.py`, used by the SageMaker
 | Categorize | 0.0 (greedy) | not sent | 128 | The answer is one small JSON object. The same descriptor must always map to the same category (reproducible evals, a stable ledger), so there is nothing to gain from diversity. 128 tokens fit the JSON with room; a longer reply is rambling and is cut and counted as a parse failure. |
 | Agent | 0.2 | 0.9 | 1,024 | Tool-call arguments must stay precise (low temperature), but a little nucleus sampling avoids greedy repetition loops over multi-step tool use and keeps answers from reading like a template. 1,024 tokens hold a tool call plus a short answer. |
 
+Where the sampling travels: the Python client and eval arm send it as OpenAI body fields (`Sampling.request_fields()`), and HRC mirrors it by hand in TypeScript for both SigV4 and `LLM_BASE_URL` transports ([api.md](api.md#hrc-app-contract)). The values did not change for Qwen3.5-9B or the v3 runs, so every arm since v1 compares like for like. Agent runs are not bit-reproducible, which is why agent results carry household-resampled intervals.
+
 Common to both:
 
 - **Thinking off**: `chat_template_kwargs: {"enable_thinking": false}` in every request, matching training

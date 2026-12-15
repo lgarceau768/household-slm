@@ -90,3 +90,8 @@ reasons in [decision-log.md](decision-log.md), results and bar checks in [progre
 - Project total about $165: Bedrock $111.21 (spend ledger, all project calls), SageMaker training $39.26, eval endpoints
   $7.57 (Cost Explorer by usage type), today's Montreal endpoint about $4, app about $1.70/day, S3 about $1. The rest of
   the account (SageMaker Studio storage/JupyterLab, us-east-2 endpoints, Lightsail) is not this project.
+
+### Technical docs pass for rubric III (01:45, subagent)
+- Brought `docs/tech/` up to date: new `pipeline-v3.md` (pipeline v3 without the mark_reimbursable tool, category normalization, step guard, grader v3, probes v3 and dev results) and `production.md` (CloudFront + basic auth, ALB, Fargate + EFS, SageMaker in any North-American region via InstancePools, `hrc-demo up|down|status`, startup-time log, running cost, Mac fallback status).
+- Extended `api.md` (HRC app contract: body, sampling per lane, tools by pipeline, `LLM_BASE_URL`), `data.md` (v3 data recipe), `model.md` (Qwen3.5-9B, v3 jobs, 4B, MiniCPM5), `costs.md` (method and v3 spend), `sampling.md`, `deployment.md`, `inference-pipeline.md`, the tech index and a root README section.
+- Numbers come from existing results files and plans only; v3 9B/4B, MiniCPM5, locked probes and Mac fallback results are `{{PLACEHOLDER}}`s (`grep -rn "{{" docs/tech`). No model, endpoint or AWS call; nothing billed.
