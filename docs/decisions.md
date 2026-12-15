@@ -72,6 +72,7 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - 2026-12-14, on the check-in page decisions: "Can we not look at different models? Can we just completely remove the idea of the model classifying mark_reimbursable - its impossible for it to know and needs to just not be a thing the model does. we aren't doing the demo until next week. D1: Tear it down right after tonight's browser test; D2: Build it and rehearse with it; D3: Report the failures as they are; show the check as next steps; D4: Show a second scoring (asking which trip counts as correct) next to the original; D5: Deterministic write gate; D6: Run it once the demo works; D7: Use MiniCPM5-15B-A2.5B as the reference instead; D8: Blank the issuer category for the held-back merchants and regenerate the seed; D9: Leave the weekly check-in out of the demo."
 - 2026-12-14 18:48 CST, after asking whether the credentials expire before the overnight runs: "creds refreshed continue"
 - 2026-12-14: "use subagents to keep the presentation updated also"
+- 2026-12-14 ~19:45 CST: "go, keep going overnight"
 
 ## Open (waiting on me)
 
