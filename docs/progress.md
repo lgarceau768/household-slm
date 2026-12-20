@@ -113,6 +113,10 @@ Qwen3.5-9B v3 and 4B v3 (v3 data + pipeline v3, 2026-12-15; headline: 9B v3):
 
 Caveats: the v3 data design used aggregate golden error classes, so the golden number is not a clean held-out read; 835 Misata pool rows are in the v3 training data, so the external set is not clean either (9B v3 96.0%, 4B v3 95.8%, Haiku 98.5%, v2 92.2%). v3 is one change in data and serving pipeline together.
 
+## 2026-12-15 (v3.1, agent headline)
+
+- Qwen3.5-9B v3.1 (`hrc-slm-qwen35-9b-v31s`: `create_rule` fix plus `sum_transactions`), pipeline v3, **grader v3**: agent test 99.7%, held-out 97.0%, 0 critical (v3: 96.3 / 93.3, 1 critical; Sonnet 99.3 / 98.0, 0; Haiku 95.7 / 95.0, 9). Source: [`results/agent_report_v31_grader_v3.md`](../results/agent_report_v31_grader_v3.md), regenerated offline from the committed raw runs in `results/v31/` (`scripts/report_agent.py --grader v3`). Pooled over 600 tasks: 98.3% (Sonnet 98.7%). `results/agent_report_v31.md` is the same runs under grader v2: 94.5% pooled.
+
 ## 2026-12-15 (v3)
 
 - v3-trained Qwen3.5-9B and 4B evaluated (spot training in us-west-2; all numbers from `results/`):

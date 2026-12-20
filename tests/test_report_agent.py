@@ -102,6 +102,19 @@ def test_report_on_tiny_fixture(tmp_path, tasks):
     assert set(ref["grader_v1"]["by_template_split"]) == {"seen", "heldout"}
 
 
+def test_grader_v3_report(tmp_path, tasks):
+    tf = tmp_path / "tasks.jsonl"
+    tf.write_text("".join(json.dumps(t) + "\n" for t in tasks))
+    _run_file(tmp_path / "agent_ref_a.json", "ref", tasks, "ok", "a")
+    out = tmp_path / "out"
+    argv = [str(tmp_path / "agent_ref_a.json"), "--tasks", str(tf), "--stem", "g3", "--out-dir", str(out)]
+    assert report_agent.main([*argv, "--grader", "v3", "--reps", "50", "--note", "NOTE-LINE"]) == 0
+    rep = json.loads((out / "agent_report_g3.json").read_text())
+    md = (out / "agent_report_g3.md").read_text()
+    assert rep["grader_version"] == "v3" and rep["arms"]["ref"]["n"] == len(tasks)
+    assert "agent_grade_v3" in md and "Grader v3 vs v1" in md and md.rstrip().endswith("NOTE-LINE")
+
+
 def test_rescoring_prefers_tasks_file_and_falls_back(tasks):
     t = tasks[0]
     row = {

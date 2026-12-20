@@ -1,0 +1,159 @@
+{
+  "train": {
+    "length": {
+      "total_chars": 132896447,
+      "est_tokens_millions": 44.3,
+      "p50": 3021,
+      "p99": 27895,
+      "max": 116147,
+      "over_16k_tokens_est": 47
+    },
+    "balance": {
+      "cat_rows": 13157,
+      "agent_rows": 5997,
+      "category_share": {
+        "Dining & Bars": 0.18,
+        "Transportation": 0.095,
+        "Subscriptions & Software": 0.077,
+        "Shopping": 0.074,
+        "Housing": 0.072,
+        "Health & Fitness": 0.067,
+        "Groceries": 0.062,
+        "Entertainment & Recreation": 0.052,
+        "Income & Credits": 0.047,
+        "Personal Care": 0.043,
+        "Travel": 0.04,
+        "Fees & Interest": 0.033,
+        "Gifts": 0.033,
+        "Transfers & Payments": 0.032,
+        "Pets": 0.027,
+        "Insurance": 0.027,
+        "Loans": 0.02,
+        "Medicinal plants": 0.019
+      },
+      "subcategories": 80,
+      "smallest_subcategories": {
+        "Housing / Home goods": 120,
+        "Subscriptions & Software / Domains & hosting": 120,
+        "Dining & Bars / Brewery": 120,
+        "Subscriptions & Software / AI tools": 120,
+        "Transportation / Registration & taxes": 120,
+        "Health & Fitness / Vet": 82
+      }
+    }
+  },
+  "dev": {
+    "records": 982
+  },
+  "decontamination": {
+    "train_merchant_groups": 1976,
+    "heldout_brand_groups_in_train": {
+      "known_from_v2": 2,
+      "new_in_v3": 0
+    },
+    "heldout_wordings_in_train": {
+      "known_from_v2": 1,
+      "new_in_v3": 0
+    },
+    "misata_rows": 835,
+    "misata_rows_sharing_a_test_merchant": 0,
+    "agent_households": 1313,
+    "agent_households_outside_train_range": 0,
+    "heldout_questions_in_train": 0,
+    "golden_descriptions_also_in_sft": {
+      "v2": 11,
+      "v3": 12
+    }
+  },
+  "pipeline": {
+    "version": "v3",
+    "tools_offered": [
+      "get_report_card",
+      "get_dashboard",
+      "search_transactions",
+      "get_budget",
+      "get_plan",
+      "list_categories",
+      "set_budget_target",
+      "categorize_transaction",
+      "create_rule",
+      "sum_transactions"
+    ],
+    "records_offering_a_removed_tool": 0,
+    "records_calling_a_removed_tool": 0,
+    "records_with_a_stale_system_prompt": 0
+  },
+  "v31": {
+    "v31_create_rule_records": {
+      "train": 320,
+      "dev": 30,
+      "shapes": {
+        "executed": 244,
+        "preview": 106
+      }
+    },
+    "agent_create_rule_records": 435,
+    "removed_shapes_left": {},
+    "sum_transactions": {
+      "records_with_a_sum_call": {
+        "train": 1182,
+        "dev": 78
+      },
+      "template_records": 440,
+      "records_with_parallel_sums": 251,
+      "inconsistent_calls": {},
+      "records_not_quoting_the_total": 0,
+      "eval_merchants_excluded": 88,
+      "eval_questions_excluded": 576,
+      "template_records_with_an_eval_merchant": 0,
+      "template_records_with_an_eval_question": 0
+    },
+    "eval_create_rule_merchants_excluded": 35,
+    "v31_records_with_an_eval_merchant": 0,
+    "v31_records_with_an_eval_question": 0
+  },
+  "sft_v2_for_comparison": {
+    "length": {
+      "total_chars": 98802256,
+      "est_tokens_millions": 32.9,
+      "p50": 3017,
+      "p99": 29145,
+      "max": 115748,
+      "over_16k_tokens_est": 64
+    },
+    "balance": {
+      "cat_rows": 11671,
+      "agent_rows": 4127,
+      "category_share": {
+        "Dining & Bars": 0.159,
+        "Transportation": 0.087,
+        "Subscriptions & Software": 0.082,
+        "Shopping": 0.073,
+        "Housing": 0.072,
+        "Groceries": 0.065,
+        "Health & Fitness": 0.06,
+        "Entertainment & Recreation": 0.057,
+        "Income & Credits": 0.049,
+        "Travel": 0.046,
+        "Fees & Interest": 0.038,
+        "Transfers & Payments": 0.036,
+        "Personal Care": 0.035,
+        "Gifts": 0.034,
+        "Insurance": 0.031,
+        "Pets": 0.031,
+        "Loans": 0.022,
+        "Medicinal plants": 0.022
+      },
+      "subcategories": 80,
+      "smallest_subcategories": {
+        "Dining & Bars / Alcohol": 120,
+        "Housing / Home goods": 120,
+        "Housing / Electric utility": 120,
+        "Subscriptions & Software / App Store & iCloud": 120,
+        "Housing / Internet": 120,
+        "Health & Fitness / Vet": 102
+      }
+    }
+  },
+  "problems": []
+}

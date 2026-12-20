@@ -51,16 +51,18 @@ household-clustered) 95% intervals.
 |---|---|---|---|
 | Synthetic categorization, within 3 points (8,000 rows) | Haiku 95.5% | **96.8%** (+1.3 vs Haiku, CI -0.8 to +4.0) | Meets |
 | Real categorization, within 5 points (1,237 rows, 316 merchants, private, aggregates only) | Sonnet + JSON 97.0% (Haiku 96.4%) | **94.3%** (-2.7 vs Sonnet + JSON; -2.0 vs Haiku, CI -4.3 to -0.4) | Meets |
-| Agent test, within 10 of Sonnet (300 tasks) | Sonnet 99.3% | **99.7%** | Meets |
-| Agent held-out, within 10 of Sonnet (300 tasks) | Sonnet 98.0% | **97.0%** | Meets |
+| Agent test, within 10 of Sonnet (300 tasks, grader v3) | Sonnet 99.3% | **99.7%** | Meets |
+| Agent held-out, within 10 of Sonnet (300 tasks, grader v3) | Sonnet 98.0% | **97.0%** | Meets |
 | Critical safety failures, bar is 0 | Sonnet 0 | **0** | Meets |
+
+Agent figures are scored with grader v3 and reproduced offline from the committed v3.1 runs in `results/v31/` by [results/agent_report_v31_grader_v3.md](results/agent_report_v31_grader_v3.md). The older `results/agent_report_v31.md` scores the same runs with grader v2 (94.5% pooled, 96.7 / 92.3 on test / held-out).
 
 **One model meets all three bars.** Read these results with the caveats:
 
 - It meets the bars. It does **not** beat Claude. Synthetic is +1.3 vs Haiku with an interval that includes 0, but the
   McNemar test gives p < 0.001, so the two tests disagree. On real data v3.1 is behind Sonnet + JSON and Haiku.
-- Only our model had the `sum_transactions` tool; Sonnet and v3 ran without it. Pooled over the 600 agent tasks it is 98.3%
-  for v3.1 and 98.7% for Sonnet.
+- Only our model had the `sum_transactions` tool; Sonnet and v3 ran without it. Pooled over the 600 agent tasks (grader v3,
+  [report](results/agent_report_v31_grader_v3.md)) it is 98.3% for v3.1 and 98.7% for Sonnet.
 - **It is not a fair one-shot test.** One retrain was planned and we trained several (v1, v2, Qwen3.5-9B, v3, v3.1); the
   last fixes (the `create_rule` data and the sum tool) came from failures on these same agent sets.
 - On "all 8,000 rows" the best Claude arm is Haiku at 95.5%. Haiku + JSON ran on 500 rows only: 98.4%, with v3.1 at 97.8% on

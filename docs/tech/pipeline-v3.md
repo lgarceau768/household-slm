@@ -149,6 +149,9 @@ Removed-tool v3 runs of the v3-trained models (grader v3, `--pipeline v3`, `resu
 | MiniCPM5-15B-A2.5B (untuned reference) | not run | not run | not run | |
 | Sonnet 5.5 (same pipeline) | 99.3% | 98.0% | 0 | `results/v3/agent_bedrock-claude-sonnet-5-5_test_v3nr.json`, `..._test_heldout_v3full.json` |
 | Haiku 5.5 (same pipeline) | 95.7% | 95.0% | 9 | `results/v3/agent_bedrock-claude-haiku-5-5_test_v3nr.json`, `..._test_heldout_v3nr.json` |
+| Qwen3.5-9B v3.1 (adds `sum_transactions`) | 99.7% | 97.0% | 0 | `results/v31/agent_sagemaker-hrc-slm-qwen35-9b-v31s_test_v31.json`, `..._test_heldout_v31.json` |
+
+All five rows are re-graded offline, with grader v3, in [`results/agent_report_v31_grader_v3.md`](../../results/agent_report_v31_grader_v3.md) (JSON next to it; v3.1 raw runs are committed in `results/v31/`, the other arms' raw runs stay local in `results/v3/`). `results/agent_report_v31.md` scores the same v3.1 runs with grader v2 (94.5% pooled).
 
 ## Reproduce
 

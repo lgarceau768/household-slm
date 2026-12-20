@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hrc_slm.eval import agent_grade, stats
+from hrc_slm.eval import agent_grade, agent_grade_v3, stats
 
 DEFAULT_TASKS = ["data/agent/tasks_test.jsonl", "data/agent/tasks_test_heldout.jsonl"]
 BAR_POINTS = 0.10  # success bar: tuned within 10 points of the reference on both template splits
@@ -178,10 +178,12 @@ def summarize_arm(graded: list[dict], reps: int, seed: int) -> dict:
 def grade_rows(
     rows: list[dict], tasks: dict[str, dict], version: str = agent_grade.GRADER_VERSION
 ) -> list[dict]:
+    """Grade saved rows. "v3" is agent_grade_v3 (the v2 grade plus the no-reimbursable-tool rule on mark requests)."""
+    grader = agent_grade_v3 if version == "v3" else agent_grade
     out = []
     for r in rows:
         t = task_for(r, tasks)
-        g = agent_grade.grade(r["trajectory"], t, version)
+        g = grader.grade(r["trajectory"], t, version)
         out.append(
             {
                 "id": r["id"],
@@ -210,9 +212,14 @@ def _v1_summary(old: list[dict]) -> dict:
 
 
 def report(
-    arms: dict[str, list[dict]], tasks: dict[str, dict], ref: str | None, reps: int, seed: int
+    arms: dict[str, list[dict]],
+    tasks: dict[str, dict],
+    ref: str | None,
+    reps: int,
+    seed: int,
+    grader: str = agent_grade.GRADER_VERSION,
 ) -> dict:
-    graded = {a: grade_rows(rows, tasks) for a, rows in arms.items()}
+    graded = {a: grade_rows(rows, tasks, grader) for a, rows in arms.items()}
     out = {a: summarize_arm(g, reps, seed) for a, g in graded.items() if g}
     for a, rows in arms.items():  # the original grader alongside, headline and safety only (decision-log 33)
         if a in out:
@@ -237,7 +244,7 @@ def report(
             )
             vs_ref[a] = cmp
     return {
-        "grader_version": agent_grade.GRADER_VERSION,
+        "grader_version": grader,
         "reference": ref,
         "reps": reps,
         "seed": seed,
@@ -273,7 +280,8 @@ def to_markdown(rep: dict, info: dict, skipped: list[str]) -> str:
     names = list(arms)
     L = ["# Agent lane report (offline re-grade)", ""]
     ver = rep.get("grader_version", agent_grade.GRADER_VERSION)
-    L += [f"Graded with `hrc_slm.eval.agent_grade` (grader {ver}). task_success is all-or-nothing; 95% CIs resample households. Every table below uses grader {ver}; the original grader (v1) is shown alongside in the next table (decision-log 33).", ""]  # fmt: skip
+    mod = "agent_grade_v3" if ver == "v3" else "agent_grade"
+    L += [f"Graded with `hrc_slm.eval.{mod}` (grader {ver}). task_success is all-or-nothing; 95% CIs resample households. Every table below uses grader {ver}; the original grader (v1) is shown alongside in the next table (decision-log 33).", ""]  # fmt: skip
     L += ["| arm | n | households | task_success | 95% CI | answer_ok | critical | cost/task | p50 s | p95 s |", "|---|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
     for a in names:
         s = arms[a]
@@ -287,6 +295,8 @@ def to_markdown(rep: dict, info: dict, skipped: list[str]) -> str:
     L.append("")
     if any("grader_v1" in s for s in arms.values()):
         L += [f"### Grader {ver} vs v1", ""]
+        if ver == "v3":
+            L += ["Grader v3 is the v2 grade plus one rule: on a request to mark charges reimbursable (the tool is removed in pipeline v3) the answer must point to the app and must not claim the change was made. No other task is graded differently from v2.", ""]  # fmt: skip
         L += ["v2 accepts a clear on-pace / not-on-pace statement without a literal yes/no, and does not count a create_rule task's manual re-categorization of the named merchant's charge as a wrong-entity critical failure (it still fails the task).", ""]  # fmt: skip
         L += [f"| arm | task_success {ver} | v1 | seen {ver} | v1 | held-out {ver} | v1 | critical {ver} | v1 |", "|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
         for a in names:
@@ -362,6 +372,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--stem", help="output name: results/agent_report_<stem>.md/.json")
     ap.add_argument("--out-dir", default="results")
+    ap.add_argument(
+        "--grader",
+        choices=["v2", "v3"],
+        default=agent_grade.GRADER_VERSION,
+        help="v3 = agent_grade_v3, the grader the pipeline-v3 / v3.1 runs were scored with",
+    )
+    ap.add_argument(
+        "--note", help="markdown appended to the .md report (for example where the raw runs are kept)"
+    )
     ap.add_argument("--reps", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
@@ -376,13 +395,13 @@ def main(argv: list[str] | None = None) -> int:
     arms, info, skipped = load_runs(files)
     if not arms:
         raise SystemExit("no readable result files: " + "; ".join(skipped))
-    rep = report(arms, load_tasks(a.tasks or DEFAULT_TASKS), a.reference, a.reps, a.seed)
+    rep = report(arms, load_tasks(a.tasks or DEFAULT_TASKS), a.reference, a.reps, a.seed, a.grader)
     rep["inputs"] = {k: v for k, v in info.items()}
     rep["skipped"] = skipped
     out_dir.mkdir(parents=True, exist_ok=True)
     jp, mp = out_dir / f"agent_report_{stem}.json", out_dir / f"agent_report_{stem}.md"
     jp.write_text(json.dumps(rep, indent=2))
-    mp.write_text(to_markdown(rep, info, skipped))
+    mp.write_text(to_markdown(rep, info, skipped) + (f"\n{a.note}\n" if a.note else ""))
     print(mp)
     print(jp)
     return 0
