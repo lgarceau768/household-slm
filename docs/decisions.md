@@ -84,6 +84,16 @@ The earlier PR-review project is kept on branch `archive/pr-review-model` (tag `
 - 2026-12-15 ~13:13 CST, on Gemma-4-12B (asked: smoke test now, then the full run only if it passes, stopping at $30 total): "yes, start the gemma smoke test first."
 - 2026-12-15 ~14:12 CST, after the Gemma smoke result (options: stop, half the data, full run): "Now lets doa detailed update on our presentation also. and lets stop here. Should be good enough for the final"
 
+- 2026-12-20, on the rehearsal-day proposals (endpoint on, app unpaused, D1 to D3: rehearse first then revamp; rewrite the deck around v3.1; rewrite README and run docs): "Yes yes go go and open the presentation in firefox"
+- 2026-12-20, on how to submit the final-project PR with the private repo: "With option C (it seems like the smoothest)"; then on a new public repo holding only the household-slm branch: "Yes go for it"
+- 2026-12-20: "So the weekly check it should point at the qwen model." and, on building, pushing and applying it: "Yes and yes for all."
+- 2026-12-20: "So that categorization, needs to be able to be like driven by a rudementary web app not the terminal"
+- 2026-12-20, PR Decision 1 pros (small tuned model instead of a frontier model): "local hosting, privacy, cost (if run on local hardware), removal of limitations from the companies as well, more specialized tasks"
+
+- 2026-12-20, PR Decision 1 cons: "Data creation - frontier models have massive datasets that are meticiously curated and transactions is something not as public."
+- 2026-12-20, PR Decision 2 pros: "It was very good since I didn't even know what transcations could be marked as reimbursable until after the fact, it would be impossible for a model to do something not even I could."
+- 2026-12-20, PR Decision 2 cons: "Cons was that reimbursable transactions are still around, its a valid situation that can occur."
+
 ## Open (waiting on me)
 
 See [docs/open-questions.md](open-questions.md).
