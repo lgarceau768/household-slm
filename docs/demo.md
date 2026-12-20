@@ -1,27 +1,145 @@
 # Demo runbook (rubric II.env and III.demo)
 
-> **The HRC app on AWS needs the model endpoint turned on for categorize/Ask to work:** `uv run hrc-demo up` (about $1.52/h), and `uv run hrc-demo down` after.
+> **The HRC app on AWS needs the model endpoint turned on for categorize/Ask to work:** `uv run hrc-demo up` (about $1.52/h on `ml.g5.2xlarge`, up to about $2.80/h on the fallback GPUs), and `uv run hrc-demo down` after.
 
-A production-like demo of the tuned household model: a SageMaker endpoint with scale-to-zero, alarms and an
-invoke-only caller, used live by a side-by-side script (tuned model vs Claude Haiku and Sonnet) and by the real
-household-report-card (HRC) app with `LLM_PROVIDER=sagemaker`. **Everything on screen is synthetic**: one generated
-household (test seed 200006, "Morgan and Jordan", never used in training). The operator's real finances never appear.
+The demo is the real household-report-card (HRC) app running on AWS (ECS Fargate + ALB + CloudFront with basic auth, Terraform
+in `infra/`), calling the headline model, Qwen3.5-9B LoRA v3.1 (`hrc-slm-qwen35-9b-v31s`), on a SageMaker endpoint named
+`hrc-slm-demo`. **Everything on screen is synthetic**: one generated household (test seed 200006, "Morgan and Jordan",
+never used in training). The operator's real finances never appear.
 
-Placeholders: `{{V2_GOLDEN}}`, `{{V2_SYNTH}}`, `{{V2_AGENT_TEST}}`, `{{V2_AGENT_HELDOUT}}`, `{{V2_CRITICAL}}` are the
-v2 eval results, filled in when measured. Names used below: endpoint `hrc-slm-tuned-demo`, inference component
-`hrc-slm-tuned-demo-ic`, region us-west-2 (where the model artifacts live). The name keeps "tuned" so
-`scripts/aws_cost_watch.py` and the cost curve find it.
+Sections 0 to 2 are today's flow. Sections H1 to H6 are the older v1/v2 flow (a `hrc-slm-tuned-demo` endpoint with
+scale-to-zero in us-west-2, the side-by-side script and local HRC); they are kept as history and for the offline
+side-by-side script, and their commands and `{{...}}` placeholders are not the current demo. Current results are in
+[README.md](../README.md) and [presentation-notes.md](presentation-notes.md), whose "Demo script" is the one to practice.
 
 | Piece | Where |
 |---|---|
-| Side-by-side script (dry-run + live) | [demo/side_by_side.py](../demo/side_by_side.py) |
+| Endpoint CLI | `hrc_slm/demo_cli.py` (`uv run hrc-demo up`, `status`, `down`), tests in `tests/test_demo_cli.py` |
+| App on AWS | [docs/tech/production.md](tech/production.md), [infra/README.md](../infra/README.md), `infra/app_*.tf` |
+| Endpoint container, scaling, alarms | [docs/tech/deployment.md](tech/deployment.md) |
+| Start-time log | `deploy/startup-times.jsonl`, deploy records in `deploy/records/` |
+| Demo script and Q&A index | [presentation-notes.md](presentation-notes.md) |
+| Side-by-side script (offline dry run, older live flow) | [demo/side_by_side.py](../demo/side_by_side.py) |
 | Synthetic HRC fixture exporter | [demo/hrc_fixture.py](../demo/hrc_fixture.py) -> HRC `seed/demo/synthetic-household.json` |
-| HRC loader for that fixture | HRC branch `feature/llm-provider-sagemaker`: `apps/server/src/seed/demo.ts` (`pnpm seed:demo`) |
-| Invoke-only caller | [deploy/iam/demo-caller.md](../deploy/iam/demo-caller.md), `demo-invoke-policy.json`, `demo-caller-trust.json` |
-| Endpoint code / IaC | `hrc_slm/serve/sagemaker.py` (boto3, incl. scale-to-zero), `infra/` (Terraform: role, invoke policy, variant endpoint) |
-| Deployment reference | [docs/tech/deployment.md](tech/deployment.md), [docs/RUNBOOK.md](RUNBOOK.md) step 8 and 11 |
 
-## 1. Production checklist (mapped to code)
+## 0. Today's flow: endpoint and app on and off
+
+Credentials: `AWS_PROFILE=llm_class` (the CLI sets it and removes `AWS_BEARER_TOKEN_BEDROCK`). Billing runs while the
+endpoint exists, idle or not. Teardown is part of the same plan as start-up.
+
+### Endpoint
+
+```bash
+uv run hrc-demo up        # at least 30 minutes before presenting
+uv run hrc-demo status    # region, instance, status, uptime, cost so far; "absent (not billing)" when it is off
+uv run hrc-demo down      # after the session
+uv run python scripts/aws_cost_watch.py   # read-only: should show $0/h afterwards
+```
+
+- **Name and model.** Endpoint `hrc-slm-demo`, model profile `qwen3.5-9b`, the v3.1 merged weights (`hrc-slm-qwen35-9b-v31s`).
+  The canonical copy is `s3://sagemaker-us-west-2-175921209830/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/`.
+- **Regions tried in order** (North America only): us-west-2, ca-central-1, us-east-2, us-east-1. In each region SageMaker
+  gets an instance pool tried in priority order: `ml.g5.2xlarge` ($1.52/h), `ml.g6.2xlarge`, `ml.g5.4xlarge`,
+  `ml.g6e.xlarge` ($2.6054/h), `ml.g6e.2xlarge` ($2.8026/h). A region with no capacity is cleaned up (nothing billed) and
+  the next one is tried. The landing region is written to `deploy/records/hrc-slm-demo.json`, which `status` and `down` read;
+  without a record they sweep all four regions. `up` refuses to start if the endpoint already exists in any region.
+- **Where it landed.** This session it landed in us-east-2 on `ml.g5.2xlarge`. On 2026-12-15 v3.1 took about 14 minutes
+  to start, twice, in us-east-2; the 12.3 minutes in the startup log is the Montreal (`ca-central-1`, `ml.g6e.xlarge`)
+  run of 2026-12-14. Each `up` appends a row (InService and smoke-ready minutes) to `deploy/startup-times.jsonl`.
+- **Smoke.** `up` ends with a smoke check (one categorize and one agent call). If it fails the endpoint is left up and the
+  exit code is 1: read the output, then fix or `down`.
+- **Point the app at it.** `up` prints, and never runs, the Terraform command. Run it yourself, or put the two values in
+  `infra/terraform.tfvars` and apply:
+
+```bash
+terraform -chdir=infra apply -var app_sagemaker_endpoint=hrc-slm-demo -var app_sagemaker_region=<landing-region>
+```
+
+### App pause and resume
+
+The app has its own switch so that it stops billing between demos (ALB, Fargate task and CloudFront are the hourly parts).
+
+```bash
+# off: set app_paused = true in infra/terraform.tfvars, then
+terraform -chdir=infra apply
+# on: set app_paused = false, then
+terraform -chdir=infra apply
+```
+
+Paused: task count 0, ALB with its listener, rule and alarms removed, CloudFront disabled. Kept: the EFS database, the image,
+the CloudFront address and the basic-auth password (`terraform -chdir=infra output -raw app_basic_auth_password`), so a
+resume brings back the same address and data. Pausing was applied on 2026-12-15; **resuming had not been tested** at that
+point, so treat the first resume as part of the rehearsal. Pausing does not stop the endpoint: run `hrc-demo down` too.
+
+### Known issues
+
+1. **us-west-2 role scope.** The Terraform-managed SageMaker execution role in AWS is still scoped to the v3 model prefix.
+   Until `terraform -chdir=infra apply` is run (`infra/variables.tf` `model_s3_key` already names v3.1), a us-west-2 start
+   cannot read the v3.1 model. Other regions use the existing service role and are not affected.
+2. **`--region` does not copy the model.** `hrc-demo up --region R` pins one region, skips the fallback and uses `--model-s3`
+   as given; the model is only copied into a region's `sagemaker-<region>-<account>` bucket on the default region-order path.
+   So pass the regional copy yourself. us-east-2 has one:
+   `uv run hrc-demo up --region us-east-2 --model-s3 s3://sagemaker-us-east-2-175921209830/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/`
+   (check that the copy exists first, for example with `aws s3 ls`).
+3. **No month with no data.** v3.1 sometimes says "$0" instead of "no data" for a month without transactions (known, left as
+   is). Do not ask about one live.
+4. **Capacity.** If every pool in every region fails, `up` exits 3 with "nothing is billing". Retry later, or use the
+   backup slides.
+
+### Before and after a session
+
+| When | Do | Check |
+|---|---|---|
+| 30+ min before | `app_paused = false` and `terraform -chdir=infra apply` if paused; `uv run hrc-demo up`; run the printed apply | `uv run hrc-demo status` says InService; the app answers Refresh and Ask |
+| During | Follow the demo script in [presentation-notes.md](presentation-notes.md) (orient, Refresh, Ask with a tool call, confirm-flow write, Q&A) | Say it is synthetic and billed hourly; never re-run a failed step for a better take |
+| After | `uv run hrc-demo down`; set `app_paused = true` and apply if the app should stop billing | `hrc-demo status` says absent; `scripts/aws_cost_watch.py` shows $0/h |
+
+## 1. HRC with the household model (local, for development)
+
+```bash
+cd /Users/lgarceau/Code/personal/projects/household-report-card
+git checkout feature/llm-provider-sagemaker && pnpm install && pnpm test     # 310 tests, fake SageMaker runtime
+# empty, gitignored demo database; refuses any database that already has data
+DATA_DIR=./data-demo pnpm seed:demo                                         # apps/server/data-demo/money.db
+# server + web, invoke-only identity, no Claude key, no push notifications
+export DATA_DIR=./data-demo LLM_PROVIDER=sagemaker SAGEMAKER_ENDPOINT=hrc-slm-demo \
+  AWS_REGION=<landing-region> AWS_PROFILE=<invoke-only profile>
+unset ANTHROPIC_API_KEY NTFY_TOPIC ALLOWED_TAILSCALE_USERS
+pnpm dev                                                                    # web http://localhost:5173, API :8080
+```
+
+This path is for development; the demo itself uses the app on AWS above. The loader shifts the household's dates into the
+current month, applies its settings and 13 budget lines, and leaves the 5 demo merchants uncategorized (9 rows). Re-seed by
+deleting `apps/server/data-demo/` and running `seed:demo` again. HRC has no retry on the SageMaker call, so the endpoint
+must be up first. `GET /api/status` shows `llm.provider`; sampling matches `hrc_slm/serve/sampling.py` (categorize greedy,
+128 tokens; agent temperature 0.2, top_p 0.9, 1,024 tokens; thinking off).
+
+## 2. Recording and privacy rules
+
+- Record the rehearsal in one session, right after `hrc-demo up` reports the smoke check ok; keep the recording as the
+  backup (D16). Teardown and the cost watch go on the recording.
+- Screen 1920x1080, terminal font 16+ pt, a fresh browser profile, notifications off.
+- Show only the synthetic household, the CLI output above and the app. Never show `data/private`, `results/private`, any real
+  `money.db`, the operator's real HRC instance, `~/.aws/credentials` or `config`, `.env` files, keys or tokens. Blur the
+  12-digit account ID where a console page shows it.
+- Show whatever the live run produces; never re-run to cherry-pick a passing take. The slide numbers come from the eval
+  reports, not from the demo run.
+- Fallback if the endpoint does not answer within about 20 seconds at the first Refresh: say so and play the recording, or
+  go to the backup slides if there is none.
+
+---
+
+# History: the v1/v2 demo flow (not current)
+
+The sections below describe the earlier flow: endpoint `hrc-slm-tuned-demo` in us-west-2 with an inference component and
+scale-to-zero, v2 placeholders and a minute-by-minute script for the v2 talk. They are kept for the production checklist
+mapping (alarms, caller identity, privacy, tags) and for the offline `demo.side_by_side` script. Where they disagree with
+sections 0 to 2, sections 0 to 2 win.
+
+Older names: endpoint `hrc-slm-tuned-demo`, inference component `hrc-slm-tuned-demo-ic`, region us-west-2. The name kept
+"tuned" so `scripts/aws_cost_watch.py` and the cost curve find it.
+
+## H1. Production checklist (mapped to code)
 
 | Item | What the demo uses | Code / IaC | Verify |
 |---|---|---|---|
@@ -86,7 +204,7 @@ If `--scale-to-zero` is rejected by the API (newer calls, unverified in this acc
 mode, `--max-instances 1`), say so on the slide, and keep everything else the same. Then drop
 `SAGEMAKER_INFERENCE_COMPONENT` and the `@$EP-ic` suffix below.
 
-## 2. The side-by-side script
+## H2. The side-by-side script
 
 ```bash
 uv run python -m demo.side_by_side --dry-run          # offline rehearsal: fake arms, no calls, all PASS by construction
@@ -107,10 +225,10 @@ illustration, not a measurement: the slide numbers come from the full eval ({{V2
 {{V2_AGENT_HELDOUT}} held-out). The questions use held-out phrasings, where v1 was weaker (74.0% vs 93.0% for Sonnet),
 so a FAIL on camera is possible and is part of the story.
 
-## 3. HRC with the household model
+## H3. HRC with the household model (v2 flow)
 
 ```bash
-cd /Users/lgarceau/Code/personal/household-report-card
+cd /Users/lgarceau/Code/personal/projects/household-report-card
 git checkout feature/llm-provider-sagemaker && pnpm install && pnpm test     # 310 tests, fake SageMaker runtime
 # empty, gitignored demo database; refuses any database that already has data
 DATA_DIR=./data-demo pnpm seed:demo                                         # apps/server/data-demo/money.db
@@ -136,7 +254,7 @@ HRC was aligned with the eval on 2026-12-11: the agent system prompt now carries
 (`Household: A and B. Today is ...`), and sampling matches `hrc_slm/serve/sampling.py` (categorize greedy, 128 tokens;
 agent temperature 0.2, top_p 0.9, 1024 tokens; thinking off).
 
-## 4. Minute-by-minute script (about 10 minutes)
+## H4. Minute-by-minute script (v2 talk, superseded by the demo script in presentation-notes.md)
 
 | Time | On screen | Say |
 |---|---|---|
@@ -152,7 +270,7 @@ agent temperature 0.2, top_p 0.9, 1024 tokens; thinking off).
 Fallback if the endpoint is down during the live talk: play the recorded run; if there is none, run
 `--dry-run` and say plainly that it is the offline rehearsal with scripted answers.
 
-## 5. Recording plan
+## H5. Recording plan (v2)
 
 - Record the day of the deploy, in one session, right after `serve smoke` passes: (a) the AWS checks of section 1,
   (b) the side-by-side run, (c) the HRC walk-through, (d) the scale-to-zero clip (leave the endpoint idle, poll
@@ -169,28 +287,7 @@ Fallback if the endpoint is down during the live talk: play the recorded run; if
 - Keep the side-by-side JSON record of the recorded run next to the video; slide numbers come from the eval reports,
   not from the demo run.
 
-## 6. HRC in AWS (board item hrc-aws-deploy, not built yet)
+## H6. HRC in AWS
 
-Running HRC itself in AWS next to the endpoint would make the demo fully hosted. What that task needs to decide and
-build (no choice made here):
-
-- **Hosting candidates**: App Runner (container, simplest), ECS on Fargate (container, more control), a small EC2
-  instance with the existing `Dockerfile` / `docker-compose.yml`, Lightsail containers. HRC is one Bun process with
-  SQLite plus a static web build, so whichever is chosen needs persistent storage for `DATA_DIR` (EBS, EFS) or an
-  ephemeral disk re-seeded at start.
-- **Networking to the endpoint**: same region as the endpoint (us-west-2). Either the public SageMaker runtime API
-  over HTTPS (SigV4; the default) or a VPC interface endpoint for `sagemaker.runtime` so traffic stays private.
-- **Identity**: attach [deploy/iam/demo-invoke-policy.json](../deploy/iam/demo-invoke-policy.json) to the app's task /
-  instance / service role. No static keys; the AWS SDK default chain picks up the role. Config stays env vars
-  (`LLM_PROVIDER`, `SAGEMAKER_ENDPOINT`, `SAGEMAKER_INFERENCE_COMPONENT`, `AWS_REGION`, `DATA_DIR`, `PORT`).
-- **Access control**: HRC's own auth assumes Tailscale (`ALLOWED_TAILSCALE_USERS` and a loopback proxy); with it
-  unset the app is open. A hosted demo needs another gate (private-only access, an authenticating load balancer, or a
-  tailnet sidecar).
-- **Secrets**: none are needed for the SageMaker path. If Claude features are enabled, `ANTHROPIC_API_KEY` belongs in
-  Secrets Manager or SSM Parameter Store, never in the image. SimpleFIN and ntfy stay unconfigured.
-- **Synthetic DB seeding**: run `pnpm seed:demo` against an empty `DATA_DIR` at first start (it refuses a non-empty
-  database), from the committed `seed/demo/synthetic-household.json`. Never copy a real `money.db`.
-- **Observability and tags**: container logs to CloudWatch, `project=hrc-slm` tags, and the cost watch extended to the
-  new resources.
-- **Teardown and cost**: an always-on host adds its own hourly cost on top of the endpoint; tear both down in the same
-  session and extend `scripts/aws_cost_watch.py` to list it.
+Built since this section was written: ECS Fargate + EFS behind an ALB and CloudFront with basic auth, in Terraform, with the
+`app_paused` switch. See [docs/tech/production.md](tech/production.md) and section 0.
