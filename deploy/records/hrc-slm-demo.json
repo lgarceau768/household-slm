@@ -1,0 +1,61 @@
+{
+  "endpoint": "hrc-slm-demo",
+  "region": "us-east-2",
+  "created_utc": "2026-12-20T15:32:32+00:00",
+  "instance": "ml.g5.2xlarge",
+  "instance_pool": [
+    "ml.g5.2xlarge",
+    "ml.g6.2xlarge",
+    "ml.g5.4xlarge",
+    "ml.g6e.xlarge",
+    "ml.g6e.2xlarge"
+  ],
+  "models": [
+    "hrc-slm-demo-model",
+    "hrc-slm-demo-model-p2",
+    "hrc-slm-demo-model-p3",
+    "hrc-slm-demo-model-p4",
+    "hrc-slm-demo-model-p5"
+  ],
+  "mode": "variant",
+  "model_profile": "qwen3.5-9b",
+  "model_s3": "s3://sagemaker-us-east-2-<account-id>/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/",
+  "image": "763104351884.dkr.ecr.us-east-2.amazonaws.com/djl-inference:0.40.0-lmi31.0.0-cu130",
+  "environment": {
+    "HF_MODEL_ID": "/opt/ml/model",
+    "OPTION_ROLLING_BATCH": "vllm",
+    "OPTION_MAX_MODEL_LEN": "16384",
+    "OPTION_ENABLE_AUTO_TOOL_CHOICE": "true",
+    "OPTION_TOOL_CALL_PARSER": "qwen3_coder",
+    "OPTION_DTYPE": "bf16",
+    "TENSOR_PARALLEL_DEGREE": "1",
+    "OPTION_LANGUAGE_MODEL_ONLY": "true",
+    "OPTION_ENFORCE_EAGER": "true",
+    "OPTION_GPU_MEMORY_UTILIZATION": "0.95"
+  },
+  "names": {
+    "model": "hrc-slm-demo-model",
+    "config": "hrc-slm-demo-config",
+    "component": "hrc-slm-demo-ic",
+    "alarm_5xx": "hrc-slm-demo-5xx-errors",
+    "alarm_latency": "hrc-slm-demo-latency-p95",
+    "alarm_idle": "hrc-slm-demo-no-invocations",
+    "alarm_scale_from_zero": "hrc-slm-demo-scale-from-zero"
+  },
+  "inference_component": null,
+  "scaling": {
+    "resource_id": "endpoint/hrc-slm-demo/variant/AllTraffic",
+    "min": 1,
+    "max": 1
+  },
+  "alarms": [
+    "hrc-slm-demo-5xx-errors",
+    "hrc-slm-demo-latency-p95",
+    "hrc-slm-demo-no-invocations"
+  ],
+  "alarm_sns_configured": false,
+  "data_capture": false,
+  "tags": {
+    "project": "hrc-slm"
+  }
+}

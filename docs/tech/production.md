@@ -86,6 +86,19 @@ Defaults: endpoint `hrc-slm-demo`, model profile `qwen3.5-9b`, the v3.1 merged w
 
 Method for the per-call and break-even figures: [costs.md](costs.md).
 
+## Production evidence
+
+Committed files a reader can open to check that the endpoint and app ran on AWS (the account ID is replaced by `<account-id>`; role ARNs and instance types are as recorded):
+
+| File | What it proves |
+|---|---|
+| `deploy/startup-times.jsonl` | One row per `hrc-demo up`: 2026-12-14 Montreal on `ml.g6e.xlarge` in 12.3 min, and 2026-12-20 us-east-2 on `ml.g5.2xlarge` with the v3.1 weights, InService in 13.7 min, smoke passed. |
+| `deploy/records/hrc-slm-demo.json` | The 2026-12-20 endpoint as created: five-pool InstancePools variant, v3.1 model prefix, `qwen3_coder` tool parser, bf16, eager vLLM, 16,384 context. |
+| `deploy/records/hrc-slm-demo-ca-central-1.json` | The 2026-12-14 Montreal endpoint (pool fallback after capacity errors elsewhere). |
+| `deploy/records/hrc-slm-qwen35-9b-v31s.json` | The temporary us-east-2 endpoint the v3.1 agent and categorization evaluations ran on. |
+| `deploy/records/hrc-slm-tuned-qwen35-v3.json`, `hrc-slm-tuned-qwen35-4b-v3.json`, `hrc-slm-tuned-qwen35.json`, `hrc-slm-tuned-v2.json`, `hrc-slm-tuned.json` | The evaluation endpoints of the earlier models (v3 9B and 4B, the first Qwen3.5, v2, v1): region, instance and container settings of every run whose results are in `results/`. |
+| `results/demo/demo_20261220T103600.json` | A live side-by-side run on 2026-12-20 against the deployed endpoint, synthetic household (seed 200006): tuned model 5/5 categorizations and 4/4 agent tasks, Haiku + JSON 5/5 and 2/4, Sonnet + JSON 4/5 and 4/4, with latency and cost per arm. |
+
 ## Local option: no AWS at all
 
 HRC's sagemaker provider also accepts `LLM_BASE_URL` (an OpenAI-compatible server such as mlx-lm or llama-server on the presenter's Mac), see

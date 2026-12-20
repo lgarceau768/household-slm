@@ -1,0 +1,45 @@
+{
+  "endpoint": "hrc-slm-tuned-qwen35",
+  "region": "us-west-2",
+  "created_utc": "2026-12-13T17:28:31+00:00",
+  "instance": "ml.g5.2xlarge",
+  "mode": "variant",
+  "model_profile": "qwen3.5-9b",
+  "model_s3": "s3://sagemaker-us-west-2-<account-id>/hrc-slm/models/hrc-slm-qwen35-9b-v2c/output/model/merged/",
+  "image": "763104351884.dkr.ecr.us-west-2.amazonaws.com/djl-inference:0.40.0-lmi31.0.0-cu130",
+  "environment": {
+    "HF_MODEL_ID": "/opt/ml/model",
+    "OPTION_ROLLING_BATCH": "vllm",
+    "OPTION_MAX_MODEL_LEN": "16384",
+    "OPTION_ENABLE_AUTO_TOOL_CHOICE": "true",
+    "OPTION_TOOL_CALL_PARSER": "qwen3_coder",
+    "OPTION_DTYPE": "bf16",
+    "TENSOR_PARALLEL_DEGREE": "1",
+    "OPTION_LANGUAGE_MODEL_ONLY": "true"
+  },
+  "names": {
+    "model": "hrc-slm-tuned-qwen35-model",
+    "config": "hrc-slm-tuned-qwen35-config",
+    "component": "hrc-slm-tuned-qwen35-ic",
+    "alarm_5xx": "hrc-slm-tuned-qwen35-5xx-errors",
+    "alarm_latency": "hrc-slm-tuned-qwen35-latency-p95",
+    "alarm_idle": "hrc-slm-tuned-qwen35-no-invocations",
+    "alarm_scale_from_zero": "hrc-slm-tuned-qwen35-scale-from-zero"
+  },
+  "inference_component": null,
+  "scaling": {
+    "resource_id": "endpoint/hrc-slm-tuned-qwen35/variant/AllTraffic",
+    "min": 1,
+    "max": 1
+  },
+  "alarms": [
+    "hrc-slm-tuned-qwen35-5xx-errors",
+    "hrc-slm-tuned-qwen35-latency-p95",
+    "hrc-slm-tuned-qwen35-no-invocations"
+  ],
+  "alarm_sns_configured": false,
+  "data_capture": false,
+  "tags": {
+    "project": "hrc-slm"
+  }
+}
