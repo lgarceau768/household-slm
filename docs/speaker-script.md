@@ -89,6 +89,22 @@ Use the exact category name "Dining & Bars" (a "Dining" miss was a live-test fin
 but do not test it on stage). Avoid asking about a month with no data: v3.1 sometimes says "$0" instead of "no data"
 (known, reported, operator D17).
 
+### Categorization page (live categorization, instead of the terminal step)
+
+Start it before the talk, in a second terminal, with the endpoint InService (`uv run hrc-demo status`):
+
+```bash
+AWS_PROFILE=llm_class uv run --group aws --group demo streamlit run demo/categorize_app.py -- --region us-east-2 --endpoint hrc-slm-demo
+```
+
+Open the printed local URL. Press **Next synthetic transaction**, read the expected label aloud, press **Categorize**, then
+read the three rows: tuned Qwen3.5-9B (highlighted), Haiku, Sonnet; each shows OK or MISS, latency and $ per call. Say a MISS
+plainly and do not re-run it. Open **Exact prompt and raw replies** to show that all three got the same prompt. After four or
+five rows, point at the scoreboard (accuracy, mean latency, $ per 1,000 calls). To show a custom case, use the second tab
+(for example a made-up cafe name on a credit account); there is no expected label, so it shows n/a. If the endpoint is off,
+its row shows the error and the Claude rows still answer. Rehearse with `-- --dry-run` (fake arms, no network). Stop it
+with Ctrl-C afterwards.
+
 ### If something fails live
 
 - **Show what happens; never re-run for a better take.** Say what you expected and what happened.

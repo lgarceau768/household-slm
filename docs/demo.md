@@ -55,6 +55,22 @@ uv run python scripts/aws_cost_watch.py   # read-only: should show $0/h afterwar
 terraform -chdir=infra apply -var app_sagemaker_endpoint=hrc-slm-demo -var app_sagemaker_region=<landing-region>
 ```
 
+### Categorization page (replaces step 1 of the terminal demo)
+
+A local Streamlit page that calls the tuned endpoint, Claude Haiku and Claude Sonnet in parallel on one synthetic
+transaction and shows category / subcategory (kind), OK or MISS, latency and $ per call, plus a running scoreboard
+(accuracy, mean latency, total $ and $ per 1,000 calls per arm). "Next synthetic transaction" walks the five held-back
+demo rows, then other synthetic merchants; the second tab takes a typed description, amount and account type (no expected
+label, shown as n/a). An expander shows the exact prompt and each raw reply. An arm that fails (endpoint off) shows the
+error in its own row. Synthetic data only; the endpoint must be on (`hrc-demo up`) and bills hourly, Bedrock bills per token.
+
+```bash
+AWS_PROFILE=llm_class uv run --group aws --group demo streamlit run demo/categorize_app.py -- --region us-east-2 --endpoint hrc-slm-demo
+uv run --group demo streamlit run demo/categorize_app.py -- --dry-run   # rehearsal: fake arms, no network, no AWS
+```
+
+`--dry-run` arms answer from the generator's labels (all OK, latency and cost 0), so it rehearses the clicks only.
+
 ### App pause and resume
 
 The app has its own switch so that it stops billing between demos (ALB, Fargate task and CloudFront are the hourly parts).

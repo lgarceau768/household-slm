@@ -61,6 +61,11 @@ def demo_transactions(state: dict, n: int) -> list[dict]:
     return out[:n]
 
 
+def grade_categorize(got: dict | None, want: dict) -> bool:
+    """A categorize reply is correct when it parsed and category and kind match the expected label."""
+    return bool(got) and got["category"] == want["category"] and got["kind"] == want["kind"]
+
+
 def categorize_input(row: dict, state: dict) -> dict:
     """The model input for a household row, as hrc_slm.synth renders it (account_kind credit/checking/savings)."""
     acct = next(a for a in state["accounts"] if a["id"] == row["account_id"])
@@ -298,7 +303,7 @@ def run_demo(arms: list, state: dict, n_txns: int, out: Printer, warm_timeout_s:
         for a in arms:
             c = a.complete(system, render_categorize_user(categorize_input(row, state)))
             got = parse_categorize_output(c.text)
-            ok = bool(got) and got["category"] == want["category"] and got["kind"] == want["kind"]
+            ok = grade_categorize(got, want)
             shown = (
                 f"{got['category']} / {got['subcategory']} ({got['kind']})"
                 if got

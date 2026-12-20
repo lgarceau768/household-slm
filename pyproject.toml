@@ -11,6 +11,7 @@ hrc-demo = "hrc_slm.demo_cli:main"
 
 [dependency-groups]
 aws = ["boto3>=1.35"]
+demo = ["streamlit>=1.40"]
 encoder = ["torch>=2.5", "transformers>=4.48"]
 dev = [
     "pytest>=8",
