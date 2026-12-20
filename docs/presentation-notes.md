@@ -203,37 +203,48 @@ All from results files and plans; the v3 retrain results (2026-12-15) are filled
 - Training (spot, us-west-2): 9B on ml.g7e.2xlarge 7,459 s (billable 4,846 s, about $5.66); 4B on ml.g6e.xlarge 9,911 s (about $7.17). Lesson: on-demand waited 1h45m with no GPU; spot got one in 5 minutes; Blackwell g7e trained faster.
 - Planned, nothing run: MiniCPM5-15B-A2.5B untuned reference (replaces Qwen4), Qwen3.5-4B then MiniCPM5-2B LoRA candidates (docs/plans/model-bakeoff.md, minicpm5-reference.md). Mac fallback: model download failed, no speed or quality number (docs/plans/mac-fallback.md).
 
-## Slide deck (slides/index.html), reworked 2026-12-20 around v3.1 for a 5-minute talk plus a 10-minute demo / Q&A block
+## Slide deck (slides/index.html), reworked 2026-12-20 (second pass) for a 5-minute talk plus a 10-minute demo / Q&A block
 
 Self-contained HTML, works offline: open `slides/index.html` in a browser. Keys: arrows / space, N notes, P presenter
 window (notes, next slide, timer), F fullscreen; the URL hash (#8) jumps to a slide; print gives one slide per page
-with notes. Slides 1 to 8 are the talk; slides 9 to 18 are backup for Q&A. Figures come from `scripts/figures.py`
-and `scripts/fig_headline.py`.
+with notes. Slides 1 to 10 are the talk (5:00 at 150 wpm); slides 11 to 21 are backup for Q&A, with slide 11 as the
+question-to-slide index. Sizes scale with the slide width, so the layout is the same at every screen size; body text is
+at least 18 px at 1280x720. The one figure (backup 14) comes from `results/figures/cost_curve_categorize.png`.
+
+Layout check, run after every deck edit (must print PASS): `uv run --with playwright python scripts/check_deck_layout.py`.
+It renders every slide at 1280x720, 1366x768, 1440x900, 1536x864, 1600x900, 1920x1080, 2156x1103 and 2560x1440 in
+headless Chromium and fails on any box outside the slide, overlapping text, clipped text, text outside its own box, a
+box outside its parent, or body text under 18 px at 1280x720. `--screenshots` refreshes
+`slides/review/final-slide-NN.png` (1600x900) and `final-slide-NN-2156x1103.png`.
 
 **The word-for-word talk, the live demo script, the pre-demo checklist, what to do if something fails, the Q&A bank,
 the reasons behind each decision and the rubric checklist are in `docs/speaker-script.md`.** Each slide's presenter
-notes carry the same "Say" text with seconds, plus "If asked" bullets.
+notes carry the same "Say" text with seconds and start time, plus "If asked" bullets.
 
-| # | Slide | Kind |
-|---|---|---|
-| 1 | Title | main |
-| 2 | 1. The problem (two LLM jobs, hypothesis) | main |
-| 3 | 2. Pass marks written before any result (bars, evaluation sets) | main |
-| 4 | 3. What failed and what fixed it (v1 miss, Qwen3.5-9B, live test removed mark_reimbursable, spot GPUs, sum tool) | main |
-| 5 | 4. Results vs the bars, with caveats | main |
-| 6 | 5. Cost truth (break-even at scale) and where the field is | main |
-| 7 | 6. The production system (endpoint, inference pipeline, sampling) | main |
-| 8 | 7. Live demo hand-off, docs pointer, pre-demo checklist | main |
-| 9 | Backup index (question to slide) | backup |
-| 10 | The bars in full (v1 to v3.1) | backup |
-| 11 | Architecture and IaC | backup |
-| 12 | Inference pipeline and sampling | backup |
-| 13 | Evaluation method, clustered intervals, graders | backup |
-| 14 | Data and LoRA training | backup |
-| 15 | Error analysis and live-test findings | backup |
-| 16 | Cost break-even | backup |
-| 17 | Other models and arms (Claude tiers, 4B, cascade, Misata, Gemma) | backup |
-| 18 | Lessons | backup |
+| # | Slide | Kind | Rubric line |
+|---|---|---|---|
+| 1 | Title (Luke Garceau) | main | |
+| 2 | 1. The problem: one app, two AI jobs; hypothesis | main | Demo and presentation |
+| 3 | 2. Pass marks written before any result; our test sets; one grader; clustered error bars | main | Model functionality (evaluation dataset) |
+| 4 | 3. The model: Qwen3.5-9B + one LoRA (rank 16, alpha 16, 1 epoch), 19,154 records, spot training | main | Model functionality (LoRA) |
+| 5 | 4. What failed and what fixed it (five turns, every number labelled) | main | Innovation (stretch) |
+| 6 | 5. Results vs the pass marks with caveats, and the cost story | main | Model functionality |
+| 7 | 6. Where the field is, what this adds, what is next | main | Innovation (field) |
+| 8 | 7. Production system: architecture, API, sampling and robustness with the why | main | Environment setup, Inference pipeline |
+| 9 | 8. Documentation map | main | Technical documentation |
+| 10 | Live demo hand-off: four steps, made-up household, no re-runs | main | Demo and presentation |
+| 11 | Backup index (question to slide) | backup | |
+| 12 | Every pass mark, every version (v1 to v3.1, 4B) | backup | |
+| 13 | Error analysis and live-test findings | backup | |
+| 14 | Cost break-even chart and per-model cost and speed | backup | |
+| 15 | Data and LoRA training details | backup | |
+| 16 | Graders and statistics: how we avoided moving the goalposts | backup | |
+| 17 | External data (Misata) | backup | |
+| 18 | Other models (Claude tiers, Qwen3-8B, 4B, encoder cascade, Gemma, Qwen4) | backup | |
+| 19 | Inference pipeline detail (robustness and efficiency) | backup | |
+| 20 | 2026-12-20 rehearsal side-by-side run, including the wrong answer the grader passed | backup | |
+| 21 | Lessons | backup | |
+
 
 Demo prerequisites (details in `docs/speaker-script.md`): the app unpaused; `uv run hrc-demo up` at least 30 minutes
 before, then the Terraform command it prints; `uv run hrc-demo status`; the app URL open; `uv run hrc-demo down` after.
@@ -246,4 +257,4 @@ Rubric: `final-project/Final Project Rubric.md` (100 points). What is still miss
 - **Scaling:** no recorded scale-to-zero clip; cold-start time is unmeasured beyond the endpoint start times.
 - **Sample outputs:** no slide shows a real model answer; the live demo carries that.
 - **Other models:** Gemma has a smoke test only, and the untuned reference was never run.
-- Closed since 2026-12-14: LoRA settings and training costs (slides 22, 29), v3.1 and cascade results, Misata for the 9B, the grader and critical-failure decisions, presenter name. The 2026-12-20 deck (18 slides) was rendered at 1600x900 with no overflow (`slides/review/final-slide-*.png`).
+- Closed since 2026-12-14: LoRA settings and training costs (slides 22, 29), v3.1 and cascade results, Misata for the 9B, the grader and critical-failure decisions, presenter name. The 2026-12-20 second-pass deck (21 slides) passes `scripts/check_deck_layout.py` at eight screen sizes from 1280x720 to 2560x1440 (`slides/review/final-slide-*.png`).
