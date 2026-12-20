@@ -173,3 +173,23 @@ reasons in [decision-log.md](decision-log.md), results and bar checks in [progre
 - Deleted the Gemma smoke job's model, checkpoints and code from S3 (us-east-2). It can be recreated for about $1.70.
 
 - 21:45-21:50 UTC: operator asked to turn the app off and stop billing. Added `app_paused` to the Terraform and applied it (0 added, 2 changed, 6 destroyed): ECS task count 0, ALB with its listener and rule and 3 alarms removed, CloudFront disabled. EFS data, image, CloudFront address and password kept. Verified: 0 tasks, no ALB; no hrc endpoints or in-progress training jobs in the four regions. The D15 role change was left out (applied with the v3 `model_s3_key`). Still billed: storage only, about 177 GB of models and data in S3 plus small EFS and ECR amounts. Resume with `app_paused = false` and apply; not tested yet.
+
+## 2026-12-20: rehearsal-day task log
+
+Status as of the latest update. [x] done, [~] in progress, [ ] open, [?] waiting on the operator.
+
+| # | Task | Status | Notes |
+|---|---|---|---|
+| 1 | Endpoint on for rehearsal (`hrc-demo up`) | [x] | us-east-2, ml.g5.2xlarge, 13.7 min to InService, smoke ok. ca-central-1 failed first: a pinned region does not copy the model (known issue in docs/demo.md). Billing about $1.52/h until `hrc-demo down`. |
+| 2 | Unpause HRC app on AWS, point it at hrc-slm-demo / us-east-2 | [x] | terraform apply: 7 added, 4 changed, 1 destroyed (task definition replaced). CloudFront answers 401 (basic auth), service 1/1. |
+| 3 | README + docs/demo.md rewritten for v3.1 | [x] | 9317829. Stale and not yet fixed: docs/RUNBOOK.md, docs/tech/overview.md, docs/tech/README.md status sections. |
+| 4 | Deck rebuilt (18 slides) + docs/speaker-script.md | [x] | 60d76c5, rendered 1600x900, no overflow. |
+| 5 | Public repo lgarceau768/household-slm (household-slm branch only, as main) | [x] | gitleaks: 1 false positive. Private repo's main/archive branches (work-related PR-review project) stay private. Pushed 60d76c5. |
+| 6 | Class PR "Final Project - Luke Garceau" (base luke-garceau-assignment-11) | [?] | Draft in worktree ~/Code/personal/llm-classwork-final (commit b684f30, PR_BODY.draft.md). Needs: re-pin to the latest public commit, link the speaker script, the operator's own pros/cons for Decisions 1 and 2, the operator's review, then push + open. |
+| 7 | Live side-by-side categorization run | [x] | results/demo/demo_20261220T103600.json. Tuned 5/5 + 4/4, Haiku 5/5 + 2/4, Sonnet 4/5 + 4/4. The grader passed a wrong "biggest merchant" answer from the tuned model (rent $1,775 vs Adorama $1,983.73): skip it or say so live. |
+| 8 | Categorization web showcase (Streamlit, demo/categorize_app.py) | [~] | Subagent building it; then a live browser check. |
+| 9 | Weekly check-in on Qwen (HRC feature/checkin-sagemaker) | [~] | Code + 8 tests (384 pass), UI names the writer. Image build + push, terraform apply with the new tag, one live check-in. Unevaluated output: say so if shown. |
+| 10 | In-app Refresh reset for the held-back merchants (D6 B) | [ ] | Not chosen; D6 A (terminal or web showcase) is the plan. |
+| 11 | Full end-to-end rehearsal (5-min talk + demo), record it as the backup | [ ] | After 8 and 9. |
+| 12 | Teardown: `uv run hrc-demo down`, `app_paused = true` + terraform apply, cost watch $0/h | [ ] | Same session, after the rehearsal. |
+| 13 | Record the operator's 12-20 decisions in docs/decisions.md (transcribe only) | [ ] | |

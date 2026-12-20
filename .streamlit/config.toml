@@ -1,0 +1,7 @@
+# Serve the categorization demo page on this machine only: it calls AWS with the operator's credentials.
+[server]
+address = "127.0.0.1"
+headless = true
+
+[browser]
+gatherUsageStats = false

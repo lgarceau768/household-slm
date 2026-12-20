@@ -217,6 +217,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument("--dry-run", action="store_true", help="fake arms, no network: rehearse offline")
     args, _ = p.parse_known_args(argv)
+    bad = [s for s in args.arms or [] if not s.startswith(("sagemaker:", "bedrock:claude-"))]
+    if bad:
+        p.error(f"only sagemaker: and bedrock:claude-* arms are allowed in the page, got {bad}")
     return args
 
 
@@ -234,17 +237,15 @@ def render(argv: list[str] | None = None) -> None:
 
     with st.sidebar:
         st.header("Setup")
-        endpoint = st.text_input("SageMaker endpoint", args.endpoint)
-        region = st.text_input("SageMaker region", args.region)
-        specs_text = st.text_area(
-            "Arms (one spec per line)", "\n".join(args.arms or default_arm_specs(endpoint)), height=120
-        )
+        # Endpoint, region and arms are fixed at launch (argv), never editable in the page: the page runs with the
+        # operator's AWS credentials, so a web-editable arm spec would let a visitor call any model or URL with them.
+        specs = list(args.arms or default_arm_specs(args.endpoint))
+        st.caption(f"Endpoint: {args.endpoint} ({args.region})")
+        st.caption("Arms: " + ", ".join(specs))
         seed = int(st.number_input("Household seed (test range)", value=args.household, step=1))
         if st.button("Reset scoreboard and queue"):
             for k in ("board", "pos", "last", "scored", "custom_n"):
                 st.session_state.pop(k, None)
-    args.endpoint, args.region = endpoint, region
-    specs = [s.strip() for s in specs_text.splitlines() if s.strip()]
 
     @st.cache_resource
     def household(seed: int):
@@ -258,7 +259,7 @@ def render(argv: list[str] | None = None) -> None:
         return build_arms(list(specs), args, household(seed)[0])
 
     _state, queue = household(seed)
-    arms = arms_for(tuple(specs), region, args.bedrock_region, args.profile, args.dry_run, seed)
+    arms = arms_for(tuple(specs), args.region, args.bedrock_region, args.profile, args.dry_run, seed)
     ss = st.session_state
     ss.setdefault("board", Scoreboard())
     ss.setdefault("pos", -1)

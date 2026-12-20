@@ -102,3 +102,16 @@ def test_parse_args_defaults_and_overrides():
     a = app.parse_args(["--region", "us-east-2", "--endpoint", "e1", "--dry-run"])
     assert (a.region, a.endpoint, a.dry_run, a.household) == ("us-east-2", "e1", True, sbs.DEMO_SEED)
     assert app.default_arm_specs("e1")[0] == "sagemaker:e1"
+
+
+def test_parse_args_rejects_arm_kinds_outside_the_allowlist():
+    import pytest
+
+    from demo.categorize_app import parse_args
+
+    with pytest.raises(SystemExit):
+        parse_args(["--arms", "openai-compat:http://169.254.169.254/latest"])
+    assert parse_args(["--arms", "sagemaker:x", "bedrock:claude-haiku-5-5?json"]).arms == [
+        "sagemaker:x",
+        "bedrock:claude-haiku-5-5?json",
+    ]
