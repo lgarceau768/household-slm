@@ -37,7 +37,7 @@ uv run python scripts/aws_cost_watch.py   # read-only: should show $0/h afterwar
 ```
 
 - **Name and model.** Endpoint `hrc-slm-demo`, model profile `qwen3.5-9b`, the v3.1 merged weights (`hrc-slm-qwen35-9b-v31s`).
-  The canonical copy is `s3://sagemaker-us-west-2-175921209830/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/`.
+  The canonical copy is `s3://sagemaker-us-west-2-<account-id>/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/`.
 - **Regions tried in order** (North America only): us-west-2, ca-central-1, us-east-2, us-east-1. In each region SageMaker
   gets an instance pool tried in priority order: `ml.g5.2xlarge` ($1.52/h), `ml.g6.2xlarge`, `ml.g5.4xlarge`,
   `ml.g6e.xlarge` ($2.6054/h), `ml.g6e.2xlarge` ($2.8026/h). A region with no capacity is cleaned up (nothing billed) and
@@ -95,7 +95,7 @@ point, so treat the first resume as part of the rehearsal. Pausing does not stop
 2. **`--region` does not copy the model.** `hrc-demo up --region R` pins one region, skips the fallback and uses `--model-s3`
    as given; the model is only copied into a region's `sagemaker-<region>-<account>` bucket on the default region-order path.
    So pass the regional copy yourself. us-east-2 has one:
-   `uv run hrc-demo up --region us-east-2 --model-s3 s3://sagemaker-us-east-2-175921209830/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/`
+   `uv run hrc-demo up --region us-east-2 --model-s3 s3://sagemaker-us-east-2-<account-id>/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/`
    (check that the copy exists first, for example with `aws s3 ls`).
 3. **No month with no data.** v3.1 sometimes says "$0" instead of "no data" for a month without transactions (known, left as
    is). Do not ask about one live.
@@ -113,7 +113,7 @@ point, so treat the first resume as part of the rehearsal. Pausing does not stop
 ## 1. HRC with the household model (local, for development)
 
 ```bash
-cd /Users/lgarceau/Code/personal/projects/household-report-card
+cd $HRC_REPO
 git checkout feature/llm-provider-sagemaker && pnpm install && pnpm test     # 310 tests, fake SageMaker runtime
 # empty, gitignored demo database; refuses any database that already has data
 DATA_DIR=./data-demo pnpm seed:demo                                         # apps/server/data-demo/money.db
@@ -190,10 +190,10 @@ Creating for about 25 minutes), and how long after the last request target track
 ### Exact commands (main session; billing starts at deploy)
 
 ```bash
-cd /Users/lgarceau/Code/personal/llm-class-final
+cd <repo-root>
 export AWS_PROFILE=llm_class AWS_REGION=us-west-2
 EP=hrc-slm-tuned-demo
-MERGED=s3://sagemaker-us-west-2-175921209830/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/   # check with: train status
+MERGED=s3://sagemaker-us-west-2-<account-id>/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/   # check with: train status
 ROLE=$(cd infra && terraform output -raw execution_role_arn)
 
 # once: invoke-only caller (free), see deploy/iam/demo-caller.md
@@ -237,14 +237,14 @@ the same grader as the eval. The full record goes to `results/demo/demo_<time>.j
 used on a slide). The Bedrock calls are logged in the spend ledger as purpose `demo`.
 
 Honesty rules: show whatever the live run produces; never re-run to cherry-pick a passing take. Five questions are an
-illustration, not a measurement: the slide numbers come from the full eval ({{V2_AGENT_TEST}} on 300 test tasks,
-{{V2_AGENT_HELDOUT}} held-out). The questions use held-out phrasings, where v1 was weaker (74.0% vs 93.0% for Sonnet),
+illustration, not a measurement: the slide numbers come from the full eval (v2: 86.3% on 300 test tasks,
+79.3% held-out; the current v3.1 model: 99.7% and 97.0%, [results/agent_report_v31_grader_v3.md](../results/agent_report_v31_grader_v3.md)). The questions use held-out phrasings, where v1 was weaker (74.0% vs 93.0% for Sonnet),
 so a FAIL on camera is possible and is part of the story.
 
 ## H3. HRC with the household model (v2 flow)
 
 ```bash
-cd /Users/lgarceau/Code/personal/projects/household-report-card
+cd $HRC_REPO
 git checkout feature/llm-provider-sagemaker && pnpm install && pnpm test     # 310 tests, fake SageMaker runtime
 # empty, gitignored demo database; refuses any database that already has data
 DATA_DIR=./data-demo pnpm seed:demo                                         # apps/server/data-demo/money.db
@@ -279,7 +279,7 @@ agent temperature 0.2, top_p 0.9, 1024 tokens; thinking off).
 | 2:00 to 3:30 | `demo.side_by_side --pause`, steps 0 and 1 | Same prompt the model was trained on, greedy decoding. Watch accuracy, latency and $ per call per arm. |
 | 3:30 to 5:00 | Steps 2 to 5 | The agent calls HRC's own tools. The write comes back as a preview and a question; only "yes" executes it. The last question has no answer in the data: it should say so instead of inventing a number. |
 | 5:00 to 7:30 | HRC app: Refresh (live categorization), Ask (one read, the budget change with Confirm, the unknown merchant), the run trace | Same model, wired into the real app behind one switch, `LLM_PROVIDER=sagemaker`. Cost per call 0 in the app; the GPU bills by the hour instead. |
-| 7:30 to 8:45 | Results slide | Golden {{V2_GOLDEN}} vs Sonnet + JSON 97.0%; agent {{V2_AGENT_TEST}} / {{V2_AGENT_HELDOUT}}, critical safety failures {{V2_CRITICAL}}; the cost curve: where self-hosting wins and where Haiku wins. |
+| 7:30 to 8:45 | Results slide | Golden 90.2% (v2) vs Sonnet + JSON 97.0%; agent 86.3% / 79.3% (v2), 4 critical safety failures over both sets; the cost curve: where self-hosting wins and where Haiku wins. |
 | 8:45 to 9:30 | Recorded clip: copy count 1 -> 0 after idle, then a request bringing it back (NoCapacity, alarm, scale-out) | Scale-to-zero turns the $1.52/h floor into pay-while-used, at the price of a cold start. |
 | 9:30 to 10:00 | `serve teardown` and cost watch at $0/h | Torn down in the same session. |
 

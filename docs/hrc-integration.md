@@ -44,7 +44,7 @@ executes a write itself) matches the confirmation-flow tasks (about 30% of write
 ## Operator
 
 ```bash
-cd /Users/lgarceau/Code/personal/household-report-card
+cd $HRC_REPO
 git checkout feature/llm-provider-sagemaker && pnpm install
 # .env: LLM_PROVIDER=sagemaker  SAGEMAKER_ENDPOINT=<name>  AWS_REGION=<region>  AWS_PROFILE=<profile>
 pnpm test && pnpm --filter server typecheck

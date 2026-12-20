@@ -1,5 +1,5 @@
 deadline: '2026-12-30'
-goal: 'LoRA-tuned Qwen3-8B vs Claude (Haiku/Sonnet/Opus 5.5) on household-report-card jobs (transaction categorization + tool-using agent), served on SageMaker (LMI/vLLM, us-west-2), with a break-even cost curve, an HRC demo, technical docs and a presentation. Rubric: Final Project Rubric.md (I model 40, II production 30, III docs+demo 30).'
+goal: 'LoRA-tuned Qwen3.5-9B (v3.1; Qwen3-8B v1 and v2 first) vs Claude (Haiku/Sonnet/Opus 5.5) on household-report-card jobs (transaction categorization + tool-using agent), served on SageMaker (LMI/vLLM, hrc-demo endpoint in any North-American region), with a break-even cost curve, an HRC demo on AWS, technical docs and a presentation. Rubric: Final Project Rubric.md (I model 40, II production 30, III docs+demo 30).'
 items:
 - depends_on: []
   due: '2026-12-12'
@@ -182,10 +182,13 @@ items:
   - at: '2026-12-14T15:07:18-06:00'
     by: cli
     text: HRC runs on AWS via Terraform (create_app); needs docs/plans/hrc-dockerfile-seed.patch (Dockerfile lacks seed/demo). Apply pending operator ok.
+  - at: '2026-12-20T11:31:09-05:00'
+    by: final-audit-fixes
+    text: 'status doing -> done: HRC runs on AWS (ECS Fargate + EFS + ALB + CloudFront, synthetic household) against the endpoint; live side-by-side 2026-12-20'
   owner: agent
   priority: 1
   rubric: II.pipeline
-  status: doing
+  status: done
   title: HRC integration via LLM_PROVIDER=sagemaker on branch feature/llm-provider-sagemaker (never push without the operator)
 - depends_on:
   - slides
@@ -227,11 +230,14 @@ items:
   - at: '2026-12-14T15:07:18-06:00'
     by: cli
     text: 'hrc-app-aws: infra/app_*.tf (ECS Fargate ARM64 + EFS + ALB + ECR + alarms, behind create_app), scripts/push_hrc_image.sh, scripts/seed_hrc_demo.sh, runbook in infra/README.md; local arm64 image builds, answers /api/health, seed works. Not applied to AWS.'
+  - at: '2026-12-20T11:31:08-05:00'
+    by: final-audit-fixes
+    text: 'status doing -> done: hrc-demo up|status|down brings up hrc-slm-demo in any North-American region (InstancePools); startup rows in deploy/startup-times.jsonl, records in deploy/records, live run results/demo/demo_20261220T103600.json (docs/tech/production.md)'
   owner: agent
   priority: 1
   rubric: II.env
-  status: doing
-  title: 'Production-like SageMaker demo: endpoint, scale-to-zero inference component, CloudWatch alarms, IAM-scoped invoke'
+  status: done
+  title: 'Production-like SageMaker demo: multi-region InstancePools endpoint (hrc-demo up|status|down), CloudWatch alarms, IAM-scoped invoke (scale-to-zero was not used)'
 - depends_on: []
   due: '2026-12-16'
   id: encoder-arm
@@ -502,10 +508,13 @@ items:
   - at: '2026-12-11T14:27:21-05:00'
     by: main-session
     text: 'smoke2 passed: 30 steps ~7 min on g6e.4xlarge, dev eval_loss 0.199, merge OK'
+  - at: '2026-12-20T11:31:09-05:00'
+    by: final-audit-fixes
+    text: 'status doing -> done: Qwen3.5-9B became the model: v2c, v3, v3.1 (docs/progress.md)'
   owner: agent
   priority: 2
   rubric: I.innovation
-  status: doing
+  status: done
   title: 'Qwen3.5-9B (thinking off) as a second candidate: base + LoRA on v2 data, eval on synthetic, golden, agent test + held-out vs Qwen3-8B v2'
 - depends_on: []
   due: null
@@ -594,6 +603,25 @@ items:
   rubric: I.model
   status: done
   title: 'Retrain v2 (conditional, about $22): realistic descriptors, more brands, real-like resample, top_merchant truncation, all trajectories + mark_reimb'
+- depends_on: []
+  due: null
+  id: retrain-v31
+  lane: agent
+  links:
+  - results/agent_report_v31_grader_v3.md
+  - docs/plans/retrain-v31.md
+  notes:
+  - at: '2026-12-20T11:31:08-05:00'
+    by: final-audit-fixes
+    text: 'added: Done 2026-12-15: agent 99.7 / 97.0 with 0 critical (grader v3), synthetic 96.8, real 94.3; results/agent_report_v31_grader_v3.md'
+  - at: '2026-12-20T11:31:08-05:00'
+    by: final-audit-fixes
+    text: status todo -> done
+  owner: agent
+  priority: 1
+  rubric: I.model
+  status: done
+  title: 'Retrain v3.1 (create_rule data fix + sum_transactions tool), Qwen3.5-9B: the headline model'
 - depends_on:
   - bar-decision
   - cost-curve
@@ -705,10 +733,13 @@ items:
   - at: '2026-12-12T02:38:42-05:00'
     by: fill-v2-agent
     text: v2 results filled into README, docs/tech, presentation notes and slides (aggregates only)
+  - at: '2026-12-20T11:31:10-05:00'
+    by: final-audit-fixes
+    text: 'status doing -> done: docs/tech refreshed to v3.1 (Qwen3.5-9B, qwen3_coder, hrc-demo); performance note and production evidence added'
   owner: agent
   priority: 1
   rubric: III.docs
-  status: doing
+  status: done
   title: 'Technical docs (rubric III): model, inference pipeline, API, deployment process, sampling method'
 - depends_on: []
   due: '2026-12-12'

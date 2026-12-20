@@ -98,7 +98,7 @@ says nothing yet about task success. n = 300 tasks per row.
 
 ## Mirrored in the HRC app (proposed patches, not applied)
 
-**No reimbursable tool: `docs/plans/no-reimb-tool-hrc.patch`** (`git apply --check` passes against `/Users/lgarceau/Code/personal/household-report-card`; the
+**No reimbursable tool: `docs/plans/no-reimb-tool-hrc.patch`** (`git apply --check` passes against `$HRC_REPO`; the
 HRC repo was not edited, nothing was type-checked or run there). Removes `mark_reimbursable` from `llm/hrc-tool-schemas.ts` (generated: regenerate it from
 `tools_for('v3')` instead of keeping the hand edit) and `llm/hrc-tools.ts`, adds the system line to `AGENT_SYSTEM` in `llm/hrc-prompts.ts`, and updates
 `test/sagemaker.test.ts` (9 tools; a stray call returns "unknown tool"). The app route and the trip card's "Mark all as work expenses" action stay. It
@@ -106,7 +106,7 @@ supersedes the gate and `mark_reimbursable` description hunks of the older patch
 
 **Earlier patch (category normalization, hints and the now-superseded gate):**
 
-`docs/plans/pipeline-v3-hrc.patch` (checked with `git apply --check` against `/Users/lgarceau/Code/personal/household-report-card`; the HRC repo was
+`docs/plans/pipeline-v3-hrc.patch` (checked with `git apply --check` against `$HRC_REPO`; the HRC repo was
 not touched, and it was not type-checked or run there). Apply it in a throwaway worktree, then run HRC's own tests:
 
 - `llm/hrc-tools.ts`: the same name resolution, hint and write gate (reads `settings.trips`, `personalAllowances`, and the card owner from the

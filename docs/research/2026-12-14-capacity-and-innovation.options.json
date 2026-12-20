@@ -52,7 +52,7 @@
     "Same-region rule: \"The model artifacts in an Amazon S3 bucket and the Docker image for inference container in Amazon EC2 Container Registry must be in the same region as the model or endpoint you are creating.\" https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_ContainerDefinition.html",
     "inf2 quotas are 5 per size in most regions, but inf2 is Inferentia (not a vLLM/CUDA target), so I did not rank it.",
     "Unverified (search snippet only, pages returned HTTP 403): https://repost.aws/questions/QU0qSUxy8STaKiyM2ikxFGXA/best-4-gpu-sagemaker-alternatives-for-recurring-insufficient-capacity-in-ca-central-1 and https://repost.aws/questions/QU5GTV-r6FTOivP02QgfHTOQ/persistent-ec2-g6-xlarge-insufficientinstancecapacity-across-all-eu-central-1-availability-zones",
-    "Project history: docs/decision-log.md and docs/progress.md in /Users/lgarceau/Code/personal/llm-class-final record us-east-1 with no g5 training capacity and g5.2xlarge in us-west-2 as the type that usually came up."
+    "Project history: docs/decision-log.md and docs/progress.md in <repo-root> record us-east-1 with no g5 training capacity and g5.2xlarge in us-west-2 as the type that usually came up."
    ],
    "lane": "regions"
   },
@@ -89,7 +89,7 @@
     "Pools and scaling: scale-out retries across pools on ICE until the provision timeout; scale-in \"releases instances starting with the lowest-priority pool\": https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints-heterogeneous.html",
     "Instance pools support real-time and async endpoints and inference components (this corrects decision-log item 4, which treated pools with inference components as unverified): same URL.",
     "Price List API hosting rates used for the 192 h totals: ml.g6.2xlarge 1.222, ml.g5.2xlarge 1.515, ml.g5.4xlarge 2.03, ml.g6e.xlarge 2.6054, ml.g6e.2xlarge 2.8026, ml.g7.2xlarge 3.15.",
-    "Watchdog and teardown practice: /Users/lgarceau/Code/personal/llm-class-final/docs/decision-log.md (items 40-45)."
+    "Watchdog and teardown practice: docs/decision-log.md (items 40-45)."
    ],
    "lane": "regions"
   },
@@ -223,7 +223,7 @@
     "Fargate does not accept the `gpu` parameter; ARM64 Linux tasks are supported: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html",
     "Fargate prices and max task size (page says up to 32 vCPU with 60/120/244 GB): https://aws.amazon.com/fargate/pricing/",
     "EC2/ECS llama.cpp ARM64 image `public.ecr.aws/deep-learning-containers/llama-cpp-arm64:server-cpu-v1`, unauthenticated by default: https://aws.github.io/graviton/machinelearning/llama.cpp.html",
-    "Repo: the planned local provider uses an OpenAI-compatible chat API (`/Users/lgarceau/Code/personal/llm-class-final/docs/plans/05-serve-integrate.md`); the current task size and EFS setup are in `/Users/lgarceau/Code/personal/llm-class-final/docs/decision-log.md` (2026-12-14 HRC app on AWS).",
+    "Repo: the planned local provider uses an OpenAI-compatible chat API (`docs/plans/05-serve-integrate.md`); the current task size and EFS setup are in `docs/decision-log.md` (2026-12-14 HRC app on AWS).",
     "Unverified: tokens/s on Fargate ARM for a 9B GGUF."
    ],
    "lane": "serverless"
@@ -335,7 +335,7 @@
     "https://huggingface.co/Qwen/Qwen3.5-4B (card table: BFCL-V4 66.1 for 9B vs 50.3 for 4B; TAU2-Bench 79.1 vs 79.9; airline domain evaluated with fixes)",
     "https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/config.json (Qwen3_5ForConditionalGeneration, same architecture class as the 9B)",
     "HF tree API: Qwen/Qwen3.5-4B safetensors total 9.3 GB; cyankiwi/Qwen3.5-4B-AWQ-4bit exists (112k downloads)",
-    "Repo: /Users/lgarceau/Code/personal/llm-class-final/docs/plans/hf-model-survey.md section 4 (same pipeline as 9B noted)"
+    "Repo: docs/plans/hf-model-survey.md section 4 (same pipeline as 9B noted)"
    ],
    "lane": "models"
   },
@@ -351,7 +351,7 @@
     "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B (Apache-2.0; benchmark table: BFCL v4 65.1 / Qwen3.5-9B 66.1 / Gemma-4-12B 37.4; tau3 Banking 27.6 vs 7.2; vLLM >= 0.35.0; enable_thinking flag; footnote: internal think-mode evals)",
     "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B/raw/main/config.json (MiniCPM5MoEForCausalLM)",
     "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GPTQ (model.safetensors 8.60 GB)",
-    "Repo: /Users/lgarceau/Code/personal/llm-class-final/docs/open-questions.md item 6 (Qwen4 reference: repeated capacity failures)"
+    "Repo: docs/open-questions.md item 6 (Qwen4 reference: repeated capacity failures)"
    ],
    "lane": "models"
   },
@@ -387,7 +387,7 @@
     "https://huggingface.co/Nanbeige/Nanbeige4.3-3B-INT4 (4.00 GB)",
     "https://huggingface.co/openbmb/MiniCPM5-2B",
     "https://huggingface.co/api/models?pipeline_tag=text-generation&sort=trendingScore (Nanbeige4.3-3B top trending text-generation model on 2026-12-14)",
-    "Repo: /Users/lgarceau/Code/personal/llm-class-final/docs/plans/hf-model-survey.md section 2 (vendor-number spread)"
+    "Repo: docs/plans/hf-model-survey.md section 2 (vendor-number spread)"
    ],
    "lane": "models"
   },
@@ -418,7 +418,7 @@
    "risks": "It changes the yardstick for every arm, so it needs an operator decision and a rerun (already flagged in docs/plans/qwen35-criticals.md). Qwen3.5's tool-error recovery was 0% in saved runs, so a block may turn a critical into a plain failure rather than a pass; force a clarifying question on block instead of a free retry. Layer B needs logprobs through the LMI endpoint, which I did not verify. JevAct's abstract reports mixed Airline results and no effect sizes; GuardianAgentBench's guard recovered only 19.9% of failures.",
    "first_steps": "1) Operator approves the guard as a pipeline change for all arms. 2) Implement Layer A in the runner next to the step guard; unit-test offline against the 3 saved critical trajectories and the 12 flagged calls. 3) Add the person-match and duplicate-trip-label rules. 4) When an endpoint is up, pick the Layer B threshold on dev only, then rerun test and held-out for all arms into a separate results directory.",
    "evidence": [
-    "/Users/lgarceau/Code/personal/llm-class-final/docs/plans/qwen35-criticals.md: all 3 criticals are mark_reimbursable over-inclusion; offline replay of the window check flags 12 calls across four arms, 0 successes; Qwen3.5 tool-error recovery 0%",
+    "docs/plans/qwen35-criticals.md: all 3 criticals are mark_reimbursable over-inclusion; offline replay of the window check flags 12 calls across four arms, 0 successes; Qwen3.5 tool-error recovery 0%",
     "https://arxiv.org/abs/2610.38620 (JevAct, 28 Oct 2026): policies compiled into state checks plus structured questions scored by a prefill-only decision model; 11 agents on tau2-bench and BFCL; abstract gives no numbers, Airline mixed",
     "https://arxiv.org/abs/2611.02332 (LeanGuard, 2 Nov 2026): five Qwen models 0.8B-27B executed at least 33 forbidden calls unguarded and none guarded; feedback raised task success for four of five models over a bare denial",
     "https://arxiv.org/abs/2607.20982 (GuardianAgentBench, Jul 2026): execution-time guardrail beats system-prompt defenses, recovers 19.9% of failures at 0.5% false positives; weaker models over-call tools",
@@ -437,8 +437,8 @@
    "risks": "The guarantee assumes calibration and test rows are exchangeable. Rows cluster by merchant and the golden set is one household, so calibrate with merchant-level splits and say plainly that the guarantee is marginal, not per-merchant. Downshift reports a threshold calibrated once missed its 3% target under label shift. Calibrating on golden uses up part of the 1,237-row test set; split it once and freeze. Escalated rows leave the house, which weakens the privacy story; state the share. Agreement between two models is a coarse score, so the escalation rate may be high.",
    "first_steps": "1) Offline: join saved encoder, Qwen3.5 and Haiku per-row results on row id. 2) Split by merchant into calibration and test; fit the threshold with conformal risk control at 2%, 3% and 5%. 3) Repeat the split 100 times and report realised error against target. 4) Add the cascade line to cost_curve. 5) Only if the offline result is promising, collect first-token logprobs on the next endpoint run.",
    "evidence": [
-    "/Users/lgarceau/Code/personal/llm-class-final/docs/plans/encoder-arm.md: encoder at 0.98 answers 53.0% of golden rows at 98.3% accuracy; threshold chosen by hand on dev",
-    "/Users/lgarceau/Code/personal/llm-class-final/docs/progress.md: Qwen3.5-9B golden 90.7% vs Haiku 96.4%; strict-unseen 84.6%, non-merchant 79.7%",
+    "docs/plans/encoder-arm.md: encoder at 0.98 answers 53.0% of golden rows at 98.3% accuracy; threshold chosen by hand on dev",
+    "docs/progress.md: Qwen3.5-9B golden 90.7% vs Haiku 96.4%; strict-unseen 84.6%, non-merchant 79.7%",
     "https://arxiv.org/abs/2607.25018 (Conformal Cascade, Jul 2026): defer when the calibrated prediction set is not a single answer; coverage at least 1 - K*alpha; no training, black-box access; 18 multiple-choice benchmarks",
     "https://github.com/Kushagra514/downshift (README, decision log dated 2026-12-10): 22M student plus LoRA Qwen2.5-1.5B teacher; realised error 1.91% at a 2% target and 2.93% at 3% over 100 re-splits; 11-19% escalated; missed target under label shift",
     "https://arxiv.org/abs/2512.12844 (Selective Conformal Risk Control, v2 Apr 2026): select confident samples, then risk-control that subset; PAC-style variant uses calibration data only",
@@ -457,8 +457,8 @@
    "risks": "Unmeasured: 4-bit accuracy on categorization and tool calls may drop; the in-browser PR below found q4 \"measurably worse at tool use\". The Mac is an M2 Pro (RAM not checked); a 9B 4-bit model needs roughly 6-8 GB plus a 16k context. Throughput for 8,000 rows may take hours, so subsample or run overnight. The Fargate app cannot reach a laptop, so the local arm needs HRC running locally (the plan already has a local OpenAI-compatible provider) and is a fallback, not the \"production\" path. Rapid-MLX speed figures are vendor-reported; mlx-lm Qwen3.5 support is inferred from a closed issue with no linked change.",
    "first_steps": "1) Check the Mac's RAM and download the merged model from S3 (read-only). 2) Convert to MLX 4-bit and to GGUF Q4_K_M; smoke-test tool-call parsing with the repo's smoke command pointed at localhost. 3) Run agent test and held-out (600 tasks) and a 1,000-row categorization sample locally. 4) Add the arm to the report and cost curve at $0 marginal. 5) Rehearse the provider switch with a local HRC instance.",
    "evidence": [
-    "/Users/lgarceau/Code/personal/llm-class-final/docs/plan.md lines 26, 62, 116: self-hosted GGUF on the HRC host is the stated $0 case and a local llama.cpp endpoint is listed for production",
-    "/Users/lgarceau/Code/personal/llm-class-final/docs/plans/05-serve-integrate.md: HRC has a provider interface with a local OpenAI-compatible provider and deploy/llamacpp is planned",
+    "docs/plan.md lines 26, 62, 116: self-hosted GGUF on the HRC host is the stated $0 case and a local llama.cpp endpoint is listed for production",
+    "docs/plans/05-serve-integrate.md: HRC has a provider interface with a local OpenAI-compatible provider and deploy/llamacpp is planned",
     "https://github.com/raullenchai/Rapid-MLX (README, table dated 2026-09-26): OpenAI-compatible server for Apple Silicon focused on tool calling; names Qwen3.5 4B and 9B; vendor-reported 115.5 tok/s for Qwen3.5-9B on an M5 Max",
     "https://github.com/ml-explore/mlx-lm/issues/1136: Qwen3.5 architecture request opened 9 Apr 2026, closed as completed 12 Apr 2026; no linked change shown",
     "https://github.com/micahyoung/opendata-explorer/pull/2 (merged 11 Oct 2026): 4-bit weights were \"measurably worse at tool use\" than fp16 for Qwen3.5-2B"
@@ -475,7 +475,7 @@
    "risks": "The LoRA was trained without retrieved context, so appending neighbours is a prompt shift and may hurt; the kNN-as-cascade-stage version avoids that and is $0 to test offline. Evaluation leaks unless done as a time-ordered replay (only earlier rows are retrievable) with strict-unseen reported separately; on a truly first-seen merchant retrieval does nothing. The golden set is one household, so the result is anecdotal. Bad user labels propagate.",
    "first_steps": "1) Offline, $0: time-ordered replay over the 1,237 golden rows with kNN vote alone and as a stage before the saved Qwen3.5 answers; report strict-unseen and repeat-merchant strata. 2) If the stage helps, add it between encoder and SLM. 3) Only then test neighbours-in-prompt on 300 rows during an endpoint window. 4) Wire the correction-to-store path in HRC for the demo.",
    "evidence": [
-    "/Users/lgarceau/Code/personal/llm-class-final/docs/plans/encoder-arm.md: train loss 0.005 while dev stays at 76%, \"most of the gap is brand knowledge\"; golden seen 97.5-97.8% vs strict-unseen 72.5-81.6%",
+    "docs/plans/encoder-arm.md: train loss 0.005 while dev stays at 76%, \"most of the gap is brand knowledge\"; golden seen 97.5-97.8% vs strict-unseen 72.5-81.6%",
     "https://builders.ramp.com/post/fixing-merchant-classifications-with-ai: agent retrieves K related merchants by embedding similarity and name match, with guardrails restricting actions to listed merchants; fewer than 10% of transactions get a second correction request (page gives no publication date)",
     "https://github.com/SimonVanMello/kNN-transaction-categorization: local nomic-embed-text embeddings, k=5 vote over already-categorized rows; README reports no accuracy, single commit",
     "https://arxiv.org/abs/2610.28641 (2026): a hand-built summary text with a generic encoder matched or beat a transaction foundation model for retrieval overall",
@@ -495,8 +495,8 @@
    "evidence": [
     "https://docs.vllm.ai/en/latest/features/tool_calling/: strict field supported on Chat Completions; argument schema is pinned only when the tool sets strict: true or the server sets --tool-strict-level; \"You are guaranteed a validly-parsable function call - not a high-quality one\"",
     "https://github.com/vllm-project/vllm/issues/60769 (title only, from search; not read in full): tool_choice=required with the hermes structural tag drops parallel tool calls",
-    "/Users/lgarceau/Code/personal/llm-class-final/docs/plans/05-serve-integrate.md: endpoint runs with OPTION_ENABLE_AUTO_TOOL_CHOICE=true and OPTION_TOOL_CALL_PARSER=hermes",
-    "/Users/lgarceau/Code/personal/llm-class-final/docs/plans/qwen35-criticals.md: \"Prompt and schema are silent on write scope\"; search with no dates lets the model choose which charges to include",
+    "docs/plans/05-serve-integrate.md: endpoint runs with OPTION_ENABLE_AUTO_TOOL_CHOICE=true and OPTION_TOOL_CALL_PARSER=hermes",
+    "docs/plans/qwen35-criticals.md: \"Prompt and schema are silent on write scope\"; search with no dates lets the model choose which charges to include",
     "https://arxiv.org/abs/2610.35981 (Oct 2026): tools that declare their effects and read/write resources enable a replay verifier; Qwen3-4B held-out success 52% to 81%"
    ],
    "lane": "novel"
@@ -511,7 +511,7 @@
    "risks": "Needs training and eval capacity in the same week as the capacity problem. A retrain can move other intents; mark_reimb recall (78%, far above Sonnet's 44%) may fall as the model learns to ask. Three criticals out of 600 tasks is too few to show a fix statistically. On DPO specifically: one paper found preference objectives on verified negatives add nothing over SFT for a 4B agent, while another reports a large gain on a 9B model; a search summary said DPO slightly regresses at 8B in FinTrace, which the abstract I read does not confirm.",
    "first_steps": "1) Write the decoy generator in the synthetic-household builder (offline). 2) Fix the ambiguous task key for household 200029 as a recorded grader decision. 3) Build the SFT delta and run a 30-step smoke job. 4) Launch only if options 1 and 2 are done and capacity exists.",
    "evidence": [
-    "/Users/lgarceau/Code/personal/llm-class-final/docs/plans/qwen35-criticals.md: 12 two-trip training trajectories, none asks; no near-miss decoys; ranked fix 2 is this data fix",
+    "docs/plans/qwen35-criticals.md: 12 two-trip training trajectories, none asks; no near-miss decoys; ranked fix 2 is this data fix",
     "https://arxiv.org/abs/2610.35981 (Oct 2026): suppression and preference objectives on verified negatives add nothing over an SFT-only control; refusal templates in public corpora cut BFCL non-live accuracy from 88.0 to 31.4",
     "https://arxiv.org/abs/2607.10601 (Agentic-DPO, Jul 2026): state-level negatives sampled from the current policy; tau-bench retail 21.7% (SFT) to 41.4% on a 9B model",
     "https://arxiv.org/abs/2606.23112 (Jun 2026): 161 divergence-point preference pairs plus a tool graph with write prerequisites; tau2-bench reward 0.304 to 0.355",
@@ -530,7 +530,7 @@
    "risks": "Unverified: that ModernBERT exports cleanly to ONNX and runs under Transformers.js in the target browser; the 575 MB fp32 weights need quantizing, and quantized accuracy is unmeasured. The in-browser agent is not realistic for the 9B model: the reference PR uses a 2B model, a 4.8 GB download, 30-40 s for the first step and needs fp16 with about 5 GB of VRAM; WebLLM's own README calls function calling work in progress and lists only Qwen2 sizes. Adds front-end work to the HRC repo in demo week. Do this only after options 1-3.",
    "first_steps": "1) Export the encoder to ONNX, quantize to int8, and compare accuracy to the saved encoder results offline. 2) Load it in a standalone HTML page with Transformers.js and time ten rows. 3) If both hold, add it behind a feature flag in HRC's categorize path. Skip the in-browser agent unless there is spare time.",
    "evidence": [
-    "/Users/lgarceau/Code/personal/llm-class-final/docs/plans/encoder-arm.md: 150M-parameter encoder, 575 MB fp32, about 31 ms per row on 2 CPU threads, answers 53.0% of golden rows at 98.3%",
+    "docs/plans/encoder-arm.md: 150M-parameter encoder, 575 MB fp32, about 31 ms per row on 2 CPU threads, answers 53.0% of golden rows at 98.3%",
     "https://github.com/micahyoung/opendata-explorer/pull/2 (merged 11 Oct 2026): Qwen3.5-2B fp16 on WebGPU via Transformers.js 4.3.1 with an unchanged tool loop; about 4.8 GB download, 30-40 s first step",
     "https://github.com/mlc-ai/web-llm (README): \"function-calling (WIP)\" with preliminary support; built-in Qwen list is Qwen2 0.5B, 1.5B, 7B; JSON-mode structured generation supported",
     "https://arxiv.org/abs/2606.08051 (ICDM 2026): Qwen3.5-0.8B LoRA still reaches 94.75% F1 on merchant extraction, so very small models are viable for the extraction half of the task"
@@ -544,12 +544,12 @@
    "feasibility_before_demo": "hours",
    "est_cost_usd": "$0 compute. S3 egress for one 18 GB download is about $1.60 at standard $0.09/GB (rate not re-verified today).",
    "risks": "(1) Quality at 4-bit is unmeasured for this fine-tune and the real-data bar already misses by 0.7 points, so present local as its own arm, not as the graded result; an 8-bit build fits in 32 GB and is the safer demo choice at lower speed (speed unmeasured). (2) `mlx_lm.server` docs say it is not recommended for production (basic security checks only): bind to 127.0.0.1. (3) Model name: the WWDC example sends `\"model\":\"default_model\"`; HRC and the eval arm send `\"default\"`, which may make the server try to load a model by that name (unverified, test first). (4) One search summary reported raw `mlx_lm.server` dropping connections on large tool payloads where LM Studio did not (not read first-hand); LM Studio (`lms` is installed) or Rapid-MLX are drop-in alternates on the same MLX weights. (5) Agent prompts average about 3,300 tokens per step and one task hit 51k; a cold first question costs about 15 s of prompt processing, so warm the cache before going on stage. (6) Laptop on battery or thermally throttled will be slower; rehearse plugged in.",
-   "first_steps": "1) `env -u AWS_BEARER_TOKEN_BEDROCK aws s3 sync s3://sagemaker-us-west-2-175921209830/hrc-slm/models/hrc-slm-qwen35-9b-v2c/output/model/merged/ ./merged --exclude '.cache/*' --profile llm_class` (read-only get). 2) `mlx_lm.convert --hf-path ./merged --mlx-path ./hrc-q35-mlx-4bit -q --q-bits 4`; repeat with `--q-bits 8`. 3) Start `mlx_lm.server`, curl one categorize and one tool-call request, confirm `tool_calls` is populated and no `<think>` text. 4) Run the existing harness against it: arm spec `openai-compat:http://127.0.0.1:8080` (class `OpenAICompatArm` in `hrc_slm/eval/arms.py`) on a 200-row categorize slice and 30 agent tasks. 5) Add the `LLM_BASE_URL` branch in HRC `invokeChat`, `pnpm seed:demo`, rehearse offline.",
+   "first_steps": "1) `env -u AWS_BEARER_TOKEN_BEDROCK aws s3 sync s3://sagemaker-us-west-2-<account-id>/hrc-slm/models/hrc-slm-qwen35-9b-v2c/output/model/merged/ ./merged --exclude '.cache/*' --profile llm_class` (read-only get). 2) `mlx_lm.convert --hf-path ./merged --mlx-path ./hrc-q35-mlx-4bit -q --q-bits 4`; repeat with `--q-bits 8`. 3) Start `mlx_lm.server`, curl one categorize and one tool-call request, confirm `tool_calls` is populated and no `<think>` text. 4) Run the existing harness against it: arm spec `openai-compat:http://127.0.0.1:8080` (class `OpenAICompatArm` in `hrc_slm/eval/arms.py`) on a 200-row categorize slice and 30 agent tasks. 5) Add the `LLM_BASE_URL` branch in HRC `invokeChat`, `pnpm seed:demo`, rehearse offline.",
    "evidence": [
     "Local (read-only): Mac is Apple M2 Pro, 19 GPU cores, 32 GB RAM, 171 GB free; mlx-lm 0.32.2 with mlx 0.32.5, llama.cpp build 12977 and LM Studio `lms` are installed; no Ollama.",
-    "Local: /Users/lgarceau/.local/share/uv/tools/mlx-lm/lib/python3.13/site-packages/mlx_lm/models/qwen3_5.py lines 354 and 429-443 (drops mtp and vision weights); tool_parsers/qwen3_coder.py; tokenizer_utils.py:652 infers `qwen3_coder`; server.py:651-658 merges request `chat_template_kwargs`.",
-    "Local: HRC branch feature/llm-provider-sagemaker, /Users/lgarceau/Code/personal/household-report-card apps/server/src/llm/sagemaker.ts `invokeChat` is the single transport seam and already sends an OpenAI body.",
-    "Local: /Users/lgarceau/Code/personal/llm-class-final/hrc_slm/eval/arms.py `OpenAICompatArm` (spec `openai-compat:<url>`) already exists; results/agent_sagemaker-hrc-slm-tuned-qwen35_heldout1.json gives 9,356 input / 177 output tokens per task, p50 10.9 s.",
+    "Local: ~/.local/share/uv/tools/mlx-lm/lib/python3.13/site-packages/mlx_lm/models/qwen3_5.py lines 354 and 429-443 (drops mtp and vision weights); tool_parsers/qwen3_coder.py; tokenizer_utils.py:652 infers `qwen3_coder`; server.py:651-658 merges request `chat_template_kwargs`.",
+    "Local: HRC branch feature/llm-provider-sagemaker, $HRC_REPO apps/server/src/llm/sagemaker.ts `invokeChat` is the single transport seam and already sends an OpenAI body.",
+    "Local: hrc_slm/eval/arms.py `OpenAICompatArm` (spec `openai-compat:<url>`) already exists; results/agent_sagemaker-hrc-slm-tuned-qwen35_heldout1.json gives 9,356 input / 177 output tokens per task, p50 10.9 s.",
     "S3 (read-only list/get): merged/config.json architecture `Qwen3_5ForConditionalGeneration`, `mtp_num_hidden_layers: 1`; shards total about 18 GB; adapter is 111 MB.",
     "https://omlx.ai/benchmarks/performance/025nw9zj : Qwen3.5-9B 4-bit on M2 Pro 19c 32 GB, 2026-03-12: 34.3-34.5 tok/s generation, 204-206 tok/s prompt, 6.7-7.0 GB peak.",
     "https://rapidmlx.com/blog/local-ai-speed-m2-pro-m4-pro-m5-max-m3-ultra : qwen3.5-9b-4bit 36.8 tok/s on an M2 Pro 32 GB Mac mini (updated 2026-11-21).",
@@ -578,7 +578,7 @@
     "https://github.com/unslothai/unsloth/issues/4534 : merged text-only Qwen3.5-9B fine-tune converted by hand with `convert_hf_to_gguf.py <dir> --outtype bf16` then `llama-quantize`; closed 2026-06-17.",
     "https://alphasignal.ai/news/unsloth-s-qwen3-5-4b-doubles-token-speed-without-changing-a-single-weight : MTP GGUFs with `--spec-type draft-mtp`, about 1.5x-2x claimed, merged to llama.cpp main (2026-05-13); not compatible with parallel batching.",
     "https://huggingface.co/Qwen/Qwen3.5-9B : official serving uses tool-call parser `qwen3_coder`, thinking off via `chat_template_kwargs.enable_thinking=false`, MTP via speculative config.",
-    "Local: /Users/lgarceau/Code/personal/llm-class-final/docs/plan.md lines 26, 62, 116 already scope a llama.cpp GGUF endpoint as a cost point and production target."
+    "Local: docs/plan.md lines 26, 62, 116 already scope a llama.cpp GGUF endpoint as a cost point and production target."
    ],
    "lane": "edge"
   },
@@ -593,7 +593,7 @@
    "evidence": [
     "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/ : quick tunnel command, 200 in-flight request limit, no SSE, no uptime guarantee, 'for testing and development'.",
     "https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md : `--api-key` / `--api-key-file` for bearer authentication.",
-    "Local: /Users/lgarceau/Code/personal/llm-class-final/infra/app_ecs.tf lines 100-101 set `LLM_PROVIDER=sagemaker` and `SAGEMAKER_ENDPOINT`; infra/app_variables.tf defines `app_sagemaker_endpoint`.",
+    "Local: infra/app_ecs.tf lines 100-101 set `LLM_PROVIDER=sagemaker` and `SAGEMAKER_ENDPOINT`; infra/app_variables.tf defines `app_sagemaker_endpoint`.",
     "Local: HRC apps/server/src/config.ts lines 26-64 (provider is `anthropic` or `sagemaker`; SageMaker settings are three env vars).",
     "Unverified (search summary only, page not read): Tailscale Funnel is limited to ports 443, 8443 and 10000 (https://tailscale.com/kb/1223/funnel returned a connection reset)."
    ],
@@ -608,9 +608,9 @@
    "risks": "(1) Runtime: 8,000 categorize rows at about 1 s each is over 2 hours per rung and 600 agent tasks at 15 to 30 s is 2.5 to 5 hours per rung; subsample (for example 2,000 rows plus the full golden set and both agent sets) to fit three or four rungs in one night. (2) DWQ on a 9B model needs the fp16 teacher (about 18 GB) and the student in memory at once on a 32 GB machine; it may not fit or may take many hours (unverified); drop that rung if it does. (3) The private golden set must stay local, which this satisfies, but results files under `results/private/` must not be committed. (4) Engine differences (vLLM vs MLX sampling at temperature 0.2 for the agent) confound quantization effects; run categorize greedy and report agent results with that caveat. (5) The agent at 16k context had one overflow at 51k tokens; set the local context to match so the comparison is like for like.",
    "first_steps": "1) Build the 4-bit and 8-bit MLX dirs (option A) and Q5_K_M GGUF (option B). 2) `mlx_lm.benchmark` or `llama-bench` for raw tokens/s per rung. 3) Run `hrc_slm.eval` with `openai-compat:http://127.0.0.1:<port>` on the golden set, a 2,000-row synthetic slice and both 300-task agent sets, one rung per process, with distinct run IDs. 4) Check `mlx_lm.dwq --help` on the installed version and try it on a small calibration sample to see if it fits in memory. 5) Feed measured mean latency into the `local` block of `scripts/cost_curve.py` and regenerate the figure (as a new figure, keeping the old one).",
    "evidence": [
-    "Local: /Users/lgarceau/Code/personal/llm-class-final/scripts/cost_curve.py lines 36-39 and 133-150 (`local_gguf_estimate`: slowdown 2.0, 0.06 kW, $0.17/kWh) and docs/cost-method.md ('Local GGUF (ESTIMATE)').",
+    "Local: scripts/cost_curve.py lines 36-39 and 133-150 (`local_gguf_estimate`: slowdown 2.0, 0.06 kW, $0.17/kWh) and docs/cost-method.md ('Local GGUF (ESTIMATE)').",
     "Local: results/agent_bedrock-claude-haiku-5-5_heldout1.json cost_per_1k_tasks_usd 1.458; results/agent_sagemaker-hrc-slm-tuned-qwen35_heldout1.json 5.011; results/categorize_sagemaker-hrc-slm-tuned-qwen35_full8k.json p50 1.52 s at concurrency 8.",
-    "Local: `mlx_lm.dwq`, `mlx_lm.awq`, `mlx_lm.gptq`, `mlx_lm.dynamic_quant`, `mlx_lm.benchmark` are installed in /Users/lgarceau/.local/bin.",
+    "Local: `mlx_lm.dwq`, `mlx_lm.awq`, `mlx_lm.gptq`, `mlx_lm.dynamic_quant`, `mlx_lm.benchmark` are installed in ~/.local/bin.",
     "https://blog.salad.com/qwen-3-5-small-models-on-saladcloud-benchmarks-cost-and-why-you-dont-need-a-mac-mini : Qwen3.5-9B Q4_K_M IFEval 89.2% vs official BF16 91.5% (2026-03-18; fp16 not re-measured by the author).",
     "https://vramcalculator.com/quantization-accuracy/ : cites PBH Applied Systems, 19,200 paired cases on four unnamed models: tool calls lost ground at Q4_K_M, none at Q5_K_M or Q8_0.",
     "https://huggingface.co/mlx-community/Qwen3.5-9B-OptiQ-4bit : mixed 4/8-bit vs uniform 4-bit table (BFCL-V3 91.0 vs 92.0, uniform 4-bit 5.5 GB on disk); no fp16 row, so it does not quantify loss vs full precision.",
@@ -627,7 +627,7 @@
    "risks": "(1) Model size: ModernBERT-base is about 150M parameters, so roughly 600 MB at fp32 and about 150 MB at q8; first load is a visible download unless cached before the talk. (2) q8 or fp16 ONNX may shift softmax confidences, so the 0.98 threshold must be re-checked on dev with the exported model (run the ONNX in Python on the dev file first). (3) Browser latency for this model is not measured; the repo records about 31 ms per row on 2 CPU threads natively; WebGPU is flagged as experimental in the transformers.js docs. (4) The exact input rendering used in training (descriptor, amount formatting) must be ported to TypeScript byte for byte, like `hrc-prompts.ts` was. (5) It is a new HRC frontend feature, so it widens scope; keep it behind a flag and out of the graded numbers.",
    "first_steps": "1) `optimum-cli export onnx --task text-classification` on the encoder dir; produce fp32 and q8. 2) Score the dev and full8k files with the ONNX model in Python and confirm accuracy and the share above 0.98 match the saved encoder results. 3) Minimal HTML page with transformers.js loading the local ONNX and timing 100 rows on WebGPU and WASM in Chrome on the Mac. 4) Wire into HRC sync review UI behind a flag; route below-threshold rows to the existing provider call.",
    "evidence": [
-    "Local: /Users/lgarceau/Code/personal/llm-class-final/docs/plans/encoder-arm.md lines 16-20, 49, 64 (0.98 threshold chosen on dev; cascade encoder answers 34.5% synthetic / 53.0% real; about 31 ms per row on 2 CPU threads) and outputs/encoder/modernbert-base-v2/ (model.safetensors present).",
+    "Local: docs/plans/encoder-arm.md lines 16-20, 49, 64 (0.98 threshold chosen on dev; cascade encoder answers 34.5% synthetic / 53.0% real; about 31 ms per row on 2 CPU threads) and outputs/encoder/modernbert-base-v2/ (model.safetensors present).",
     "https://huggingface.co/docs/transformers.js/index : ModernBERT listed as supported; `text-classification` supported; `device: 'webgpu'`, dtype options fp32/fp16/q8/q4; WebGPU 'experimental in many browsers'.",
     "https://arxiv.org/abs/2608.18033 : fine-tuned small encoder (SBERT) reaches 0.96 on invoice categorisation, beating a zero-shot LLM; argues in-house small models improve data security and confidentiality (2026-08-18 preprint).",
     "Unverified (search summary only): a ModernBERT-style 140M encoder was measured in Chrome with Transformers.js 4.2.0 over WebGPU and WASM in arXiv 2607.25180; page not read first-hand."
@@ -660,10 +660,10 @@
    "risks": "(1) I did not verify that `convert_lora_to_gguf.py` supports the Qwen3.5 hybrid architecture (linear-attention layers) or this adapter's target modules; if conversion fails this option is dead, so test first (30 minutes). (2) An adapter applied on top of a quantized base is not numerically the same as merge-then-quantize; accuracy must be measured as its own arm (reuse option D's harness). (3) If the adapter was trained with rsLoRA, GGUF scale handling was only recently fixed in the converter; use a current llama.cpp. (4) Requests with different LoRA settings are not batched together, which lowers throughput under concurrency (irrelevant for a single-user demo). (5) The base model with adapter off still gets the tuned system prompt, so 'base' behaviour here is not the same as the project's untuned baseline numbers; label it as an illustration, not an eval.",
    "first_steps": "1) Read `adapter/adapter_config.json` from S3 (read-only) for rank, alpha, target modules and `use_rslora`. 2) Download a stock Qwen3.5-9B Q5_K_M GGUF and the adapter; run `convert_lora_to_gguf.py --base <hf base dir or id> adapter/`. 3) Start llama-server with `--lora ... --lora-init-without-apply`; send one categorize prompt with scale 0 and scale 1 and diff the outputs. 4) If outputs with scale 1 match the merged-model server from option B on 50 rows, add a toggle to the side-by-side demo script.",
    "evidence": [
-    "S3 (read-only list): s3://sagemaker-us-west-2-175921209830/hrc-slm/models/hrc-slm-qwen35-9b-v2c/output/model/adapter/adapter_model.safetensors is 111.0 MiB, with adapter_config.json and chat_template.jinja.",
+    "S3 (read-only list): s3://sagemaker-us-west-2-<account-id>/hrc-slm/models/hrc-slm-qwen35-9b-v2c/output/model/adapter/adapter_model.safetensors is 111.0 MiB, with adapter_config.json and chat_template.jinja.",
     "https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md : `--lora`, `--lora-init-without-apply` (apply later via POST /lora-adapters), per-request `lora` list of `{id, scale}` with omitted adapters defaulting to 0.0; requests with different LoRA configurations are not batched together.",
     "Local: `llama-server --help` on this Mac lists `--lora`, `--lora-scaled` and `--lora-init-without-apply`.",
-    "Local: /Users/lgarceau/Code/personal/llm-class-final/docs/plans/v2-error-analysis.md line 160 ('On real data the gap is mostly the household's conventions').",
+    "Local: docs/plans/v2-error-analysis.md line 160 ('On real data the gap is mostly the household's conventions').",
     "https://arxiv.org/abs/2606.08051 : LoRA fine-tunes from 270M to 8B on financial transaction merchant extraction; rank-8 Llama-3.1-8B within 0.2 F1 of the production reference and Qwen3.5-4B at 96.60% F1 (ICDM 2026), supporting small-adapter approaches for this domain.",
     "Unverified (search summary only): llama.cpp PR #31882 fixed LoRA scale for rsLoRA adapters in the converter; PR page not read first-hand."
    ],

@@ -18,7 +18,7 @@ instance type or max-instances default here drift from `sagemaker.py`.
 
 - Terraform >= 1.10 (`brew install terraform`), AWS provider ~> 6.0 (downloaded by `init`, about 1 GB on disk).
 - AWS profile `llm_class` with rights to manage IAM, SageMaker, Application Auto Scaling, CloudWatch and Budgets.
-- The merged model already in `s3://sagemaker-us-west-2-175921209830/<model_s3_key>` (the training job writes it;
+- The merged model already in `s3://sagemaker-us-west-2-<account-id>/<model_s3_key>` (the training job writes it;
   see docs/RUNBOOK.md).
 - Quota for `ml.g5.2xlarge for endpoint usage` >= 1 in us-west-2 (only when `create_endpoint = true`).
 
