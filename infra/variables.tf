@@ -57,6 +57,17 @@ variable "instance_type" {
   default     = "ml.g5.2xlarge"
 }
 
+variable "model_profile" {
+  description = "Serving profile of hrc_slm/serve/sagemaker.py: qwen3.5-9b (v3.1, qwen3_coder tool parser, bf16) or qwen3-8b (history, hermes, fp16). The model in model_s3_key must match."
+  type        = string
+  default     = "qwen3.5-9b"
+
+  validation {
+    condition     = contains(["qwen3.5-9b", "qwen3-8b"], var.model_profile)
+    error_message = "model_profile must be qwen3.5-9b or qwen3-8b."
+  }
+}
+
 variable "max_instances" {
   description = "Autoscaling maximum instance count. 1 keeps cost bounded (use 1 for evals)."
   type        = number

@@ -94,7 +94,7 @@ terraform destroy                                 # or apply -var create_endpoin
 ```
 
 Defaults: region us-west-2 (where the artifact bucket and training capacity are), `endpoint_name` `hrc-slm-qwen3-8b` (legacy name),
-`max_instances` 1, `model_s3_key` pointing at the v3.1 merged model (`hrc-slm-qwen35-9b-v31s`), container env from the Qwen3.5-9B profile (`qwen3_coder`, bf16). The multi-region InstancePools endpoint is created by `hrc-demo`, not by this Terraform. Never manage the
+`max_instances` 1, `model_s3_key` pointing at the v3.1 merged model (`hrc-slm-qwen35-9b-v31s`), container env chosen by `model_profile` (default `qwen3.5-9b`: `qwen3_coder` parser, bf16, eager vLLM; `qwen3-8b` selects the old hermes / fp16 env; `tests/test_infra.py` pins both to `sagemaker.py`). The multi-region InstancePools endpoint is created by `hrc-demo`, not by this Terraform. Never manage the
 same endpoint name with both Terraform and the boto3 CLI; tear down with the tool that created it. State is local and
 gitignored (`backend.tf.example` for remote state).
 

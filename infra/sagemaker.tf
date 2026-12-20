@@ -13,8 +13,24 @@ locals {
   }
   image_uri = "${var.dlc_account}.dkr.ecr.${var.region}.amazonaws.com/djl-inference:${var.lmi_image_tag}"
 
-  # Must equal CONTAINER_ENV in hrc_slm/serve/sagemaker.py (tests/test_infra.py enforces it).
-  container_env = {
+  # Must equal the serving profiles in hrc_slm/serve/sagemaker.py (tests/test_infra.py enforces it).
+  # Qwen3.5-9B (the served model, v3.1) emits XML tool calls, so it needs the qwen3_coder parser, not hermes. This is
+  # QWEN35_ENV plus the ml.g5.2xlarge override in DLC_INSTANCE_OVERRIDES (eager vLLM, 0.95 GPU memory).
+  container_env_qwen35 = {
+    HF_MODEL_ID                    = "/opt/ml/model"
+    OPTION_ROLLING_BATCH           = "vllm"
+    OPTION_MAX_MODEL_LEN           = "16384"
+    OPTION_ENABLE_AUTO_TOOL_CHOICE = "true"
+    OPTION_TOOL_CALL_PARSER        = "qwen3_coder"
+    OPTION_DTYPE                   = "bf16"
+    TENSOR_PARALLEL_DEGREE         = "1"
+    OPTION_LANGUAGE_MODEL_ONLY     = "true"
+    OPTION_ENFORCE_EAGER           = "true"
+    OPTION_GPU_MEMORY_UTILIZATION  = "0.95"
+  }
+
+  # History: the Qwen3-8B profile (CONTAINER_ENV in sagemaker.py), Hermes JSON tool calls.
+  container_env_qwen3 = {
     HF_MODEL_ID                    = "/opt/ml/model"
     OPTION_ROLLING_BATCH           = "vllm"
     OPTION_MAX_MODEL_LEN           = "16384"
@@ -23,6 +39,8 @@ locals {
     OPTION_DTYPE                   = "fp16"
     TENSOR_PARALLEL_DEGREE         = "1"
   }
+
+  container_env = var.model_profile == "qwen3.5-9b" ? local.container_env_qwen35 : local.container_env_qwen3
 }
 
 resource "aws_sagemaker_model" "this" {

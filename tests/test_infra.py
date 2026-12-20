@@ -21,7 +21,23 @@ def _tf_default(text: str, var: str) -> str:
 
 
 def test_terraform_container_env_matches_boto3():
-    assert _tf_map((INFRA / "sagemaker.tf").read_text(), "container_env") == sagemaker.CONTAINER_ENV
+    text = (INFRA / "sagemaker.tf").read_text()
+    # the Qwen3-8B profile (history) and the served Qwen3.5-9B profile on the default instance
+    assert _tf_map(text, "container_env_qwen3") == sagemaker.CONTAINER_ENV
+    qwen35 = sagemaker.container_env(
+        sagemaker.DeployConfig(
+            endpoint="x", model_s3="s3://b/k/", role_arn="r", region="us-east-2", model="qwen3.5-9b"
+        ),
+        sagemaker.DEFAULT_INSTANCE,
+    )
+    assert _tf_map(text, "container_env_qwen35") == qwen35
+    assert qwen35["OPTION_TOOL_CALL_PARSER"] == "qwen3_coder"  # Qwen3.5 emits XML; hermes would not parse it
+
+
+def test_terraform_default_profile_is_the_served_model():
+    variables = (INFRA / "variables.tf").read_text()
+    assert _tf_default(variables, "model_profile") == "qwen3.5-9b"
+    assert "v31s" in _tf_default(variables, "model_s3_key")
 
 
 def test_terraform_defaults_match_boto3():
