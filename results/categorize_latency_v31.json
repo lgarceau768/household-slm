@@ -1,0 +1,25 @@
+{
+  "note": "metrics slice of the local 8,000-row synthetic categorization runs (results/categorize_<arm>_full8k.json, not committed); no row text",
+  "runs": {
+    "sagemaker:hrc-slm-qwen35-9b-v31s (Qwen3.5-9B v3.1, ml.g5.2xlarge, concurrency 8)": {
+      "runid": "full8k",
+      "concurrency": 8,
+      "n": 8000,
+      "category_acc": 0.968125,
+      "invalid_rate": 0.0,
+      "latency_p50": 1.7859041659976356,
+      "latency_p95": 2.111687082971912,
+      "cost_per_1k_calls_usd": 0.7719684213251684
+    },
+    "bedrock:claude-haiku-5-5": {
+      "runid": "full8k",
+      "concurrency": 8,
+      "n": 8000,
+      "category_acc": 0.955125,
+      "invalid_rate": 0.01525,
+      "latency_p50": 0.6510951670024951,
+      "latency_p95": 1.2050763750012266,
+      "cost_per_1k_calls_usd": 0.1438013125
+    }
+  }
+}

@@ -150,9 +150,36 @@ cover the server side.
   `GPU_HOURLY[instance] * latency_s / 3600` (the GPU time of a saturated endpoint; idle time is in the cost curve).
 - Eval results: `metrics.overall.latency_p50/latency_p95` per run (per call for categorize, per task for agent).
 
+## Measured performance (Qwen3.5-9B v3.1, one GPU per endpoint)
+
+Only numbers from committed files are used here. Latency is wall-clock per call (categorize) or per whole task including every tool step (agent), measured **under load**: 8 concurrent calls for categorize, 4 concurrent tasks for agent. A single user alone would see lower latency. Cost is GPU time per call at the hourly price while the endpoint is busy (idle time is in [costs.md](costs.md)).
+
+| Lane | Arm and instance | n | p50 | p95 | Cost per 1k | Source |
+|---|---|---|---|---|---|---|
+| categorize | v3.1, ml.g5.2xlarge | 8,000 synthetic | 1.79 s | 2.11 s | $0.77 calls | [`results/categorize_latency_v31.json`](../../results/categorize_latency_v31.json) |
+| categorize | Haiku 5.5 (Bedrock) | 8,000 synthetic | 0.65 s | 1.21 s | $0.14 calls | same |
+| agent | v3.1, ml.g5.2xlarge (us-east-2) | 600 tasks | 9.1 s | 19.3 s | $4.30 tasks | [`results/agent_report_v31_grader_v3.md`](../../results/agent_report_v31_grader_v3.md) |
+| agent | v3 9B, ml.g5.2xlarge | 600 tasks | 10.1 s | 19.0 s | $4.51 tasks | same |
+| agent | Sonnet 5.5 (Bedrock) | 600 tasks | 2.8 s | 4.5 s | $22.84 tasks | same |
+| agent | Haiku 5.5 (Bedrock) | 600 tasks | 2.8 s | 5.3 s | $1.24 tasks | same |
+| agent | v2c weights, ml.g6e.xlarge (Montreal, L40S 48 GB), pipeline v3 | 600 tasks | 5.3 s | 9.7 s | $4.10 tasks | [`results/agent_report_pipeline_v3.md`](../../results/agent_report_pipeline_v3.md) |
+
+Reading the table:
+
+- An agent task is about 2.6 model calls (mean steps 2.58 for v3.1, same report), so 9.1 s is roughly 3.5 s per call, 5 times a Haiku or Sonnet task. The L40S instance ran the same model size about 1.7 times faster at p50 than the A10G; that row used the older v2c weights, so it shows the instance effect, not a v3.1 measurement.
+- v3.1 costs about a fifth of Sonnet per agent task but only while the GPU is kept busy; an always-on endpoint is about $1,110 a month ([costs.md](costs.md)).
+- Endpoint start-up (not request latency): 12.3 minutes on `ml.g6e.xlarge` (2026-12-14) and 13.7 minutes on `ml.g5.2xlarge` (2026-12-20), from `deploy/startup-times.jsonl`.
+- The 2026-12-20 live side-by-side run (`results/demo/demo_20261220T103600.json`, 5 categorizations and 4 agent tasks per arm) took 38.7 s end to end for the tuned model against 18.2 s for Haiku and 18.7 s for Sonnet; that is a tiny sample and includes serial tool loops.
+
+What was done for speed: continuous batching (`OPTION_ROLLING_BATCH=vllm`, so the concurrent calls above share the GPU), bounded outputs (128 tokens categorize, 1,024 agent), thinking off, the model merged into one set of bf16 weights (no adapter at inference), and one fixed 16,384-token context.
+
+**Eager mode, and why it is slow.** On the 24 GB A10G, Qwen3.5-9B in bf16 ran out of memory in vLLM's CUDA-graph memory profiling (21.5 of 22 GiB used after the weights, 2026-12-12). The serving profile therefore sets `OPTION_ENFORCE_EAGER=true` and `OPTION_GPU_MEMORY_UTILIZATION=0.95` on the 24 GB instance types (`DLC_INSTANCE_OVERRIDES` in `hrc_slm/serve/sagemaker.py`). Eager mode skips CUDA-graph capture, which costs decode speed; it was chosen to fit the card, not measured against a graph-captured run, which would need a 48 GB instance.
+
+**Not measured** (no numbers exist, so none are claimed): a concurrency sweep or throughput (tokens per second, requests per second) at different batch sizes; a batching or `max_num_seqs` tuning run; quantization (FP8, AWQ, GPTQ, 4-bit) speed or quality; speculative decoding; whether vLLM's prefix cache reuses the shared system prompt on this container; graph-captured versus eager on the same GPU; latency for a single unloaded user; latency in the cascade (it was merged offline from saved results, not run live). None of these was a pass mark in the plan (quality and cost were), and no run was made for them; every endpoint hour is billed, and the evaluations used the serving profile as first deployed.
+
 ## History: measured performance of the Qwen3-8B v1 and v2 runs (one ml.g5.2xlarge)
 
-These rows are the earlier model. The raw run files named in the Reference column are kept locally and are not committed; the pooled (test + held-out, 600 tasks) agent figures are in the committed [`results/agent_report_v1.md`](../../results/agent_report_v1.md) and [`results/agent_report_v2.md`](../../results/agent_report_v2.md). The v3.1 numbers are in the next section.
+These rows are the earlier model. The raw run files named in the Reference column are kept locally and are not committed; the pooled (test + held-out, 600 tasks) agent figures are in the committed [`results/agent_report_v1.md`](../../results/agent_report_v1.md) and [`results/agent_report_v2.md`](../../results/agent_report_v2.md). The v3.1 numbers are in the previous section.
 
 | Lane | Rows | p50 | p95 | Cost | Reference (local run file) |
 |---|---|---|---|---|---|
