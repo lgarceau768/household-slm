@@ -193,3 +193,14 @@ Status as of the latest update. [x] done, [~] in progress, [ ] open, [?] waiting
 | 11 | Full end-to-end rehearsal (5-min talk + demo), record it as the backup | [ ] | After 8 and 9. |
 | 12 | Teardown: `uv run hrc-demo down`, `app_paused = true` + terraform apply, cost watch $0/h | [ ] | Same session, after the rehearsal. |
 | 13 | Record the operator's 12-20 decisions in docs/decisions.md (transcribe only) | [ ] | |
+
+### 2026-12-20 afternoon: rubric pass
+
+| # | Task | Status | Notes |
+|---|---|---|---|
+| 14 | Independent rubric audit of the public repo | [x] | ~84/100 before fixes; gaps: uncommitted headline evidence, stale tech docs, no production proof, 2 clean-clone test failures, no recording |
+| 15 | Evidence + docs fixes (audit top 10, minus recording) | [x] | a90c97a..aae3abb: grader-v3 report reproduces 99.7 / 97.0 / 0; deploy records + startup times + 12-20 demo run committed; tech docs, RUNBOOK, progress on v3.1; infra parser qwen3_coder (terraform plan: no changes); clean-clone tests |
+| 16 | Deck rebuilt around the rubric (10 talk + 11 backup) + speaker script | [x] | 13e26ba; scripts/check_deck_layout.py: no overlap/clip/out-of-bounds at 8 viewports incl. 2156x1103 (shown to fail on the old deck) |
+| 17 | Class PR #376 re-pinned to the latest public commit | [~] | |
+| 18 | Recorded rehearsal (backup + audit gap) | [ ] | Operator records the end-to-end run; then link it from README and the PR |
+| 12 | Teardown | [ ] | still open: endpoint, app pause, cost watch |

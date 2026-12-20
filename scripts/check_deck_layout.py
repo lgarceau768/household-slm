@@ -19,6 +19,7 @@ For every slide at every viewport it checks:
 It starts its own http server on 127.0.0.1 and stops it by PID. Exit code 0 only if every check passes.
 Browser: Playwright's bundled Chromium, or the installed Google Chrome (channel "chrome") if that is missing.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -28,10 +29,20 @@ import sys
 import time
 from pathlib import Path
 
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-VIEWPORTS = [(1280, 720), (1366, 768), (1440, 900), (1536, 864), (1600, 900), (1920, 1080), (2156, 1103), (2560, 1440)]
+VIEWPORTS = [
+    (1280, 720),
+    (1366, 768),
+    (1440, 900),
+    (1536, 864),
+    (1600, 900),
+    (1920, 1080),
+    (2156, 1103),
+    (2560, 1440),
+]
 SHOT_VIEWPORTS = {(1600, 900): "", (2156, 1103): "-2156x1103"}
 FONT_FLOOR_PX = 18.0
 FONT_VIEWPORT = (1280, 720)
@@ -147,20 +158,23 @@ def free_port() -> int:
 def launch(p):
     try:
         return p.chromium.launch()
-    except Exception:
+    except PlaywrightError:  # bundled Chromium missing: fall back to the installed Chrome
         return p.chromium.launch(channel="chrome")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--deck", default="slides/index.html", help="deck path relative to the repo root")
-    ap.add_argument("--screenshots", action="store_true", help="write slides/review/final-slide-NN[-2156x1103].png")
+    ap.add_argument(
+        "--screenshots", action="store_true", help="write slides/review/final-slide-NN[-2156x1103].png"
+    )
     args = ap.parse_args()
 
     port = free_port()
     server = subprocess.Popen(
         [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(ROOT)],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
     print(f"http server pid {server.pid} on 127.0.0.1:{port}")
     failures = 0
@@ -183,12 +197,21 @@ def main() -> int:
                 vp_fail, min_font = 0, 1e9
                 for k in range(1, n + 1):
                     page.evaluate(f"location.hash = '#{k}'")
-                    page.wait_for_function(f"document.querySelectorAll('.slide')[{k - 1}].classList.contains('active')")
-                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    page.wait_for_function(
+                        f"document.querySelectorAll('.slide')[{k - 1}].classList.contains('active')"
+                    )
+                    page.evaluate(
+                        "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+                    )
                     m = page.evaluate(MEASURE)
                     min_font = min(min_font, m["minFont"])
-                    problems = [("a outside slide", m["a"]), ("b text overlap", m["b"]), ("c clipped", m["c"]),
-                                ("e text outside its box", m["e"]), ("f box outside its parent", m["f"])]
+                    problems = [
+                        ("a outside slide", m["a"]),
+                        ("b text overlap", m["b"]),
+                        ("c clipped", m["c"]),
+                        ("e text outside its box", m["e"]),
+                        ("f box outside its parent", m["f"]),
+                    ]
                     if (vw, vh) == FONT_VIEWPORT:
                         problems.append((f"d font < {FONT_FLOOR_PX:g}px", m["d"]))
                     for name, items in problems:
@@ -197,7 +220,9 @@ def main() -> int:
                             vp_fail += 1
                     if args.screenshots and (vw, vh) in SHOT_VIEWPORTS:
                         review.mkdir(parents=True, exist_ok=True)
-                        page.screenshot(path=str(review / f"final-slide-{k:02d}{SHOT_VIEWPORTS[(vw, vh)]}.png"))
+                        page.screenshot(
+                            path=str(review / f"final-slide-{k:02d}{SHOT_VIEWPORTS[(vw, vh)]}.png")
+                        )
                 status = "ok" if vp_fail == 0 else f"{vp_fail} problems"
                 print(f"{vw}x{vh}: {n} slides, smallest text {min_font:.1f}px: {status}")
                 failures += vp_fail
