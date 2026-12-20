@@ -201,6 +201,7 @@ Status as of the latest update. [x] done, [~] in progress, [ ] open, [?] waiting
 | 14 | Independent rubric audit of the public repo | [x] | ~84/100 before fixes; gaps: uncommitted headline evidence, stale tech docs, no production proof, 2 clean-clone test failures, no recording |
 | 15 | Evidence + docs fixes (audit top 10, minus recording) | [x] | a90c97a..aae3abb: grader-v3 report reproduces 99.7 / 97.0 / 0; deploy records + startup times + 12-20 demo run committed; tech docs, RUNBOOK, progress on v3.1; infra parser qwen3_coder (terraform plan: no changes); clean-clone tests |
 | 16 | Deck rebuilt around the rubric (10 talk + 11 backup) + speaker script | [x] | 13e26ba; scripts/check_deck_layout.py: no overlap/clip/out-of-bounds at 8 viewports incl. 2156x1103 (shown to fail on the old deck) |
-| 17 | Class PR #376 re-pinned to the latest public commit | [~] | |
+| 17 | Class PR #376 re-pinned to the latest public commit | [x] | Pinned 387a126, evidence section added; body updated |
+| 19 | Detailed Q&A prep (61 questions, cheat sheet, backup-slide notes) | [x] | 9566e84; layout check PASS. Flags: cost pass mark (<= 20% of frontier) fails at one household; demo alarms have no SNS target; break-even uses the earlier 9B speed |
 | 18 | Recorded rehearsal (backup + audit gap) | [ ] | Operator records the end-to-end run; then link it from README and the PR |
 | 12 | Teardown | [ ] | still open: endpoint, app pause, cost watch |
