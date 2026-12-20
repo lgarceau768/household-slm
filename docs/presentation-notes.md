@@ -203,123 +203,47 @@ All from results files and plans; the v3 retrain results (2026-12-15) are filled
 - Training (spot, us-west-2): 9B on ml.g7e.2xlarge 7,459 s (billable 4,846 s, about $5.66); 4B on ml.g6e.xlarge 9,911 s (about $7.17). Lesson: on-demand waited 1h45m with no GPU; spot got one in 5 minutes; Blackwell g7e trained faster.
 - Planned, nothing run: MiniCPM5-15B-A2.5B untuned reference (replaces Qwen4), Qwen3.5-4B then MiniCPM5-2B LoRA candidates (docs/plans/model-bakeoff.md, minicpm5-reference.md). Mac fallback: model download failed, no speed or quality number (docs/plans/mac-fallback.md).
 
-## Slide deck (slides/index.html), reworked 2026-12-14 for a 5-minute talk plus a 10-minute demo / Q&A block
+## Slide deck (slides/index.html), reworked 2026-12-20 around v3.1 for a 5-minute talk plus a 10-minute demo / Q&A block
 
 Self-contained HTML, works offline: open `slides/index.html` in a browser. Keys: arrows / space, N notes, P presenter
 window (notes, next slide, timer), F fullscreen; the URL hash (#8) jumps to a slide; print gives one slide per page
-with notes. Slides 1 to 6 are the talk; slides 7 to 31 are backup for Q&A. Figures come from `scripts/figures.py`
-(`uv run python scripts/cost_curve.py && uv run --with matplotlib python scripts/figures.py`).
+with notes. Slides 1 to 8 are the talk; slides 9 to 18 are backup for Q&A. Figures come from `scripts/figures.py`
+and `scripts/fig_headline.py`.
+
+**The word-for-word talk, the live demo script, the pre-demo checklist, what to do if something fails, the Q&A bank,
+the reasons behind each decision and the rubric checklist are in `docs/speaker-script.md`.** Each slide's presenter
+notes carry the same "Say" text with seconds, plus "If asked" bullets.
 
 | # | Slide | Kind |
 |---|---|---|
 | 1 | Title | main |
-| 2 | 1. The problem (two LLM jobs, hypothesis, cost question) | main |
-| 3 | 2. Approach and key decisions | main |
-| 4 | 3. What we tried (table of attempts and outcomes) | main |
-| 5 | 4. Results vs the bars, and cost | main |
-| 6 | 5. Live demo hand-off | main |
-| 7 | Backup divider | backup |
-| 8 | Bar decision in full (v1 to v3.1) | backup |
-| 9 | Architecture: browser, CloudFront (HTTPS, basic auth), ALB (CloudFront only), ECS Fargate + EFS in us-west-2, SageMaker endpoint in whichever region `hrc-demo up` lands; Terraform; endpoint on/off notice with recorded start time | backup |
-| 10 | Live-test findings (what-if reasoning error, category name miss, refusals, week and write probes, figure check) | backup |
-| 11 | Probe results, dev slice plus locked 110 (Haiku, Sonnet, 9B v3, 4B v3, 9B v3.1) | backup |
-| 12 | Operator decision: no mark_reimbursable in the model (v2 grade, second scoring, v3 replay) | backup |
-| 13 | Retrains v3 and v3.1, GPU capacity, what was not run | backup |
-| 14 | Error analysis (v1 with Qwen3.5 numbers) | backup |
-| 15 | Qwen3.5-9B critical failures | backup |
-| 16 | Graders v1, v2 and v3, step guard | backup |
-| 17 | The Haiku result (easter egg) | backup |
-| 18 | Encoder cascade | backup |
-| 19 | External (Misata) test set | backup |
-| 20 | Cost break-even curve (categorize) | backup |
-| 21 | Quality vs price with v3.1 (`scripts/fig_headline.py`) | backup |
-| 22 | Per-arm cost and latency | backup |
-| 23 | Where the field is (Qwen3.5-9B kept; Gemma smoke test only; untuned reference not run) | backup |
-| 24 to 26 | v1 results, v2 changes, v2 results (grader footnote) | backup |
-| 27 to 29 | Evaluation method, data, training and serving incl. sampling | backup |
-| 30 | Lessons | backup |
-| 31 | Monthly cost curves, both lanes | backup |
+| 2 | 1. The problem (two LLM jobs, hypothesis) | main |
+| 3 | 2. Pass marks written before any result (bars, evaluation sets) | main |
+| 4 | 3. What failed and what fixed it (v1 miss, Qwen3.5-9B, live test removed mark_reimbursable, spot GPUs, sum tool) | main |
+| 5 | 4. Results vs the bars, with caveats | main |
+| 6 | 5. Cost truth (break-even at scale) and where the field is | main |
+| 7 | 6. The production system (endpoint, inference pipeline, sampling) | main |
+| 8 | 7. Live demo hand-off, docs pointer, pre-demo checklist | main |
+| 9 | Backup index (question to slide) | backup |
+| 10 | The bars in full (v1 to v3.1) | backup |
+| 11 | Architecture and IaC | backup |
+| 12 | Inference pipeline and sampling | backup |
+| 13 | Evaluation method, clustered intervals, graders | backup |
+| 14 | Data and LoRA training | backup |
+| 15 | Error analysis and live-test findings | backup |
+| 16 | Cost break-even | backup |
+| 17 | Other models and arms (Claude tiers, 4B, cascade, Misata, Gemma) | backup |
+| 18 | Lessons | backup |
 
-### 5-minute timing plan (talk), then the 10-minute block
-
-The words to say are in each slide's presenter notes (press P), under "Say". "If asked" holds the detail.
-
-| Clock | Slide | Point to land |
-|---|---|---|
-| 0:00 to 0:15 | 1 Title | One real app, a small tuned model against Claude |
-| 0:15 to 1:00 | 2 Problem | Two jobs, some of which change data; can a small model do both for less? |
-| 1:00 to 1:50 | 3 Approach | Synthetic training data, pass marks written first, one grader for every model, we went past the one planned retrain |
-| 1:50 to 3:10 | 4 What we tried | Pick four: v1 missed, Qwen3.5-9B was better, the live test removed a tool, the sum tool fixed the math |
-| 3:10 to 4:30 | 5 Results and cost | v3.1 meets all three bars; say the caveats; a fifth of Sonnet's cost per task but only pays off at scale |
-| 4:30 to 5:00 | 6 Demo | Three things to watch; synthetic household only |
-
-If running long, cut slide 4 to steps 5 and 13. Never skip the caveats on slide 5.
-
-### Demo script (about 5 of the 10 minutes; the rest is Q&A)
-
-> **NOTICE: the HRC app on AWS needs the model endpoint turned on for any interaction to work (Refresh and Ask both fail without it).**
-> Before: `uv run hrc-demo up` at least 30 minutes ahead (about $1.52/h on ml.g5.2xlarge, up to $2.80/h on the fallback GPUs; v3.1 took about 14 min to start twice on 2026-12-15 in us-east-2), then run the terraform command it prints so the app points at the endpoint. Check: `uv run hrc-demo status`.
-> After: `uv run hrc-demo down`.
-
-**The app is switched off (2026-12-15, to stop billing).** Before any demo or rehearsal: set `app_paused = false` in
-`infra/terraform.tfvars` and run `terraform -chdir=infra apply`. Same address, password and data. That apply also moves
-the SageMaker role to the v3.1 model (part of D15). Resuming has not been tested yet.
-
-**Not ready yet (2026-12-15), all part of the rehearsal (D15, on hold):**
-- The AWS role can only read the v3 model, so a us-west-2 start needs `terraform -chdir=infra apply` first.
-- The app has not been tested in a browser with v3.1, and `hrc-demo up` has not been run live on it.
-- There is no backup recording (D16: record the rehearsal). Until there is, the fallback is the backup slides.
-
-Everything on screen is the synthetic household (seed 200006, "Morgan and Jordan"). Runbook and commands: `docs/demo.md`.
-
-| Clock (block) | Step | What to show | Watch for |
-|---|---|---|---|
-| 0:00 to 0:30 | Orient | HRC on AWS: which model answers (Qwen3.5-9B v3.1, `hrc-slm-demo`) | Say it is synthetic and the endpoint is billed hourly |
-| 0:30 to 2:30 | Refresh | Press Refresh: the five held-back merchants get categorized live | If one is wrong, say so; do not re-run for a better take |
-| 2:30 to 4:00 | Ask with a tool call | Ask for a total, for example a trip or a month's dining; show the sum tool call and the figure | Figures must trace to the tool result |
-| 4:00 to 5:30 | Confirm-flow write | Ask for a budget-target change; it previews and asks; confirm; show the write | The model asks before it writes: this is the safety bar |
-| 5:30 to 10:00 | Q&A | Switch to slide 7: it lists the backup slide for each question | |
-
-Avoid asking live about a month with no data: v3.1 sometimes says "$0" instead of "no data" (known, slide 5).
-
-Fallback: if the endpoint does not answer within about 20 seconds at the first Refresh, say so and play the recording, or go to the
-backup slides if there is none. After the session: `uv run hrc-demo down`, then `scripts/aws_cost_watch.py` should show $0/h.
-
-### Likely Q&A, with the backup slide that answers it
-
-| Question | Slide |
-|---|---|
-| Did the tuned model pass the bars? Numbers for each lane? | 8 |
-| Is the production environment really production-like (IaC, scaling, alarms, IAM)? How is the app protected? | 9 |
-| What went wrong in the live test, and what did you change? | 10 |
-| How do the models do on the new probes (what-if, refusals, category names)? | 11 |
-| Why did you take mark_reimbursable away from the model? What does it do to the critical failures? | 12 |
-| What did v3 and v3.1 change, and did it work? | 13 |
-| Did you keep retraining until it passed? | 3, 5, 30 |
-| Is it fair that only your model had the sum tool? | 5, 13 |
-| Why is the endpoint in Montreal? How long does it take to start? | 9, 13 |
-| Is the model classifying "reimbursable" at all now? | 12 |
-| Where does it fail? Why is compare-months so low? | 14 |
-| Why does Qwen3.5-9B still have 3 critical failures? | 15, 12 |
-| Did you move the goalposts with grader v2 or the step guard? | 16 |
-| Why not just use Haiku? | 17, 20 |
-| Does a cheap local classifier help? | 18 |
-| Is your synthetic data too friendly? Any independent data? | 19 |
-| At what volume does self-hosting pay off? | 20, 31 |
-| What did all this cost? | 22, 13 |
-| What about newer or other-family models (Gemma, Qwen4, MiniCPM5)? | 23, 13 |
-| How was v2 different from v1? How many rows, what context? | 24 to 26, 29 |
-| How do you evaluate? What are clustered intervals? | 27 |
-| What data did you train on? Real data used? | 28 |
-| What sampling settings? | 29 |
-| What would you do differently? | 30 |
+Demo prerequisites (details in `docs/speaker-script.md`): the app unpaused; `uv run hrc-demo up` at least 30 minutes
+before, then the Terraform command it prints; `uv run hrc-demo status`; the app URL open; `uv run hrc-demo down` after.
 
 ## Gaps against the rubric (2026-12-15)
 
 Rubric: `final-project/Final Project Rubric.md` (100 points). What is still missing or weak:
 
-- **Demo (biggest gap):** no rehearsal, no recording, and no browser test with v3.1. See "Not ready yet" above. The 5 and 10 minute timings are untested.
+- **Demo:** the 2026-12-20 deck and script are being rehearsed end to end; there is still no backup recording. The 5 and 10 minute timings come from word counts at 150 wpm until rehearsed.
 - **Scaling:** no recorded scale-to-zero clip; cold-start time is unmeasured beyond the endpoint start times.
 - **Sample outputs:** no slide shows a real model answer; the live demo carries that.
 - **Other models:** Gemma has a smoke test only, and the untuned reference was never run.
-- Closed since 2026-12-14: LoRA settings and training costs (slides 22, 29), v3.1 and cascade results, Misata for the 9B, the grader and critical-failure decisions, presenter name. All 31 slides were rendered at 1600x900 with no overflow (`slides/review/v31-slide-*.png`).
+- Closed since 2026-12-14: LoRA settings and training costs (slides 22, 29), v3.1 and cascade results, Misata for the 9B, the grader and critical-failure decisions, presenter name. The 2026-12-20 deck (18 slides) was rendered at 1600x900 with no overflow (`slides/review/final-slide-*.png`).

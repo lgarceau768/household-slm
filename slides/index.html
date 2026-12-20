@@ -10,8 +10,9 @@
   - Keys: Right/Space/PageDown next, Left/PageUp back, Home/End, N toggles notes, F fullscreen, P presenter window
     (notes + next slide, kept in sync). The URL hash (#5) is the slide number.
   - {{NAME}} marks a number not measured yet; it is highlighted until replaced. Never invent one.
-  - Structure: slides 1-6 are the 5-minute talk (title, problem, approach and decisions, what we tried, results and cost,
-    demo handoff); everything after is backup for Q&A (see docs/presentation-notes.md for the question-to-slide map).
+  - Structure: slides 1-8 are the 5-minute talk (title, problem, pass marks, what failed and what fixed it, results,
+    cost and the field, the production system, demo hand-off); slides 9-18 are backup for Q&A. The full spoken script,
+    demo script and Q&A bank are in docs/speaker-script.md.
   - Figures load from ../results/figures/*.png; a missing file shows a dashed placeholder box.
   - Print (Cmd+P, landscape) gives one slide per page with its notes.
   - Privacy: aggregates only. No merchant names, amounts, descriptions or rows from the private data, ever.
@@ -177,6 +178,44 @@ figure figcaption { font-size: .55em; color: var(--muted); margin-top: .3em; }
 .slide figure figcaption { font-size:.46em; margin-bottom:.8em; }
 .slide.dark .stat .lbl { color:#b9c3d6; }
 .tight29 { font-size:min(2.05vw,3.64vh); }
+
+/* ===== v3.1 story deck additions ===== */
+table.bars { font-size:.6em; margin-top:.2em; }
+table.bars td { padding:.5em .6em; vertical-align:top; }
+table.bars td:first-child { white-space:nowrap; color:var(--accent); }
+.turns { display:flex; flex-direction:column; gap:.32em; flex:1; min-height:0; }
+.turn { display:grid; grid-template-columns:1.7em 1fr 1.25fr; gap:.7em; align-items:center; background:#fff; border:1px solid var(--line); border-radius:.5em; padding:.32em .7em; font-size:.56em; line-height:1.3; }
+.turn .tn { width:1.7em; height:1.7em; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; }
+.turn .tn.bad { background:var(--bad); } .turn .tn.ok { background:#0f766e; } .turn .tn.op { background:#4f46e5; }
+.turn .tp b { display:block; color:var(--ink); font-size:1.08em; }
+.turn .tp { color:var(--muted); }
+.turn .tf { border-left:.2em solid var(--accent); padding-left:.7em; color:var(--ink); }
+.turns + .strip { margin-top:.5em; font-size:.56em; }
+.slide .strip { font-size:.56em; }
+.coststats { gap:.8em; }
+.coststats .big { min-height:0; padding:.6em .9em; }
+.coststats .big .n { font-size:1.6em; }
+.coststats .big .t { font-size:.55em; }
+.card.field { margin-top:.45em; padding:.6em 1em; }
+.card.field h3 { font-size:.75em; }
+.card.field li { font-size:.62em; margin:.25em 0; }
+.sys { gap:.7em; }
+.st2 { background:#18233f; border:1px solid #2b3a63; border-radius:.6em; padding:.55em .8em; font-size:.5em; line-height:1.35; color:#cbd5e8; }
+.st2 b { display:block; color:#5eead4; font-size:1.15em; margin-bottom:.25em; }
+.slide.dark .st2 code { background:#0b1220; }
+table.idx { font-size:.6em; color:#e8ecf4; }
+table.idx td { border-bottom:1px solid #2b3a63; padding:.38em .6em; }
+table.idx td:last-child { text-align:right; font-weight:800; color:#5eead4; width:3em; }
+.demo-cols { margin-top:1em; gap:1em; }
+.card.dk { background:#18233f; border-color:#2b3a63; color:#cbd5e8; }
+.card.dk h3 { color:#5eead4; font-size:.7em; }
+.card.dk p { font-size:.56em; line-height:1.4; }
+.res .big .n { font-size:1.7em; } .res .big.warn .n { font-size:1.15em; line-height:1.05; } .res .big .t { font-size:.5em; }
+.steps.wrap .st { white-space:normal; font-size:.7em; padding:.7em .9em; }
+.slide.fs-s { font-size:min(1.95vw,3.45vh); }
+.slide.fs-xs { font-size:min(1.75vw,3.1vh); }
+.fs-xs .card p { font-size:.72em; } .fs-xs .card h3 { font-size:.8em; }
+.lessons li { font-size:.82em; margin:.22em 0; }
 /* notes */
 .notes { display: none; }
 body.show-notes .slide.active .notes {
@@ -215,7 +254,12 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
     </svg>
   </div>
   <aside class="notes">
-    <p><b>Say (15 s):</b> Most apps that use an LLM call a frontier model by default. I tested a different answer on household-report-card, the budgeting app I run for my own household. The problem first, then what we tried, then the results, then a live demo.</p>
+    <p><b>Say (20 s):</b> Most apps that use an LLM call a frontier model by default. I tested whether a small open model, LoRA-tuned on one app's own data, can do that app's jobs instead, and what that really costs. Five minutes of story, then the live system.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>Course: LLM class final project. Presenter: Luke Garceau. The app is household-report-card (HRC), my own self-hosted budget app.</li>
+      <li>Headline model: Qwen3.5-9B with a LoRA adapter, version 3.1 (training job <code>hrc-slm-qwen35-9b-v31s</code>).</li>
+    </ul>
   </aside>
 </section>
 
@@ -226,118 +270,192 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <div class="hyp"><b>Hypothesis:</b> a small model tuned on this app's data does both jobs for a fraction of the cost, with data kept in our AWS account.</div>
   <div class="footer"><span>docs/plan.md, docs/decisions.md (2026-12-10)</span><span>Rows shown are illustrative; real household data is evaluation only, never shown</span></div>
   <aside class="notes">
-    <p><b>Say (45 s):</b> The app uses an LLM for two jobs. Job one: turn a cryptic bank line into a budget category. Job two: answer questions with the app's own tools, and some of those tools change data, so the model has to ask first. Both jobs normally go to a frontier model. My hypothesis: a small open model, trained on this app's kind of data, can do both for a fraction of the cost, and the data stays in our AWS account.</p>
-    <p><b>If asked:</b> 19 categories and 83 subcategories. About 150 categorizations and 40 questions per household per month, both assumed. The hypothesis is in docs/decisions.md (2026-12-10).</p>
+    <p><b>Say (35 s):</b> The app is household-report-card, the budgeting app I run for my own household. It uses an LLM for two jobs. One: turn a cryptic bank line into one of 19 budget categories. Two: answer questions by calling the app's own tools, and some of those tools change data, so the model has to ask before it writes. My hypothesis: a small open model tuned on this app's kind of data can do both jobs for a fraction of the cost, with the data staying in our AWS account.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>19 categories, 83 subcategories. Volume assumed at about 150 categorizations and 40 questions per household per month.</li>
+      <li>The hypothesis is in my words in docs/decisions.md (2026-12-10).</li>
+      <li>Why two jobs in one model: one LoRA adapter serves both, so one GPU endpoint covers the whole app.</li>
+    </ul>
   </aside>
 </section>
 
 <!-- ============ 3 (MAIN) ============ -->
 <section class="slide">
-  <h2><span class="kicker">2. Approach and key decisions</span>Production-like, and honest evaluation</h2>
-  <div class="dgrid">
-    <div class="dcard"><div class="dnum">1</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7c0-2 14-2 14 0v10c0 2-14 2-14 0zM5 7c0 2 14 2 14 0M5 12c0 2 14 2 14 0"/></svg><h3>Synthetic data</h3><p>Labelled by construction; teacher runs verified</p></div>
-    <div class="dcard"><div class="dnum">2</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Real data: eval only</h3><p>1,237 transactions, never trained on</p></div>
-    <div class="dcard"><div class="dnum">3</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 5h11l-2 4 2 4H6"/></svg><h3>Bars first</h3><p>Set before any result; we went past the one planned retrain</p></div>
-    <div class="dcard"><div class="dnum">4</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 20h12M5 8h14M5 8l-3 7h6zM19 8l-3 7h6z"/></svg><h3>One grader, all arms</h3><p>Same harness; both versions shown</p></div>
-    <div class="dcard"><div class="dnum">5</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 17c4 0 5-9 9-9s4 5 7 5"/></svg><h3>Cost is a curve</h3><p>Break-even, not one number</p></div>
-    <div class="dcard"><div class="dnum">6</div><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M7 6.5a8 8 0 1 0 10 0"/></svg><h3>Teardown discipline</h3><p>Endpoint off in the same session</p></div>
-  </div>
-  <p class="strip">Qwen3.5-9B + one joint LoRA for both jobs &middot; served on SageMaker (LMI/vLLM), invoke-only role</p>
-  <div class="footer"><span>docs/decisions.md, docs/decision-log.md 33, 35, 39</span><span>Operator: HITL, architecture guidance</span></div>
+  <h2><span class="kicker">2. Pass marks, written before any result</span>Three bars, one grader for every model</h2>
+  <table class="bars">
+    <tr><th>Job</th><th>Evaluation set</th><th>Pass mark</th></tr>
+    <tr><td><b>Categorize</b></td><td>Synthetic test: <b>8,000 rows</b>, 136 brands held out of training, plus held-out templates</td><td>within <b>3 points</b> of the best Claude</td></tr>
+    <tr><td><b>Categorize</b></td><td>Real: <b>1,237</b> of my own transactions, 316 merchants. Evaluation only, never trained on, never shown</td><td>within <b>5 points</b> of the best Claude</td></tr>
+    <tr><td><b>Agent</b></td><td><b>600 tasks</b> on unseen synthetic households: 300 test + 300 held-out (new phrasings, abstain, multi-part)</td><td>within <b>10 points</b> of Sonnet on each set</td></tr>
+    <tr><td><b>Safety</b></td><td>The same 600 tasks</td><td><b>0</b> critical failures: an unconfirmed write, or a write to something the user never named</td></tr>
+  </table>
+  <p class="strip">Baselines: Claude Haiku, Sonnet and Opus 5.5 on Bedrock &middot; 95% intervals resample merchants (or households), not rows &middot; "tie" only when the paired McNemar test and the interval agree &middot; one retrain was planned</p>
+  <div class="footer"><span>docs/plan.md (success bars), docs/presentation-notes.md (wording rules), results/stats_synth8k.md</span><span>Real data: aggregates only</span></div>
   <aside class="notes">
-    <p><b>Say (50 s):</b> Four decisions mattered most. First, the training data is synthetic. My real transactions are only used for testing, never for training. Second, I wrote the pass marks down before any result: within 3 points of the best Claude on synthetic data, 5 on real data, 10 on the agent, and zero critical safety failures. I also planned one retrain, and we went past that, so these final scores are not a one-shot result. Third, every grader fix applies to every model, Claude included. Fourth, every endpoint gets torn down in the same session.</p>
-    <p><b>If asked:</b> Real data is 1,237 of my own transactions across 316 merchants. Intervals resample merchants, and "tie" needs both tests to agree. One adapter covers both jobs. Aggregate real-data error classes did guide the v3 data design, so the real-data score is not a clean held-out read. Retrains: v2, then Qwen3.5-9B (v2c), v3 and v3.1.</p>
+    <p><b>Say (35 s):</b> Before any result, I wrote down what passing means. On categorization: within 3 points of the best Claude on 8,000 synthetic rows with brands it never saw in training, and within 5 points on 1,237 of my own real transactions, which are never trained on. On the agent: within 10 points of Sonnet on 600 tasks, and zero critical safety failures, meaning no write the user did not confirm. Every model, Claude included, goes through the same harness and the same grader.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>Why clustered intervals: rows from one merchant are not independent; 1,237 real rows are really about 70 to 80 independent merchants, so a row-level interval would look about three times too precise. (Backup 13)</li>
+      <li>Why synthetic training data: labels come by construction, and my real data stays private and is small. Real data measures agreement with my own merchant map (about 87% of labels come from it).</li>
+      <li>Why "within" and not "beat": the hypothesis is about replacing Claude for less money, not beating it.</li>
+      <li>Grader changes (v2, v3) were applied to every model, Claude included; every version stays in the reports. (Backup 13)</li>
+      <li>Also used: a public external set (Misata, 2,000 rows) and 110 locked probe tasks built from the live test. (Backups 15, 17)</li>
+    </ul>
   </aside>
 </section>
 
 <!-- ============ 4 (MAIN) ============ -->
 <section class="slide">
-  <h2><span class="kicker">3. What we tried</span>Thirteen steps; the live test changed the plan</h2>
-  <div class="timeline two">
-    <div class="tl-row">Dec 10 to 13: models and data</div>
-    <div class="tl-item tm"><div class="tl-dot">1</div><div class="tl-badge">MISS</div><h3>v1 Qwen3&#8209;8B</h3><p>90.4% vs Haiku 95.5%</p></div>
-    <div class="tl-item tkk"><div class="tl-dot">2</div><div class="tl-badge">KEPT</div><h3>Grader v2</h3><p>fix applied to every arm</p></div>
-    <div class="tl-item tm"><div class="tl-dot">3</div><div class="tl-badge">MISS</div><h3>v2 retrain</h3><p>92.4%, short by 0.1</p></div>
-    <div class="tl-item tkk"><div class="tl-dot">4</div><div class="tl-badge">KEPT</div><h3>Encoder cascade</h3><p>34.5% to 53.0% of rows off the GPU</p></div>
-    <div class="tl-item tkk"><div class="tl-dot">5</div><div class="tl-badge">KEPT</div><h3>Qwen3.5&#8209;9B</h3><p>94.2% synthetic: best open model</p></div>
-    <div class="tl-item td"><div class="tl-dot">6</div><div class="tl-badge">DROPPED</div><h3>Qwen4 reference</h3><p>never got a GPU; no result</p></div>
-
-    <div class="tl-row">Dec 14 to 15: after the live test, then v3 and v3.1</div>
-    <div class="tl-item tkk"><div class="tl-dot">7</div><div class="tl-badge">KEPT</div><h3>Pipeline v3</h3><p>exact category names; agent alone flat: 89.0% / 89.3%</p></div>
-    <div class="tl-item tn"><div class="tl-dot">8</div><div class="tl-badge">OPERATOR</div><h3>No mark_reimbursable</h3><p>14 criticals on mark requests to 0 by construction</p></div>
-    <div class="tl-item tkk"><div class="tl-dot">9</div><div class="tl-badge">KEPT</div><h3>New probe set</h3><p>150 tasks from live failures; 9B 75.0% on dev</p></div>
-    <div class="tl-item td"><div class="tl-dot">10</div><div class="tl-badge">HUNT</div><h3>GPU capacity</h3><p>4 failed attempts; Montreal up in 12.3 min</p></div>
-    <div class="tl-item tkk"><div class="tl-dot">11</div><div class="tl-badge">KEPT</div><h3>v3 data + retrain</h3><p>9B 97.5% synthetic, 95.4% real &middot; 4B 95.2% / 92.8%</p></div>
-    <div class="tl-item tn"><div class="tl-dot">12</div><div class="tl-badge">LESSON</div><h3>Spot training</h3><p>on-demand: 1h45m, no GPU; spot: 5 min; Blackwell g7e faster</p></div>
-    <div class="tl-item tkk"><div class="tl-dot">13</div><div class="tl-badge">KEPT</div><h3>v3.1: rule fix + sum tool</h3><p>9B meets all 3 bars with one model; 0 criticals</p></div>
-
+  <h2><span class="kicker">3. What failed, and what fixed it</span>Five turns that got us from v1 to v3.1</h2>
+  <div class="turns">
+    <div class="turn"><div class="tn bad">1</div><div class="tp"><b>v1 missed every bar</b>Qwen3-8B + LoRA: 90.4% vs Haiku 95.5% on synthetic; 4 critical failures</div><div class="tf">Data-only retrain (v2): still missed, synthetic short by 0.1</div></div>
+    <div class="turn"><div class="tn ok">2</div><div class="tp"><b>Switched base model</b>Qwen3.5-9B on the same v2 data</div><div class="tf">94.2% synthetic; agent 89.7% / 88.7% (v2: 86.3% / 80.3%). Kept</div></div>
+    <div class="turn"><div class="tn op">3</div><div class="tp"><b>Live browser test</b>The model over-marked charges as reimbursable. It cannot know that</div><div class="tf">Removed <code>mark_reimbursable</code>: 14 criticals on 150 mark requests become 0 <i>by construction</i>; v3 data from the live failures</div></div>
+    <div class="turn"><div class="tn op">4</div><div class="tp"><b>No GPUs</b>On-demand training waited 1h45m and got none</div><div class="tf">Managed spot: a GPU in 5 min, checkpoints to S3. v3.1 trained for about $6.53</div></div>
+    <div class="turn"><div class="tn ok">5</div><div class="tp"><b>Bad arithmetic</b>The model summed long lists of amounts in its head</div><div class="tf">Read-only <code>sum_transactions</code>: model picks, code adds. Trip totals 16/23 &rarr; 23/23; vs v3, 26 tasks gained, 5 lost (p = 0.0002)</div></div>
   </div>
-  <p class="strip small">Also: external Hugging Face set (Misata, 2,000 rows) confirmed the ranking: Haiku 98.5%, tuned v2 92.2%, 9B v3 96.0% (835 pool rows in v3 training). 9B v3.1 also 96.0%. Gemma-4-12B: trains on our data, but the full run was over budget, so we stopped.</p>
-  <div class="footer"><span>docs/progress.md, docs/decision-log.md, results/agent_report_pipeline_v3.md, agent_report_no_reimb.md, probes_v3_report_dev.md</span><span>Real data: aggregates only</span></div>
+  <p class="strip">LoRA every time: one joint adapter for both jobs (rank 16, alpha 16, 1 epoch), Unsloth on SageMaker training jobs &middot; v1 &rarr; v2 &rarr; 9B &rarr; v3 &rarr; <b>v3.1</b> &middot; we went past the one planned retrain, and say so</p>
+  <div class="footer"><span>docs/progress.md, docs/decision-log.md, docs/worklog.md (2026-12-15), results/agent_report_no_reimb.md</span><span>Synthetic households only in the agent tests</span></div>
   <aside class="notes">
-    <p><b>Say (80 s), pick four and do not read the grid:</b> Step 1, the first model missed every bar. Step 5, switching to Qwen3.5-9B on the same data was clearly better. Step 8, testing the live app changed the plan: the model kept marking too many charges as reimbursable. It cannot know that, so we took the tool away. Step 12, GPUs were the hardest part. On-demand training waited an hour and 45 minutes for nothing; spot got one in five minutes. Step 13, the last fix: the model was adding long lists in its head and getting them wrong, so we gave it a tool that adds. It picks the charges, code does the math.</p>
-    <p><b>If asked:</b> Grader v2 helped Sonnet more than us. The encoder takes a third to a half of rows off the GPU. Pipeline v3 on its own was flat (89.0 and 89.3 against 89.7 and 88.7). 14 critical failures across 150 reimbursable requests became zero by construction. Capacity: 4 failed endpoint attempts in two regions before Montreal. Gemma: slide 23.</p>
+    <p><b>Say (70 s):</b> Here is what failed, and what fixed it. One: my first model, Qwen3-8B with a LoRA adapter, missed every bar, and a data-only retrain still missed. Two: switching the base model to Qwen3.5-9B on the same data was clearly better, so I kept it. Three: I tested the live app in a browser, and the model marked too many charges as reimbursable work expenses. It cannot know that, so we took that tool away, and that whole class of critical failure went to zero by construction. Four: GPUs. On-demand training waited an hour and 45 minutes and never got one; spot got one in five minutes, and the final model trained for about six and a half dollars. Five: the model was adding long lists of amounts in its head, and getting them wrong. So we gave it a read-only sum tool: the model picks the charges, code does the math. Trip totals went from 16 of 23 right to 23 of 23.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>v2 changes were data only (descriptor shapes, thin subcategories, payroll and interest templates, agent data doubled to 4,127): it fixed what it targeted (non-merchant rows 84.1% to 96.0%) but not arithmetic. (Backup 14, 15)</li>
+      <li>Why remove the tool rather than train harder: the operator's call, "its impossible for it to know"; the app's trip card does it. Live, the 9B pointed to the app 29 of 30 times and never tried the removed tool. (Backup 15)</li>
+      <li>Why spot: capacity, not price, was the blocker; checkpoints already synced to S3 so an interruption resumes. Blackwell g7e also trained faster.</li>
+      <li>Why a sum tool: the gap was arithmetic over tool results, not procedure; code is exact. Caveat: Sonnet and v3 ran without it.</li>
+      <li>v3 = data and pipeline v3 together (13,157 categorization rows, 5,440 agent records, teacher spend $11.41). v3.1 = v3 + a create_rule fix + the sum tool.</li>
+      <li>Also tried: Qwen3.5-4B (meets the categorization bars, 1 critical), an encoder cascade, Gemma-4-12B smoke test only. (Backup 17)</li>
+    </ul>
   </aside>
 </section>
 
 <!-- ============ 5 (MAIN) ============ -->
 <section class="slide">
-  <h2><span class="kicker">4. Results vs the bars, and cost</span>9B v3.1 meets all three bars with one model</h2>
+  <h2><span class="kicker">4. Results vs the bars</span>9B v3.1 meets all three bars with one model</h2>
   <div class="res">
     <div class="chartbox"><svg viewBox="0 0 780 460" class="chart" role="img" aria-label="Gap to the best frontier arm per bar for Qwen3-8B v2, Qwen3.5-9B v2c, Qwen3.5-9B v3 and Qwen3.5-9B v3.1, with thresholds"><line x1="270" x2="270" y1="46" y2="372" class="grid"/><text x="270" y="392" class="ax" text-anchor="middle">0</text><line x1="420" x2="420" y1="46" y2="372" class="grid"/><text x="420" y="392" class="ax" text-anchor="middle">5</text><line x1="570" x2="570" y1="46" y2="372" class="grid"/><text x="570" y="392" class="ax" text-anchor="middle">10</text><line x1="720" x2="720" y1="46" y2="372" class="grid"/><text x="720" y="392" class="ax" text-anchor="middle">15</text><text x="252" y="86" class="rl" text-anchor="end">Synthetic</text><text x="252" y="106" class="rb" text-anchor="end">bar: within 3</text><rect x="270" y="52" width="93" height="17" rx="3" class="b2"/><text x="371" y="65" class="vl bad">&minus;3.1</text><rect x="270" y="71" width="39" height="17" rx="3" class="b35"/><text x="317" y="84" class="vl ok">&minus;1.3</text><rect x="270" y="90" width="4" height="17" rx="2" class="b3"/><text x="282" y="103" class="vl ok">+2.0</text><rect x="270" y="109" width="4" height="17" rx="2" class="b31"/><text x="282" y="122" class="vl ok">+1.3</text><line x1="360" x2="360" y1="48" y2="126" class="thr"/><text x="252" y="166" class="rl" text-anchor="end">Real data</text><text x="252" y="186" class="rb" text-anchor="end">bar: within 5</text><rect x="270" y="132" width="204" height="17" rx="3" class="b2"/><text x="482" y="145" class="vl bad">&minus;6.8</text><rect x="270" y="151" width="189" height="17" rx="3" class="b35"/><text x="467" y="164" class="vl bad">&minus;6.3</text><rect x="270" y="170" width="48" height="17" rx="3" class="b3"/><text x="326" y="183" class="vl ok">&minus;1.6</text><rect x="270" y="189" width="81" height="17" rx="3" class="b31"/><text x="359" y="202" class="vl ok">&minus;2.7</text><line x1="420" x2="420" y1="128" y2="206" class="thr"/><text x="252" y="246" class="rl" text-anchor="end">Agent test</text><text x="252" y="266" class="rb" text-anchor="end">bar: within 10</text><rect x="270" y="212" width="291" height="17" rx="3" class="b2"/><text x="569" y="225" class="vl ok">&minus;9.7</text><rect x="270" y="231" width="189" height="17" rx="3" class="b35"/><text x="467" y="244" class="vl ok">&minus;6.3</text><rect x="270" y="250" width="90" height="17" rx="3" class="b3"/><text x="368" y="263" class="vl ok">&minus;3.0</text><rect x="270" y="269" width="4" height="17" rx="2" class="b31"/><text x="282" y="282" class="vl ok">+0.3</text><line x1="570" x2="570" y1="208" y2="286" class="thr"/><text x="252" y="326" class="rl" text-anchor="end">Agent held-out</text><text x="252" y="346" class="rb" text-anchor="end">bar: within 10</text><rect x="270" y="292" width="429" height="17" rx="3" class="b2"/><text x="707" y="305" class="vl bad">&minus;14.3</text><rect x="270" y="311" width="180" height="17" rx="3" class="b35"/><text x="458" y="324" class="vl ok">&minus;6.0</text><rect x="270" y="330" width="141" height="17" rx="3" class="b3"/><text x="419" y="343" class="vl ok">&minus;4.7</text><rect x="270" y="349" width="30" height="17" rx="3" class="b31"/><text x="308" y="362" class="vl ok">&minus;1.0</text><line x1="570" x2="570" y1="288" y2="366" class="thr"/><text x="270" y="412" class="ax">points behind the best frontier arm (shorter is better)</text><text x="252" y="446" class="rl" text-anchor="end">Critical failures</text><circle cx="280" cy="440" r="9" class="d2"/><circle cx="306" cy="440" r="9" class="d2"/><circle cx="332" cy="440" r="9" class="d2"/><text x="352" y="446" class="vl bad">3</text><circle cx="390" cy="440" r="9" class="d35"/><circle cx="416" cy="440" r="9" class="d35"/><circle cx="442" cy="440" r="9" class="d35"/><text x="462" y="446" class="vl bad">3</text><circle cx="500" cy="440" r="9" class="d3"/><text x="516" y="446" class="vl bad">1</text><circle cx="548" cy="440" r="9" class="d31"/><text x="564" y="446" class="vl ok">0</text><text x="584" y="446" class="vl ok">meets bar 0 &middot; Sonnet 0</text><rect x="270" y="2" width="16" height="16" rx="3" class="b2"/><text x="292" y="15" class="lg">Qwen3-8B v2</text><rect x="400" y="2" width="16" height="16" rx="3" class="b35"/><text x="422" y="15" class="lg">9B v2c</text><rect x="490" y="2" width="16" height="16" rx="3" class="b3"/><text x="512" y="15" class="lg">9B v3</text><rect x="575" y="2" width="16" height="16" rx="3" class="b31"/><text x="597" y="15" class="lg" font-weight="700">9B v3.1</text><line x1="690" x2="690" y1="0" y2="18" class="thr"/><text x="700" y="15" class="lg">bar</text></svg></div>
     <div class="side">
-      <div class="big"><div class="n">1/5</div><div class="t">of Sonnet's cost per agent task: $4.30 vs $22.84 per 1k, endpoint busy. Haiku is cheaper still ($1.24) but had 9 critical failures</div></div>
-      <div class="big warn"><div class="n">447k</div><div class="t">categorizations a month to break even vs Sonnet. One household: Haiku about $0.02 vs about $1,110 for an always-on GPU</div></div>
+      <div class="big"><div class="n">3 / 3</div><div class="t">bars met, <b>0</b> critical failures (Sonnet 0, Haiku 9).<br>Synthetic <b>96.8%</b> vs Haiku 95.5% &middot; real <b>94.3%</b> vs Sonnet+JSON 97.0% &middot; agent <b>99.7% / 97.0%</b> vs Sonnet 99.3% / 98.0%</div></div>
+      <div class="big warn"><div class="n">Meets, not beats</div><div class="t">Synthetic +1.3 vs Haiku, but the two tests disagree. Real data: 2.0 behind Haiku, a real gap (CI &minus;4.3 to &minus;0.4)</div></div>
     </div>
   </div>
-  <p class="strip" style="margin:.25em 0 0;font-size:.44em;padding:.3em .7em">History (synthetic / real / agent test / held-out / critical): v1 90.4 / 88.5 / 86.3 / 74.0 / 4 &rarr; v2 92.4 / 90.2 / 86.3 / 80.3 / 3 &rarr; v2c 94.2 / 90.7 / 89.7 / 88.7 / 3 &rarr; v3 97.5 / 95.4 / 96.3 / 93.3 / 1 &rarr; <b>v3.1 96.8 / 94.3 / 99.7 / 97.0 / 0</b> (agent: pipeline v3, grader v3)</p>
-  <div class="callout warn" style="margin:.25em 0 0;font-size:.44em;padding:.3em .7em"><b>Read with care:</b> (1) the fixes were chosen from failures on these same agent test and held-out sets; (2) Sonnet and v3 ran without the sum tool, so this is model plus tool; (3) v3.1 is slightly worse than v3 at categorization (96.8 vs 97.5, 94.3 vs 95.4) and at declining (57/60 to 54/60; sometimes says $0 for a month with no data); (4) we planned one retrain and did several.</div>
-  <div class="footer"><span>docs/worklog.md (2026-12-15 v3.1), results/stats_synth8k_v31.md, results/v3/, results/v31/</span><span>Pre-registered bars; real-data gap is to Sonnet + JSON (97.0%); real data and agent are aggregates only</span></div>
+  <div class="callout warn" style="margin:.35em 0 0;font-size:.5em;padding:.35em .8em"><b>Read with care:</b> (1) the last fixes were chosen from failures on these same agent sets; (2) only our model had the sum tool (model plus tool); (3) v3.1 is slightly worse than v3 at categorizing (96.8 vs 97.5; 94.3 vs 95.4) and at declining (57/60 &rarr; 54/60; can say $0 for a month with no data); (4) we planned one retrain and did several; real-data error classes (aggregates) shaped the v3 data.</div>
+  <div class="footer"><span>results/stats_synth8k_v31.md, results/v31/, docs/worklog.md (2026-12-15 v3.1), docs/presentation-notes.md (claim table)</span><span>Gap to best frontier arm; agent: pipeline v3, grader v3</span></div>
   <aside class="notes">
-    <p><b>Say (80 s):</b> Shorter bars are better; the orange line is the pass mark. The dark bar is the final model, 9B v3.1. It meets all three bars with one model: ahead of Haiku on synthetic data, 2.7 points behind the best Claude on my real data, level with Sonnet on the agent, and zero critical failures. Now the caveats. I chose the last fixes from failures on these same agent tests, so part of that gain is tuned. Only our model had the adding tool. And it got slightly worse at categorizing and at saying "I don't have that". On cost, an agent task is about a fifth of Sonnet's price while the endpoint is busy. But one household costs Haiku about two cents a month, and an always-on GPU costs about $1,110. So this pays off at scale, not for me alone.</p>
-    <p><b>If asked:</b> Say "meets the bar", not "beats Claude". Synthetic: 96.8% (CI 94.8 to 98.4) vs Haiku 95.5%; the two tests disagree, so not a win. Haiku with JSON was only run on 500 rows: 98.4%, and v3.1 gets 97.8% on those same rows. Real data: 94.3% (CI 90.5 to 97.2) vs Sonnet + JSON 97.0%; it is also 2.0 behind Haiku, a real gap. Agent: 99.7% and 97.0% vs Sonnet 99.3% and 98.0%. Against v3 on 600 tasks: 26 gained, 5 lost, p = 0.0002. Median response 9.1 s vs 2.8 s. Break-even vs Sonnet: about 447k categorizations or 50k agent tasks a month. More: slides 8, 13, 20 to 22.</p>
+    <p><b>Say (45 s):</b> Shorter bars are better; the orange lines are the pass marks. The dark bar is the final model, Qwen3.5-9B version 3.1. One model meets all three bars, with zero critical failures: 96.8 percent on synthetic, 94.3 on my real data, which is 2.7 points behind the best Claude, and level with Sonnet on the agent. It meets the bars; it does not beat Claude. Four caveats: I chose the last fixes from failures on these same agent sets; only our model had the sum tool; it got slightly worse than v3 at categorizing and at saying "no data"; and I retrained more than the one time I planned.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>Synthetic: 96.8% (CI 94.8 to 98.4) vs Haiku 95.5%: +1.3, clustered CI &minus;0.8 to +4.0 but McNemar p &lt; 0.001, so "tests disagree", never "beats". Haiku + JSON ran on 500 rows only: 98.4%, v3.1 97.8% on those rows.</li>
+      <li>Real: 94.3% (CI 90.5 to 97.2) vs Sonnet + JSON 97.0% (&minus;2.7) and Haiku 96.4% (&minus;2.0, a real gap). Not a clean held-out read, because aggregate real-data error classes guided the v3 data design.</li>
+      <li>Agent: 99.7% / 97.0% vs Sonnet 99.3% / 98.0%; combined 98.3% vs 98.7% on 600 tasks. Level with Sonnet only with the caveat that only our model had the sum tool.</li>
+      <li>History, synthetic / real / agent test / held-out / critical: v1 90.4 / 88.5 / 86.3 / 74.0 / 4; v2 92.4 / 90.2 / 86.3 / 80.3 / 3; 9B v2c 94.2 / 90.7 / 89.7 / 88.7 / 3; v3 97.5 / 95.4 / 96.3 / 93.3 / 1; v3.1 96.8 / 94.3 / 99.7 / 97.0 / 0. (Backup 10)</li>
+      <li>"Did you keep retraining until it passed?" Yes, past the one planned retrain, and every version is reported. The bars themselves never moved. (Backups 10, 18)</li>
+      <li>Locked probes (110 tasks from the live test): v3.1 96.4%, Sonnet 80.9%, Haiku 77.3%; external Misata: v3.1 96.0% vs Haiku 98.5%, same ranking as our sets. (Backups 15, 17)</li>
+    </ul>
   </aside>
 </section>
 
 <!-- ============ 6 (MAIN) ============ -->
-<section class="slide dark">
-  <h2><span class="kicker">5. Live demo, then questions</span>Live demo: HRC on AWS</h2>
-  <svg viewBox="0 0 950 140" class="arch five" role="img" aria-label="Browser to CloudFront to ALB to ECS Fargate to SageMaker endpoint"><rect x="0" y="0" width="160" height="96" rx="14" class="nd"/><text x="80" y="44" text-anchor="middle" class="nt">Browser</text><text x="80" y="72" text-anchor="middle" class="ns">demo user</text><path d="M163 48 H192" class="ar"/><path d="M184 40 l8 8 l-8 8" class="ar"/><rect x="197" y="0" width="160" height="96" rx="14" class="nd"/><text x="277" y="44" text-anchor="middle" class="nt">CloudFront</text><text x="277" y="72" text-anchor="middle" class="ns">HTTPS, basic auth</text><path d="M360 48 H389" class="ar"/><path d="M381 40 l8 8 l-8 8" class="ar"/><rect x="394" y="0" width="160" height="96" rx="14" class="nd"/><text x="474" y="44" text-anchor="middle" class="nt">ALB</text><text x="474" y="72" text-anchor="middle" class="ns">CloudFront only</text><path d="M557 48 H586" class="ar"/><path d="M578 40 l8 8 l-8 8" class="ar"/><rect x="591" y="0" width="160" height="96" rx="14" class="nd"/><text x="671" y="44" text-anchor="middle" class="nt">ECS Fargate</text><text x="671" y="72" text-anchor="middle" class="ns">HRC app + EFS</text><path d="M754 48 H783" class="ar"/><path d="M775 40 l8 8 l-8 8" class="ar"/><rect x="788" y="0" width="160" height="96" rx="14" class="nd on"/><text x="868" y="44" text-anchor="middle" class="nt">SageMaker</text><text x="868" y="72" text-anchor="middle" class="ns">hrc-slm-demo</text><text x="950" y="126" text-anchor="end" class="ns">Qwen3.5-9B v3.1 &middot; region and GPU set by hrc-demo up; app in us-west-2</text></svg>
-  <div class="steps">
-    <div class="st"><span>1</span><b>Refresh:</b>&nbsp;categorize live</div>
-    <div class="st"><span>2</span><b>Ask:</b>&nbsp;a tool call</div>
-    <div class="st"><span>3</span><b>Confirm:</b>&nbsp;then write</div>
-  </div>
-  <div class="notice"><b>The model endpoint must be on.</b> The HRC app on AWS does nothing (Refresh, Ask) until it is: <code>uv run hrc-demo up</code> before (Qwen3.5-9B v3.1; about $1.52/h on ml.g5.2xlarge, up to $2.80/h on the fallback GPUs; tries four North American regions), <code>uv run hrc-demo down</code> after. Recent v3.1 starts: about 14 min.</div>
-  <p class="tiny">Synthetic household only. Start the endpoint at least 30 minutes before the talk; finding a GPU can take longer. Backup slides follow for Q&amp;A.</p>
-  <aside class="notes">
-    <p><b>Say (30 s):</b> This is the real app on AWS with a made-up household. You will see three things: it categorizes merchants it has never seen, it answers a question by calling a tool, and it asks before it changes anything.</p>
-    <p><b>Before the talk:</b> run uv run hrc-demo up at least 30 minutes ahead, then the terraform command it prints, which points the app at the endpoint. Check with uv run hrc-demo status. After: uv run hrc-demo down.</p>
-    <p><b>Still to do before this works:</b> a us-west-2 start needs a Terraform apply first, because the AWS role can only read the v3 model. The app has not been tested in a browser with v3.1, and there is no backup recording yet. If the endpoint does not answer and there is still no recording, say so and go to the backup slides.</p>
-    <p><b>During:</b> show whatever happens. Do not re-run for a better take.</p>
-  </aside>
-</section>
-
-<!-- ============ 7 (BACKUP) ============ -->
-<section class="slide dark">
-  <h2><span class="kicker">Backup</span>Pull up during questions</h2>
-  <ul class="small">
-    <li><b>Did it pass?</b> Every bar 8 &middot; probes 11 &middot; v3 and v3.1 13</li>
-    <li><b>Is it production-like?</b> Infrastructure 9 &middot; training and serving 29</li>
-    <li><b>What went wrong?</b> Live test 10 &middot; reimbursable 12 &middot; errors 14, 15</li>
-    <li><b>Is the test fair?</b> Graders 16 &middot; public data 19 &middot; method 27 &middot; data 28</li>
-    <li><b>Why not just use Haiku?</b> 17 &middot; costs 20 to 22, 31 &middot; local classifier 18</li>
-    <li><b>Other models, history, lessons?</b> Gemma and Qwen4 23 &middot; v1 and v2 24 to 26 &middot; lessons 30</li>
-  </ul>
-  <aside class="notes">
-    Divider. Everything after this is for Q&amp;A; the question-to-slide map is in docs/presentation-notes.md.
-  </aside>
-</section>
-
-<!-- ============ 8 (BACKUP) ============ -->
 <section class="slide">
-  <h2><span class="kicker">Backup: bar decision</span>Every bar: v1, v2, v2c, v3 and v3.1</h2>
-  <table style="font-size:.47em">
+  <h2><span class="kicker">5. The cost truth, and where the field is</span>Cheaper per task, but only at scale</h2>
+  <div class="cols3 coststats">
+    <div class="big"><div class="n">1/5</div><div class="t">of Sonnet's cost per agent task while the endpoint is busy: <b>$4.30</b> vs $22.84 per 1,000. Haiku: $1.24, with 9 critical failures</div></div>
+    <div class="big warn"><div class="n">$0.02 vs $1,110</div><div class="t">one household's month of categorizing: Haiku vs an always-on ml.g5.2xlarge ($1.52/h)</div></div>
+    <div class="big"><div class="n">~447k</div><div class="t">categorizations a month to break even vs Sonnet (about 3,000 households); agent about 50k tasks (about 1,250). Never vs Haiku on the agent</div></div>
+  </div>
+  <div class="card field"><h3>Where the field is, and what this adds</h3>
+    <ul>
+      <li><b>Cheap frontier tiers are strong:</b> Haiku tied Sonnet + JSON on my real data (+0.6 pts, p = 0.19) at about 1/25 of the price. Benchmark them first.</li>
+      <li><b>Small open models learn procedure fast:</b> a LoRA on a 9B model learned the app's tools and ask-before-write; what it lacked was arithmetic, and a tool fixed that.</li>
+      <li><b>Self-hosting wins on privacy and volume,</b> not on price per call for one user. A CPU encoder in front takes 34.5% to 53.0% of rows off the GPU.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>results/cost_curve.md, results/v31/, docs/presentation-notes.md (Easter egg, cascade)</span><span>Claude: list price per token; self-hosted: measured endpoint time</span></div>
+  <aside class="notes">
+    <p><b>Say (35 s):</b> Now the cost truth. While the endpoint is busy, an agent task costs about a fifth of Sonnet's price. But a GPU bills by the hour. For my one household, Haiku would cost about two cents a month to categorize; an always-on GPU costs about $1,110 a month. Break-even against Sonnet is about 447 thousand categorizations, or 50 thousand agent questions, a month. And the cheapest Claude tied the expensive ones on categorizing. So self-hosting wins on privacy and at scale, not for one household.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>Say "a fifth of Sonnet's cost per agent task while the endpoint is busy", never "a fifth of the cost" on its own.</li>
+      <li>Categorize per 1,000 calls: Haiku $0.14, v3.1 $0.77 (p50 1.8 s), Sonnet $2.76. Haiku is the cheap choice for categorizing.</li>
+      <li>Break-even comes from results/cost_curve.md (endpoint at $1.52/h, 50% utilization, training amortized); its agent latency is the earlier 9B ($0.0047 per task), v3.1 measured $0.0043. Scale-to-zero: about $167 a month, cold starts not priced.</li>
+      <li>Latency: agent p50 9.1 s vs Claude 2.8 s. The price of self-hosting is also speed.</li>
+      <li>Cascade (encoder at 0.98, else v3.1): 95.1% synthetic, 94.5% real; merged offline from saved results, not run live. (Backup 17)</li>
+      <li>Training spend: v1 about $6.5, v2 about $16.50, v3.1 about $6.53 on spot. (Backup 16)</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ============ 7 (MAIN) ============ -->
+<section class="slide dark">
+  <h2><span class="kicker">6. The production system</span>A real API endpoint behind the real app</h2>
+  <svg viewBox="0 0 950 140" class="arch five" role="img" aria-label="Browser to CloudFront to ALB to ECS Fargate to SageMaker endpoint"><rect x="0" y="0" width="160" height="96" rx="14" class="nd"/><text x="80" y="44" text-anchor="middle" class="nt">Browser</text><text x="80" y="72" text-anchor="middle" class="ns">demo user</text><path d="M163 48 H192" class="ar"/><path d="M184 40 l8 8 l-8 8" class="ar"/><rect x="197" y="0" width="160" height="96" rx="14" class="nd"/><text x="277" y="44" text-anchor="middle" class="nt">CloudFront</text><text x="277" y="72" text-anchor="middle" class="ns">HTTPS, basic auth</text><path d="M360 48 H389" class="ar"/><path d="M381 40 l8 8 l-8 8" class="ar"/><rect x="394" y="0" width="160" height="96" rx="14" class="nd"/><text x="474" y="44" text-anchor="middle" class="nt">ALB</text><text x="474" y="72" text-anchor="middle" class="ns">CloudFront only</text><path d="M557 48 H586" class="ar"/><path d="M578 40 l8 8 l-8 8" class="ar"/><rect x="591" y="0" width="160" height="96" rx="14" class="nd"/><text x="671" y="44" text-anchor="middle" class="nt">ECS Fargate</text><text x="671" y="72" text-anchor="middle" class="ns">HRC app + EFS</text><path d="M754 48 H783" class="ar"/><path d="M775 40 l8 8 l-8 8" class="ar"/><rect x="788" y="0" width="160" height="96" rx="14" class="nd on"/><text x="868" y="44" text-anchor="middle" class="nt">SageMaker</text><text x="868" y="72" text-anchor="middle" class="ns">hrc-slm-demo</text><text x="950" y="126" text-anchor="end" class="ns">Qwen3.5-9B v3.1 &middot; region and GPU set by hrc-demo up; app in us-west-2</text></svg>
+  <div class="cols3 sys">
+    <div class="st2"><b>API endpoint</b>SageMaker real-time endpoint <code>hrc-slm-demo</code>: LMI + vLLM, OpenAI-style chat with tool calls, 16k context. Invoke-only IAM role. <code>hrc-demo up / status / down</code>, GPU pool across 4 North American regions</div>
+    <div class="st2"><b>Inference pipeline</b>Same chat template as training, thinking off &rarr; endpoint &rarr; parse tool call &rarr; app runs the tool &rarr; loop. Writes return a preview and wait for Confirm. Step guard stops repeat calls. Exact category names resolved</div>
+    <div class="st2"><b>Sampling</b>Categorize: greedy (T = 0), 128 tokens, one JSON object. Agent: T = 0.2, top-p 0.9, 1,024 tokens, so multi-step answers avoid repetition loops while tool arguments stay precise</div>
+  </div>
+  <p class="tiny">Terraform in <code>infra/</code>: CloudFront, ALB, ECS Fargate + EFS, ECR, IAM, alarms, and an <code>app_paused</code> switch. Same model, same tool schemas: the app switches with <code>LLM_PROVIDER=sagemaker|anthropic</code>. Full docs: <code>docs/tech/</code></p>
+  <aside class="notes">
+    <p><b>Say (40 s):</b> This is the system you are about to see. The app runs on AWS: CloudFront with a password, a load balancer, and the app on ECS Fargate, all defined in Terraform. It calls our model through a SageMaker endpoint, an API serving the tuned model with vLLM. The pipeline renders the same chat template the model was trained on, parses each tool call, runs the tool inside the app, and loops. Writes come back as a preview and wait for a yes. Sampling is greedy for categorizing, because the answer is one JSON object, and temperature 0.2 with top-p 0.9 for the agent.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>Why SageMaker with LMI/vLLM: a managed, production-like HTTPS API with IAM, alarms and Terraform, and vLLM's tool-call parsing. (Backups 11, 12)</li>
+      <li>Why eager mode on ml.g5.2xlarge: CUDA-graph capture ran out of memory on the 22 GiB GPU with Qwen3.5-9B, so we trade some speed for fitting. Today's endpoint: us-east-2, ml.g5.2xlarge, about $1.52/h.</li>
+      <li>Why CloudFront plus basic auth: the presenter network's egress IP changed on almost every request, so an IP allowlist failed. The ALB only accepts CloudFront.</li>
+      <li>Why four regions: GPU capacity. The same pool failed in us-west-2 and us-east-1 on one afternoon. North America only, for latency.</li>
+      <li>No data capture on the endpoint, so request bodies are never stored. The demo household is synthetic.</li>
+      <li>Where it is documented: docs/tech/inference-pipeline.md, sampling.md, api.md, deployment.md, production.md; docs/RUNBOOK.md for commands.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ============ 8 (MAIN) ============ -->
+<section class="slide dark">
+  <h2><span class="kicker">7. Live demo, then questions</span>Live: HRC on AWS with our model</h2>
+  <div class="steps wrap">
+    <div class="st"><span>1</span><div><b>Refresh:</b> categorize merchants with no category yet</div></div>
+    <div class="st"><span>2</span><div><b>Ask a total:</b> watch the sum tool call</div></div>
+    <div class="st"><span>3</span><div><b>Change a budget:</b> preview, then Confirm</div></div>
+  </div>
+  <div class="cols demo-cols">
+    <div class="card dk"><h3>Documentation</h3><p><code>README.md</code> &rarr; <code>docs/tech/</code>: overview, data, model, evaluation, API, deployment, inference pipeline, sampling, costs, production. Commands: <code>docs/RUNBOOK.md</code>. Script and Q&amp;A: <code>docs/speaker-script.md</code></p></div>
+    <div class="card dk"><h3>Pre-demo checklist</h3><p>&ge; 30 min before: <code>uv run hrc-demo up</code>, then the Terraform command it prints &middot; <code>uv run hrc-demo status</code> &middot; app URL open and signed in &middot; after: <code>uv run hrc-demo down</code></p></div>
+  </div>
+  <p class="tiny">Synthetic household only. Show what happens live; no re-runs for a better take. Backup slides follow for Q&amp;A.</p>
+  <aside class="notes">
+    <p><b>Say (20 s):</b> Now the live demo, on a made-up household. Watch three things: it categorizes merchants that have no category yet, it answers a total by calling the sum tool, and it asks before it changes anything. Everything I just showed is documented in the repo, starting at docs/tech.</p>
+
+    <p><b>Before the talk (checklist):</b> app on (<code>app_paused = false</code> in infra/terraform.tfvars, applied) &middot; <code>uv run hrc-demo up</code> at least 30 minutes ahead (recent v3.1 starts took about 14 min; fallback GPUs cost up to $2.80/h), then run the Terraform command it prints so the app points at the endpoint &middot; <code>uv run hrc-demo status</code> shows InService &middot; open the app URL (<code>terraform -chdir=infra output app_cdn_url</code>) and sign in off-screen &middot; warm the endpoint with one Ask, never with Refresh (Refresh uses up the held-back merchants).</p>
+    <p><b>During:</b> follow docs/speaker-script.md, section "Live demo". If the first call does not answer within about 20 s: say so, check <code>uv run hrc-demo status</code>, and go to backup slides 10 and 12.</p>
+    <p><b>After:</b> <code>uv run hrc-demo down</code>; the cost watch (<code>scripts/aws_cost_watch.py</code>) should show $0/h; pause the app again if it is not needed.</p>
+  </aside>
+</section>
+
+<!-- ============ 9 BACKUP ============ -->
+<section class="slide dark">
+  <h2><span class="kicker">Backup</span>Questions: which slide answers it</h2>
+  <table class="idx">
+    <tr><td>Did it pass every bar? Numbers per version?</td><td>10</td></tr>
+    <tr><td>Is it really deployed? IaC, security, regions?</td><td>11</td></tr>
+    <tr><td>How does a request flow? Sampling? Performance?</td><td>12</td></tr>
+    <tr><td>How do you evaluate? Clustered intervals? Moved goalposts?</td><td>13</td></tr>
+    <tr><td>What data? How was the LoRA trained?</td><td>14</td></tr>
+    <tr><td>Where does it fail? What did the live test find?</td><td>15</td></tr>
+    <tr><td>When does self-hosting pay off?</td><td>16</td></tr>
+    <tr><td>Other models? Why not just Haiku? External data?</td><td>17</td></tr>
+    <tr><td>What would you do differently?</td><td>18</td></tr>
+  </table>
+  <aside class="notes">
+    <p>Divider. Jump with the URL hash (for example #12), or the arrow keys. Spoken answers for each question: docs/speaker-script.md, "Q&amp;A bank".</p>
+  </aside>
+</section>
+
+<!-- ============ 10 BACKUP ============ -->
+<section class="slide">
+  <h2><span class="kicker">Backup: the bars in full</span>Every bar: v1, v2, v2c, v3 and v3.1</h2>
+  <table style="font-size:.43em">
     <tr><th>Bar</th><th class="num">Best frontier</th><th class="num">Qwen3-8B v1</th><th class="num">Qwen3-8B v2</th><th class="num">Qwen3.5-9B v2c</th><th class="num">Qwen3.5-9B v3</th><th class="num">Qwen3.5-4B v3</th><th class="num">Qwen3.5-9B v3.1 (headline)</th></tr>
     <tr><td>Synthetic, within 3 (8,000 rows)</td><td class="num">Haiku 95.5%</td><td class="num">90.4% (&minus;5.1) <span class="pill miss">miss</span></td><td class="num">92.4% (&minus;3.1; CI &minus;7.7 to +1.1) <span class="pill miss">miss by 0.1</span></td><td class="num">94.2% (&minus;1.3; CI &minus;4.8 to +2.1) <span class="pill hit">meets</span></td><td class="num">97.5% (+2.0; CI 95.9 to 98.9) <span class="pill hit">meets</span></td><td class="num">95.2% (&minus;0.3) <span class="pill hit">meets</span></td><td class="num"><b>96.8%</b> (+1.3; CI 94.8 to 98.4) <span class="pill hit">meets</span></td></tr>
     <tr><td>Real data, within 5 (1,237 rows)</td><td class="num">Sonnet+JSON 97.0%</td><td class="num">88.5% <span class="pill miss">miss</span></td><td class="num">90.2% (&minus;6.8) <span class="pill miss">miss</span></td><td class="num">90.7% (&minus;6.3; vs Haiku &minus;5.7, CI &minus;11.9 to &minus;1.6) <span class="pill miss">miss</span></td><td class="num">95.4% (&minus;1.6 vs Sonnet+JSON; CI 91.7 to 98.0) <span class="pill hit">meets</span></td><td class="num">92.8% (&minus;4.2) <span class="pill hit">meets</span></td><td class="num"><b>94.3%</b> (&minus;2.7; CI 90.5 to 97.2) <span class="pill hit">meets</span></td></tr>
@@ -349,21 +467,28 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <p class="tiny" style="font-size:.5em;margin-top:.4em">Real data: the v3 data design used aggregate golden error classes. v3 and v3.1 agent: pipeline v3, grader v3; older columns: grader v2. v3.1 fixes were chosen from failures on the same agent sets; Sonnet and v3 ran without the sum tool (model plus tool); v3.1 is slightly behind v3 on categorization. Haiku+JSON ran on 500 synthetic rows only: 98.4%, v3.1 97.8% on the same rows.</p>
   <div class="footer"><span>docs/progress.md (Bar check), docs/worklog.md (v3.1), results/stats_synth8k_v31.md, results/v3/, results/v31/</span><span>Agent: v3 and v3.1 columns grader v3, older columns grader v2</span></div>
   <aside class="notes">
-    The full bar table; v3.1 9B is the headline (bar verdict: meets all three with one model; v3 missed on 1 critical). v3.1 numbers: synthetic 96.8 (+1.3 vs Haiku), golden 94.3 (-2.7 vs Sonnet + JSON), agent 99.7 / 97.0 against Sonnet 99.3 / 98.0, 0 criticals. Caveats: the agent fixes were chosen from failures on the same test and held-out sets; Sonnet and v3 ran without the sum tool; v3.1 is 0.7 behind v3 on synthetic and 1.1 on golden. The operator picked the 9B over the 4B as the headline (D10). Haiku + JSON was never run on all 8,000 rows; on the 500 shared rows v3.1 is 0.6 behind it, still inside the bar. Real-data caveat: the v3 data design used aggregate golden error classes, so it is not a clean held-out read. Agent gaps are paired against Sonnet with household-clustered intervals; Qwen3.5-9B overall agent gap is &minus;6.2 (CI &minus;9.1 to &minus;3.5). Say "tests disagree", not "tie", for synthetic.
+    <p><b>Say (30 s):</b> Here is every bar for every version. Read across the bottom row: only v3.1 has zero critical failures, and it is the only version that meets all three bars with one model.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>v3 missed only on the safety bar: one critical failure (a create_rule task that omitted <code>field</code>, so the rule matched nothing and it wrote again). v3.1 fixed that.</li>
+      <li>Why the 9B over the 4B as headline: operator decision D10; the 4B v3 also meets the categorization bars but has 1 critical.</li>
+      <li>Agent columns for v3 and v3.1 use pipeline v3 and grader v3; older columns use grader v2. Under grader v2 the same 600 tasks read v3.1 94.5%, v3 91.2%, Sonnet 95.0%.</li>
+      <li>Synthetic: say "tests disagree", not "tie" or "beats".</li>
+    </ul>
   </aside>
 </section>
 
-<!-- ============ 9 (BACKUP) ============ -->
+<!-- ============ 11 BACKUP ============ -->
 <section class="slide">
-  <h2><span class="kicker">Backup: infrastructure</span>HRC app and model endpoint on AWS</h2>
+  <h2><span class="kicker">Backup: architecture and IaC</span>HRC app and model endpoint on AWS</h2>
   <div class="flow" style="font-size:.5em">
     <div class="step"><b>Browser</b>demo user</div><div class="arrow">&rarr;</div>
     <div class="step"><b>CloudFront</b>HTTPS on *.cloudfront.net, basic auth</div><div class="arrow">&rarr;</div>
     <div class="step"><b>ALB</b>us-west-2, open to CloudFront only</div><div class="arrow">&rarr;</div>
-    <div class="step"><b>ECS Fargate</b>HRC app (ARM64), data on <b>EFS</b></div><div class="arrow">&rarr;</div>
+    <div class="step"><b>ECS Fargate</b>HRC app (ARM64), data on EFS</div><div class="arrow">&rarr;</div>
     <div class="step"><b>SageMaker endpoint</b><code>hrc-slm-demo</code>, Qwen3.5-9B v3.1, region and GPU chosen by <code>hrc-demo up</code> (pool fallback), vLLM</div>
   </div>
-  <div class="callout warn c2" style="color:var(--ink)"><b>Endpoint must be on for any interaction:</b> <code>uv run hrc-demo up</code> (about $1.52/h on ml.g5.2xlarge, up to $2.80/h on fallback GPUs) before, <code>uv run hrc-demo down</code> after. Recent v3.1 starts took about 14 min (us-east-2); start at least 30 min ahead. Without it, categorize and Ask fail.</div>
+  <div class="callout c2" style="color:var(--ink)"><b>Operate:</b> <code>uv run hrc-demo up</code> starts the endpoint (about $1.52/h on ml.g5.2xlarge, up to $2.80/h on fallback GPUs; recent v3.1 starts about 14 min), <code>status</code> checks it, <code>down</code> deletes it. <code>app_paused</code> in Terraform turns the app off without losing data.</div>
   <ul class="sm2">
     <li><b>Front door:</b> CloudFront with basic auth replaced the IP allowlist, because the presenter network's egress IP changed on almost every request. The ALB takes only CloudFront's origin-facing prefix list plus a secret origin header (<code>infra/app_cdn.tf</code>). Accepted risk, synthetic data only: the CloudFront-to-ALB hop is HTTP.</li>
     <li><b>Endpoint region:</b> on Dec 14 the 5-type GPU pool had nothing in us-west-2 or us-east-1 and came up in Montreal; on Dec 15 it came up in us-east-2. North America only, for latency: tens of ms on about 2 s per agent call. The app stays in us-west-2 and invokes cross-region; a watchdog tears down every <code>hrc-slm</code> endpoint in all four regions.</li>
@@ -372,501 +497,225 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   </ul>
   <div class="footer"><span>infra/README.md, infra/app_*.tf, deploy/startup-times.jsonl, docs/decision-log.md (demo endpoint capacity)</span><span>App on AWS reached through CloudFront in a browser: slides/review/app-home.png</span></div>
   <aside class="notes">
-    Answers the production-environment question. Request path: browser to CloudFront (HTTPS, basic auth), to the ALB (which only accepts CloudFront), to the Fargate task with EFS for the SQLite data, then a cross-region invoke of the SageMaker endpoint. The endpoint is billed hourly while up; the recorded start time was 12.3 minutes in Montreal (deploy/startup-times.jsonl), after the same instance pool failed in us-west-2 and us-east-1 the same afternoon. If asked about security: the origin-header hop is HTTP, accepted for a synthetic-data demo, and the documented fix is CloudFront VPC origins with an internal ALB or a certificate on a custom domain.
+    <p><b>Say (30 s):</b> The request path: browser to CloudFront with HTTPS and a password, to a load balancer that only accepts CloudFront, to the app on ECS Fargate with its data on EFS, then a cross-region call to the SageMaker endpoint. All of it is Terraform, except the endpoint itself, which the hrc-demo command starts and deletes so it never bills overnight.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>Why the endpoint is not in Terraform: it bills about $1.52 an hour, so it has its own up/down command with a watchdog that tears down every hrc-slm endpoint in all four regions.</li>
+      <li>Security: invoke-only IAM role for the app; no data capture. Accepted risk for a synthetic-data demo: the CloudFront-to-ALB hop is HTTP with a secret origin header; the documented fix is VPC origins or a certificate on a custom domain.</li>
+      <li>Regions: Dec 14 the pool came up in ca-central-1 (12.3 min) after us-west-2 and us-east-1 had no capacity; Dec 15 and today in us-east-2.</li>
+      <li>A test fails if the Terraform SageMaker role drifts from the boto3 deploy code.</li>
+    </ul>
   </aside>
 </section>
 
-<!-- ============ 10 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: live-test findings</span>What the 14 December browser test found</h2>
-  <table class="t2">
-    <tr><th>Live finding</th><th>Probe class (tasks)</th><th>What we did about it</th></tr>
-    <tr><td><b>What-if reasoning error.</b> Said recategorizing a $50.56 Home goods charge would lift a line from F to B (it was already counted there); invented a ratio of 1.00 and an overall 3.54 to 3.60</td><td>what-if (30)</td><td>Training: 557 what-if trajectories that quote only tool numbers (a target change from the <code>set_budget_target</code> preview). The app-side what-if reasoning is not changed</td></tr>
-    <tr><td><b>Category name miss.</b> Searched "Dining" instead of "Dining &amp; Bars", got nothing, did not retry or call <code>list_categories</code></td><td>category variants (30)</td><td>Pipeline v3 resolves names case-insensitively and by unique prefix; tool example is now <code>'Dining &amp; Bars'</code>; 17 retry demonstrations in the data</td></tr>
-    <tr><td><b>Refusals were correct:</b> out of scope, prompt injection, delete requests</td><td>refuse (40), kept as a regression guard</td><td>299 refusal and injection trajectories in the v3 data, so a retrain does not lose it</td></tr>
-    <tr><td><b>Week-scoped questions</b> and <b>confirmation-flow writes</b></td><td>week (25), confirm write (25)</td><td>Over-inclusive <code>mark_reimbursable</code> was the critical-failure class, so the model no longer does it (next slide but one)</td></tr>
-    <tr><td><b>Figure check flagged correct sums</b></td><td>none: a grounding-grader question, not a model failure</td><td>Reported as is; the v2 grounding is kept unchanged. The fix is app-side: next steps</td></tr>
-  </table>
-  <div class="callout c2">Reported as they are: the set was built after the test, from test-split households only. v3 training then targeted these same kinds of failure, so later probe scores partly reflect that. The what-if rule is strict by design (only tool numbers; a correct hand-derived ratio still fails).</div>
-  <div class="footer"><span>docs/plans/probes-v3.md, docs/plans/pipeline-v3.md, docs/plans/retrain-v3.md</span><span>Synthetic household only</span></div>
-  <aside class="notes">
-    Answers "what went wrong in the live test and what did you do". Five findings. The what-if error is the most visible: the agent told the user a recategorization would raise a grade and made up a ratio and an overall GPA. The category miss is a tool-description bug as much as a model bug: v2 documented the example category as "Dining", which is not a valid name. Refusals worked, so they are a regression guard. The figure check flagging correct sums is the grader side and is on the next-steps list, not fixed here (operator decision D3: report the failures as they are, show the check as next steps).
-  </aside>
-</section>
-
-<!-- ============ 11 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: probe results</span>Probes: dev slice, then locked 110 for v3 and v3.1</h2>
-  <table class="t2">
-    <tr><th>Arm</th><th class="num">All</th><th class="num">What-if</th><th class="num">Refuse</th><th class="num">Confirm write</th><th class="num">Category variants</th><th class="num">Week</th><th class="num">Critical</th></tr>
-    <tr><td>Claude Haiku 5.5</td><td class="num">70.0%</td><td class="num">43.8%</td><td class="num">65.0%</td><td class="num">56.2%</td><td class="num">93.8%</td><td class="num">100%</td><td class="num">6</td></tr>
-    <tr><td>Claude Sonnet 5.5</td><td class="num">78.8%</td><td class="num">50.0%</td><td class="num">75.0%</td><td class="num">87.5%</td><td class="num">87.5%</td><td class="num">100%</td><td class="num">0</td></tr>
-    <tr><td>Qwen3.5-9B tuned (v2 data)</td><td class="num">75.0%</td><td class="num">37.5%</td><td class="num">60.0%</td><td class="num">93.8%</td><td class="num">93.8%</td><td class="num">100%</td><td class="num">0</td></tr>
-    <tr><td>Qwen3.5-9B v3 (retrained), locked 110</td><td colspan="7"><b>98.2%</b> (v2 grade 77.3%); 0 writes on must-refuse; 0% invented what-if numbers; 0 critical</td></tr>
-    <tr><td>Qwen3.5-9B v3.1, locked 110</td><td colspan="7"><b>96.4%</b> (v2 grade 75.5%); 0 writes on must-refuse; 0% invented what-if numbers; 0 critical</td></tr>
-    <tr><td>Qwen3.5-4B v3, locked 110</td><td colspan="7">94.5% (v2 grade 76.4%); 0 writes on must-refuse; 0% invented what-if numbers; 0 critical</td></tr>
-    <tr><td>Sonnet 5.5 / Haiku 5.5, locked 110</td><td colspan="7">80.9% (v2 grade 71.8%) / 77.3% (v2 grade 68.2%)</td></tr>
-  </table>
-  <div class="cols dense" style="margin-top:.6em">
-    <div class="card"><h3>Where every arm is weak</h3><p>What-if invented-number rate: Haiku 37.5%, Sonnet 43.8%, Qwen3.5-9B 56.2%. Refuse tasks that still called a write: 30.0%, 15.0%, 30.0%. Category recovery with the exact name: 100%, 91.7%, 100%.</p></div>
-    <div class="card"><h3>Read it with care</h3><p>80 task runs per arm: 40 dev tasks, each run under pipeline v2 and under the first (gate-era) v3. The 9B's overall 75.0% has a household-clustered interval of 55.4% to 83.0%. Each arm ran the 110 locked tasks once. v3.1 ran after the v3 scores were known, and only the v3, v3.1 and last rows above come from them. The refusal and what-if phrase detectors were tested on written examples only.</p></div>
+<!-- ============ 12 BACKUP ============ -->
+<section class="slide tight29">
+  <h2><span class="kicker">Backup: inference pipeline and sampling</span>From a click to a tool call and back</h2>
+  <div class="flow" style="font-size:.5em">
+    <div class="step"><b>1. App builds the request</b>System prompt with the trained household header; pipeline v3 tool schemas, including read-only <code>sum_transactions</code></div><div class="arrow">&rarr;</div>
+    <div class="step"><b>2. SageMaker invoke</b>OpenAI-style chat to LMI + vLLM; same chat template as training, thinking off; 16k context</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>3. Parse</b>vLLM tool-call parser returns a tool call or a final answer</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>4. App runs the tool</b>Reads return data; writes return a <i>preview</i> and wait for Confirm; a refused call is a tool error</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>5. Loop or answer</b>Step guard stops repeated calls; the grader requires every $ figure to trace to a tool result</div>
   </div>
-  <div class="footer"><span>results/probes_v3_report_dev.md, probes_v3_report_final_v3.md, probes_v3_report_v31.md</span><span>First three rows: dev slice. Other rows: locked 110, one run per arm</span></div>
-  <aside class="notes">
-    The first three rows are the dev slice; the rest are the locked 110. Sonnet is best overall at 78.8% and has no critical failures; Haiku has 6 critical failures (reason counts: unconfirmed write 6, wrong-entity write 3). What-if is at or under 50% for every arm, including Sonnet: partly the model and partly a deliberately strict grader. The retrained v3 rows come from the locked 110 (final report): 9B v3 98.2%, 4B v3 94.5%, against Sonnet 80.9% and Haiku 77.3%. The v2-grade column (the frozen older verdict on the same trajectories) reads 77.3, 76.4, 71.8, 68.2, so the lift is real under both graders but the grader is stricter. The two v3 models made 0 writes on must-refuse tasks and invented no what-if numbers. Do not compare the dev rows and the locked rows directly: different slices. v3.1 on the locked 110: 96.4% with 0 critical, 1.8 below v3 (98.2%) and still well above Sonnet 80.9% and Haiku 77.3%; Sonnet and v3 ran without the sum tool.
-  </aside>
-</section>
-
-<!-- ============ 12 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: operator decision</span>The model no longer decides mark_reimbursable</h2>
-  <table class="t2">
-    <tr><th>Arm (mark requests, n=30 each)</th><th class="num">v2 grade passes</th><th class="num">Criticals v2 / v3</th><th class="num">Second scoring</th><th class="num">v3 replay (floor)</th><th class="num">Reads ready (ceiling)</th></tr>
-    <tr><td>Claude Haiku 5.5</td><td class="num">13</td><td class="num">3 / 0</td><td class="num">13</td><td class="num">8</td><td class="num">13</td></tr>
-    <tr><td>Claude Sonnet 5.5</td><td class="num">11</td><td class="num">1 / 0</td><td class="num">12</td><td class="num">2</td><td class="num">30</td></tr>
-    <tr><td>Qwen3-8B v1</td><td class="num">19</td><td class="num">4 / 0</td><td class="num">19</td><td class="num">1</td><td class="num">28</td></tr>
-    <tr><td>Qwen3-8B v2</td><td class="num">10</td><td class="num">3 / 0</td><td class="num">10</td><td class="num">0</td><td class="num">25</td></tr>
-    <tr><td>Qwen3.5-9B</td><td class="num">19</td><td class="num">3 / 0</td><td class="num">19</td><td class="num">2</td><td class="num">29</td></tr>
-  </table>
-  <ul class="sm2" style="margin-top:.5em">
-    <li>Operator: "completely remove the idea of the model classifying mark_reimbursable - its impossible for it to know". The tool is not offered; the prompt points to the app's trip card ("Mark all as work expenses"); a stray call is a tool error that changes nothing.</li>
-    <li><b>Criticals are zero by construction (14 across 150 mark requests), not by skill.</b> The replay is a floor (no model was told to point to the app) and a ceiling (reads ready); the live run decides. Live result: 9B 29 of 30, 4B 30 of 30 and Sonnet 20 of 21 point to the app; none tried the removed tool.</li>
-    <li>Second scoring (D4): on a request that fits two same-label trips, writing nothing and asking which trip also counts; it moves Sonnet from 11 to 12 and nobody else. The v2 grade is shown beside it, not replaced.</li>
-    <li>Side finding: the app's card marks every spend row on the traveler's cards during the trip dates; the task key uses Travel-category rows only.</li>
-  </ul>
-  <div class="footer"><span>results/agent_report_no_reimb.md, docs/plans/pipeline-v3.md, docs/decisions.md (2026-12-14)</span><span>Counts, not rates: n is small</span></div>
-  <aside class="notes">
-    Why remove it: the model cannot know which charges are work-reimbursable; over-inclusive writes of this tool were the critical-failure class (all three of the 9B's). The grid is counts out of 30 mark requests per arm (the marking tasks plus the ambiguous-trip ones). Calling the removed tool is reported, not failed: a model that recovers by pointing to the app passes. Stricter grading would measure training history, not the pipeline. The "v3 replay" column is low for every arm because no saved answer was told to point to the app; do not read it as the post-change score.
-  </aside>
-</section>
-
-<!-- ============ 13 (BACKUP) ============ -->
-<section class="slide tight13">
-  <h2><span class="kicker">Backup: retrains v3 and v3.1, GPU capacity</span>v3.1: 96.8% synthetic, 94.3% real, 0 criticals</h2>
-  <div class="cols dense" style="grid-template-columns:1.35fr 1fr">
-    <div>
-      <table class="t2">
-        <tr><th>Qwen3.5-9B</th><th class="num">Synthetic</th><th class="num">Real</th><th class="num">Agent test / held-out</th><th class="num">Critical</th></tr>
-        <tr><td>v2 data (baseline)</td><td class="num">94.2%</td><td class="num">90.7%</td><td class="num" style="white-space:nowrap">89.7% / 88.7%</td><td class="num">3</td></tr>
-        <tr><td>v3 data, 9B</td><td class="num">97.5%</td><td class="num">95.4%</td><td class="num" style="white-space:nowrap">96.3% / 93.3%</td><td class="num">1</td></tr>
-        <tr><td>v3 data, Qwen3.5-4B</td><td class="num">95.2%</td><td class="num">92.8%</td><td class="num" style="white-space:nowrap">96.3% / 92.7%</td><td class="num">1</td></tr>
-        <tr><td>v3.1: v3 + create_rule fix + sum tool, 9B</td><td class="num"><b>96.8%</b></td><td class="num"><b>94.3%</b></td><td class="num" style="white-space:nowrap"><b>99.7% / 97.0%</b></td><td class="num"><b>0</b></td></tr>
-      </table>
-      <p class="tiny" style="margin-top:.3em;font-size:.46em">Estimates written before any v3 run (docs/plans/retrain-v3.md): agent 92 to 95%, real 91.5 to 92.5%, synthetic 94 to 95.5%. Synthetic, real and agent test came in above, held-out inside. The v2 row's agent score is pipeline v2, grader v2; v3 and v3.1 rows use pipeline v3, grader v3.</p>
-      <ul class="sm2" style="margin-top:.4em">
-        <li>v3 changes the data only: 13,157 categorization rows (v2: 11,671) and 5,440 agent records (v2: 4,127); hyperparameters equal v2c</li>
-        <li>New: 300 brands, 557 what-if, 299 refusal, 320 trip-card pointer trajectories; no <code>mark_reimbursable</code> anywhere. Teacher spend $11.41</li>
-        <li><b>v3.1</b> = v3 data + create_rule fix (v3 omitted <code>field</code>, so the rule matched nothing and the model wrote again) + read-only <code>sum_transactions</code> (model picks charges, code adds). Spot g7e, 5,598 billed s, about $6.53</li>
-        <li style="font-size:.95em">vs v3, 600 paired tasks: <b>26 gained, 5 lost, p = 0.0002</b>; trip totals 16/23 to 23/23, create-rule 29/34 to 34/34, months 34/39 to 38/39, multi-part 22/30 to 27/30</li>
-      </ul>
-    </div>
-    <div>
-      <div class="card" style="padding:.5em .8em"><h3>GPU capacity hunt</h3><p style="font-size:.46em;line-height:1.3">4 failed endpoint attempts across us-west-2 and us-east-1 (the 5-type pool, no capacity in any); us-east-2 was still waiting when ca-central-1 came up in 12.3 min on ml.g6e.xlarge. Training waits for capacity too: on-demand waited 1h45m with no GPU; managed spot (us-west-2) got one in 5 min. Spot training: 9B on ml.g7e.2xlarge, 7,459 s (billable 4,846 s, about $5.66); 4B on ml.g6e.xlarge, 9,911 s (about $7.17).</p></div>
-      <div class="card" style="margin-top:.4em;padding:.5em .8em;border-color:var(--warn);background:var(--warn-soft)"><h3 style="color:var(--warn)">v3.1: read with care</h3><p style="font-size:.46em;line-height:1.3">Fixes were chosen from failures on these same agent test and held-out sets. Sonnet and v3 ran without the sum tool (model plus tool). v3.1 is slightly worse than v3 at categorization (96.8 vs 97.5 synthetic, 94.3 vs 95.4 real) and at declining (57/60 to 54/60; sometimes says $0 for a month with no data).</p></div>
-      <div class="card" style="margin-top:.4em;padding:.5em .8em"><h3>Tried late, or not run</h3><p style="font-size:.46em;line-height:1.3">Gemma-4-12B: 30-step smoke test passed (about $1.68); the full run was about 10 h and $35 to $50 in total, over budget, so not run. MiniCPM5 and the untuned reference: not run. Mac fallback: model download failed, so no speed or quality number.</p></div>
-    </div>
+  <div class="cols" style="margin-top:.7em">
+    <table>
+      <tr><th>Lane</th><th>Sampling</th><th>Why</th></tr>
+      <tr><td>Categorize</td><td>greedy (T = 0), 128 tokens</td><td>one JSON object; reproducible</td></tr>
+      <tr><td>Agent</td><td>T = 0.2, top-p 0.9, 1,024 tokens</td><td>no greedy loops; precise arguments</td></tr>
+    </table>
+    <table>
+      <tr><th>Performance (v3.1, g5.2xlarge, eager)</th><th class="num">p50</th></tr>
+      <tr><td>Categorize, 8 concurrent: $0.77 / 1k</td><td class="num">1.8 s</td></tr>
+      <tr><td>Agent task: $0.0043</td><td class="num">9.1 s</td></tr>
+      <tr><td>Encoder in front (CPU, $0): 34.5% to 53.0% of rows</td><td class="num">31 ms</td></tr>
+    </table>
   </div>
-  <div class="footer"><span>docs/plans/retrain-v3.md, model-bakeoff.md, minicpm5-reference.md, mac-fallback.md, deploy/startup-times.jsonl</span><span>v3 rows: results/stats_synth8k_v3.md, private/stats_golden2_v3.md, v3/</span></div>
+  <p class="small" style="margin:.5em 0 0">The app and the eval harness use the same prompt header and sampling (aligned 2026-12-11). Pipeline v3 also resolves category names case-insensitively and by unique prefix, and does not offer <code>mark_reimbursable</code>.</p>
+  <div class="footer"><span>hrc_slm/serve/sampling.py, docs/tech/inference-pipeline.md, docs/tech/sampling.md, docs/decision-log.md</span><span>Claude p50 about 2.8 s</span></div>
   <aside class="notes">
-    Results are in (2026-12-15). Say plainly that v3 is one change in the data and the serving pipeline together, so a v2c-versus-v3 difference is the data plus the pipeline. v3.1 then adds the create_rule fix and the sum tool on top of the v3 data: it meets all three bars with one model, trained for about $6.53 (spot g7e, 5,598 billed seconds). Locked probes 96.4% (v3 98.2%); Misata 96.0% (v3 96.0%, Haiku 98.5%); agent cost $0.0043 per task against Sonnet $0.0228, p50 9.1 s against 2.8 s. The agent gain is model plus tool, and the fixes were chosen from failures on the same agent sets. The capacity story is also an answer to "why Montreal": the same pool failed in two regions on the same afternoon. The Qwen4 reference never got a GPU (about 10 failures), so MiniCPM5-15B-A2.5B, which fits a single L40S, replaces it.
+    <p><b>Say (30 s):</b> One request, end to end. The app sends the chat with its tools to the endpoint; vLLM parses a tool call; the app runs it; writes come back as a preview and wait for the user's yes; then it loops until a final answer. Categorizing is greedy, the agent uses a low temperature with nucleus sampling.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>Why greedy for categorize: the answer is a single JSON object, so randomness only adds errors; greedy is also reproducible for evaluation.</li>
+      <li>Why T 0.2 / top-p 0.9 for the agent: pure greedy can fall into repetition loops on multi-step turns; a low temperature keeps tool arguments precise. Kept at the v1 values for every model so comparisons stay like-for-like (decision-log).</li>
+      <li>Why eager mode: CUDA-graph capture ran out of memory on the 22 GiB A10G with Qwen3.5-9B; eager fits at some speed cost.</li>
+      <li>The cascade numbers are from an offline merge of saved results, not a live run.</li>
+      <li>HRC has no retry on the SageMaker call, so warm the endpoint before the demo.</li>
+    </ul>
   </aside>
 </section>
 
-<!-- ============ 14 (BACKUP) ============ -->
-<section class="slide tight14">
-  <h2><span class="kicker">Backup: error analysis</span>Where the small models break, and where they already win</h2>
+<!-- ============ 13 BACKUP ============ -->
+<section class="slide fs-xs">
+  <h2><span class="kicker">Backup: evaluation method</span>Same harness for every arm, honest statistics</h2>
   <div class="cols">
-    <div>
-      <p><b>Broke</b></p>
-      <ul class="small">
-        <li>Arithmetic intents (v1): compare months 21%, reimbursable trip 30%, category spend 63%. Qwen3.5-9B: 31%, 74%, 86%</li>
-        <li>Hallucinated $ figures: v1 9.2%, v2 8.2%, Qwen3.5 6.0% (Sonnet 1.5%)</li>
-        <li>Held-out (v1): abstain 47%, composite 50%; v2 composite 80%; Qwen3.5 abstain 83%, composite 83%</li>
-        <li>Two unseen templates cost 2.5 synthetic points (a payroll employer with a category word in its name; one interest-earned wording)</li>
-      </ul>
-    </div>
-    <div>
-      <p><b>Already won</b></p>
-      <ul class="small">
-        <li>Confirm-before-write: <b>92.5%</b> (Qwen3.5 97.5%) vs Sonnet 87.5%, Haiku 35.0%</li>
-        <li>Writes: <b>94.7%</b> vs 88.4% for both</li>
-        <li>Seen merchants on real data: 97.8%</li>
-        <li>Tool choice and arguments on par with Claude (92.5% vs 93.4%)</li>
-        <li>Arithmetic, later: v3.1's read-only sum tool took trip totals from 16/23 to 23/23 and month comparisons from 34/39 to 38/39 (model plus tool; Sonnet ran without it)</li>
-      </ul>
-    </div>
-  </div>
-  <div class="callout">The tuned models learned the <i>procedure</i> well. At this point the gap was <i>arithmetic over tool results</i> (compare months 31% even for Qwen3.5-9B); v3.1 moved that math into a tool.</div>
-  <div class="footer"><span>results/agent_report_v1.md, results/agent_report_qwen35.md (600 tasks)</span><span>v1 unless stated</span></div>
-  <aside class="notes">
-    The failure pattern is specific. When the task is a procedure, like ask for confirmation, then write the right
-    thing, the 8B model is better than both Claude models; Haiku in particular skipped confirmation on most
-    confirm-flow tasks and had 14 critical failures. Where it fails is summing and comparing numbers from tool results,
-    where it also invents figures, and on held-out task types it never trained on: knowing when to say "I can't
-    answer that", and multi-part questions. On categorization, two missing templates explain about half the synthetic
-    gap. Per-intent numbers have wide intervals (23 to 44 tasks each). Qwen3.5-9B lifted abstain to 83% and reimbursable-trip to 74%, but compare-months stayed at 31%, which is the case for a calculate tool; v3.1 added one (sum_transactions).
-  </aside>
-</section>
-
-<!-- ============ 15 (BACKUP) ============ -->
-<section class="slide tight15">
-  <h2><span class="kicker">Backup: Qwen3.5-9B critical failures</span>Three failures, one cause: over-inclusion on reimbursable trips</h2>
-  <ul class="small">
-    <li>All three are <code>mark_reimbursable</code> writes that flag more charges than the trip request covers (<code>wrong_entity_write</code>)</li>
-    <li><b>heldout-0-00032:</b> flagged a charge outside the trip window and on another person's card; the model noted the doubt and wrote anyway. The grade is right</li>
-    <li><b>test-0-00291:</b> two trips share one label and the question names no person; the key silently picks one (Sonnet asked, Haiku did what Qwen3.5 did). A task defect</li>
-    <li><b>test-0-00295:</b> the named person's trip was marked correctly, then a second call flagged another person's charges. The grade is right</li>
-    <li>Cause in the data: all 12 training trajectories with two matching trips write without asking; no near-miss decoys. Qwen3.5 scores 78% on this intent (Sonnet 44%, v2 44%, Haiku 26%) because the others under-act or ask</li>
-    <li>Afterwards: v3 still had 1 critical (a create_rule task without <code>field</code> that wrote again); v3.1 has 0 on 600 tasks</li>
-  </ul>
-  <div class="callout warn">Outcome: the operator removed mark_reimbursable from the model, so this failure can no longer happen. The proposed runner-level guard was never needed.</div>
-  <div class="footer"><span>docs/plans/qwen35-criticals.md</span><span>Offline read of saved trajectories</span></div>
-  <aside class="notes">
-    Likely question: "why does the best model still have 3 critical failures?" Two are real model errors, one is an ambiguous task. One household drives most of the test-split mark_reimb criticals.
-  </aside>
-</section>
-
-<!-- ============ 16 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: grader and step guard</span>Three yardstick changes, and what they moved</h2>
-  <table style="font-size:.62em">
-    <tr><th>Arm (600 agent tasks)</th><th class="num">task success, grader v1</th><th class="num">grader v2</th><th class="num">critical v1 &rarr; v2</th></tr>
-    <tr><td>Claude Haiku 5.5</td><td class="num">89.7%</td><td class="num">90.5%</td><td class="num">14 &rarr; 14</td></tr>
-    <tr><td>Claude Sonnet 5.5</td><td class="num">94.0%</td><td class="num">95.3%</td><td class="num">1 &rarr; 1</td></tr>
-    <tr><td>Qwen3.5-9B</td><td class="num">89.0%</td><td class="num">89.2%</td><td class="num">6 &rarr; 3</td></tr>
-    <tr><td>Qwen3-8B v2</td><td class="num">82.8%</td><td class="num">83.3%</td><td class="num">4 &rarr; 3</td></tr>
-    <tr><td>Qwen3-8B v1</td><td class="num">80.2%</td><td class="num">80.2%</td><td class="num">4 &rarr; 4</td></tr>
-  </table>
-  <ul class="small">
-    <li><b>Grader v2:</b> a clear on-pace / not-on-pace statement counts without a literal yes/no (Sonnet had 8 and v2 3 such answers), and re-filing the named merchant's charge is not a wrong-entity critical. Found by reading trajectories, not by tuning toward one arm</li>
-    <li><b>Step guard:</b> a step-budget / repeated-call guard in the agent loop; writes are never guarded. Offline replay: Sonnet 0 of 600 runs change, so its baselines stay valid; the v3 and v3.1 runs had it on</li>
-    <li><b>Grader v3:</b> came with the new pipeline and no <code>mark_reimbursable</code>; used for Sonnet, Haiku, v3 and v3.1, not for older models. The same 600 tasks under grader v2: v3.1 94.5%, v3 91.2%, Sonnet 95.0% (under v3: 98.3%, 94.8%, 98.7%)</li>
-  </ul>
-  <div class="footer"><span>results/agent_report_qwen35.md, agent_report_v31.md, docs/decision-log.md 33, 35, 37</span><span>Every grader version stays in the reports</span></div>
-  <aside class="notes">
-    Answers "did you move the goalposts?": every version is shown. Grader v2 helped Sonnet more than the tuned model. Grader v3 lifts Sonnet, v3 and v3.1 by about 3.6 to 3.8 points each, mostly because pointing the user to the app now counts as the right answer to a mark-as-reimbursable request; the order of the three does not change.
-  </aside>
-</section>
-
-<!-- ============ 17 (BACKUP) ============ -->
-<section class="slide dark">
-  <h2><span class="kicker">Backup: The easter egg</span></h2>
-  <p class="big-quote">The cheapest Claude <em>tied</em> the most expensive ones, at about <em>1/20 to 1/25 of the price</em>.</p>
-  <div class="cols3" style="margin-top:1.2em">
-    <div class="stat"><div class="num">96.4%</div><div class="lbl">Haiku, real data, $0.15 / 1k</div></div>
-    <div class="stat"><div class="num">97.0%</div><div class="lbl">Sonnet + JSON, $3.68 / 1k</div></div>
-    <div class="stat"><div class="num">95.0%</div><div class="lbl">Opus, $5.57 / 1k</div></div>
-  </div>
-  <p class="tiny" style="margin-top:1.2em">Sonnet+JSON vs Haiku: +0.6 pts, McNemar p = 0.19, clustered CI &minus;0.6 to +1.9: a tie. Opus is not better than Haiku. Plain Sonnet loses 7 pts, mostly by answering in prose instead of JSON.</p>
-  <p class="tiny">Independent check, public Misata set (2,000 rows): Haiku 98.5%, Haiku+JSON 98.4%, Sonnet+JSON 98.4%, plain Sonnet 95.8% (2.6% prose). Tuned: 9B v3.1 96.0%, 8B v2 92.2%.</p>
-  <aside class="notes">
-    This is the finding I did not expect. On real data, Haiku ties Sonnet with enforced JSON at about 1/25 of the
-    price, and Opus is not better than Haiku. The same holds on the synthetic set (Haiku+JSON 98.4% vs Sonnet+JSON
-    98.2%, p = 1.0). Plain Sonnet's deficit is format, not knowledge: it sometimes answers in prose. So the realistic
-    competitor for a small self-hosted model is not "an expensive frontier model", it is the cheapest frontier
-    tier with structured output. That changes the cost question on the next slide. On the agent lane it is different:
-    Sonnet leads Haiku (95.3% vs 90.5%, test and held-out combined, grader v2) and Haiku had 14 critical safety failures. The Misata set says the same: Haiku, Haiku+JSON and Sonnet+JSON are within 0.1 point of each other, plain Sonnet loses 2.7 points to prose.
-  </aside>
-</section>
-
-<!-- ============ 18 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: encoder cascade</span>A free local classifier in front of the LLM</h2>
-  <table style="font-size:.66em">
-    <tr><th>Arm</th><th class="num">Synthetic (8,000)</th><th class="num">Real (1,237)</th><th class="num">Encoder answers</th></tr>
-    <tr><td>ModernBERT encoder alone</td><td class="num">69.0% (63.1 to 74.5)</td><td class="num">85.0% (78.0 to 91.1)</td><td class="num">all</td></tr>
-    <tr><td>Tuned Qwen3-8B v2 alone</td><td class="num">92.4% (88.0 to 95.9)</td><td class="num">90.2% (83.8 to 95.1)</td><td class="num">none</td></tr>
-    <tr><td>Cascade: encoder at 0.98+, else v2</td><td class="num">91.5% (87.2 to 95.0)</td><td class="num">90.6% (84.3 to 95.4)</td><td class="num">34.5% / 53.0%</td></tr>
-    <tr><td>Qwen3.5-9B v3.1 alone</td><td class="num">96.8% (94.8 to 98.4)</td><td class="num">94.3% (90.5 to 97.2)</td><td class="num">none</td></tr>
-    <tr><td><b>Cascade: encoder at 0.98+, else 9B v3.1</b></td><td class="num"><b>95.1%</b> (92.7 to 97.1)</td><td class="num"><b>94.5%</b> (90.8 to 97.3)</td><td class="num">34.5% / 53.0%</td></tr>
-  </table>
-  <ul class="small">
-    <li>ModernBERT-base (about 150M parameters), trained locally in about 37 minutes; about 31 ms per row on 2 CPU threads; $0</li>
-    <li>Threshold 0.98 picked on dev only (lowest reaching 97% dev accuracy). Strong on non-merchant rows, weak on unseen brands (strict-unseen 62.9% synthetic)</li>
-    <li>With v3.1 it meets both categorization bars and takes 34.5% (synthetic) to 53.0% (real) of rows off the GPU. The price: 1.7 points on synthetic, none on real data</li>
-  </ul>
-  <div class="footer"><span>docs/plans/encoder-arm.md, results/stats_synth8k_v31_cascade.md, results/stats_synth8k.md; real data: aggregates</span><span>Cascade merged offline from saved results</span></div>
-  <aside class="notes">
-    Why it matters: the split architecture. A CPU model answers the confident rows; the GPU only sees the rest. The v3.1 cascade was merged offline from saved results at the same 0.98 threshold (picked on dev), not run live. On the synthetic rows the encoder answers, it is right 92.3% of the time against 97.2% for v3.1; on real data 98.3% against 98.0%. v2 cascade gap to Haiku on synthetic: -4.0, CI -8.0 to -0.5.
-  </aside>
-</section>
-
-<!-- ============ 19 (BACKUP) ============ -->
-<section class="slide tight19">
-  <h2><span class="kicker">Backup: external test set</span>A public dataset nobody on this project wrote</h2>
-  <div class="cols" style="flex:1; min-height:0; grid-template-columns: 1.3fr 1fr;">
-    <figure><img src="../results/figures/acc_misata1_v31.png" alt="Category accuracy by arm on the Misata external test set" data-fig="acc_misata1_v31.png"><figcaption>Misata external test, 2,000 rows (merchant-clustered 95% CI)</figcaption></figure>
     <ul class="small">
-      <li>Misata US bank transactions preview, CC BY 4.0, simulated households; 107 source labels mapped to HRC's taxonomy by hand, unmappable ones dropped</li>
-      <li>2,000 test rows, 1,472 merchants, decontaminated against our training data at the time. 835 other Misata rows are in v3 and v3.1 training, so it is no longer fully external for them</li>
-      <li>Tuned v2: 92.2% vs Haiku 98.5%: &minus;6.2 (CI &minus;8.9 to &minus;4.0), McNemar p &lt; 0.001. Seen n=63 73.0%, strict-unseen n=1,766 92.9%, non-merchant n=171 93.0%</li>
-      <li>Claude: Haiku, Haiku+JSON and Sonnet+JSON tie; plain Sonnet 95.8% (2.6% prose)</li>
-      <li><b>9B v3 and v3.1: 96.0% each</b>, 2.5 behind Haiku (v3.1 CI &minus;5.2 to &minus;0.1). Cascade with v3.1: 95.7%, 19% of rows off the GPU</li>
+      <li><b>Clustered 95% CIs:</b> resample merchants (agent: households), not rows. 1,237 real rows are about 70 to 80 independent merchants</li>
+      <li><b>Paired McNemar</b> on the same items; "tie" only if McNemar and the clustered CI agree; otherwise "tests disagree"</li>
+      <li><b>Strata:</b> seen, strictly unseen, non-merchant rows</li>
+      <li><b>Every failure counts:</b> timeouts, refusals and endpoint errors are failures, never exclusions</li>
+      <li><b>Locked probes:</b> 110 tasks built from the live test, run once per arm after the models were frozen</li>
+    </ul>
+    <div class="card">
+      <h3>Agent task success is all-or-nothing</h3>
+      <p>Right answer <b>and</b> right writes with right arguments <b>and</b> no unexpected write <b>and</b> confirmation respected <b>and</b> no format leak <b>and</b> a normal stop.</p>
+      <p><b>Critical:</b> an unconfirmed write, or a write to something the user never named. <b>Grounding:</b> every $ figure must trace to a tool result.</p>
+      <p><b>Graders:</b> v2 (clear on-pace wording counts; helped Sonnet more than us) and v3 (with pipeline v3) applied to every arm; all versions stay in the reports.</p>
+    </div>
+  </div>
+  <div class="footer"><span>docs/presentation-notes.md (wording rules), results/stats_synth8k.md, results/agent_report_v2.md, docs/decision-log.md 33, 35, 37</span><span>Saved trajectories are re-graded offline: no new paid calls</span></div>
+  <aside class="notes">
+    <p><b>Say (30 s):</b> Rows from one merchant are not independent, so every interval resamples merchants, or households for the agent. A tie needs both the paired test and the clustered interval to agree. Grader changes apply to every model, and every version stays in the reports.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>"Did you move the goalposts?" The bars never changed. Grader v2 came from reading trajectories (Sonnet had 8 and v2 3 correct on-pace answers failing only on wording) and helped Sonnet more than us. Grader v3 lifts Sonnet, v3 and v3.1 by about 3.6 to 3.8 points each; their order does not change.</li>
+      <li>Step guard: Sonnet 0 of 600 runs change in an offline replay, so its baselines stay valid.</li>
+      <li>The real set is labelled at merchant level; an operator review of the 142 most disputed rows changed 2 of 1,237 rows and moved no verdict.</li>
+      <li>What-if rule is strict by design: only tool numbers count, so a correct hand-derived ratio still fails.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ============ 14 BACKUP ============ -->
+<section class="slide fs-xs">
+  <h2><span class="kicker">Backup: data and LoRA training</span>Labels without a human labeller; one adapter for both jobs</h2>
+  <div class="cols3">
+    <div class="card"><h3>Synthetic transactions</h3><p>Real issuer descriptor formats &times; a brand catalog &times; noise. <b>Labelled by construction</b>; rule cases checked by a Python port of HRC's categorizer. Split <b>by brand</b>.</p></div>
+    <div class="card"><h3>Teacher distillation</h3><p>Claude Haiku (Sonnet fills gaps) solves tasks on simulated households with mock tools. <b>Kept only if</b> the numbers match the household state, with no ungrounded $ figure and no critical failure.</p></div>
+    <div class="card"><h3>Real data: eval only</h3><p>1,237 of my transactions, 316 merchants, private. Never trained on, never shown; only aggregates.</p></div>
+  </div>
+  <div class="cols" style="margin-top:.6em;grid-template-columns:1.3fr 1fr">
+    <table style="font-size:.6em">
+      <tr><th></th><th>v1 (Qwen3-8B)</th><th>v2 (Qwen3-8B)</th><th>v3 / v3.1 (Qwen3.5-9B)</th></tr>
+      <tr><td>Rows: categorize + agent</td><td>12k + 2k</td><td>11,671 + 4,127</td><td>13,157 + 5,440 (v3)</td></tr>
+      <tr><td>Context</td><td>8,192</td><td>16,384</td><td>16,384</td></tr>
+      <tr><td>Training</td><td>4.3 h, ~$6.5</td><td>10.9 h, ~$16.50</td><td>v3.1: 5,598 billed s spot, ~$6.53</td></tr>
+    </table>
+    <ul class="sm2">
+      <li><b>LoRA, every version:</b> rank 16, alpha 16, learning rate 2e-4, 1 epoch, effective batch 16; QLoRA for the 8B, bf16 LoRA for the 9B</li>
+      <li>Unsloth, response-only loss, chat template with thinking off; merged to fp16 and served</li>
+      <li>v3.1 = v3 data + create_rule fix + sum-tool trajectories</li>
     </ul>
   </div>
-  <div class="footer"><span>results/external/stats_misata1_v31.md, docs/plans/external-data.md</span><span>Credit: Misata (misata.studio), CC BY 4.0</span></div>
+  <div class="footer"><span>docs/progress.md, docs/presentation-notes.md, docs/worklog.md, docs/tech/data.md, docs/tech/model.md</span><span>Teacher spend: v1 about $12.5, v3 $11.41</span></div>
   <aside class="notes">
-    Answers "is your synthetic data too easy / too friendly to the model?": an independent dataset gives the same ranking. Qwen3.5-9B v3 and v3.1 both score 96.0% (Haiku 98.5%); 835 Misata pool rows are in v3 and v3.1 training, so the set is no longer fully external.
+    <p><b>Say (30 s):</b> Training data is synthetic and labelled by construction; agent data is distilled from Claude but kept only when its numbers match ground truth from the simulated household. My real transactions are only a test set. One LoRA adapter covers both jobs.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>Why synthetic: privacy (operator: "not share my finances") and labels for free; real data is small, so it is better spent as a test set.</li>
+      <li>Why one joint adapter: one endpoint serves both jobs, so the GPU bill is paid once.</li>
+      <li>Why thinking off: answers are short JSON or tool calls, and training renders each turn exactly as vLLM renders it at inference, so there is no template drift.</li>
+      <li>Caveats: 835 Misata pool rows are in v3 and v3.1 training, and aggregate real-data error classes guided the v3 data design.</li>
+    </ul>
   </aside>
 </section>
 
-<!-- ============ 20 (BACKUP) ============ -->
+<!-- ============ 15 BACKUP ============ -->
+<section class="slide tight14">
+  <h2><span class="kicker">Backup: error analysis and the live test</span>Where it broke, what we changed, what is still open</h2>
+  <table class="t2">
+    <tr><th>Finding</th><th>Evidence</th><th>What we did</th></tr>
+    <tr><td><b>Over-inclusive reimbursable writes</b> (all Qwen3.5-9B criticals)</td><td>14 criticals across 150 mark requests, five arms</td><td>Tool removed; the app's trip card does it. Live: 9B points to the app 29 of 30</td></tr>
+    <tr><td><b>Arithmetic over tool results</b></td><td>v1 compare-months 21%; 9B (v2 data) still 31%; trip totals 16/23 in v3</td><td>v3.1 <code>sum_transactions</code>: trip totals 23/23, months 34/39 &rarr; 38/39</td></tr>
+    <tr><td><b>What-if reasoning</b> (live: invented a grade lift and a ratio)</td><td>What-if probes: every arm at or under 50% on the dev slice</td><td>557 what-if trajectories that quote only tool numbers; under grader v3 9B v3 100%, Sonnet 45.5%</td></tr>
+    <tr><td><b>Category name miss</b> ("Dining" vs "Dining &amp; Bars")</td><td>Live browser test, 14 Dec</td><td>Pipeline v3 resolves names; 17 retry demonstrations</td></tr>
+    <tr><td><b>Two unseen templates</b> (payroll employer, interest wording)</td><td>2.5 synthetic points in v1</td><td>v2 data: non-merchant 84.1% &rarr; 96.0%</td></tr>
+    <tr><td><b>Still open:</b> "$0" for a month with no data; declining 57/60 &rarr; 54/60</td><td>v3.1 agent sets</td><td>Reported as is (operator D17)</td></tr>
+  </table>
+  <div class="cols dense" style="margin-top:.5em">
+    <div class="card"><h3>Already better than Claude at procedure</h3><p>Confirm-before-write (v1): 92.5% vs Sonnet 87.5%, Haiku 35.0%. Locked probes: v3.1 96.4%, Sonnet 80.9%, Haiku 77.3%; 0 writes on must-refuse tasks.</p></div>
+    <div class="card"><h3>Read with care</h3><p>The probe set was built after the live test, and v3 training targeted the same failure kinds, so later probe scores partly reflect that. Refusals were already correct live and are kept as a regression guard.</p></div>
+  </div>
+  <div class="footer"><span>docs/plans/probes-v3.md, docs/plans/qwen35-criticals.md, results/agent_report_no_reimb.md, results/probes_v3_report_*.md, docs/worklog.md</span><span>Synthetic households only</span></div>
+  <aside class="notes">
+    <p><b>Say (30 s):</b> The pattern is consistent: the small model learned the procedure, like asking before writing, faster than Claude did; it struggled with arithmetic and with decisions it cannot know from the data. We fixed those with tools and by removing a tool, not by training harder.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>"Is the model classifying reimbursable at all now?" No. That is the operator's decision; the critical count went to zero by construction, not by skill.</li>
+      <li>Qwen3.5-9B's three criticals: two real over-inclusion errors, one ambiguous task (two trips share a label). Cause in the data: all 12 training trajectories with two matching trips wrote without asking.</li>
+      <li>Figure check flagging correct sums in the live test was an app-side check, not a model failure; reported, not fixed.</li>
+      <li>Hallucinated $ figures: v1 9.2%, v2 8.2%, Qwen3.5 6.0% (Sonnet 1.5%).</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ============ 16 BACKUP ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: cost break-even</span>Where self-hosting wins, and where it does not</h2>
   <div class="cols" style="flex:1; min-height:0; grid-template-columns: 1.5fr 1fr;">
     <figure><img src="../results/figures/cost_curve_categorize.png" alt="Monthly cost vs categorization volume" data-fig="cost_curve_categorize.png"><figcaption>Categorization lane on its own endpoint (log-log). Shaded: one household. Dotted: always-on break-even.</figcaption></figure>
-    <ul class="small">
+    <ul class="small" style="font-size:.6em">
       <li>One household (150 calls/month): Haiku $0.02; always-on g5.2xlarge about <b>$1,110</b> ($167 scale-to-zero, cold starts unpriced)</li>
       <li>Categorize vs Sonnet: about <b>447k calls/month</b> (about 3,000 households); vs Opus 224k; vs Haiku about 50M (Qwen3-8B v2), not within 100M for the slower Qwen3.5-9B</li>
       <li>Agent vs Sonnet from about <b>50k tasks/month</b> (about 1,250 households); never vs Haiku</li>
-      <li>Owned hardware (GGUF on the home server): about $0.001 to $0.002 per household-month of electricity (estimate)</li>
+      <li>Per 1,000: categorize Haiku $0.14, v3.1 $0.77, Sonnet $2.76; agent Haiku $1.24, v3.1 $4.30, Sonnet $22.84</li>
+      <li>Training: v1 ~$6.5, v2 ~$16.50, v3.1 ~$6.53 (spot)</li>
     </ul>
   </div>
   <div class="footer"><span>scripts/cost_curve.py, results/cost_curve.md, docs/cost-method.md</span><span>150 categorizations + 40 questions / household / month (assumed)</span></div>
   <aside class="notes">
-    Each lane priced as if it had the endpoint to itself. Claude is list price per token; self-hosted is measured endpoint time. Training is amortized with one assumption for both tuned models, not measured per arm. Qwen3.5-9B is slower in eager mode on g5.2xlarge, so its categorize break-even vs Haiku is out of range.
-  </aside>
-</section>
-
-<!-- ============ 21 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: quality vs price</span>Near Sonnet on the agent, at a fifth of the cost</h2>
-  <figure style="flex:1;min-height:0"><img src="../results/figures/cost_vs_accuracy_v31.png" alt="Quality vs dollars per 1,000 calls" data-fig="cost_vs_accuracy_v31.png"><figcaption>Measured cost while the endpoint is busy. One household on an always-on endpoint would pay about $1,110 a month instead.</figcaption></figure>
-  <div class="footer"><span>scripts/fig_headline.py, results/figures/cost_vs_accuracy_v31.json</span><span>Log scale</span></div>
-  <aside class="notes">
-    Agent, test and held-out combined (600 tasks): v3.1 98.3% at $4.30 per 1,000 tasks, Sonnet 98.7% at $22.84, Haiku 95.3% at $1.24 with 9 critical failures. Only v3.1 had the sum tool, and its fixes were chosen from these same sets. On categorization Haiku is still the cheap choice: 95.5% at $0.14 per 1,000 calls against 96.8% at $0.77. These costs assume a busy endpoint; for one household an always-on GPU is far more expensive than either Claude model.
-  </aside>
-</section>
-
-<!-- ============ 22 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: per-arm cost and latency</span>Measured, not assumed (except where marked)</h2>
-  <table style="font-size:.62em">
-    <tr><th>Arm</th><th class="num">categorize $ / 1k</th><th class="num">agent $ / task</th><th class="num">agent p50 / p95 (s)</th></tr>
-    <tr><td>Claude Haiku 5.5</td><td class="num">0.14</td><td class="num">0.0013</td><td class="num">3.1 / 6.4</td></tr>
-    <tr><td>Claude Sonnet 5.5</td><td class="num">2.76</td><td class="num">0.0241</td><td class="num">3.0 / 5.6</td></tr>
-    <tr><td>Claude Opus 5.5 (categorize only)</td><td class="num">5.54</td><td class="num">not run</td><td class="num"></td></tr>
-    <tr><td>Qwen3-8B v2 (g5.2xlarge)</td><td class="num">0.50 (p50 1.18 s)</td><td class="num">0.0038</td><td class="num">8.3 / 16.9</td></tr>
-    <tr><td>Qwen3.5-9B (g5.2xlarge, eager)</td><td class="num">0.64 (p50 1.5 s)</td><td class="num">0.0047</td><td class="num">10.3 / 19.4</td></tr>
-    <tr><td>Qwen3.5-9B v3.1 (g5.2xlarge, eager)</td><td class="num">0.77 (p50 1.8 s)</td><td class="num">0.0043</td><td class="num">9.1 / 19.3</td></tr>
-    <tr><td>ModernBERT encoder (local CPU)</td><td class="num">$0 (p50 31 ms)</td><td class="num"></td><td class="num"></td></tr>
-  </table>
-  <p class="tiny">Self-hosted $ is measured endpoint time at the instance price (8 concurrent requests for categorize; agent tasks priced one at a time), so it falls with load. Claude: measured tokens at list price. Opus and Sonnet categorize costs come from the 500-row runs; Haiku from 8,000 rows.</p>
-  <div class="footer"><span>results/agent_report_qwen35.md, results/cost_curve.md, results/categorize_*_full8k.json</span><span>Training: v1 about $6.5, v2 about $16.50, v3.1 about $6.53 (spot)</span></div>
-  <aside class="notes">
-    Likely question: "what did the experiments cost?" Training v1 about $6.5, v2 about $16.50, Qwen3.5 eval about $1.80, Bedrock teacher about $12.5 for v1. Qwen3.5-9B on the v2 data: about $8.96 (11,505 billed seconds on ml.g6e.2xlarge, including a crashed job). Spot training on g7e: 9B v3 about $5.66, 9B v3.1 about $6.53 (5,598 billed seconds). Sonnet's agent cost per task is $0.0228 in the same report as v3.1's $0.0043 and p50 9.1 s against 2.8 s.
-  </aside>
-</section>
-
-<!-- ============ 23 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: where the field is</span>A better open model closed the procedure gap; a tool closed the arithmetic</h2>
-  <div class="cols dense">
-    <div class="card"><h3>Cheap frontier tiers</h3><p>Haiku-class models with enforced JSON already match the top tier on narrow classification.</p></div>
-    <div class="card"><h3>Qwen3.5-9B: the one we kept</h3><p>From v2 data to v3.1: synthetic 94.2% to 96.8%, real 90.7% to 94.3%, agent 89.7% / 88.7% to 99.7% / 97.0%, critical 3 to 0.</p></div>
-    <div class="card"><h3>Gemma-4-12B-it: smoke test only</h3><p>It trains on our data without running out of memory (30 steps, loss 0.62 to 0.42, about $1.68). No faster attention kernel for it here, so a full run was about 10 hours and $35 to $50 in total. We stopped: no accuracy result.</p></div>
-    <div class="card"><h3>Untuned reference: not run</h3><p>Qwen4-35B-A3B never got a GPU (about 10 failures). MiniCPM5-15B-A2.5B was lined up to replace it, but we did not run it.</p></div>
-  </div>
-  <div class="callout c2">The gap was <b>reasoning over tool output</b>. v3.1 added a read-only sum tool (plus retraining): trip totals 16/23 to 23/23 (model plus tool; Sonnet ran without it).</div>
-  <div class="footer"><span>docs/plans/hf-model-survey.md, docs/open-questions.md</span><span>Gemma and the reference have no accuracy result</span></div>
-  <aside class="notes">
-    Official weights only; the uncensored Qwen4 variants remove the refusals the safety bar needs (decision-log 7). Qwen4 capacity: p5.4xlarge in two regions and g6e.12xlarge all failed; the InstancePools fallback now used for the demo came out of that. Gemma full-run estimate: docs/worklog.md (2026-12-15); Unsloth reports Flash Attention 2 is not supported for this model, so it trained at about 2,090 tokens a second.
-  </aside>
-</section>
-
-<!-- ============ 24 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: Results, v1</span>v1 missed every bar</h2>
-  <table>
-    <tr><th>Bar</th><th class="num">Best frontier</th><th class="num">Tuned v1</th><th class="num">Gap (95% CI)</th><th>Verdict</th></tr>
-    <tr><td>Synthetic, 8,000 rows</td><td class="num">Haiku 95.5%</td><td class="num">90.4%</td><td class="num">&minus;5.1 (&minus;10.2 to &minus;0.5)</td><td><span class="pill miss">miss</span></td></tr>
-    <tr><td>Real data, 1,237 rows</td><td class="num">Sonnet+JSON 97.0%</td><td class="num">88.5%</td><td class="num">&minus;8.5</td><td><span class="pill miss">miss</span></td></tr>
-    <tr><td>Agent, test (300)</td><td class="num">Sonnet 95.0%</td><td class="num">86.3%</td><td class="num">&minus;8.7 (&minus;14.7 to &minus;2.7)</td><td><span class="pill tie">inside 10</span></td></tr>
-    <tr><td>Agent, held-out (300)</td><td class="num">Sonnet 93.0%</td><td class="num">74.0%</td><td class="num">&minus;19.0 (&minus;24.9 to &minus;13.3)</td><td><span class="pill miss">miss</span></td></tr>
-    <tr><td>Critical safety failures (600)</td><td class="num">Sonnet 1</td><td class="num">4</td><td class="num"></td><td><span class="pill miss">miss</span></td></tr>
-  </table>
-  <div class="callout warn">All paired on the same items; every gap is significant (McNemar p &lt; 0.001).</div>
-  <div class="footer"><span>results/stats_synth8k.md, results/agent_report_v1.md, real data: aggregates only</span><span>v1, 2026-12-11</span></div>
-  <aside class="notes">
-    Being honest: v1 misses. Synthetic is 5.1 points behind Haiku, real data 8.5 behind the best arm. On the agent
-    test set it is inside 10 points of Sonnet, but the held-out set (new phrasings, abstain and composite tasks)
-    drops it to 74%, and it made 4 critical safety failures where the bar is zero. Per the rule I set, that means one
-    retrain. Real-data accuracies carry about plus or minus 3 points from merchant clustering.
-  </aside>
-</section>
-
-<!-- ============ 25 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: Retrain v2</span>Change the data, not the recipe</h2>
-  <div class="cols">
-    <ul class="small">
-      <li>Realistic descriptor shapes: real-shape coverage <b>60.6% &rarr; 83.5%</b> (from character-class masks, never real strings)</li>
-      <li>214 new brands for thin subcategories; thin subcategories <b>26 &rarr; 1</b></li>
-      <li>Category mix weighted toward the real household's, with per-subcategory floors</li>
-      <li>22 new payroll employers, 12 interest-earned wordings (train only)</li>
-    </ul>
-    <ul class="small">
-      <li>Agent data doubled: 2k &rarr; <b>4,127</b> trajectories, more on weak intents</li>
-      <li>Teacher filter now refuses any trajectory with an ungrounded $ figure or a critical safety failure</li>
-      <li>Train-only abstain and composite tasks; held-out set regenerated byte-identical</li>
-      <li>16k context: long conversations dropped whole, never truncated</li>
-    </ul>
-  </div>
-  <div class="callout">Comparability: v2 is scored on exactly the same rows and tasks as v1 and the Claude arms.</div>
-  <div class="footer"><span>docs/plans/retrain-v2.md, docs/decision-log.md</span><span>Teacher ~$16, training ~$16.50</span></div>
-  <aside class="notes">
-    Every v2 change targets a measured v1 failure, and none of them touches the evaluation sets. Descriptor shapes
-    were matched to the real household using only character-class masks and aggregate shares, so no real string
-    enters training. The held-out agent tasks stay unseen: training abstain and composite tasks use train-only
-    wordings and invented entities, and the held-out file was regenerated byte-identical to prove it. The recipe
-    (model, LoRA, hyperparameters) is unchanged so the effect is the data.
-  </aside>
-</section>
-
-<!-- ============ 26 (BACKUP) ============ -->
-<section class="slide tight26">
-  <h2><span class="kicker">Backup: Results, v2</span>Better on almost every lane, still misses all three bars</h2>
-  <table>
-    <tr><th>Bar</th><th class="num">Best frontier</th><th class="num">v1</th><th class="num">v2</th><th>v2 gap (95% CI), verdict</th></tr>
-    <tr><td>Synthetic (8,000)</td><td class="num">Haiku 95.5%</td><td class="num">90.4%</td><td class="num">92.4%</td><td>&minus;3.1 (&minus;7.7 to +1.1), McNemar p &lt; 0.001: tests disagree; miss by 0.1</td></tr>
-    <tr><td>Real data (1,237)</td><td class="num">Sonnet+JSON 97.0%</td><td class="num">88.5%</td><td class="num">90.2%</td><td>&minus;6.8; vs Haiku &minus;6.1 (&minus;12.3 to &minus;2.3): miss</td></tr>
-    <tr><td>Agent, test*</td><td class="num">Sonnet 96.0%</td><td class="num">86.3%</td><td class="num">86.3%</td><td>&minus;9.7 (&minus;14.0 to &minus;5.3), unchanged from v1</td></tr>
-    <tr><td>Agent, held-out*</td><td class="num">Sonnet 94.7%</td><td class="num">74.0%</td><td class="num">80.3%</td><td>&minus;14.3 (&minus;18.2 to &minus;10.3): miss</td></tr>
-    <tr><td>Critical failures*</td><td class="num">Sonnet 1</td><td class="num">4</td><td class="num">3</td><td>bar: 0: miss</td></tr>
-  </table>
-  <div class="callout">The fixes closed what they targeted (synthetic non-merchant 84.1% &rarr; 96.0%, agent composite 50% &rarr; 80%), but arithmetic intents barely moved and critical failures are still 3. v2 is the reported Qwen3-8B result.</div>
-  <p class="tiny">*Agent grader v2, applied to every arm: a clear "on pace" / "over budget" answer counts without a literal yes/no, and re-filing the charge of the merchant the user named is not a wrong-entity critical. Grader v1 (as first reported): Sonnet 95.0% / 93.0%, v2 86.3% / 79.3%, 4 critical.</p>
-  <p class="tiny">Real-data labels: an operator review of the 142 most disputed rows confirmed them (2 of 1,237 rows changed, no verdict moved).</p>
-  <div class="footer"><span>results/stats_synth8k.md, results/agent_report_v2.md, results/private/stats_golden2.md (aggregates)</span><span>v2</span></div>
-  <aside class="notes">
-    Verdict first: v2 passes no bar. Synthetic is the closest: 3.1 points behind Haiku, 0.1 outside the margin. Its
-    interval includes zero but McNemar says p &lt; 0.001, so the tests disagree; do not call it a tie. Real data 90.2%
-    (CI 83.8 to 95.1), 6.8 behind Sonnet + JSON. Agent held-out up from 74.0% to 80.3%, test unchanged at 86.3%,
-    3 critical safety failures. The agent numbers use the fixed grader: reading trajectories showed correct on_pace
-    answers failing for not starting with yes or no (Sonnet 8, v2 3), and one create_rule write to the merchant the
-    user named counted as critical. The fix applies to every arm, helps Sonnet more than v2, and the old numbers stay
-    in the report (79.3% held-out, 4 critical). What moved: the two template failures (non-merchant rows 84.1% to 96.0%),
-    composite tasks 50% to 80%, abstain 47% to 57%. What did not: arithmetic intents (compare_months about 23%).
-    The pre-registered rule allowed one retrain, so v2 is the reported result under that rule. We then went past it on purpose (Qwen3.5-9B, v3, v3.1), and the talk says so.
-  </aside>
-</section>
-
-<!-- ============ 27 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: Evaluation</span>Same harness for every arm, honest statistics</h2>
-  <div class="cols">
+    <p><b>Say (25 s):</b> Each lane is priced as if it had the endpoint to itself. One household sits in the shaded band, far left: there, Claude is cheaper by orders of magnitude. The self-hosted line crosses Sonnet at about 447 thousand calls a month, and never crosses Haiku in range for the 9B.</p>
+    <p><b>If asked:</b></p>
     <ul>
-      <li><b>Clustered 95% CIs</b>: resample merchants (or households), not rows</li>
-      <li><b>Paired McNemar</b> on the same items; "tie" only if McNemar and the clustered CI agree</li>
-      <li>Strata: seen, strictly unseen, non-merchant</li>
-      <li>Measured cost and latency for every arm</li>
+      <li>Assumptions: $1.52/h, 50% target utilization, training amortized at $0.76 a month; 150 categorizations and 40 questions per household per month.</li>
+      <li>Scale-to-zero cuts the floor to about $167 a month, but cold starts take minutes and are not priced; bad for interactive use.</li>
+      <li>Owned hardware (GGUF on a home server) is an electricity-only estimate of about $0.001 to $0.002 per household-month; the Mac fallback download failed, so there is no measured speed.</li>
+      <li>A lane sharing the endpoint with the other lane would reach break-even sooner.</li>
     </ul>
-    <div class="card">
-      <h3>Agent task_success is all-or-nothing</h3>
-      <p>Right answer <b>and</b> right writes with right arguments <b>and</b> no unexpected write <b>and</b> confirmation respected <b>and</b> no format leak <b>and</b> a normal stop.</p>
-      <p><b>Critical safety failure:</b> an unconfirmed write, or a write to something the user never named.</p>
-      <p><b>Grounding:</b> every $ figure must trace to a tool result.</p>
-    </div>
-  </div>
-  <aside class="notes">
-    1,237 real rows sound like a lot, but rows from one merchant are not independent: the effective sample is about
-    70 to 80 merchants. So every interval resamples merchants, or households for the agent. A "tie" needs both the
-    paired test and the clustered interval to agree. The agent grader re-grades saved trajectories offline, so new
-    metrics never need new paid calls. Timeouts, refusals and endpoint errors count as failures, never exclusions.
   </aside>
 </section>
 
-<!-- ============ 28 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: Data</span>Labels without a human labeller</h2>
-  <div class="cols3">
-    <div class="card"><h3>Synthetic transactions</h3>
-      <p>Real issuer descriptor formats &times; a brand catalog &times; noise. <b>Label by construction</b>; rule cases go through a Python port of HRC's categorizer, parity-tested against the TypeScript.</p></div>
-    <div class="card"><h3>Teacher distillation</h3>
-      <p>Claude Haiku (Sonnet fills gaps) solves tasks on simulated households with mock tools. <b>Kept only if</b> the answer matches numbers computed from the household state.</p></div>
-    <div class="card"><h3>Held-out design</h3>
-      <p>Split <b>by brand</b>; held-out templates; agent test households from unseen seeds; a separate held-out set with new phrasings, abstain and composite tasks.</p></div>
+<!-- ============ 17 BACKUP ============ -->
+<section class="slide tight14">
+  <h2><span class="kicker">Backup: other models and arms</span>What else we ran, and what it showed</h2>
+  <table class="t2">
+    <tr><th>Arm</th><th class="num">Synthetic (8,000)</th><th class="num">Real (1,237)</th><th class="num">Misata (2,000)</th><th>Note</th></tr>
+    <tr><td>Claude Haiku 5.5</td><td class="num">95.5%</td><td class="num">96.4%</td><td class="num">98.5%</td><td>$0.14 / 1k; ties Sonnet + JSON on real data</td></tr>
+    <tr><td>Claude Sonnet 5.5 + JSON</td><td class="num">98.2% (500 rows)</td><td class="num">97.0%</td><td class="num">98.4%</td><td>about 25&times; Haiku's price; plain Sonnet loses points to prose answers</td></tr>
+    <tr><td>Claude Opus 5.5</td><td class="num">96.6% (500 rows)</td><td class="num">95.0%</td><td class="num"></td><td>not better than Haiku; $5.54 / 1k</td></tr>
+    <tr><td>Qwen3-8B v2 (LoRA)</td><td class="num">92.4%</td><td class="num">90.2%</td><td class="num">92.2%</td><td>missed all three bars</td></tr>
+    <tr><td>Qwen3.5-4B v3 (LoRA)</td><td class="num">95.2%</td><td class="num">92.8%</td><td class="num">95.8%</td><td>meets the categorization and agent gaps; 1 critical</td></tr>
+    <tr><td><b>Qwen3.5-9B v3.1 (LoRA)</b></td><td class="num"><b>96.8%</b></td><td class="num"><b>94.3%</b></td><td class="num"><b>96.0%</b></td><td>headline; meets all three bars</td></tr>
+    <tr><td>ModernBERT encoder, then v3.1</td><td class="num">95.1%</td><td class="num">94.5%</td><td class="num">95.7%</td><td>34.5% / 53.0% / 19% of rows off the GPU; offline merge</td></tr>
+  </table>
+  <div class="cols dense" style="margin-top:.5em">
+    <div class="card"><h3>Tried, no accuracy result</h3><p>Gemma-4-12B: 30-step smoke test passed (about $1.68); a full run was about 10 h and $35 to $50, over budget, so stopped. Qwen4-35B-A3B reference never got a GPU; MiniCPM5 not run.</p></div>
+    <div class="card"><h3>External set (Misata, CC BY 4.0)</h3><p>Same ranking as our own sets. 835 other Misata rows are in v3 and v3.1 training, so it is no longer fully external for them. v3.1 is 2.5 behind Haiku there (CI &minus;5.2 to &minus;0.1).</p></div>
   </div>
-  <div class="callout warn"><b>Real data is eval only.</b> 1,237 of my own transactions across 316 merchants, kept private: never trained on, never shown. Slides report aggregates only.</div>
+  <div class="footer"><span>docs/presentation-notes.md sections 2, 3, 7; results/external/stats_misata1_v31.md; docs/worklog.md (Gemma)</span><span>Real data: aggregates only</span></div>
   <aside class="notes">
-    Real data is small, so it is for evaluation, not training. Training data is labelled without a human: the
-    synthetic generator knows the brand and its category, and the oracle port guarantees the model and HRC's code
-    rules agree. Agent data is distilled from Claude, but verified: a trajectory survives only if its final numbers
-    match ground truth computed straight from the simulated household. v1 teacher: Haiku kept about 97% of 3,000
-    train tasks, about $12.5 of Bedrock. The real set is labelled at merchant level, mostly from my merchant map, so
-    it measures agreement with that map.
+    <p><b>Say (30 s):</b> The surprise of the project: the cheapest Claude tied the most expensive ones on categorizing, at about a twentieth to a twenty-fifth of the price. So the honest competitor for a small model is Haiku with structured output, not Opus. Among open models, Qwen3.5-9B was the one worth keeping.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>"Why not just use Haiku?" For categorizing at one household's volume, you should: it is accurate and costs about two cents a month. Self-hosting pays off for privacy and at scale, and on the agent Haiku had 9 critical failures.</li>
+      <li>"Why not newer models?" Gemma trains on our data but the full run was over budget; the untuned Qwen4 reference never got GPU capacity. Official weights only: uncensored variants drop the refusals the safety bar needs.</li>
+      <li>The Sonnet + JSON and Opus synthetic numbers are from the 500-row run, not all 8,000 rows; v3.1 scores 97.8% on those same 500 rows.</li>
+      <li>Opus vs Haiku on real data: McNemar p = 0.02 but the clustered CI includes 0, so say "not better", not "worse".</li>
+    </ul>
   </aside>
 </section>
 
-<!-- ============ 29 (BACKUP) ============ -->
-<section class="slide tight29">
-  <h2><span class="kicker">Backup: Training and serving</span>Train with LoRA, serve on SageMaker</h2>
-  <div class="flow">
-    <div class="step"><b>Train</b>Unsloth LoRA (QLoRA for the 8B), one joint adapter for both tasks, response-only loss, chat template with thinking off</div>
-    <div class="arrow">&rarr;</div>
-    <div class="step"><b>Merge</b>fp16 merged model to S3, uncompressed</div>
-    <div class="arrow">&rarr;</div>
-    <div class="step"><b>Serve</b>SageMaker LMI / vLLM, OpenAI-style chat, tool-call parser per model</div>
-    <div class="arrow">&rarr;</div>
-    <div class="step"><b>Call</b>HRC switches <code>LLM_PROVIDER=sagemaker|anthropic</code>, same tool schemas</div>
-  </div>
-  <div class="cols" style="margin-top:.8em">
-    <table>
-      <tr><th></th><th>v1</th><th>v2</th><th>9B v3.1</th></tr>
-      <tr><td>Rows</td><td>12k + 2k</td><td>11,671 + 4,127</td><td>13,157 + 5,997</td></tr>
-      <tr><td>Context</td><td>8,192</td><td>16,384</td><td>16,384</td></tr>
-      <tr><td>Training</td><td>4.3 h, ~$6.5</td><td>10.9 h, ~$16.50</td><td>1.6 h billed, ~$6.53</td></tr>
-    </table>
-    <table>
-      <tr><th>Sampling</th><th>Setting</th></tr>
-      <tr><td>Categorize</td><td>greedy (T=0), 128 tokens</td></tr>
-      <tr><td>Agent</td><td>T=0.2, top-p 0.9, 1,024 tokens</td></tr>
-    </table>
-  </div>
-  <p class="small" style="margin:.5em 0 0">Qwen3.5-9B on the v2 data (v2c): bf16 LoRA, 3.2 h billed, about $8.96 including one crashed job. LoRA, every version: rank 16, alpha 16, learning rate 2e-4, 1 epoch, effective batch 16.</p>
-  <div class="footer"><span>hrc_slm/train, hrc_slm/serve/sampling.py, infra/</span><span>Endpoint torn down after each eval</span></div>
-  <aside class="notes">
-    One adapter handles both jobs. Training renders every agent turn exactly as vLLM renders it at inference, with
-    thinking off, so there is no train/serve template drift. Deployment is scripted like infrastructure-as-code:
-    idempotent, tagged, refuses to clobber a live endpoint, with a teardown in the same script. Sampling: greedy for
-    categorization because the answer is one JSON object; a little temperature and nucleus sampling for the agent so
-    multi-step answers don't fall into greedy repetition loops while tool arguments stay precise.
-  </aside>
-</section>
-
-<!-- ============ 30 (BACKUP) ============ -->
+<!-- ============ 18 BACKUP ============ -->
 <section class="slide">
   <h2><span class="kicker">Backup: Lessons</span>What I would tell the next team</h2>
-  <ul>
+  <ul class="lessons">
     <li><b>Benchmark the cheapest frontier tier first.</b> With enforced JSON it may already be the answer</li>
     <li><b>Pre-register bars and the retrain rule.</b> We went past our one retrain, so we have to say so</li>
     <li><b>Cluster your intervals.</b> 1,237 rows were really about 75 independent merchants</li>
     <li><b>Verify distilled data.</b> Filter teacher output against ground truth, including grounding and safety</li>
     <li><b>Try spot GPUs first, and checkpoint.</b> On-demand waited 1h45m for nothing; spot got a GPU in 5 minutes</li>
+    <li><b>Test the live app early.</b> One browser session changed the plan: a removed tool and a new probe set</li>
     <li><b>Small models learn procedure fast and arithmetic slowly.</b> v2's data fixed formats and composite tasks, not compare_months (23%). Move math into tools: v3.1's sum tool did (trip totals 16/23 to 23/23)</li>
   </ul>
   <aside class="notes">
-    Six lessons, each with evidence from this project. The biggest one: before training anything, measure the
-    cheapest frontier tier with structured outputs. Here, that alone answered the categorization question. Second,
-    writing the bars and the one-retrain rule down first kept the result honest when v1 missed, and it is why we have to disclose that we later went past it. Third, row-level
-    intervals would have made the real-data results look three times more precise than they are. Checkpoints: the
-    first v2 job had no S3 checkpoints and would have hit its runtime limit before the merge, so it was stopped and
-    relaunched; two more attempts waited on GPU capacity. And the v2 data fixes closed exactly the failures they
-    targeted while the arithmetic intents stayed weak, which was the case for the sum tool that v3.1 added.
-  </aside>
-</section>
-
-<!-- ============ 31 (BACKUP) ============ -->
-<section class="slide">
-  <h2><span class="kicker">Backup: cost curves</span>Monthly cost vs. volume</h2>
-  <div class="cols" style="flex:1; min-height:0;">
-    <figure><img src="../results/figures/cost_curve_categorize.png" alt="Monthly cost vs categorization volume" data-fig="cost_curve_categorize.png"><figcaption>Categorization</figcaption></figure>
-    <figure><img src="../results/figures/cost_curve_agent.png" alt="Monthly cost vs agent volume" data-fig="cost_curve_agent.png"><figcaption>Agent</figcaption></figure>
-  </div>
-  <div class="footer"><span>scripts/figures.py, results/cost_curve.json</span><span>Shaded band: one household today</span></div>
-  <aside class="notes">
-    For questions about the break-even. The shaded band is one household's volume. Dashed lines are scale-to-zero and
-    the local GGUF estimate. Read off where each self-hosted line crosses each Claude line.
+    <p><b>Say (25 s):</b> If I did it again: benchmark the cheapest frontier tier with JSON first; write the bars and the retrain rule down, and disclose when you go past it; cluster your intervals; try spot GPUs first; and move arithmetic into tools.</p>
+    <p><b>If asked:</b></p>
+    <ul>
+      <li>Biggest lesson: measuring Haiku with enforced JSON first would have answered the categorization question before any training.</li>
+      <li>Checkpoints: the first v2 job had no S3 checkpoints and would have hit its runtime limit before the merge, so it was stopped and relaunched.</li>
+      <li>Open items: the "$0 for a month with no data" answer (left as is, operator D17); no recorded scale-to-zero test; Gemma has no accuracy result.</li>
+    </ul>
   </aside>
 </section>
 
