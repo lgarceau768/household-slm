@@ -459,9 +459,19 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <footer class="footer"><span class="src">Jump with the URL hash, for example #14. Spoken answers: docs/speaker-script.md, Q&A bank</span></footer>
   <aside class="notes">
     <p><b>Say (5 s):</b> Happy to take questions; I have a backup slide for most of them.</p>
-    <p><b>If asked:</b></p>
+    <p><b>If asked (question theme &rarr; slide; script section in brackets):</b></p>
     <ul>
-      <li>Use the URL hash to jump (for example #14), or the arrow keys.</li>
+      <li>Use the URL hash to jump (for example #14), or the arrow keys. Full answers: docs/speaker-script.md section 4 (numbers to know cold in 4.1).</li>
+      <li><b>Pass marks, versions, "did it pass?"</b> &rarr; slide 12 (script 4.5, 4.6)</li>
+      <li><b>Failures, error analysis, "$0 for an empty month", live-test findings</b> &rarr; slide 13 (4.6)</li>
+      <li><b>Cost per task, break-even, "why not just Haiku?", project spend</b> &rarr; slide 14 (4.10, 4.12)</li>
+      <li><b>Data, labels, leakage, LoRA settings, training cost</b> &rarr; slide 15 (4.3, 4.4)</li>
+      <li><b>Graders, McNemar, clustered intervals, goalposts, retraining</b> &rarr; slide 16 (4.5)</li>
+      <li><b>"Is the synthetic data too friendly?", external Misata set</b> &rarr; slide 17 (4.4)</li>
+      <li><b>Other models, Gemma, Qwen4, encoder cascade, where the field is</b> &rarr; slide 18 (4.7)</li>
+      <li><b>Sampling, retries, step guard, latency, API and tool calls, production, IAM, auth</b> &rarr; slide 19 and talk slide 8 (4.8, 4.9)</li>
+      <li><b>Rehearsal run, the wrong answer the grader passed</b> &rarr; slide 20 (4.5)</li>
+      <li><b>Lessons, what next, "is it production-ready?", AI assistance</b> &rarr; slide 21 (4.12)</li>
     </ul>
   </aside>
 </section>
@@ -483,12 +493,13 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <footer class="footer"><span class="src">Questions: first figure grader v2 (columns 8B v1 to 9B v2 data), second grader v3 + pipeline v3 (v3, 4B, v3.1). Source: docs/progress.md</span></footer>
   <aside class="notes">
     <p><b>Say (13 s):</b> Here is every pass mark for every version. Read the bottom row: only version 3.1 has zero unsafe changes, and it is the only version that meets all three marks with one model.</p>
-    <p><b>If asked:</b></p>
+    <p><b>If asked (Q and A):</b></p>
     <ul>
-      <li>Intervals (merchant-clustered 95%): v3.1 synthetic 94.8 to 98.4, real 90.5 to 97.2. v2 synthetic gap -3.1 (interval -7.7 to +1.1) but McNemar p &lt; 0.001: missed by 0.1.</li>
-      <li>v3 missed only the safety mark: one create_rule task that omitted the field, so the rule matched nothing and it wrote again. v3.1 fixed that with data.</li>
-      <li>Why the 9B over the 4B: my decision D10; the 4B also meets the categorizing marks but had 1 unsafe change.</li>
-      <li>Under grader v2 the same 600 tasks read v3.1 94.5%, v3 91.2%, Sonnet 95.0%: the order does not change.</li>
+      <li><b>Q:</b> Does v3.1 beat Claude? <b>A:</b> No. It meets all three marks. Synthetic +1.3 vs Haiku, interval -0.8 to +4.0 but McNemar p &lt; 0.001, so the tests disagree; real data is 2.7 behind Sonnet + JSON.</li>
+      <li><b>Q:</b> What are the intervals? <b>A:</b> Merchant-clustered 95%: v3.1 synthetic 94.8 to 98.4, real 90.5 to 97.2. v2 synthetic gap -3.1 (interval -7.7 to +1.1), McNemar p &lt; 0.001: missed by 0.1.</li>
+      <li><b>Q:</b> Why did v3 miss? <b>A:</b> Only the safety mark: one create_rule call omitted the field, so the rule matched nothing and it wrote again. v3.1 fixed the data: create_rule 29 of 34 to 34 of 34.</li>
+      <li><b>Q:</b> Why the 9B over the 4B? <b>A:</b> My decision D10: the 4B also meets the categorizing marks but had 1 unsafe change.</li>
+      <li><b>Q:</b> Do the grader versions change the order? <b>A:</b> No. Under grader v2 the same 600 tasks read v3.1 94.5%, v3 91.2%, Sonnet 95.0%.</li>
     </ul>
   </aside>
 </section>
@@ -510,12 +521,13 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <footer class="footer"><span class="src">Locked probe set (110 tasks built from the live test): v3.1 96.4%, Sonnet 80.9%, Haiku 77.3%. Sources: docs/worklog.md, results/probes_v3_report_*.md</span></footer>
   <aside class="notes">
     <p><b>Say (17 s):</b> The pattern is consistent: the small model learned procedure, like asking before writing, quickly. It struggled with arithmetic and with decisions it cannot know from the data. We fixed those with a tool, and by removing a tool, not by training harder.</p>
-    <p><b>If asked:</b></p>
+    <p><b>If asked (Q and A):</b></p>
     <ul>
-      <li>The probe set was built after the live test, and v3 training targeted the same failure kinds, so later probe scores partly reflect that.</li>
-      <li>Qwen3.5-9B (v2 data) had three unsafe changes, all over-inclusive reimbursable writes; one task was ambiguous (two trips share a label).</li>
-      <li>The live figure check flagging correct sums was an app-side check, not a model failure; reported, not fixed.</li>
-      <li>Invented dollar figures: v1 9.2%, v2 8.2%, Qwen3.5 (v2 data) 6.0% of answers (Sonnet 1.5%).</li>
+      <li><b>Q:</b> Where does v3.1 still fail? <b>A:</b> Declining "no data" questions (54 of 60, v3 57 of 60), sometimes "$0" for an empty month (reported, my decision D17); real data 2.7 behind the best Claude.</li>
+      <li><b>Q:</b> Are the probe scores clean? <b>A:</b> Partly not: the probe set was built after the live test, and v3 training targeted the same failure kinds. Locked 110: v3.1 96.4%, Sonnet 80.9%.</li>
+      <li><b>Q:</b> Were the reimbursable unsafe changes skill or design? <b>A:</b> Design: the tool is gone, so they are zero by construction. Qwen3.5 on v2 data had three, all over-eager marking; one task was ambiguous (two trips share a label).</li>
+      <li><b>Q:</b> Is the figure check a model failure? <b>A:</b> No, it is an app-side check; it flagged correct sums the model computed itself. Reported, not fixed.</li>
+      <li><b>Q:</b> How often did it invent dollar figures? <b>A:</b> v1 9.2%, v2 8.2%, Qwen3.5 on v2 data 6.0% of answers (Sonnet 1.5%); v3.1 0.7% under grader v3.</li>
     </ul>
   </aside>
 </section>
@@ -541,12 +553,13 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <footer class="footer"><span class="src">* GPU time while busy, ml.g5.2xlarge at $1.52/h. Claude: list price. Sources: results/cost_curve.md, results/agent_report_v31.md</span></footer>
   <aside class="notes">
     <p><b>Say (18 s):</b> Each job is priced as if it had the endpoint to itself. One household sits far left: there, Claude is cheaper by orders of magnitude. The self-hosted line crosses Sonnet at about 447 thousand categorizations a month, and never crosses Haiku in range for the 9B.</p>
-    <p><b>If asked:</b></p>
+    <p><b>If asked (Q and A):</b></p>
     <ul>
-      <li>Assumptions: $1.52 an hour, 50% target utilization, training amortized at $0.76 a month, 150 categorizations and 40 questions per household per month.</li>
-      <li>One household: Haiku about $0.02 a month; always-on GPU about $1,110; scale-to-zero about $167 but with cold starts of minutes (not priced).</li>
-      <li>Speed: v3.1 categorize median 1.8 s (8 concurrent calls); questions median 9.1 s per task vs Sonnet about 2.9 s.</li>
-      <li>Training spend: v1 about $6.5, v2 about $16.50, v3.1 about $6.53 (spot). Teacher spend: v1 about $12.5, v3 $11.41.</li>
+      <li><b>Q:</b> What are the assumptions? <b>A:</b> $1.52 an hour, 50% target utilization, training amortized at $0.76 a month, 150 categorizations and 40 questions per household per month.</li>
+      <li><b>Q:</b> What does one household cost? <b>A:</b> Haiku about $0.02 a month; always-on GPU about $1,110; scale-to-zero about $167 but with cold starts of minutes (not priced).</li>
+      <li><b>Q:</b> How fast is it? <b>A:</b> v3.1 categorize median 1.8 s (8 concurrent calls); questions median 9.1 s per task vs Sonnet 2.8 s. Eager mode, because CUDA-graph capture ran out of memory on 24 GB.</li>
+      <li><b>Q:</b> Is the curve for v3.1? <b>A:</b> It used the earlier Qwen3.5-9B speed (1.52 s) and was not rerun; the always-on line is a flat $1,110, so the Sonnet crossover depends on GPU price, not speed.</li>
+      <li><b>Q:</b> What did training and the teacher cost? <b>A:</b> Training v1 about $6.5, v2 about $16.50, v3.1 about $6.53 (spot). Teacher v1 about $12.5, v2 $16.1, v3 $11.41. Project total about $165 as of 15 Dec, before v3.1.</li>
     </ul>
   </aside>
 </section>
@@ -570,12 +583,13 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <footer class="footer"><span class="src">LoRA every version: rank 16, alpha 16, lr 2e-4, 1 epoch, batch 16 (QLoRA for 8B, bf16 for 9B). Sources: docs/tech/data.md, docs/tech/model.md</span></footer>
   <aside class="notes">
     <p><b>Say (15 s):</b> Training data is made up and labelled by construction. Question examples come from Claude, kept only when the numbers match the simulated household. My real transactions are only a test set. One LoRA adapter covers both jobs.</p>
-    <p><b>If asked:</b></p>
+    <p><b>If asked (Q and A):</b></p>
     <ul>
-      <li>Unsloth, response-only loss, chat template with thinking off; merged to fp16 and served. Checkpoint chosen on dev loss.</li>
-      <li>Rule cases are checked by a Python port of the app's own deterministic categorizer.</li>
-      <li>Caveats: 835 Misata rows are in v3 and v3.1 training, and aggregate real-data error classes guided the v3 data design.</li>
-      <li>v1 dropped 135 training texts at 8,192 tokens, mostly long top-merchant answers; context went to 16,384 from v2.</li>
+      <li><b>Q:</b> How was the LoRA trained? <b>A:</b> Unsloth on SageMaker, rank 16, alpha 16, lr 2e-4, 1 epoch, batch 16, response-only loss, thinking off; merged and served. Checkpoint on dev loss. No rank or epoch sweep was run.</li>
+      <li><b>Q:</b> Why bf16 for the 9B? <b>A:</b> Unsloth advises against QLoRA for Qwen3.5 (quantization error); the 8B ran QLoRA on a 24 GB GPU.</li>
+      <li><b>Q:</b> How are labels made without a person? <b>A:</b> The generator knows the brand, so labels are true by construction; rule cases are checked by a Python port of the app's own categorizer. Question examples are Claude runs kept only when every number matches.</li>
+      <li><b>Q:</b> How do you prevent leakage? <b>A:</b> Split by brand (SHA-256 bucket), disjoint household seeds per split, decontamination checks. Caveats: 835 Misata rows are in v3 and v3.1 training, and aggregate real-data error classes guided the v3 data design.</li>
+      <li><b>Q:</b> Why did context go to 16,384? <b>A:</b> v1 dropped 135 training texts at 8,192 tokens, mostly long top-merchant answers, and one 8,293-token prompt broke the serving batch.</li>
     </ul>
   </aside>
 </section>
@@ -595,12 +609,14 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <footer class="footer"><span class="src">Every grader version stays in the reports. Sources: docs/decision-log.md (33, 35, 37), results/agent_report_v2.md, docs/presentation-notes.md</span></footer>
   <aside class="notes">
     <p><b>Say (14 s):</b> The pass marks never moved. Every grader change was applied to every model, Claude included, and every version stays in the reports. A tie needs both the paired test and the clustered interval to agree.</p>
-    <p><b>If asked:</b></p>
+    <p><b>If asked (Q and A):</b></p>
     <ul>
-      <li>Grader v2 came from reading trajectories: Sonnet had 8 and our v2 had 3 correct on-pace answers failing only on wording. First reported (grader v1): Sonnet 95.0 / 93.0.</li>
-      <li>The step guard changed 0 of 600 saved Sonnet runs in an offline replay, so its baselines stay valid.</li>
-      <li>The real set's 142 most disputed rows were re-reviewed: 2 of 1,237 labels changed and no verdict moved.</li>
-      <li>What-if rule is strict by design: only tool numbers count, so a correct hand-derived ratio still fails.</li>
+      <li><b>Q:</b> Did you move the goalposts? <b>A:</b> No: the pass marks never moved, every grader change hit every model, and every version stays in the reports. Grader v2 helped Sonnet more than us.</li>
+      <li><b>Q:</b> Where did grader v2 come from? <b>A:</b> Reading runs: Sonnet had 8 and our v2 had 3 correct on-pace answers failing only on wording. First reported (grader v1): Sonnet 95.0 / 93.0.</li>
+      <li><b>Q:</b> Does the step guard bias the baselines? <b>A:</b> No: it changed 0 of 600 saved Sonnet runs in an offline replay.</li>
+      <li><b>Q:</b> Were the real labels checked? <b>A:</b> The 142 most disputed rows were re-reviewed: 2 of 1,237 labels changed and no verdict moved.</li>
+      <li><b>Q:</b> Why is the what-if rule so strict? <b>A:</b> By design: only tool numbers count, so a correct hand-derived ratio still fails.</li>
+      <li><b>Q:</b> Was it a one-shot test? <b>A:</b> No. One retrain was planned, several were done, and the last fixes came from failures on these same question sets.</li>
     </ul>
   </aside>
 </section>
@@ -628,11 +644,12 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <footer class="footer"><span class="src">Misata: public transactions set, 1,472 merchants, CC BY 4.0. Sources: results/external/stats_misata1_v31.md, docs/presentation-notes.md</span></footer>
   <aside class="notes">
     <p><b>Say (13 s):</b> A public external set gives the same ranking as our own: version 3.1 is 96.0 percent against Haiku's 98.5. One caveat: other rows from that source are in the newer training data.</p>
-    <p><b>If asked:</b></p>
+    <p><b>If asked (Q and A):</b></p>
     <ul>
-      <li>v3.1 vs Haiku on Misata: -2.5 points, clustered interval -5.2 to -0.1: a real gap.</li>
-      <li>Plain Sonnet loses points to answers written as prose instead of the JSON object (2.6% invalid).</li>
-      <li>The cascade on Misata sends 19% of rows to the encoder.</li>
+      <li><b>Q:</b> Is v3.1 close to Claude on Misata? <b>A:</b> 96.0% vs Haiku 98.5%: -2.5 points, clustered interval -5.2 to -0.1, a real gap. Same ranking as our own sets.</li>
+      <li><b>Q:</b> Is Misata still external? <b>A:</b> Not fully: 835 other Misata rows are in v3 and v3.1 training.</li>
+      <li><b>Q:</b> Why is plain Sonnet lower? <b>A:</b> Answers written as prose instead of the JSON object (2.6% invalid).</li>
+      <li><b>Q:</b> What does the cascade do on Misata? <b>A:</b> It sends 19% of rows to the encoder and scores 95.7%.</li>
     </ul>
   </aside>
 </section>
@@ -654,12 +671,13 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <footer class="footer"><span class="src">Sources: docs/presentation-notes.md sections 2, 3, 7; docs/worklog.md (Gemma); docs/decision-log.md 40-45 (Qwen4)</span></footer>
   <aside class="notes">
     <p><b>Say (16 s):</b> The surprise of the project: the cheapest Claude tied the most expensive ones on categorizing. So the honest competitor for a small model is Haiku with structured output, not Opus. Among open models, Qwen3.5-9B was the one worth keeping.</p>
-    <p><b>If asked:</b></p>
+    <p><b>If asked (Q and A):</b></p>
     <ul>
-      <li>Real data: Haiku 96.4%, Sonnet + JSON 97.0% (tie with Haiku, p = 0.19), Opus 95.0% (not better than Haiku; say "not better", not "worse").</li>
-      <li>Gemma: 30 steps on the longest conversations, no out-of-memory, loss 0.62 to 0.42; a full run was about 10 hours and $35 to $50 in total, so we stopped. No accuracy number.</li>
-      <li>Qwen4: official weights only; capacity failures on ml.p5.4xlarge in us-west-2 and us-east-1 and on g6e.12xlarge.</li>
-      <li>Why not just use Haiku? For categorizing at one household's volume, you should. Self-hosting wins on privacy and at scale; on the question sets Haiku had 9 unsafe changes.</li>
+      <li><b>Q:</b> Is Opus better at categorizing? <b>A:</b> No. Real data: Haiku 96.4%, Sonnet + JSON 97.0% (tie with Haiku, p = 0.19), Opus 95.0%. Say "not better", not "worse".</li>
+      <li><b>Q:</b> What happened with Gemma? <b>A:</b> 30 steps on the longest conversations, no out-of-memory, loss 0.62 to 0.42, about $1.68; a full run was about 10 hours and $35 to $50 in total, so we stopped. No accuracy number.</li>
+      <li><b>Q:</b> And Qwen4? <b>A:</b> Official weights only; capacity failures on ml.p5.4xlarge in us-west-2 and us-east-1 and on g6e.12xlarge. Its replacement, MiniCPM5, was not run.</li>
+      <li><b>Q:</b> Why not just use Haiku? <b>A:</b> For categorizing at one household's volume, you should. Self-hosting wins on privacy and at scale; on the question sets Haiku had 9 unsafe changes.</li>
+      <li><b>Q:</b> Does the cascade run live? <b>A:</b> No: 95.1% synthetic and 94.5% real were merged offline from saved results; cascade latency is not measured.</li>
     </ul>
   </aside>
 </section>
@@ -681,12 +699,14 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <footer class="footer"><span class="src">Retries and context guard: Python client. Step guard: eval agent loop. Sources: docs/tech/inference-pipeline.md, docs/tech/sampling.md</span></footer>
   <aside class="notes">
     <p><b>Say (18 s):</b> One request, end to end: the app sends the chat and its tools to the endpoint, vLLM parses a tool call, the app runs it, and writes come back as a preview that waits for a yes. Failures are bounded and counted, never hidden.</p>
-    <p><b>If asked:</b></p>
+    <p><b>If asked (Q and A):</b></p>
     <ul>
-      <li>Logs never contain message text, tool arguments or answers, because they carry household data (tested).</li>
-      <li>No best-of-n, self-consistency or constrained decoding for the tuned model: the point is what it does on its own.</li>
-      <li>The app's TypeScript loop does not have the step guard yet, and HRC has no retry on the SageMaker call.</li>
-      <li>Eager mode on ml.g5.2xlarge: CUDA-graph capture ran out of memory on the 24 GB GPU.</li>
+      <li><b>Q:</b> What sampling, and why? <b>A:</b> Categorize greedy, 128 tokens (one exact label, reproducible). Questions 0.2 / top-p 0.9, 1,024 tokens: exact tool arguments without greedy repetition loops.</li>
+      <li><b>Q:</b> Do logs contain household data? <b>A:</b> No: logs never contain message text, tool arguments or answers (tested).</li>
+      <li><b>Q:</b> Any best-of-n or constrained decoding? <b>A:</b> No best-of-n, self-consistency or constrained decoding for the tuned model: the point is what it does on its own.</li>
+      <li><b>Q:</b> Does the app have the same safeguards? <b>A:</b> Not all: the app's TypeScript loop does not have the step guard yet, and HRC has no retry on the SageMaker call.</li>
+      <li><b>Q:</b> Why eager mode, and what was not optimized? <b>A:</b> CUDA-graph capture ran out of memory on the 24 GB GPU. Not measured: throughput, batch tuning, quantization, speculative decoding, prefix-cache reuse.</li>
+      <li><b>Q:</b> Why repair the weekly check-in JSON? <b>A:</b> Shape only (a stray backtick or missing brace) on an unevaluated, unscored output; the evaluated lanes stay strict, no repair, no retry.</li>
     </ul>
   </aside>
 </section>
@@ -706,12 +726,13 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <footer class="footer"><span class="src">Synthetic household (seed 200006). Time and cost: all 9 items summed per model. Categorize scored at category level. Source: results/demo/demo_20261220T103600.json</span></footer>
   <aside class="notes">
     <p><b>Say (18 s):</b> In today's rehearsal, on five rows and four questions, our model got all five categories and passed all four questions, but one of those passes is wrong: the grader accepted rent as the biggest merchant when it was a camera store. I report it as wrong.</p>
-    <p><b>If asked:</b></p>
+    <p><b>If asked (Q and A):</b></p>
     <ul>
-      <li>Haiku missed the budget change (it asked for confirmation on a task that expected the write) and a "no data" question.</li>
-      <li>Sonnet's categorize miss: a trading-card store filed under Entertainment instead of Shopping.</li>
-      <li>Ours called a body shop "Car payment" instead of "Maintenance": right category, wrong subcategory.</li>
-      <li>Small sample: 5 rows and 4 questions. It is a rehearsal, not an evaluation.</li>
+      <li><b>Q:</b> What did Haiku miss? <b>A:</b> The budget change (it asked for confirmation on a task that expected the write) and a "no data" question.</li>
+      <li><b>Q:</b> What did Sonnet miss? <b>A:</b> A trading-card store filed under Entertainment instead of Shopping.</li>
+      <li><b>Q:</b> What did ours get wrong? <b>A:</b> A body shop as "Car payment" instead of "Maintenance": right category, wrong subcategory. And the biggest-merchant answer, which the grader passed.</li>
+      <li><b>Q:</b> Why did the grader pass it? <b>A:</b> The text check passes if the expected merchant's name appears anywhere in the answer; ours listed Adorama third. It applies to every arm; I have not re-checked the 32 top-merchant passes.</li>
+      <li><b>Q:</b> Does this rehearsal prove anything? <b>A:</b> No: 5 rows and 4 questions. It is a rehearsal, not an evaluation.</li>
     </ul>
   </aside>
 </section>
@@ -731,11 +752,13 @@ body.show-notes .slide.active .notes::before { content: "Presenter notes"; displ
   <footer class="footer"><span class="src">Open items: "$0 for a month with no data", no recorded scale-to-zero test, no Gemma accuracy. Source: docs/presentation-notes.md</span></footer>
   <aside class="notes">
     <p><b>Say (16 s):</b> If I did it again: benchmark the cheapest frontier tier with JSON first; write the retrain rule down and disclose it when you go past it; try spot GPUs first; test the live app early; and move arithmetic into tools.</p>
-    <p><b>If asked:</b></p>
+    <p><b>If asked (Q and A):</b></p>
     <ul>
-      <li>Biggest lesson: measuring Haiku with enforced JSON first would have answered the categorizing question before any training.</li>
-      <li>Cluster your intervals: 1,237 rows were really about 75 independent merchants.</li>
-      <li>Checkpoints: the first v2 job had no S3 checkpoints and would have hit its time limit before the merge, so it was stopped and relaunched.</li>
+      <li><b>Q:</b> What is the biggest lesson? <b>A:</b> Measuring Haiku with enforced JSON first would have answered the categorizing question before any training.</li>
+      <li><b>Q:</b> What about statistics? <b>A:</b> Cluster your intervals: 1,237 rows were really about 75 independent merchants.</li>
+      <li><b>Q:</b> Why checkpoints? <b>A:</b> The first v2 job had no S3 checkpoints and would have hit its time limit before the merge, so it was stopped and relaunched (about $4.40 lost).</li>
+      <li><b>Q:</b> Is it production-ready? <b>A:</b> Production-like, not ready: one instance, alarms with no notification target, no step guard or retry in the app, "$0" behaviour, unevaluated check-in.</li>
+      <li><b>Q:</b> How much was AI-assisted? <b>A:</b> Claude Code wrote much of the code and docs under my direction; I made the decisions in docs/decisions.md and ran every live and paid step.</li>
     </ul>
   </aside>
 </section>
