@@ -1,6 +1,6 @@
 # API
 
-The tuned model is served behind a SageMaker real-time endpoint with an **OpenAI chat-completions** body. Callers sign
+The tuned model (Qwen3.5-9B v3.1) is served behind a SageMaker real-time endpoint with an **OpenAI chat-completions** body. Callers sign
 with SigV4 through `InvokeEndpoint` (`sagemaker-runtime`); there is no public HTTP URL. The Python client is
 `hrc_slm/serve/client.py` (`SageMakerChatClient`); HRC's TypeScript provider sends the same body
 ([../hrc-integration.md](../hrc-integration.md)). The full request path is in [inference-pipeline.md](inference-pipeline.md).
@@ -64,7 +64,7 @@ Request (low temperature with nucleus sampling, 1,024 tokens, the 10 tools, `too
 }
 ```
 
-A tool-call turn comes back as OpenAI `tool_calls` (vLLM's `hermes` parser):
+A tool-call turn comes back as OpenAI `tool_calls` (vLLM's tool parser: `qwen3_coder` for the current Qwen3.5-9B, `hermes` for the old Qwen3-8B):
 
 ```json
 {"choices": [{"finish_reason": "tool_calls",
@@ -142,13 +142,13 @@ OpenAI chat-completions body as above, whichever transport carries it.
 
 Why those values, and what is not used (no n > 1, best-of, retries, grammar decoding): [sampling.md](sampling.md).
 
-**Tools.** Under pipeline v2 the app offers 10 tools; under pipeline v3 it offers 9: `mark_reimbursable` is not a model tool, the system prompt tells the
+**Tools.** Under pipeline v2 the app offers 10 tools; pipeline v3 offers 9 and v3.1 adds `sum_transactions` (ids in, `{count, total, missing_ids, items}` out, read-only, 10 tools again): `mark_reimbursable` is not a model tool, the system prompt tells the
 model the app's trip card ("Mark all as work expenses") does it, and a stray call returns an error saying nothing changed ([pipeline-v3.md](pipeline-v3.md)).
 The v3 prompt and tool list must only be used with a model that was trained and evaluated under v3 (`docs/plans/no-reimb-tool-hrc.patch` is not applied to HRC yet).
 The route behind `mark_reimbursable` (`POST /transactions/reimbursable`) stays in the app for the trip card.
 
-**Tool-call format by model.** The Qwen3 family emits Hermes JSON blocks (vLLM `hermes` parser); Qwen3.5 emits XML (`<tool_call><function=NAME><parameter=KEY>VALUE</parameter></function></tool_call>`, vLLM
-`qwen3_coder` parser, `OPTION_TOOL_CALL_PARSER=qwen3_coder` in `deploy/records/hrc-slm-demo-ca-central-1.json`). In both cases the caller sees OpenAI `tool_calls`, so the
+**Tool-call format by model.** The current model, Qwen3.5-9B v3.1, emits XML; the old Qwen3-8B (v1, v2) emitted Hermes JSON blocks (vLLM `hermes` parser). Qwen3.5 XML is (`<tool_call><function=NAME><parameter=KEY>VALUE</parameter></function></tool_call>`, vLLM
+`qwen3_coder` parser, `OPTION_TOOL_CALL_PARSER=qwen3_coder` in `deploy/records/hrc-slm-demo.json`). In both cases the caller sees OpenAI `tool_calls`, so the
 HRC loop is model-independent. Caller loop: execute each tool call, append `{"role": "tool", "tool_call_id", "content"}`, call again; stop on a reply without tool calls or after 8 model calls.
 Write tools never execute in HRC: they return `{needs_confirmation, preview, action}` and the UI shows a Confirm button that calls the existing route.
 

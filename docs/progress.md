@@ -113,9 +113,24 @@ Qwen3.5-9B v3 and 4B v3 (v3 data + pipeline v3, 2026-12-15; headline: 9B v3):
 
 Caveats: the v3 data design used aggregate golden error classes, so the golden number is not a clean held-out read; 835 Misata pool rows are in the v3 training data, so the external set is not clean either (9B v3 96.0%, 4B v3 95.8%, Haiku 98.5%, v2 92.2%). v3 is one change in data and serving pipeline together.
 
-## 2026-12-15 (v3.1, agent headline)
+## 2026-12-15 (v3.1: sum tool and create_rule data)
 
-- Qwen3.5-9B v3.1 (`hrc-slm-qwen35-9b-v31s`: `create_rule` fix plus `sum_transactions`), pipeline v3, **grader v3**: agent test 99.7%, held-out 97.0%, 0 critical (v3: 96.3 / 93.3, 1 critical; Sonnet 99.3 / 98.0, 0; Haiku 95.7 / 95.0, 9). Source: [`results/agent_report_v31_grader_v3.md`](../results/agent_report_v31_grader_v3.md), regenerated offline from the committed raw runs in `results/v31/` (`scripts/report_agent.py --grader v3`). Pooled over 600 tasks: 98.3% (Sonnet 98.7%). `results/agent_report_v31.md` is the same runs under grader v2: 94.5% pooled.
+What changed from v3 (Qwen3.5-9B, same hyperparameters, `configs/qwen35-9b-v3.yaml`; the only differences are data and one tool):
+
+- **Sum tool.** `sum_transactions(ids)` is a read-only tool in pipeline v3 (`schema.SUM_TOOL`, simulator `sum_result`, grader v3 treats it as a read). The v3 models added long lists of amounts themselves and failed multi-step arithmetic (reimb_trip 16/23, compare_months 34/39, composite 22/30). Pipeline v2 is unchanged.
+- **create_rule data.** The last critical failure of v3 was a `create_rule` call without `field`, so the pattern missed the raw bank text and the model wrote twice. 163 of 236 legacy create_rule trajectories were dropped and 320 new ones were generated deterministically (`scripts/make_create_rule_v31.py`, `field="merchant"`, no call after an executed rule); sum trajectories added by `scripts/make_sum_v31.py`. Counts and decontamination checks: [plans/retrain-v31.md](plans/retrain-v31.md).
+- Model `hrc-slm-qwen35-9b-v31s`: managed spot `ml.g7e`, 5,598 billable s, about $6.53.
+
+Results (all numbers from `results/`):
+
+- **Agent, grader v3**, pipeline v3, test / held-out: **99.7% / 97.0%, 0 critical** (v3 96.3 / 93.3 with 1 critical; Sonnet 99.3 / 98.0, 0; Haiku 95.7 / 95.0, 9). Pooled 98.3% (Sonnet 98.7%). Paired against v3 on 600 tasks: 26 gained, 5 lost (exact McNemar p = 0.0002). Source: [`results/agent_report_v31_grader_v3.md`](../results/agent_report_v31_grader_v3.md), regenerated offline from the committed raw runs in `results/v31/` (`scripts/report_agent.py --grader v3`; the v3, Sonnet and Haiku raw runs stay local in `results/v3/`). `results/agent_report_v31.md` is the same v3.1 runs under grader v2: 94.5% pooled (96.7 test, 92.3 held-out, 0 critical).
+- Intents that moved (v3 to v3.1): reimb_trip 16/23 to 23/23, create_rule 29/34 to 34/34, compare_months 34/39 to 38/39, composite 22/30 to 27/30; abstain went 57/60 to 54/60.
+- Locked probes (110): 96.4%, 0 critical (v3 98.2%, Sonnet 80.9%); [`results/probes_v3_report_v31.md`](../results/probes_v3_report_v31.md).
+- Categorization: synthetic 8k 96.8% (v3 97.5, Haiku 95.5; [`results/stats_synth8k_v31.md`](../results/stats_synth8k_v31.md)); real 1,237 rows 94.3% (v3 95.4, Haiku 96.4, Sonnet + JSON 97.0; aggregates only, not published); Misata 2,000 rows 96.0% (v3 96.0, Haiku 98.5; [`results/external/stats_misata1_v31.md`](../results/external/stats_misata1_v31.md)).
+- Encoder cascade with v3.1 (merged offline from saved results, threshold 0.98): 95.1% synthetic, 94.5% real, 34.5% and 53.0% of rows answered by the encoder ([`results/stats_synth8k_v31_cascade.md`](../results/stats_synth8k_v31_cascade.md)).
+- Cost: agent about $4.30 per 1,000 tasks on `ml.g5.2xlarge` while busy (Sonnet $22.84, Haiku $1.24); evaluation endpoint about $1.5 for categorization; the agent eval used a temporary endpoint torn down afterwards.
+- Bar verdict: meets all three bars with one model, with the caveats that the fixes were chosen from failures on these same agent sets, only v3.1 had `sum_transactions`, and v3.1 gives up 0.7 points synthetic and 1.1 points real against v3.
+- Not done: Gemma-4-12B (a 30-step smoke ran, the full run was over the cost stop), live run of the cascade.
 
 ## 2026-12-15 (v3)
 

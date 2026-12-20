@@ -1,6 +1,6 @@
 # Inference pipeline
 
-How a request reaches the tuned Qwen3-8B model and comes back, for both lanes (categorize, agent), and why it is
+How a request reaches the tuned model (Qwen3.5-9B v3.1; the first two attempts were Qwen3-8B) and comes back, for both lanes (categorize, agent), and why it is
 set up this way. Code: `hrc_slm/serve/` (`client.py`, `sampling.py`, `arm.py`, `sagemaker.py`, `__main__.py`).
 
 ## Request path
@@ -12,9 +12,9 @@ caller (eval harness / demo / HRC server)
   -> boto3 sagemaker-runtime InvokeEndpoint             SigV4-signed HTTPS, application/json
   -> SageMaker real-time endpoint                       variant, or inference component (scale-to-zero mode)
   -> LMI container (DJL Serving 0.40, LMI 31, vLLM)     OpenAI chat-completions schema, rolling batch
-  -> vLLM: chat template (thinking off) -> generate -> hermes tool-call parser
+  -> vLLM: chat template (thinking off) -> generate -> tool-call parser (qwen3_coder for Qwen3.5; hermes for the old Qwen3-8B)
   <- OpenAI-style completion {choices[0].message{content, tool_calls}, finish_reason, usage}
-  <- client normalize: strip any <think> block, Hermes text fallback -> tool_calls
+  <- client normalize: strip any <think> block, XML/Hermes text fallback -> tool_calls
   <- arm: Completion (categorize) or ChatTurn (agent); eval parses/grades, HRC acts
 ```
 
@@ -24,18 +24,18 @@ serve CLI use the Python client above.
 
 ## Container and model
 
-- Image `djl-inference:0.40.0-lmi31.0.0-cu130` (`LMI_IMAGE_TAG`), one `ml.g5.2xlarge` (1x A10G 24 GB, $1.52/h).
-- Merged fp16 weights (LoRA folded into the base), `OPTION_DTYPE=fp16`, tensor parallel 1.
+- Image `djl-inference:0.40.0-lmi31.0.0-cu130` (`LMI_IMAGE_TAG`), one instance from a five-type pool (`ml.g5.2xlarge` first: 1x A10G 24 GB, $1.52/h), created by `uv run hrc-demo up|status|down` (endpoint `hrc-slm-demo`, regions tried in order, [production.md](production.md)).
+- Merged weights (LoRA folded into the base): bf16 for Qwen3.5-9B v3.1 (`OPTION_DTYPE=bf16`, `OPTION_LANGUAGE_MODEL_ONLY=true`, eager vLLM, 0.95 GPU memory utilization; recorded in `deploy/records/hrc-slm-demo.json`); fp16 for the old Qwen3-8B. Tensor parallel 1.
 - `OPTION_ROLLING_BATCH=vllm`: continuous batching, so concurrent requests share the GPU instead of queueing.
 - `OPTION_MAX_MODEL_LEN=16384` (`sampling.MAX_CONTEXT_TOKENS`). Agent conversations grow with tool results; at the
   old 8,192 limit one 8,293-token prompt broke the rolling batch for every later request.
-- Tool calling: `OPTION_ENABLE_AUTO_TOOL_CHOICE=true`, `OPTION_TOOL_CALL_PARSER=hermes`. The reasoning parser
-  variables are deliberately unset (they made hermes tool calls land in `content`; test-pinned).
+- Tool calling: `OPTION_ENABLE_AUTO_TOOL_CHOICE=true`, `OPTION_TOOL_CALL_PARSER=qwen3_coder` for Qwen3.5-9B (`hermes` for the old Qwen3-8B). The reasoning parser
+  variables are deliberately unset (they made tool calls land in `content`; test-pinned).
 - Data capture is never configured: request and response bodies carry household data.
 
 ## Chat template, thinking off
 
-Qwen3 is a hybrid thinking model; this project uses it with thinking off everywhere. Training renders every
+Qwen3 and Qwen3.5 are hybrid thinking models; this project uses them with thinking off everywhere. Training renders every
 example with `enable_thinking=False` (`hrc_slm.prompts.CHAT_TEMPLATE_KWARGS`), so the generation prompt ends with an
 empty `<think></think>` block and the model answers directly. Serving must render the same prompt:
 
@@ -48,14 +48,14 @@ empty `<think></think>` block and the model answers directly. Serving must rende
 
 ## Tool calls
 
-The agent lane sends the 10 HRC tools (`hrc_slm.tools.schema.to_openai_tools()`, the same schemas HRC uses) with
-`tool_choice: "auto"`. The model emits Hermes blocks (`<tool_call>{"name": ..., "arguments": {...}}</tool_call>`);
-vLLM's hermes parser turns them into OpenAI `tool_calls`. If the server returns the raw text instead, the client
+The agent lane sends the 10 HRC tools (`hrc_slm.tools.schema.to_openai_tools()`, the same schemas HRC uses; under pipeline v3.1 that is 9 of them without `mark_reimbursable`, plus `sum_transactions`) with
+`tool_choice: "auto"`. The current model, Qwen3.5-9B v3.1, emits XML (below). The old Qwen3-8B emitted Hermes blocks (`<tool_call>{"name": ..., "arguments": {...}}</tool_call>`);
+vLLM's hermes parser turned them into OpenAI `tool_calls`. If the server returns the raw text instead, the client
 parses the blocks itself (`parse_hermes_tool_calls`); a malformed block is left in the text, and the eval arm records
 it as an invalid call (the agent loop answers it with an error result, never a silent drop). Parallel calls are
 answered in order.
 
-Qwen3.5-9B and Qwen4 (candidate profiles) emit XML instead (`<tool_call><function=NAME><parameter=KEY>VALUE</parameter>
+Qwen3.5-9B (the current model) and Qwen4 (a candidate profile) emit XML (`<tool_call><function=NAME><parameter=KEY>VALUE</parameter>
 </function></tool_call>`), parsed by vLLM's `qwen3_coder` / `qwen4` parsers. For those profiles only, the client's
 fallback parses leftover XML strictly and all-or-nothing: every block complete, only tools and parameters the request
 offered, values typed by their schema, no prose after the calls. Otherwise the content is left as is and graded as a
@@ -150,9 +150,11 @@ cover the server side.
   `GPU_HOURLY[instance] * latency_s / 3600` (the GPU time of a saturated endpoint; idle time is in the cost curve).
 - Eval results: `metrics.overall.latency_p50/latency_p95` per run (per call for categorize, per task for agent).
 
-## Measured performance (tuned v1 and v2, one ml.g5.2xlarge)
+## History: measured performance of the Qwen3-8B v1 and v2 runs (one ml.g5.2xlarge)
 
-| Lane | Rows | p50 | p95 | Cost | Reference |
+These rows are the earlier model. The raw run files named in the Reference column are kept locally and are not committed; the pooled (test + held-out, 600 tasks) agent figures are in the committed [`results/agent_report_v1.md`](../../results/agent_report_v1.md) and [`results/agent_report_v2.md`](../../results/agent_report_v2.md). The v3.1 numbers are in the next section.
+
+| Lane | Rows | p50 | p95 | Cost | Reference (local run file) |
 |---|---|---|---|---|---|
 | categorize (8 concurrent) | 8,000 synthetic | 1.20 s | 1.34 s | $0.51 / 1k calls | `results/categorize_sagemaker-hrc-slm-tuned_full8k.json` |
 | agent task, test | 300 | 7.7 s | 13.1 s | $3.31 / 1k tasks | `results/agent_sagemaker-hrc-slm-tuned_test3.json` |
@@ -167,7 +169,7 @@ An agent task is several model calls (one per tool step plus the answer), so the
 v2 serves at the same speed as v1 per call (same model size and settings); its agent tasks take slightly longer
 because it makes more calls per task (mean 2.87 steps vs 2.68, `results/agent_report_v2.md`).
 
-Where the time goes and what is already done for it: merged fp16 weights (no adapter overhead at inference),
+Where the time goes and what is already done for it: merged weights (no adapter overhead at inference),
 continuous batching, short bounded outputs (128 / 1024 tokens), thinking off (no hidden reasoning tokens), and
 identical system prompts per lane (vLLM's prefix caching can reuse them; not verified on this container).
 

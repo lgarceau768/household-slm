@@ -1,5 +1,7 @@
 # Pipeline v3, probes v3 and grader v3
 
+Note on paths: raw run files under `results/v3/` (about 116 MB) and the top-level `results/agent_*.json` and `results/categorize_*.json` run files are kept locally and are not committed; the committed evidence is the reports in `results/` (`agent_report_*.md`, `probes_v3_report_*.md`, `stats_*.md`) and the raw v3.1 runs in `results/v31/`.
+
 Status 2026-12-15. Everything here is implemented and tested offline; the live results for the v3-trained models (2026-12-15) come from `results/` and are filled in below; MiniCPM5 was not run. Design records: [../plans/pipeline-v3.md](../plans/pipeline-v3.md),
 [../plans/probes-v3.md](../plans/probes-v3.md), [../plans/step-guard.md](../plans/step-guard.md); decision-log entries "2026-12-14 (no reimbursable tool, pipeline v3)"
 in [../decision-log.md](../decision-log.md).

@@ -78,7 +78,7 @@ deliverable is a curve, not one number:
 uv run python scripts/cost_curve.py --results results --config configs/cost.yaml --out results/cost --selfhosted tuned
 ```
 
-It writes `results/cost/monthly_cost.csv`, `break_even.csv`, `arms.csv`, `report.md` and two charts (PNG with
+(`results/cost/` is a local output, not committed; [`results/cost_curve.md`](../../results/cost_curve.md) is the committed summary.) It writes `results/cost/monthly_cost.csv`, `break_even.csv`, `arms.csv`, `report.md` and two charts (PNG with
 matplotlib, else Vega-Lite JSON): monthly cost vs household count for Bedrock Haiku/Sonnet/Opus and SageMaker always-on /
 scale-to-zero, and quality vs $ per 1k calls. Volumes (150 categorize calls and 40 agent questions per household per month),
 utilization and active hours are assumptions in `configs/cost.yaml`. Break-even household counts:

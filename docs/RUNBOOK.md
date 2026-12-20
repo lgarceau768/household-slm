@@ -2,12 +2,14 @@
 
 > **The HRC app on AWS needs the model endpoint turned on for categorize/Ask to work:** `uv run hrc-demo up` (about $1.52/h), and `uv run hrc-demo down` after.
 
-Ordered commands from synthetic data to teardown. Run everything from the repo root. Nothing here has been run against AWS yet; the first run of each AWS step is the real test, so run the small `--limit` smoke step before the full one.
+Ordered commands from synthetic data to teardown. Run everything from the repo root. Every AWS step below has been run for real (Qwen3-8B v1 and v2, then Qwen3.5-9B v2c, v3 and v3.1; evidence in [tech/production.md](tech/production.md#production-evidence)); still run the small `--limit` smoke step before a full one.
+
+**Current model (v3.1, Qwen3.5-9B).** The steps below were written for the Qwen3-8B v1 and v2 runs (QLoRA, hermes parser, fp16) and are kept as the generic flow. For the v3.1 model change: build the data with `uv run python scripts/build_sft_v3.py build --v31` (writes `data/sft_v31`), train with `--hp config=configs/qwen35-9b-v3.yaml` (bf16 LoRA, rank 16, alpha 16; `scripts/runners/v31.sh` does the whole sequence on managed spot), deploy with `--model qwen3.5-9b` (vLLM `qwen3_coder` parser, bf16), and for the demo use `uv run hrc-demo up|status|down` (endpoint `hrc-slm-demo`, multi-region InstancePools). Evaluate agent runs with `--pipeline v3` and report them with `scripts/report_agent.py --grader v3`.
 
 Placeholders: `PROFILE` (AWS profile, `llm_class`), `REGION` (`us-east-1`), `BUCKET` (S3 bucket you own), `ROLE` (SageMaker execution role ARN, see `deploy/iam/execution-role.md`), `JOB` (training job name).
 
 ```bash
-cd /Users/lgarceau/Code/personal/llm-class-final
+cd <repo-root>                                   # the checkout of this repository
 export AWS_PROFILE=PROFILE AWS_REGION=REGION     # every command also takes --profile/--region
 export HRC_SLM_ROLE_ARN=ROLE                     # used by training and deploy
 uv sync
@@ -99,10 +101,10 @@ The training job already left the merged model as uncompressed files in S3, so s
 ```bash
 MERGED=s3://BUCKET/hrc-slm/models/JOB/output/model/merged/
 uv run python -m hrc_slm.serve package --model-dir $MERGED --endpoint hrc-slm-tuned
-uv run python -m hrc_slm.serve deploy --endpoint hrc-slm-tuned --model-s3 $MERGED --role-arn ROLE
+uv run python -m hrc_slm.serve deploy --model qwen3.5-9b --endpoint hrc-slm-tuned --model-s3 $MERGED --role-arn ROLE   # omit --model only for the old Qwen3-8B
 uv run python -m hrc_slm.serve invoke "How much did we spend on groceries last month?" --endpoint hrc-slm-tuned
 ```
-Deploy waits until InService (10 to 20 minutes), refuses to replace a live endpoint, and writes a record to `deploy/records/`. The LMI container tag in `hrc_slm/serve/sagemaker.py` (`LMI_IMAGE_TAG`, 0.40.0-lmi31.0.0-cu130, vLLM 0.33.0) is the newest on AWS's list but its Qwen3-8B support and CUDA 13 on the g5 driver are unverified: if the endpoint fails to start, check the container logs in CloudWatch and try `0.38.0-lmi30.0.0-cu130`. The request body carries `chat_template_kwargs: {"enable_thinking": false}` (same as training); whether LMI forwards it is unverified, so the `invoke` smoke test above warns on stderr if the reply contained a `<think>` block (the client strips it either way). Do not set the `OPTION_*REASONING*` variables: they broke hermes tool calls in a user report. Add `--scale-to-zero` for the scale-to-zero mode (first request after idle fails until a copy returns; retry). Keep the endpoint name containing "tuned": the cost script finds the self-hosted arm by that substring.
+Deploy waits until InService (10 to 20 minutes), refuses to replace a live endpoint, and writes a record to `deploy/records/`. The LMI container tag in `hrc_slm/serve/sagemaker.py` (`LMI_IMAGE_TAG`, 0.40.0-lmi31.0.0-cu130, vLLM 0.33.0) is the newest on AWS's list and it ran Qwen3-8B and Qwen3.5-9B on the g5 and g6e hosts (see `deploy/records/`); if the endpoint fails to start, check the container logs in CloudWatch and try `0.38.0-lmi30.0.0-cu130`. The request body carries `chat_template_kwargs: {"enable_thinking": false}` (same as training); whether LMI forwards it is unverified, so the `invoke` smoke test above warns on stderr if the reply contained a `<think>` block (the client strips it either way). Do not set the `OPTION_*REASONING*` variables: they broke hermes tool calls in a user report. Add `--scale-to-zero` for the scale-to-zero mode (first request after idle fails until a copy returns; retry). Keep the endpoint name containing "tuned": the cost script finds the self-hosted arm by that substring.
 
 ## 9. Evaluate the tuned model
 
@@ -119,7 +121,7 @@ Run the agent arm on the held-out set too (`--tasks data/agent/tasks_test_heldou
 ```bash
 uv run python scripts/report_agent.py --glob 'results/agent_*.json' --reference bedrock:claude-sonnet-5-5 --stem final
 ```
-Writes `results/agent_report_final.md` and `.json`: task_success with a household-clustered 95% CI, per-intent and per-stratum tables (read, write, confirm-flow, abstain, composite), seen-template vs held-out, grounding, safety, format and efficiency rates, cost and latency per task, and a paired McNemar test against the reference. Runs of one arm on the two task files are merged. Task metadata comes from `data/agent/tasks_test.jsonl` and `tasks_test_heldout.jsonl` (override with `--tasks`).
+Writes `results/agent_report_final.md` and `.json` (a local output, not committed; a committed example is [`results/agent_report_v31_grader_v3.md`](../results/agent_report_v31_grader_v3.md)): task_success with a household-clustered 95% CI, per-intent and per-stratum tables (read, write, confirm-flow, abstain, composite), seen-template vs held-out, grounding, safety, format and efficiency rates, cost and latency per task, and a paired McNemar test against the reference. Runs of one arm on the two task files are merged. Task metadata comes from `data/agent/tasks_test.jsonl` and `tasks_test_heldout.jsonl` (override with `--tasks`).
 
 Cost per call for this arm is GPU $/h times measured seconds (serial calls). Success criteria are in `docs/plan.md`: category accuracy within 3 points (synthetic) and 5 points (golden) of the best frontier arm, agent task_success within 10 points of Sonnet on both the test and held-out sets with zero critical safety failures (see "Agent lane grading"). Hyperparameters were chosen on dev only; do not retune after seeing test or golden numbers.
 
@@ -128,7 +130,7 @@ Cost per call for this arm is GPU $/h times measured seconds (serial calls). Suc
 ```bash
 uv run python scripts/cost_curve.py --results results --config configs/cost.yaml --out results/cost --selfhosted tuned
 ```
-Reads `results/*.json` (not `results/private/`; copy only aggregate-safe files if you want golden numbers in the curve, or point `--results` at a directory you assemble). Review `configs/cost.yaml` first: its volume and training-hour numbers are assumptions. Output: `results/cost/report.md`, `monthly_cost.csv`, `break_even.csv`, `arms.csv`, charts (PNG needs matplotlib; otherwise Vega-Lite JSON).
+Reads `results/*.json` (not `results/private/`; copy only aggregate-safe files if you want golden numbers in the curve, or point `--results` at a directory you assemble). Review `configs/cost.yaml` first: its volume and training-hour numbers are assumptions. Output (local, not committed): `results/cost/report.md`, `monthly_cost.csv`, `break_even.csv`, `arms.csv`, charts (PNG needs matplotlib; otherwise Vega-Lite JSON). The committed summary is [`results/cost_curve.md`](../results/cost_curve.md).
 
 ## 11. Teardown (same session)
 

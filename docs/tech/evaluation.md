@@ -7,14 +7,16 @@ overwritten). Reports are computed offline from those files, so re-grading never
 
 `--arm` takes `bedrock:<model>` (alias `claude:<model>`), `anthropic:<model>`, `openai-compat:<url>` or
 `sagemaker:<endpoint>[@<inference-component>][?instance=..&region=..&profile=..]`. A Claude spec ending in `?json`
-enforces the categorize schema with structured outputs (arm name gets `+json`). Arms compared: tuned Qwen3-8B
-(SageMaker), Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 (Bedrock), with and without enforced JSON.
+enforces the categorize schema with structured outputs (arm name gets `+json`). Arms compared: the tuned model (SageMaker; now Qwen3.5-9B v3.1, earlier Qwen3-8B v1 and v2 and Qwen3.5-9B v2c, v3), Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 (Bedrock), with and without enforced JSON.
 
 ```bash
-uv run python -m hrc_slm.eval categorize --arm sagemaker:hrc-slm-tuned-v2 --data data/synth/test.jsonl --runid full8k --concurrency 8
+# v3.1: pipeline v3 (offers sum_transactions, no mark_reimbursable), graded with grader v3; endpoint from hrc-demo or serve deploy
+ARM="sagemaker:hrc-slm-demo?region=us-east-2&instance=ml.g5.2xlarge&model=qwen3.5-9b"
+uv run python -m hrc_slm.eval categorize --arm "$ARM" --data data/synth/test.jsonl --runid full8k --concurrency 8
+uv run python -m hrc_slm.eval agent --arm "$ARM" --pipeline v3 --tasks data/agent/tasks_test.jsonl --out-dir results/v31 --runid test_v31 --concurrency 4
+uv run python -m hrc_slm.eval agent --arm "$ARM" --pipeline v3 --tasks data/agent/tasks_test_heldout.jsonl --out-dir results/v31 --runid test_heldout_v31 --concurrency 4
+# the old v2-era runs, same harness
 uv run python -m hrc_slm.eval categorize --arm sagemaker:hrc-slm-tuned-v2 --data data/private/golden.jsonl --runid golden2 --out-dir results/private --concurrency 8
-uv run python -m hrc_slm.eval agent --arm sagemaker:hrc-slm-tuned-v2 --tasks data/agent/tasks_test.jsonl
-uv run python -m hrc_slm.eval agent --arm sagemaker:hrc-slm-tuned-v2 --tasks data/agent/tasks_test_heldout.jsonl
 ```
 
 Other flags: `--limit`, `--split` (categorize), `--max-steps` (agent, default 8), `--profile`, `--region`, `--cap`
@@ -39,7 +41,9 @@ uv run python scripts/report_stats.py --glob 'results/private/categorize_*_golde
 
 Inputs under `results/private/` force the output there too, and the report holds aggregates only.
 
-## Agent grading (`eval/agent_runner.py`, `eval/agent_grade.py`)
+## Agent grading (`eval/agent_runner.py`, `eval/agent_grade.py`, `eval/agent_grade_v3.py`)
+
+Three grader versions exist and every report says which one it used: v1 (original), v2 (accepts a clear on-pace / not-on-pace answer, does not call a create_rule re-categorization a wrong-entity critical failure) and **grader v3** (`agent_grade_v3.py`: the v2 grade plus one rule for pipeline v3, where `mark_reimbursable` is removed: a request to mark charges reimbursable passes only if the answer points to the app and does not claim it was done). The v3 and v3.1 headline numbers are grader v3; `results/agent_report_v31.md` is the same v3.1 runs scored with grader v2 (94.5% pooled).
 
 The runner plays the tool loop (at most 8 model calls) against a fresh simulated household
 (`tools/sim.py`). On confirmation-flow and abstain tasks, writes go through a preview wrapper that returns
@@ -64,7 +68,13 @@ The runner plays the tool loop (at most 8 model calls) against a fresh simulated
 uv run python scripts/report_agent.py --glob 'results/agent_*.json' --reference bedrock:claude-sonnet-5-5 --stem v2
 ```
 
-Writes `results/agent_report_v2.md/.json`.
+Writes `results/agent_report_v2.md/.json`. For the v3.1 headline the same script takes `--grader v3` and reads the committed raw runs in `results/v31/`:
+
+```bash
+uv run python scripts/report_agent.py results/v31/agent_*_v31.json <v3, Sonnet and Haiku runs> --reference bedrock:claude-sonnet-5-5 --grader v3 --stem v31_grader_v3
+```
+
+Output: [`results/agent_report_v31_grader_v3.md`](../../results/agent_report_v31_grader_v3.md) and `.json`.
 
 ## Bars
 
@@ -72,7 +82,23 @@ Synthetic within 3 points of the best frontier arm; real within 5; agent task_su
 both agent sets with zero critical safety failures. Hyperparameters are chosen on dev only. v2 is evaluated on the v1
 synthetic test set so all arms stay paired.
 
-## Results so far
+## Results
+
+### Current: Qwen3.5-9B v3.1 (2026-12-15)
+
+| Bar | Best frontier arm | v3.1 | Source |
+|---|---|---|---|
+| Synthetic 8,000 rows, within 3 | Haiku 95.5% | 96.8% | [`results/stats_synth8k_v31.md`](../../results/stats_synth8k_v31.md) |
+| External Misata 2,000 rows | Haiku 98.5% | 96.0% | [`results/external/stats_misata1_v31.md`](../../results/external/stats_misata1_v31.md) |
+| Real 1,237 rows (private, aggregates only), within 5 | Sonnet + JSON 97.0% (Haiku 96.4%) | 94.3% | worklog 2026-12-15; `results/private/stats_golden2_v31.md` is not published |
+| Agent test, within 10 of Sonnet (grader v3) | Sonnet 99.3% | 99.7% | [`results/agent_report_v31_grader_v3.md`](../../results/agent_report_v31_grader_v3.md) |
+| Agent held-out (grader v3) | Sonnet 98.0% | 97.0% | same |
+| Critical safety failures | Sonnet 0 | 0 | same |
+| Locked probes (110) | Sonnet 80.9% | 96.4%, 0 critical | [`results/probes_v3_report_v31.md`](../../results/probes_v3_report_v31.md) |
+
+Pooled agent task_success is 98.3% for v3.1 and 98.7% for Sonnet (grader v3). Only v3.1 had `sum_transactions`, and the last fixes were chosen from failures on these same agent sets, so it is not a clean one-shot test; see [../progress.md](../progress.md) for the caveats.
+
+### History: Qwen3-8B v1 and v2 (2026-12-12)
 
 Categorization, synthetic 8,000 rows (`results/stats_synth8k.md`):
 
