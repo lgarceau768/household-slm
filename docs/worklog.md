@@ -209,3 +209,6 @@ Status as of the latest update. [x] done, [~] in progress, [ ] open, [?] waiting
 ## 2026-12-21
 
 - D8 (LoRA adapter): B. The v3.1 adapter (111 MB, over GitHub's 100 MB file limit) is a release asset at https://github.com/lgarceau768/household-slm/releases/tag/adapter-v3.1; PR #376 carries its config, model card and SHA256SUMS in `household-slm-final-project/adapter/` (commit c642a8e). The adapter is in us-east-2 S3, not us-west-2. Download from the release verified against the checksums.
+- Endpoint restart (12-21): quota, not capacity, blocked it. The course account allows 1 instance per GPU type per region, and other people's endpoints (`pm-story-ep` in us-east-2, `ura-*` in us-east-1) held ml.g6.2xlarge and ml.g6e.xlarge; CreateEndpoint with InstancePools fails if any pool type is at its quota. us-west-2 had no capacity. Fixed the cross-region model copy (8c92ed2) and added `--instance-pool` (1e16141). Landed on ml.g5.2xlarge in us-east-2 in 13.8 min, smoke ok. Restart command now:
+  `uv run hrc-demo up --region us-east-2 --model-s3 s3://sagemaker-us-east-2-<account-id>/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/ --instance-pool ml.g5.2xlarge,ml.g5.4xlarge`
+- The model also has a copy in us-east-1 now (19.3 GB, about $0.45/month).
