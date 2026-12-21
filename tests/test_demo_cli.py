@@ -261,3 +261,19 @@ def test_status_finds_recorded_region(monkeypatch, capsys, tmp_path):
 def test_role_falls_back(monkeypatch):
     monkeypatch.setattr(demo_cli.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=1, stdout=""))
     assert demo_cli.role_arn() == demo_cli.FALLBACK_ROLE_ARN
+
+
+def test_up_instance_pool_narrows_the_default_pool(calls, monkeypatch):
+    monkeypatch.setattr(demo_cli, "_exists", lambda c, ep: False)
+    monkeypatch.setattr(demo_cli, "ensure_model", lambda *a: True)
+    _no_instance(monkeypatch)
+    monkeypatch.setattr(demo_cli, "STARTUP_LOG", sm.RECORD_DIR / "startup.jsonl")
+    argv = ["up", "--region", "us-east-2", "--instance-pool", "ml.g5.2xlarge, ml.g5.4xlarge"]
+    assert demo_cli.main(argv, clients=SimpleNamespace()) == 0
+    assert calls[0][1].instance_pool == ("ml.g5.2xlarge", "ml.g5.4xlarge")
+
+
+@pytest.mark.parametrize("pool", ["ml.p5.48xlarge", "", "ml.g5.2xlarge,ml.g5.2xlarge"])
+def test_instance_pool_rejects_types_outside_the_default_pool(pool):
+    with pytest.raises(SystemExit):
+        demo_cli._parser().parse_args(["up", "--instance-pool", pool])

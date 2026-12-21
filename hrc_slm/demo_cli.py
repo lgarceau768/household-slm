@@ -62,7 +62,21 @@ def _parser() -> argparse.ArgumentParser:
         "--model-s3", default=MODEL_S3, help="source of the merged model; copied per region when missing"
     )
     p.add_argument("--profile", default=os.environ.get("AWS_PROFILE") or "llm_class")
+    p.add_argument(
+        "--instance-pool",
+        type=_instance_pool,
+        default=INSTANCE_POOL,
+        help="comma-separated subset of the default pool, e.g. to leave out a type another endpoint holds at its quota",
+    )
     return p
+
+
+def _instance_pool(s: str) -> tuple[str, ...]:
+    pool = tuple(t.strip() for t in s.split(",") if t.strip())
+    bad = [t for t in pool if t not in INSTANCE_POOL]
+    if not pool or bad or len(set(pool)) != len(pool):
+        raise argparse.ArgumentTypeError(f"pick distinct types from {', '.join(INSTANCE_POOL)}")
+    return pool
 
 
 def _uptime_hours(created: datetime, now: datetime | None = None) -> float:
@@ -227,7 +241,7 @@ def _deploy_in(c, a, region: str, model_s3: str) -> bool:
         # Terraform's role only reads the us-west-2 bucket; other regions use the existing service role
         role_arn=role_arn() if region == REGIONS[0] else FALLBACK_ROLE_ARN,
         region=region,
-        instance_pool=INSTANCE_POOL,
+        instance_pool=a.instance_pool,
         model=MODEL,
         max_instances=1,
     )
