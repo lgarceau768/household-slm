@@ -164,10 +164,7 @@ class FakeS3:
         return {"Contents": [{"Key": k} for k in self.keys if k.startswith(Prefix)]}
 
     def copy(self, src, bucket, key, SourceClient=None, ExtraArgs=None):
-        assert ExtraArgs == {
-            "ExpectedBucketOwner": demo_cli.ACCOUNT,
-            "ExpectedSourceBucketOwner": demo_cli.ACCOUNT,
-        }
+        assert ExtraArgs == {"ExpectedBucketOwner": demo_cli.ACCOUNT}
         self.copied.append((src["Key"], bucket, key))
         self.keys.append(key)
 

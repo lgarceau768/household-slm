@@ -175,7 +175,8 @@ def ensure_model(src_c, dst_c, src_s3: str, dst_s3: str) -> bool:
                 db,
                 dk + obj["Key"][len(sk) :],
                 SourceClient=src_c.s3,
-                ExtraArgs={"ExpectedBucketOwner": ACCOUNT, "ExpectedSourceBucketOwner": ACCOUNT},
+                # The source owner is checked above; managed copy rejects ExpectedSourceBucketOwner.
+                ExtraArgs={"ExpectedBucketOwner": ACCOUNT},
             )
             n += 1
         token = page.get("NextContinuationToken")
