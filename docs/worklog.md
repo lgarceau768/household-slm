@@ -205,3 +205,7 @@ Status as of the latest update. [x] done, [~] in progress, [ ] open, [?] waiting
 | 19 | Detailed Q&A prep (61 questions, cheat sheet, backup-slide notes) | [x] | 9566e84; layout check PASS. Flags: cost pass mark (<= 20% of frontier) fails at one household; demo alarms have no SNS target; break-even uses the earlier 9B speed |
 | 18 | Recorded rehearsal (backup + audit gap) | [ ] | Operator records the end-to-end run; then link it from README and the PR |
 | 12 | Teardown | [~] | 2026-12-20 17:09 UTC: endpoint hrc-slm-demo deleted (us-east-2), cost watch $0.00/h for hrc-slm. Left running on purpose for the next day (operator): HRC app on AWS (ECS + ALB + CloudFront, cents/h; Ask/categorize fail until the endpoint is up) and the local categorization page (localhost:8510). Restart: `uv run hrc-demo up --region us-east-2 --model-s3 s3://sagemaker-us-east-2-<account-id>/hrc-slm/models/hrc-slm-qwen35-9b-v31s/output/model/merged/` (~14 min; the app already points at hrc-slm-demo / us-east-2). Final teardown still owed: app_paused = true + terraform apply, stop the local page. |
+
+## 2026-12-21
+
+- D8 (LoRA adapter): B. The v3.1 adapter (111 MB, over GitHub's 100 MB file limit) is a release asset at https://github.com/lgarceau768/household-slm/releases/tag/adapter-v3.1; PR #376 carries its config, model card and SHA256SUMS in `household-slm-final-project/adapter/` (commit c642a8e). The adapter is in us-east-2 S3, not us-west-2. Download from the release verified against the checksums.
